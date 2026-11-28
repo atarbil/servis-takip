@@ -161,7 +161,7 @@ export default async function (el, [id], ctx) {
         <div class="alan"><span>Miktar (${s.birim})</span>
           <div class="miktar-giris"><button type="button" data-d="-1" aria-label="Azalt">−</button><input name="miktar" inputmode="decimal" value="${sayiGiris(s.miktar)}"><button type="button" data-d="1" aria-label="Arttır">+</button></div></div>
         <label class="alan"><span>${fiyatEt}</span><input name="birim_fiyat" class="mf-fiyat" inputmode="decimal" value="${Number(s.birim_fiyat) ? sayiGiris(gosterFiyat(s)) : ''}" placeholder="0,00"></label>
-        <div class="mf-canli" data-canli></div>
+        <label class="alan"><span>Tutar${kdvDahil ? ' (KDV dahil)' : ' (KDV hariç)'} — yazarsanız miktara bölünür</span><input name="tutar" class="mf-tutar" inputmode="decimal" placeholder="0,00"></label>
         <details class="mf-daha"><summary>Daha fazla: iskonto, KDV, birim, not</summary>
           <div class="mf-daha-govde">
             <label class="alan"><span>İskonto %</span><input name="iskonto_orani" inputmode="decimal" value="${Number(s.iskonto_orani) ? sayiGiris(s.iskonto_orani) : ''}" placeholder="0"></label>
@@ -173,15 +173,22 @@ export default async function (el, [id], ctx) {
       kaydetMetin: 'Tamam',
       iptalMetin: yeni ? 'Vazgeç' : 'Kapat',
       acildi: (d, kapat) => {
+        const g = (n) => sayiCoz($(`[name=${n}]`, d).value);
         const canli = () => {
-          const g = (n) => sayiCoz($(`[name=${n}]`, d).value);
-          const kdv = g('kdv_orani') ?? Number(s.kdv_orani);
-          let fiyat = g('birim_fiyat') ?? 0; if (kdvDahil) fiyat = fiyat / (1 + kdv / 100);
-          const net = r2((g('miktar') ?? 0) * fiyat * (1 - (g('iskonto_orani') ?? 0) / 100));
-          $('[data-canli]', d).innerHTML = String(html`<span>Tutar (KDV hariç)</span><b>${para(net)}</b>`);
+          const fiyat = g('birim_fiyat') ?? 0; // girildiği gibi (KDV dahil ya da hariç)
+          const t = r2((g('miktar') ?? 0) * fiyat * (1 - (g('iskonto_orani') ?? 0) / 100));
+          $('[name=tutar]', d).value = t ? sayiGiris(t) : '';
+        };
+        // Tutar yazılırsa miktara (ve iskontoya) bölünüp birim fiyat olur
+        const tutardan = () => {
+          const v = g('tutar'); if (v == null) return;
+          const mi = $('[name=miktar]', d); let m = sayiCoz(mi.value) || 0; if (m <= 0) { m = 1; mi.value = '1'; }
+          const f = 1 - (g('iskonto_orani') ?? 0) / 100; if (f <= 0) return;
+          $('[name=birim_fiyat]', d).value = sayiGiris(r2(v / m / f));
         };
         canli();
-        d.addEventListener('input', canli);
+        d.addEventListener('input', (e) => { if (e.target.name === 'tutar') tutardan(); else canli(); });
+        d.addEventListener('focusout', (e) => { if (e.target.name === 'tutar') canli(); });
         d.addEventListener('click', (e) => {
           const b = e.target.closest('[data-d]');
           if (b) { const m = $('[name=miktar]', d); m.value = sayiGiris(Math.max(0, r2((sayiCoz(m.value) || 0) + Number(b.dataset.d)))); canli(); }

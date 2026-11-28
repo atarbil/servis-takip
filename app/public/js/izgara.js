@@ -180,3 +180,13 @@ export function urunDegistirKoru(el, satirlarAl, ciz) {
     }, 200);
   });
 }
+
+// Tutar hücresine yazılan tutardan birim fiyat (KDV hariç, iskonto öncesi). Miktar yoksa 1 kabul edilir.
+// kdvDahil: yazılan tutar KDV dahil mi. Dönen değer yuvarlanmamıştır; null: hesaplanamaz (iskonto %100).
+export function tutardanFiyat(s, tutar, kdvDahil) {
+  if (!(Number(s.miktar) > 0)) s.miktar = 1;
+  const f = 1 - Number(s.iskonto_orani || 0) / 100;
+  if (f <= 0) return null;
+  const net = kdvDahil ? tutar / (1 + Number(s.kdv_orani || 0) / 100) : tutar;
+  return net / Number(s.miktar) / f;
+}

@@ -30,6 +30,24 @@ const kontrol = (ad, ok, ek) => { console.log(ok ? 'OK  ' : 'HATA', ad, ok ? '' 
   await p.click('[data-a=kaydet]'); await p.waitForTimeout(700);
   const k = await y('GET', `/fisler/${fis.id}`);
   kontrol('Fiş: değiştir sonrası kaydet → ürün korunur', k.satirlar.length === 1 && k.satirlar[0].urun_id === u.id, k.satirlar);
+  // 4) Tutar hücresine yazılan tutar miktara bölünür (2 adet, 500 → 250)
+  await p.goto(`${T}/#/fis/${fis.id}`); await p.waitForSelector('tr[data-i="0"] [data-k=tutar]');
+  await p.click('tr[data-i="0"] [data-k=tutar]'); await p.fill('tr[data-i="0"] [data-k=tutar]', '500'); await p.waitForTimeout(200);
+  kontrol('Fiş: tutar 500 → birim fiyat 250', /^250(,00)?$/.test(await p.inputValue('tr[data-i="0"] [data-k=birim_fiyat]')), await p.inputValue('tr[data-i="0"] [data-k=birim_fiyat]'));
+  await p.fill('tr[data-i="0"] [data-k=iskonto_orani]', '10'); await p.waitForTimeout(150);
+  kontrol('Fiş: iskonto değişince tutar güncellenir (450)', (await p.inputValue('tr[data-i="0"] [data-k=tutar]')).startsWith('450'), await p.inputValue('tr[data-i="0"] [data-k=tutar]'));
+  await p.fill('tr[data-i="0"] [data-k=tutar]', '900'); await p.waitForTimeout(150);
+  kontrol('Fiş: iskontolu tutar 900 → birim fiyat 500', /^500(,00)?$/.test(await p.inputValue('tr[data-i="0"] [data-k=birim_fiyat]')), await p.inputValue('tr[data-i="0"] [data-k=birim_fiyat]'));
+  await p.click('[data-a=kaydet]'); await p.waitForTimeout(700);
+  const k2 = await y('GET', `/fisler/${fis.id}`);
+  kontrol('Fiş: kaydedilen birim fiyat 500', Number(k2.satirlar[0].birim_fiyat) === 500, k2.satirlar[0]);
+  // Teklif
+  const tk = await y('POST', '/teklifler', { cari_id: cari.id, tur: 'teklif', satirlar: [{ tip: 'urun', urun_id: u.id, aciklama: u.ad, miktar: 4, birim: 'adet', birim_fiyat: 100, iskonto_orani: 0, kdv_orani: 20 }] });
+  if (tk?.id) {
+    await p.goto(`${T}/#/teklif/${tk.id}`); await p.waitForSelector('tr[data-i="0"] [data-k=tutar]');
+    await p.fill('tr[data-i="0"] [data-k=tutar]', '1000'); await p.waitForTimeout(150);
+    kontrol('Teklif: tutar 1000 / 4 adet → 250', /^250(,00)?$/.test(await p.inputValue('tr[data-i="0"] [data-k=birim_fiyat]')), await p.inputValue('tr[data-i="0"] [data-k=birim_fiyat]'));
+  } else kontrol('Teklif oluşturuldu', false, tk);
   kontrol('Sayfa hatası yok', !hatalar.length, hatalar);
   await b.close();
   console.log(hata ? `\n${hata} KONTROL BAŞARISIZ` : '\nTÜM KONTROLLER BAŞARILI');

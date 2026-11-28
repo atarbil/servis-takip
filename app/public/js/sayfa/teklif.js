@@ -1,6 +1,6 @@
 // Teklif / proforma düzenleyici
 import { api } from '../api.js';
-import { izgaraBagla, KISAYOL_YARDIM, urunDegistirBasla, urunDegistirGeriAl, urunDegistirKoru } from '../izgara.js';
+import { izgaraBagla, KISAYOL_YARDIM, urunDegistirBasla, urunDegistirGeriAl, urunDegistirKoru, tutardanFiyat } from '../izgara.js';
 import { html, $, $$, para, paraSade, dovizPara, pencere, bildir, onayla, sayiCoz, sayiGiris, bugunStr, zaman, esc } from '../ui.js';
 import { cariSecici, urunSecici, kurAl, kurDegeri, urunFiyati, silOnay } from '../bilesen.js';
 import { teklifYazdir, proformaYazdir, tutarYaziyla } from '../belgeler.js';
@@ -36,6 +36,8 @@ export default async function (el, [id], ctx) {
   ctx.baslik(t.id ? t.belge_no : `Yeni ${TUR_AD[t.tur].toLowerCase()}`);
 
   const hesap = (s) => { const net = r2(Number(s.miktar || 0) * Number(s.birim_fiyat || 0) * (1 - Number(s.iskonto_orani || 0) / 100)); return { net, kdv: r2(net * Number(s.kdv_orani || 0) / 100) }; };
+  const tutarGoster = (s) => { const h = hesap(s); return kdvDahil ? r2(h.net + h.kdv) : h.net; };
+  const tutarYaz = (tr, s) => { const t = $('[data-k=tutar]', tr); if (t && document.activeElement !== t) t.value = sayiGiris(tutarGoster(s)); };
   const toplam = () => { let ara = 0; let kdv = 0; for (const s of satirlar) { const h = hesap(s); ara += h.net; kdv += h.kdv; } return { ara: r2(ara), kdv: r2(kdv), genel: r2(ara + kdv) }; };
   const goster = (s) => (kdvDahil ? r2(Number(s.birim_fiyat) * (1 + Number(s.kdv_orani) / 100)) : Number(s.birim_fiyat));
 
@@ -97,7 +99,7 @@ export default async function (el, [id], ctx) {
       <td data-et="Birim fiyat"><input class="sayi" data-k="birim_fiyat" inputmode="decimal" value="${sayiGiris(goster(x))}" placeholder="0,00"></td>
       <td data-et="İsk. %"><input class="sayi" data-k="iskonto_orani" inputmode="decimal" value="${Number(x.iskonto_orani) ? sayiGiris(x.iskonto_orani) : ''}" placeholder="0"></td>
       <td data-et="KDV %"><input class="sayi" data-k="kdv_orani" inputmode="decimal" value="${sayiGiris(x.kdv_orani)}"></td>
-      <td class="sayi tutar s-tutar" data-et="Tutar">${paraSade(h.net)}</td>
+      <td class="tutar s-tutar" data-et="Tutar"><input class="sayi" data-k="tutar" inputmode="decimal" value="${sayiGiris(tutarGoster(x))}" placeholder="0,00" title="Tutar yazarsanız miktara bölünüp birim fiyat olur"></td>
       <td class="sayi maliyet soluk s-maliyet">${x.urun_id ? html`${paraSade(ml)}<small class="${kar >= 0 ? 'pozitif' : 'negatif'}">${paraSade(kar)}</small>` : ''}</td>
       <td class="sil"><button class="btn-ikon" data-sil="${i}" title="Satırı sil (Ctrl+Delete)" tabindex="-1">✕</button></td></tr>`;
   }
@@ -163,7 +165,7 @@ export default async function (el, [id], ctx) {
 
         <div class="fatura-tablo-kap"><table class="fatura-tablo ${mg ? '' : 'maliyetsiz'}" id="kalemler"><thead><tr>
           <th class="no">#</th><th class="kod">Kod</th><th>Ürün / hizmet açıklaması</th><th class="sayi mik">Miktar</th><th class="brm">Birim</th>
-          <th class="sayi fiyat">Birim fiyat${t.doviz !== 'TRY' ? ` (${t.doviz})` : ''}${kdvDahil && ac ? ' (KDV dahil)' : ''}</th><th class="sayi yuzde">İsk. %</th><th class="sayi yuzde">KDV %</th><th class="sayi tutar">Tutar</th>
+          <th class="sayi fiyat">Birim fiyat${t.doviz !== 'TRY' ? ` (${t.doviz})` : ''}${kdvDahil && ac ? ' (KDV dahil)' : ''}</th><th class="sayi yuzde">İsk. %</th><th class="sayi yuzde">KDV %</th><th class="sayi tutar">Tutar${kdvDahil && ac ? ' (KDV dahil)' : ''}</th>
           <th class="sayi maliyet">Maliyet</th>${ac ? html`<th class="sil"></th>` : ''}</tr></thead>
           <tbody id="satirlar">${satirlar.map((x, i) => satirHtml(x, i, ac))}
             ${!satirlar.length ? html`<tr class="bos-satir"><td colspan="11">${ac ? html`Kalem yok. <b>+ Satır</b> ile başlayın veya <b>F4</b> ile stok listesinden seçin.` : 'Kalem yok.'}</td></tr>` : ''}</tbody>
@@ -244,9 +246,15 @@ export default async function (el, [id], ctx) {
     if (k === 'aciklama' || k === 'notu' || k === 'birim') { s[k] = e.target.value; return; }
     const v = sayiCoz(e.target.value) ?? 0;
     if (k === 'birim_fiyat') s.birim_fiyat = kdvDahil ? r2(v / (1 + Number(s.kdv_orani) / 100)) : v;
+    else if (k === 'tutar') {
+      const bf = tutardanFiyat(s, v, kdvDahil); if (bf == null) return;
+      s.birim_fiyat = r2(bf);
+      const m = $('[data-k=miktar]', tr); if (m) m.value = sayiGiris(s.miktar);
+      $('[data-k=birim_fiyat]', tr).value = sayiGiris(goster(s));
+    }
     else if (k === 'kdv_orani') { const d = goster(s); s.kdv_orani = v; if (kdvDahil) s.birim_fiyat = r2(d / (1 + v / 100)); }
     else s[k] = v;
-    $('.s-tutar', tr).textContent = paraSade(hesap(s).net);
+    tutarYaz(tr, s);
     toplamCiz();
   });
 
@@ -287,6 +295,8 @@ export default async function (el, [id], ctx) {
   }
 
   urunDegistirKoru(el, () => satirlar, () => ciz());
+  // Tutar kutusundan çıkınca biçimli tutarı göster
+  el.addEventListener('focusout', (e) => { if (e.target.dataset?.k !== 'tutar') return; const tr = e.target.closest('tr[data-i]'); setTimeout(() => { const s = tr && satirlar[Number(tr.dataset.i)]; if (s && tr.isConnected) tutarYaz(tr, s); }, 0); });
   el.addEventListener('click', async (e) => {
     const ud = e.target.closest('[data-urun-degistir]');
     if (ud) { urunDegistirBasla(satirlar[Number(ud.dataset.urunDegistir)], { tip: 'urun', urun_id: null, aciklama: '', urun_kod: null }); degisti = true; ciz(); $(`tr[data-i="${ud.dataset.urunDegistir}"] .urun-ara`, el)?.focus(); return; }

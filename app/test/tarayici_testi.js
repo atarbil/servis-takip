@@ -101,6 +101,11 @@ async function sec(p, inputSec, metin, secim) {
     await y.fill('tr[data-i]:last-child [data-k=birim_fiyat]', fiyat);
   }
   await y.waitForSelector('#toplam >> text=13.200,00 ₺');
+  await y.fill('tr[data-i]:last-child [data-k=tutar]', '1500');
+  if (!/^15(,00)?$/.test(await y.inputValue('tr[data-i]:last-child [data-k=birim_fiyat]'))) throw new Error('Alış: tutar 1500 / 100 → 15 olmadı: ' + await y.inputValue('tr[data-i]:last-child [data-k=birim_fiyat]'));
+  await y.fill('tr[data-i]:last-child [data-k=birim_fiyat]', '10');
+  await y.waitForSelector('#toplam >> text=13.200,00 ₺');
+  ok('Alış: tutara yazılan fiyat adede bölündü');
   await foto(y, '10_alis_faturasi');
   await y.click('[data-a=onayla]');
   await y.waitForSelector(pen);

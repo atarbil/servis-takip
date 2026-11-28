@@ -19,10 +19,6 @@ Satış fişi 32. derlemede yapıldı; aynı düzen (kalem kartı, tam ekran kal
 ### 3. (Hatırlatma) Güncellemede şifre onayını tekrar aç
 Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut gelince `SIFRE_ONAYI = true` (iki dosya), test/guncelleme_testi.js'te şifre adımları geri.
 
-### 4. Tutar sütununa yazılan fiyat adede bölünsün (29.11.2026)
-- Satış fişi, teklif ve proformada Tutar hücresine yazılabilsin; yazılan tutar miktara bölünüp birim fiyat olsun.
-- Öneri: "Fiyatlar KDV dahil" işaretliyse Tutar KDV dahil gösterilir/girilir, değilse KDV hariç. İskonto varsa birim fiyat ona göre geri hesaplanır.
-
 ## İsteğe bağlı fikirler
 - **İptal edildi (kullanıcı 24.11.2026 23:36, "ilk 2 iş iptal, onları istemiyorum"):** ekibe atanan işe "Servis" kalemi eklenmesi;
   cari açarken vergi numarası ile sorgulama.
@@ -35,6 +31,14 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Logonun yüksek çözünürlüklü orijinal dosyası gelirse Ayarlar'dan değiştirilmesi (şu anki logo e-posta imzasından kırpıldı, ~300 px).
 
 ## Tamamlananlar
+
+### 29.11.2026 — 35: Tutara yazılan fiyat adede bölünür
+- Satış fişi, teklif/proforma ve alış faturasında Tutar hücresi yazılabilir; yazılan tutar miktara bölünüp birim fiyat olur (3 adet, 900 → 300). Miktar boşsa 1 sayılır.
+- İskonto varsa tutar iskonto düşülmüş son tutar sayılır, birim fiyat ona göre geri hesaplanır.
+- "Fiyatlar KDV dahil" işaretliyse Tutar sütunu KDV dahil gösterilir ve girilir, değilse KDV hariç.
+- Enter sırası değişmedi (miktar → birim fiyat → alt satır); tutara tıklayarak girilir.
+- Telefonda fiş kalem penceresindeki tutar da yazılabilir.
+- Not: birim fiyat 2 haneye yuvarlandığından tam bölünmeyen tutarlarda (1000 / 3) kuruş farkı olabilir.
 
 ### 29.11.2026 — 34.10: "Değiştir" deyip ürün seçilmezse önceki ürün geri gelir
 - Satış fişi, teklif/proforma ve alış faturasında: "değiştir"e basıp ürün seçmeden arama kutusundan çıkınca, Esc'e basınca ya da kaydedince satır boş kalmaz, önceki ürün (miktar ve fiyatıyla) geri gelir.

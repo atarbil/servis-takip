@@ -610,6 +610,7 @@ dialog.pencere footer { display: flex; gap: .5rem; padding: .8rem 1.2rem; border
 /* Hücre girdileri: çerçevesiz, odakta Excel gibi kalın çerçeve */
 .fatura-tablo td input, .fatura-tablo td select { width: 100%; border: 0; border-radius: 0; background: transparent; min-height: 36px; padding: .3rem .45rem; font: inherit; box-shadow: none; }
 .fatura-tablo td input.sayi { text-align: right; }
+.fatura-tablo td.tutar:has(input) { padding: 0; } .fatura-tablo td.tutar input { font-weight: 600; }
 .fatura-tablo td input:focus, .fatura-tablo td select:focus { outline: 2px solid var(--ana); outline-offset: -2px; background: #fff; position: relative; z-index: 1; }
 .fatura-tablo td select { appearance: none; -webkit-appearance: none; cursor: pointer; }
 .fatura-tablo tr.aktif-satir td { background: #eef4ff; }

@@ -52,7 +52,10 @@ const pen = 'dialog.pencere[open]';
   kontrol('İskonto / KDV "Daha fazla" altında kapalı', !(await p.$eval(`${pen} .mf-daha`, (d) => d.open)));
   await p.click(`${pen} [data-d="1"]`); await p.click(`${pen} [data-d="1"]`);
   await p.fill(`${pen} [name=birim_fiyat]`, '25');
-  kontrol('Canlı tutar 75,00', (await p.textContent(`${pen} [data-canli]`)).includes('75,00'));
+  kontrol('Canlı tutar 75', /^75(,00)?$/.test(await p.inputValue(`${pen} [name=tutar]`)), await p.inputValue(`${pen} [name=tutar]`));
+  await p.fill(`${pen} [name=tutar]`, '90');
+  kontrol('Tutar 90 yazınca birim fiyat 30 (3 adede bölündü)', /^30(,00)?$/.test(await p.inputValue(`${pen} [name=birim_fiyat]`)), await p.inputValue(`${pen} [name=birim_fiyat]`));
+  await p.fill(`${pen} [name=birim_fiyat]`, '25');
   await p.click(`${pen} button[type=submit]`); await p.waitForTimeout(300);
   kontrol('İki kalem; fiyatsız işaret kalktı', (await p.$$('.mf-kalem')).length === 2 && !(await p.$('.mf-kalem.fiyatsiz')));
 
