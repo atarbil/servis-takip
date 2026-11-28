@@ -318,7 +318,8 @@ export default async function (el, [id], ctx) {
         if (!await onayla(html`${sifir.length ? html`<span style="color:var(--turuncu)"><b>${sifir.length} kalemin fiyatı 0.</b></span><br>` : ''}
           <b>${esc(f.unvan)}</b> carisine <b>${para(t.genel)}</b> borç yazılacak. Onaylanan fiş değiştirilemez (sadece iptal edilebilir).`, { evet: 'Onayla' })) return;
         f = await api.post(`/fisler/${f.id}/onayla`);
-        yukle(); bildir('Fiş onaylandı ve cariye işlendi.', 'basari'); ciz();
+        yukle(); bildir('Fiş onaylandı ve cariye işlendi. Son kontrol için detaylı ekstre açılıyor.', 'basari'); ciz();
+        ctx.git(`cari/${f.cari_id}?sekme=detayli&fis=${f.id}`);
       } else if (a === 'kurguncelle') {
         ctx.kur = null; kur = await kurAl(ctx);
         if (!kur) throw new Error('Kur bilgisi alınamadı.');

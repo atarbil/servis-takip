@@ -1849,3 +1849,7 @@ dialog.te-ozet-mod { max-width: 560px; }
 .havuz-cari.yok { color: var(--turuncu); font-size: 1rem; }
 .havuz-aciklama { margin-top: .2rem; color: var(--yazi); font-size: .95rem; line-height: 1.35; overflow-wrap: anywhere; }
 a.havuz-cari { text-decoration: none; } a.havuz-cari:hover { color: var(--ana); }
+/* Fiş onaylanınca detaylı ekstrede işlenen satır */
+tr.dek-vurgu > td { background: #fef9c3 !important; }
+tr.dek-satir.dek-vurgu > td:first-child { box-shadow: inset 4px 0 0 var(--turuncu); }
+@media print { tr.dek-vurgu > td { background: none !important; box-shadow: none !important; } }

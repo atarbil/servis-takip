@@ -292,13 +292,15 @@ async function sec(p, inputSec, metin, secim) {
   await y.click('[data-a=onayla]');
   await y.waitForSelector(pen);
   await penKaydet(y);
-  await y.waitForSelector('.rozet >> text=Onaylandı');
-  ok(`Fiş onaylandı: ${toplam.replace(/\s+/g, ' ')}`);
-  await foto(y, '15_fis_onayli');
+  // Onaydan sonra son kontrol: cari kartı → Detaylı ekstre, işlenen fiş satırı vurgulu (34.6)
+  await y.waitForURL(/#\/cari\/\d+\?sekme=detayli&fis=\d+/);
+  await y.waitForSelector('tr.dek-satir.dek-vurgu');
+  ok(`Fiş onaylandı: ${toplam.replace(/\s+/g, ' ')} · detaylı ekstrede işlenen satır vurgulu`);
+  await foto(y, '15_fis_onayli_ekstre');
 
   // 10) Cari: tahsilat + ekstre
   await y.goto(T + '/#/cariler');
-  await y.click('text=Ahmet Market');
+  await y.click('#sayfa table >> text=Ahmet Market');
   await y.click('[data-a=tahsilat]');
   await y.fill(`${pen} [name=tutar]`, '5.000');
   await penKaydet(y);

@@ -354,7 +354,9 @@ export default async function (el, [id], ctx) {
         if (!await onayla(html`${sifirFiyat.length ? html`<span style="color:var(--turuncu)"><b>${sifirFiyat.length} satırın fiyatı 0.</b></span><br>` : ''}
           <b>${esc(f.unvan)}</b> carisine <b>${para(t.genel)}</b> borç yazılacak. Onaylanan fiş değiştirilemez (sadece iptal edilebilir).`, { evet: 'Onayla' })) return;
         f = await api.post(`/fisler/${f.id}/onayla`);
-        yukle(); bildir('Fiş onaylandı ve cariye işlendi.', 'basari'); ciz();
+        yukle(); bildir('Fiş onaylandı ve cariye işlendi. Son kontrol için detaylı ekstre açılıyor.', 'basari'); ciz();
+        // Son kontrol: cari kartı → Detaylı ekstre, işlenen fiş satırı vurgulu
+        ctx.git(`cari/${f.cari_id}?sekme=detayli&fis=${f.id}`);
       } else if (a === 'iptal') {
         if (!await onayla(f.durum === 'taslak' ? 'Taslak fiş iptal edilsin mi?' : 'Fiş iptal edilecek: cari borcu ve stok hareketleri geri alınacak. Devam edilsin mi?', { evet: 'İptal et', tehlike: true })) return;
         f = await api.post(`/fisler/${f.id}/iptal`);

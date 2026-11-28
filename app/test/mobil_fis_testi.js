@@ -82,7 +82,9 @@ const pen = 'dialog.pencere[open]';
   // Onayla
   await p.goto(`${T}/#/fis/${fis.id}`); await p.waitForSelector('[data-a="onayla"]');
   await p.click('[data-a="onayla"]'); await p.waitForSelector(pen); await p.click(`${pen} button[type=submit]`);
-  await p.waitForSelector('[data-a="tahsilat"]');
+  await p.waitForSelector('tr.dek-satir.dek-vurgu');
+  kontrol('Onaydan sonra cari → Detaylı ekstre, fiş satırı vurgulu', new RegExp(`#/cari/${cari.id}\\?sekme=detayli&fis=${fis.id}`).test(await p.evaluate(() => location.hash)));
+  await p.goto(`${T}/#/fis/${fis.id}`); await p.waitForSelector('[data-a="tahsilat"]');
   kontrol('Onaylandı: salt okunur, kalemlere dokunulmaz', !(await p.$('button.mf-kalem')) && !(await p.$('[data-urun-ara]')));
   if (process.env.EKRAN) await p.screenshot({ path: '/tmp/mf_onayli.png' });
   // ⋯ menüsü

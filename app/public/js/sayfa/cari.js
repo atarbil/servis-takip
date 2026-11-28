@@ -93,6 +93,18 @@ export default async function (el, [id], ctx) {
         <button class="btn ikincil kucuk" data-dar="${yil}-01-01|${yil}-12-31">Bu yıl</button><button class="btn ikincil kucuk" data-dar="2000-01-01|${yil + 1}-12-31">Tümü</button>
         <span class="bosluk"></span><button class="btn ikincil" id="d-yazdir">🖨 Yazdır / PDF</button><button class="btn ikincil" id="d-csv">Excel</button></div>
         <div class="dek-kagit">${detayliEkstreHtml(ctx, e)}</div>`);
+      // Fiş onaylanınca buraya gelindiyse işlenen satır ortaya kaydırılıp vurgulanır (son kontrol)
+      const hedefFis = ctx.sorgu.fis;
+      if (hedefFis) {
+        const satir = $(`tr[data-fis="${hedefFis}"]`, k);
+        if (satir) {
+          satir.classList.add('dek-vurgu');
+          const kalem = satir.nextElementSibling?.classList.contains('dek-kalem-satir') ? satir.nextElementSibling : null;
+          kalem?.classList.add('dek-vurgu');
+          setTimeout(() => satir.scrollIntoView({ block: 'center', behavior: 'smooth' }), 150);
+        }
+        ctx.sorgu.fis = null; // tarih değişip yeniden çizilince tekrar kaydırmasın
+      }
       const yeni = () => { aralikD.bas = $('#d-bas', k).value; aralikD.bit = $('#d-bit', k).value; ciz(); };
       $('#d-bas', k).onchange = yeni; $('#d-bit', k).onchange = yeni;
       k.onclick = (ev) => {

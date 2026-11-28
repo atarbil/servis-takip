@@ -32,6 +32,9 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 29.11.2026 — 34.6: Fiş onaylanınca son kontrol için detaylı ekstre
+- Satış fişinde "✓ Onayla ve cariye işle" (telefonda ✓ Onayla) sonrası cari kartı **Detaylı ekstre** sekmesiyle açılır; işlenen fiş satırı (ve kalemleri) sarı vurgulu olarak ekranın ortasına kaydırılır. Yazdırmada vurgu görünmez.
+
 ### 29.11.2026 — 34.5: Fiş kalemlerinde Enter: miktar → birim fiyat → alt satırın miktarı
 - Satış fişi, teklif / proforma ve alış faturası kalem tablosunda **Enter** yalnız miktar ve birim fiyat arasında gezer: miktar → Enter → birim fiyat → Enter → alttaki satırın miktarı. Birim, iskonto ve KDV atlanır; onlara tıklayarak (ya da ← → / Tab ile) girilir.
 - Son satırda Enter yeni satırı yine yalnız "Enter ile yeni satır aç" işaretliyse açar.
