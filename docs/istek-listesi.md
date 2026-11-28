@@ -32,6 +32,9 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 29.11.2026 — 34.8: Son satırda birim fiyatta iki kez Enter → yeni satır
+- Satış fişi / teklif / alış kalem tablosunda son satırın birim fiyatında Enter'a bir kez basınca "Yeni satır için tekrar Enter" ipucu çıkar; ikinci Enter yeni satır açar ve imleç ürün hücresine gelir ("Enter ile yeni satır aç" işaretsizken de). İşaretliyse tek Enter yeter.
+
 ### 29.11.2026 — 34.7: Detaylı ekstre başlığı toparlandı; kalemlerde KDV dahil fiyat
 - Üst başlık tek satırda üç sütun: **solda firmamızın bilgileri**, **ortada logo** + "CARİ HESAP EKSTRESİ" + dönem, **sağda müşterinin cari bilgileri** (ekranda ve yazdırmada).
 - Belge sütunu **"Satış fişi - SF-2026-000021"** biçiminde tek satır; açıklamada belge türünün tekrarı ("Satış fişi") yazılmaz.

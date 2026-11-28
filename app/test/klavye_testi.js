@@ -56,6 +56,15 @@ const kontrol = (ad, kosul, ek) => { if (kosul) console.log('OK  ', ad); else { 
   kontrol('"Enter ile yeni satır aç" varsayılan kapalı', !(await p.isChecked('#enter-yeni-satir')));
   await tus('Enter'); o = await odak();
   kontrol('Kutu kapalıyken son satırda Enter yeni satır açmadı', (await p.$$('tr[data-i]')).length === 1 && o.i === '0' && o.k === 'iskonto_orani', o);
+  // Son satırda birim fiyatta iki kez Enter → yeni satır (kutu kapalıyken de)
+  await p.click('tr[data-i="0"] [data-k=birim_fiyat]');
+  await tus('Enter'); o = await odak();
+  kontrol('Fiyatta tek Enter: yeni satır yok, ipucu', (await p.$$('tr[data-i]')).length === 1 && o.k === 'birim_fiyat' && await p.isVisible('.bildirim >> text=tekrar Enter'), o);
+  await tus('Enter'); o = await odak();
+  kontrol('Fiyatta ikinci Enter: yeni satır, imleç ürün hücresinde', (await p.$$('tr[data-i]')).length === 2 && o.i === '1' && o.k === 'aciklama', o);
+  await p.click('tr[data-i="1"] [data-sil], tr[data-i="1"] .sil button').catch(() => {});
+  if ((await p.$$('tr[data-i]')).length === 2) { await p.click('tr[data-i="1"] [data-k=aciklama]'); await tus('Control+Delete'); }
+  await p.click('tr[data-i="0"] [data-k=iskonto_orani]');
   await p.check('#enter-yeni-satir');
   await p.click('tr[data-i="0"] [data-k=kdv_orani]');
   await tus('Enter'); o = await odak();

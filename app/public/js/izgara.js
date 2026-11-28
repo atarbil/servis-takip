@@ -14,7 +14,8 @@
 
 const DUZENLENEBILIR = 'input:not([type=checkbox]):not([readonly]), select, textarea';
 
-export function izgaraBagla(kok, { yeniSatir, satirSil, satirEkle, kisayollar = {}, enterSirasi = null } = {}) {
+// ciftEnter: son satırın son hızlı hücresinde (ör. birim fiyat) Enter'a ikinci kez basılınca çağrılır (yeni satır açar)
+export function izgaraBagla(kok, { yeniSatir, satirSil, satirEkle, kisayollar = {}, enterSirasi = null, ciftEnter = null, ipucu = null } = {}) {
   let duzenleme = false; // true: ← → imleci gezdirir
   let ilkDeger = null;
   let fareyle = false;
@@ -52,6 +53,9 @@ export function izgaraBagla(kok, { yeniSatir, satirSil, satirEkle, kisayollar = 
     if (son) odakla(hucreler(son)[0]);
   }
 
+  let sonEnter = null; // son satırda Enter'a basılan hücre (ikinci Enter için)
+  kok.addEventListener('keydown', (e) => { if (e.key !== 'Enter') sonEnter = null; }, true);
+  kok.addEventListener('focusin', (e) => { if (e.target !== sonEnter) sonEnter = null; });
   // Enter: sıradaki "hızlı" hücre (KDV, birim, iskonto gibi alanlar atlanır; onlara tıklayarak girilir)
   async function enterIleri(h) {
     if (!enterSirasi) return sonrakiVeyaYeni(h);
@@ -61,6 +65,13 @@ export function izgaraBagla(kok, { yeniSatir, satirSil, satirEkle, kisayollar = 
     if (sagda) return odakla(sagda);
     const rs = satirlar(); const komsu = rs[rs.indexOf(tr) + 1];
     if (komsu) { const kh = hucreler(komsu); return odakla(kh.find((x) => x.dataset.k === enterSirasi[0]) || kh[0]); }
+    // Son satır: "Enter ile yeni satır aç" işaretliyse tek Enter, değilse aynı hücrede ikinci Enter yeni satır açar
+    if (yeniSatir && await yeniSatir() !== false) { const son = satirlar().at(-1); if (son) odakla(hucreler(son)[0]); return; }
+    if (ciftEnter) {
+      if (sonEnter === h) { sonEnter = null; if (await ciftEnter() !== false) { const son = satirlar().at(-1); if (son) odakla(hucreler(son)[0]); } return; }
+      sonEnter = h; ipucu?.('Yeni satır için tekrar Enter');
+      return;
+    }
     if (!yeniSatir) return;
     if (await yeniSatir() === false) return;
     const son = satirlar().at(-1);

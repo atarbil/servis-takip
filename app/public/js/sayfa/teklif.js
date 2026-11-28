@@ -51,6 +51,9 @@ export default async function (el, [id], ctx) {
   izgara = izgaraBagla(el, {
         // Enter yalnız miktar → birim fiyat → alt satırın miktarı; KDV / birim / iskonto tıklanarak girilir
         enterSirasi: ['miktar', 'birim_fiyat'],
+        // Son satırda birim fiyatta iki kez Enter: yeni satır
+        ciftEnter: () => { satirlar.push(bosSatir()); degisti = true; ciz(); return true; },
+        ipucu: (m) => bildir(m, 'bilgi', 1500),
     yeniSatir: () => { if (!enterYeniSatir()) return false; satirlar.push(bosSatir()); degisti = true; ciz(); return true; },
     satirSil: (i) => { satirlar.splice(i, 1); degisti = true; ciz(); },
     satirEkle: (i) => { satirlar.splice(i, 0, bosSatir()); degisti = true; ciz(); },
