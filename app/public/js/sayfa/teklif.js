@@ -1,6 +1,6 @@
 // Teklif / proforma düzenleyici
 import { api } from '../api.js';
-import { izgaraBagla, KISAYOL_YARDIM } from '../izgara.js';
+import { izgaraBagla, KISAYOL_YARDIM, urunDegistirBasla, urunDegistirGeriAl, urunDegistirKoru } from '../izgara.js';
 import { html, $, $$, para, paraSade, dovizPara, pencere, bildir, onayla, sayiCoz, sayiGiris, bugunStr, zaman, esc } from '../ui.js';
 import { cariSecici, urunSecici, kurAl, kurDegeri, urunFiyati, silOnay } from '../bilesen.js';
 import { teklifYazdir, proformaYazdir, tutarYaziyla } from '../belgeler.js';
@@ -199,7 +199,7 @@ export default async function (el, [id], ctx) {
         if (!Number(satirlar[i].birim_fiyat) && u.onerilen_satis) satirlar[i].birim_fiyat = urunBelgeFiyati(u);
         degisti = true; ciz();
         setTimeout(() => izgara?.odakla({ i, k: 'miktar' }), 30);
-      }, { bulunamadi: true, iptal: () => { satirlar[i].aciklama = ''; ciz(); } });
+      }, { bulunamadi: true, iptal: () => { if (!urunDegistirGeriAl(satirlar[i])) satirlar[i].aciklama = ''; ciz(); } });
     });
     const eys = $('#enter-yeni-satir', el); if (eys) eys.onchange = (e) => { try { localStorage.setItem('enterYeniSatir', e.target.checked ? '1' : '0'); } catch { /* */ } };
     $('#kdv-dahil', el).onchange = (e) => { kdvDahil = e.target.checked; try { localStorage.setItem('kdvDahil', kdvDahil ? '1' : '0'); } catch { /* */ } ciz(); };
@@ -266,6 +266,7 @@ export default async function (el, [id], ctx) {
   }
 
   async function kaydet() {
+    satirlar.forEach(urunDegistirGeriAl); // "değiştir" deyip ürün seçilmemiş satır önceki ürünüyle kaydedilir
     if (!cari) throw new Error('Cari seçin.');
     if (!satirlar.length) throw new Error('En az bir kalem ekleyin.');
     satirlar = satirlar.filter((s) => s.urun_id || stoksuzMu(s) || String(s.aciklama || '').trim());
@@ -285,9 +286,10 @@ export default async function (el, [id], ctx) {
     if (yeni) { history.replaceState(null, '', `#/teklif/${t.id}`); ctx.baslik(t.belge_no); }
   }
 
+  urunDegistirKoru(el, () => satirlar, () => ciz());
   el.addEventListener('click', async (e) => {
     const ud = e.target.closest('[data-urun-degistir]');
-    if (ud) { Object.assign(satirlar[Number(ud.dataset.urunDegistir)], { tip: 'urun', urun_id: null, aciklama: '', urun_kod: null }); degisti = true; return ciz(); }
+    if (ud) { urunDegistirBasla(satirlar[Number(ud.dataset.urunDegistir)], { tip: 'urun', urun_id: null, aciklama: '', urun_kod: null }); degisti = true; ciz(); $(`tr[data-i="${ud.dataset.urunDegistir}"] .urun-ara`, el)?.focus(); return; }
     const sil = e.target.closest('[data-sil]');
     if (sil) { satirlar.splice(Number(sil.dataset.sil), 1); degisti = true; return ciz(); }
     if (e.target.closest('[data-stok-listesi]')) {

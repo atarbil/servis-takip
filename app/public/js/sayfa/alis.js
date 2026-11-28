@@ -1,6 +1,6 @@
 // Alış faturası girişi
 import { api } from '../api.js';
-import { izgaraBagla, KISAYOL_YARDIM } from '../izgara.js';
+import { izgaraBagla, KISAYOL_YARDIM, urunDegistirBasla, urunDegistirGeriAl, urunDegistirKoru } from '../izgara.js';
 import { html, $, $$, para, paraSade, dovizPara, durumRozet, bildir, onayla, sayiCoz, sayiGiris, bugunStr, zaman, esc } from '../ui.js';
 import { cariSecici, cariYeniYakala, urunSecici, urunYeniYakala, finansPenceresi, kurAl, kurDegeri, silOnay } from '../bilesen.js';
 import { tutarYaziyla } from '../belgeler.js';
@@ -148,7 +148,7 @@ export default async function (el, [id], ctx) {
     $$('.urun-ara', el).forEach((inp) => {
       const i = Number(inp.closest('tr').dataset.i);
       const sec = (u) => { Object.assign(satirlar[i], { urun_id: u.id, ad: u.ad, kod: u.kod, birim: u.birim, kdv_orani: Number(u.kdv_orani ?? 20) }); if (!girisFiyat(satirlar[i]) && u.ort_maliyet) maliyettenFiyat(satirlar[i], Number(u.ort_maliyet)); ciz(); setTimeout(() => izgara?.odakla({ i, k: 'miktar' }), 30); };
-      urunSecici(inp, sec, { yeniIzin: true, bulunamadi: true, iptal: () => { satirlar[i].ad = ''; ciz(); } });
+      urunSecici(inp, sec, { yeniIzin: true, bulunamadi: true, iptal: () => { if (!urunDegistirGeriAl(satirlar[i])) satirlar[i].ad = ''; ciz(); } });
       inp._sec = sec;
     });
     const eys = $('#enter-yeni-satir', el); if (eys) eys.onchange = (e) => { try { localStorage.setItem('enterYeniSatir', e.target.checked ? '1' : '0'); } catch { /* */ } };
@@ -207,6 +207,7 @@ export default async function (el, [id], ctx) {
   });
 
   async function kaydet() {
+    satirlar.forEach(urunDegistirGeriAl); // "değiştir" deyip ürün seçilmemiş satır önceki ürünüyle kaydedilir
     if (!cari) throw new Error('Tedarikçi seçin.');
     const no = $('#a-no', el).value.trim();
     if (!no) throw new Error('Fatura numarası girin.');
@@ -222,11 +223,12 @@ export default async function (el, [id], ctx) {
     kaydedildi();
   }
 
+  urunDegistirKoru(el, () => satirlar, () => ciz());
   el.addEventListener('click', async (e) => {
     const sil = e.target.closest('[data-sil]');
     if (sil) { satirlar.splice(Number(sil.dataset.sil), 1); return ciz(); }
     const ud = e.target.closest('[data-urun-degistir]');
-    if (ud) { Object.assign(satirlar[Number(ud.dataset.urunDegistir)], { urun_id: null, ad: '', kod: '' }); ciz(); $(`tr[data-i="${ud.dataset.urunDegistir}"] .urun-ara`, el)?.focus(); return; }
+    if (ud) { urunDegistirBasla(satirlar[Number(ud.dataset.urunDegistir)], { urun_id: null, ad: '', kod: '' }); ciz(); $(`tr[data-i="${ud.dataset.urunDegistir}"] .urun-ara`, el)?.focus(); return; }
     if (e.target.closest('[data-stok-listesi]')) {
       const { stokListesi } = await import('../bilesen.js');
       const sec = await stokListesi({ fiyat: 'maliyet' });

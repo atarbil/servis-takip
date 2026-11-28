@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { html, $, $$, para, paraSade, dovizPara, miktar, tarih, zaman, durumRozet, bildir, onayla, sayiCoz, sayiGiris, esc } from '../ui.js';
 import { cariSecici, urunSecici, finansPenceresi, kurAl, kurDegeri, urunFiyati, silOnay } from '../bilesen.js';
 import { fisYazdir, tutarYaziyla } from '../belgeler.js';
-import { izgaraBagla, KISAYOL_YARDIM } from '../izgara.js';
+import { izgaraBagla, KISAYOL_YARDIM, urunDegistirBasla, urunDegistirGeriAl, urunDegistirKoru } from '../izgara.js';
 
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const kdvDahilOku = () => { try { return localStorage.getItem('kdvDahil') === '1'; } catch { return false; } };
@@ -211,7 +211,7 @@ export default async function (el, [id], ctx) {
         if (s.id && s.urun_id !== u.id) s.birim_maliyet = 0;
         degisti = true; ciz();
         setTimeout(() => izgara?.odakla({ i, k: 'miktar' }), 30);
-      }, { bulunamadi: true, iptal: () => { satirlar[i].aciklama = ''; ciz(); setTimeout(() => $(`tr[data-i="${i}"] .urun-ara`, el)?.focus(), 30); } });
+      }, { bulunamadi: true, iptal: () => { if (!urunDegistirGeriAl(satirlar[i])) satirlar[i].aciklama = ''; ciz(); setTimeout(() => $(`tr[data-i="${i}"] .urun-ara`, el)?.focus(), 30); } });
     });
     const mgk = $('#maliyet-goster', el);
     if (mgk) mgk.onchange = () => { try { localStorage.setItem('fisMaliyet', mgk.checked ? '1' : '0'); } catch { /* */ } ciz(); };
@@ -259,6 +259,7 @@ export default async function (el, [id], ctx) {
     };
   }
   async function kaydet() {
+    satirlar.forEach(urunDegistirGeriAl); // "değiştir" deyip ürün seçilmemiş satır önceki ürünüyle kaydedilir
     // Boş satırlar atılır; yazılıp kart seçilmemiş satır kaydedilmez (her kalem stok kartlı)
     satirlar = satirlar.filter((s) => s.urun_id || stoksuzMu(s) || String(s.aciklama || '').trim());
     for (const s of satirlar) {
@@ -269,11 +270,12 @@ export default async function (el, [id], ctx) {
     yukle(); degisti = false;
   }
 
+  urunDegistirKoru(el, () => satirlar, () => ciz());
   el.addEventListener('click', async (e) => {
     const ud = e.target.closest('[data-urun-degistir]');
     if (ud) {
       const s = satirlar[Number(ud.dataset.urunDegistir)];
-      Object.assign(s, { urun_id: null, aciklama: '', _tahmin: 0, birim_maliyet: 0, onay_bekliyor: false });
+      urunDegistirBasla(s, { urun_id: null, aciklama: '', _tahmin: 0, birim_maliyet: 0, onay_bekliyor: false });
       degisti = true; ciz();
       $(`tr[data-i="${ud.dataset.urunDegistir}"] .urun-ara`, el)?.focus();
       return;

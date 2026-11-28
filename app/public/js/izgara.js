@@ -139,3 +139,44 @@ export function izgaraBagla(kok, { yeniSatir, satirSil, satirEkle, kisayollar = 
 }
 
 export const KISAYOL_YARDIM = '↑↓←→ hücreler · Enter miktar → fiyat → alt satır · son satırda fiyatta 2× Enter yeni satır · Tab sonraki · F2 düzenle · Esc geri al · Ctrl+Ins satır ekle · Ctrl+Del satır sil · F4 stok listesi · Ctrl+B barkod · Ctrl+S kaydet';
+
+// "değiştir" ile ürünü boşaltılan satır: yeni ürün seçilmeden kutudan çıkılırsa (ya da Esc) önceki ürün geri gelir.
+// Kullanım: değiştir'e basınca urunDegistirBasla(s) çağrılır; sayfa bir kez urunDegistirKoru(el, () => satirlar, ciz) ile bağlanır.
+export function urunDegistirBasla(s, bosalt) {
+  const { _onceki, ...eski } = s; void _onceki;
+  s._onceki = eski;
+  Object.assign(s, bosalt);
+}
+export function urunDegistirGeriAl(s) {
+  if (!s || s.urun_id || !s._onceki) return false;
+  const o = s._onceki; delete s._onceki;
+  Object.assign(s, o);
+  return true;
+}
+export function urunDegistirKoru(el, satirlarAl, ciz) {
+  // Esc (açılır liste kapalıyken): hemen önceki ürüne dön
+  el.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const inp = e.target.closest?.('.urun-ara'); if (!inp) return;
+    if (document.querySelector('.secici-liste:not([hidden])')) return;
+    const tr = inp.closest('tr[data-i]'); if (!tr) return;
+    const i = Number(tr.dataset.i);
+    if (urunDegistirGeriAl(satirlarAl()[i])) {
+      e.preventDefault(); e.stopPropagation(); ciz();
+      setTimeout(() => el.querySelector(`tr[data-i="${i}"] [data-k=miktar]`)?.focus(), 30);
+    }
+  }, true);
+  el.addEventListener('focusout', (e) => {
+    const inp = e.target.closest?.('.urun-ara'); if (!inp) return;
+    const tr = inp.closest('tr[data-i]'); if (!tr) return;
+    const i = Number(tr.dataset.i);
+    setTimeout(() => {
+      const s = satirlarAl()[i];
+      if (!s?._onceki || s.urun_id) return;
+      // Hâlâ aynı kutudaysa (ör. açılır listeye tıklandı) bekle; pencere açıldıysa (yeni stok kartı) karışma
+      const a = document.activeElement;
+      if (a && (a === inp || a.closest?.('.secici-liste') || a.closest?.('dialog[open]'))) return;
+      if (urunDegistirGeriAl(s)) ciz();
+    }, 200);
+  });
+}

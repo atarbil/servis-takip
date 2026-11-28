@@ -32,6 +32,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 29.11.2026 — 34.10: "Değiştir" deyip ürün seçilmezse önceki ürün geri gelir
+- Satış fişi, teklif/proforma ve alış faturasında: "değiştir"e basıp ürün seçmeden arama kutusundan çıkınca, Esc'e basınca ya da kaydedince satır boş kalmaz, önceki ürün (miktar ve fiyatıyla) geri gelir.
+- Test: test/degistir_testi.js.
+
 ### 29.11.2026 — 34.9: Tek Enter yeni satır açmaz (yalnız fiyatta iki kez Enter)
 - Kullanıcı: "birim fiyatı yazıp Enter'a basınca yeni satır açıyor" (daha önce işaretlenmiş "Enter ile yeni satır aç" tercihi yüzünden). Bu kutu kaldırıldı; son satırda yeni satır **yalnız birim fiyatta iki kez Enter** ile açılır (satış fişi, teklif, alış). Kısayol satırına da yazıldı.
 
