@@ -49,6 +49,8 @@ export default async function (el, [id], ctx) {
     : { tip: 'urun', urun_id: null, aciklama: '', miktar: 1, birim: 'adet', birim_fiyat: 0, iskonto_orani: 0, kdv_orani: 20 });
   const kartAlanlari = (u) => ({ tip: u.tur === 'hizmet' ? 'hizmet' : 'urun', urun_tur: u.tur, urun_id: u.id, aciklama: u.ad, birim: u.birim, kdv_orani: Number(u.kdv_orani ?? 20), urun_kod: u.kod, urun_maliyet: Number(u.ort_maliyet || 0) });
   izgara = izgaraBagla(el, {
+        // Enter yalnız miktar → birim fiyat → alt satırın miktarı; KDV / birim / iskonto tıklanarak girilir
+        enterSirasi: ['miktar', 'birim_fiyat'],
     yeniSatir: () => { if (!enterYeniSatir()) return false; satirlar.push(bosSatir()); degisti = true; ciz(); return true; },
     satirSil: (i) => { satirlar.splice(i, 1); degisti = true; ciz(); },
     satirEkle: (i) => { satirlar.splice(i, 0, bosSatir()); degisti = true; ciz(); },

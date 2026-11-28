@@ -44,6 +44,8 @@ export default async function (el, [id], ctx) {
   const enterYeniSatir = () => { try { return localStorage.getItem('enterYeniSatir') === '1'; } catch { return false; } };
   const bosSatir = () => ({ urun_id: null, ad: '', miktar: 1, birim_fiyat: 0, kdv_orani: 20 });
   izgara = izgaraBagla(el, {
+        // Enter yalnız miktar → birim fiyat → alt satırın miktarı; KDV / birim / iskonto tıklanarak girilir
+        enterSirasi: ['miktar', 'birim_fiyat'],
     yeniSatir: () => { if (!enterYeniSatir()) return false; satirlar.push(bosSatir()); ciz(); return true; },
     satirSil: (i) => { satirlar.splice(i, 1); ciz(); },
     satirEkle: (i) => { satirlar.splice(i, 0, bosSatir()); ciz(); },

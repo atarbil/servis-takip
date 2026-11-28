@@ -38,7 +38,9 @@ const kontrol = (ad, kosul, ek) => { if (kosul) console.log('OK  ', ad); else { 
   await p.keyboard.type('3');
   kontrol('Hücreye girince içerik seçili, yazılan üzerine yazdı', (await odak()).v === '3');
   await tus('Enter'); o = await odak();
-  kontrol('Enter sonraki hücreye (birim)', o.k === 'birim', o);
+  kontrol('Enter miktardan birim fiyata (birim atlanır)', o.k === 'birim_fiyat' && o.v === '1000', o);
+  await tus('ArrowLeft'); o = await odak();
+  kontrol('← ile atlanan birim hücresine tıklamadan da gidilir', o.k === 'birim', o);
   await tus('ArrowRight'); o = await odak();
   kontrol('→ fiyat hücresine', o.k === 'birim_fiyat' && o.v === '1000', o);
   await p.keyboard.type('950');
@@ -52,8 +54,8 @@ const kontrol = (ad, kosul, ek) => { if (kosul) console.log('OK  ', ad); else { 
   await p.keyboard.type('10');
   // Son hücrede (KDV) Enter: "Enter ile yeni satır aç" işaretsizken yeni satır AÇMAZ
   kontrol('"Enter ile yeni satır aç" varsayılan kapalı', !(await p.isChecked('#enter-yeni-satir')));
-  await tus('Enter', 'Enter'); o = await odak();
-  kontrol('Kutu kapalıyken son hücrede Enter yeni satır açmadı', (await p.$$('tr[data-i]')).length === 1 && o.i === '0' && o.k === 'kdv_orani', o);
+  await tus('Enter'); o = await odak();
+  kontrol('Kutu kapalıyken son satırda Enter yeni satır açmadı', (await p.$$('tr[data-i]')).length === 1 && o.i === '0' && o.k === 'iskonto_orani', o);
   await p.check('#enter-yeni-satir');
   await p.click('tr[data-i="0"] [data-k=kdv_orani]');
   await tus('Enter'); o = await odak();
@@ -62,6 +64,10 @@ const kontrol = (ad, kosul, ek) => { if (kosul) console.log('OK  ', ad); else { 
   await p.waitForSelector('.secici-liste:not([hidden]) .secici-oge');
   await tus('Enter'); await p.waitForTimeout(250);
   await p.keyboard.type('25');
+  await tus('Enter'); o = await odak();
+  kontrol('2. satır: miktar → Enter → birim fiyat', o.i === '1' && o.k === 'birim_fiyat', o);
+  await tus('ArrowUp'); await tus('Enter'); o = await odak();
+  kontrol('1. satır fiyatta Enter → 2. satırın miktarı', o.i === '1' && o.k === 'miktar', o);
   // ↑ aynı sütunda üst satıra
   await tus('ArrowUp'); o = await odak();
   kontrol('↑ üst satırda aynı sütun (miktar)', o.i === '0' && o.k === 'miktar' && o.v === '3', o);

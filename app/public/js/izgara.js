@@ -3,7 +3,9 @@
 //
 //   ↑ ↓            üst / alt satırda aynı sütun
 //   ← →            önceki / sonraki hücre (düzenleme modunda imleç hareket eder)
-//   Enter, Tab     sonraki hücre; son hücrede yeni satır
+//   Enter          enterSirasi verilmişse yalnız o hücreler (ör. miktar → birim fiyat → alt satırın miktarı);
+//                  yoksa sonraki hücre. Son hücrede yeni satır
+//   Tab            sonraki hücre (tüm hücreler)
 //   Shift+Enter    önceki hücre
 //   F2             hücreyi düzenleme moduna al (imleç sona)
 //   Esc            hücreyi girişteki değerine döndür
@@ -12,7 +14,7 @@
 
 const DUZENLENEBILIR = 'input:not([type=checkbox]):not([readonly]), select, textarea';
 
-export function izgaraBagla(kok, { yeniSatir, satirSil, satirEkle, kisayollar = {} } = {}) {
+export function izgaraBagla(kok, { yeniSatir, satirSil, satirEkle, kisayollar = {}, enterSirasi = null } = {}) {
   let duzenleme = false; // true: ← → imleci gezdirir
   let ilkDeger = null;
   let fareyle = false;
@@ -46,6 +48,21 @@ export function izgaraBagla(kok, { yeniSatir, satirSil, satirEkle, kisayollar = 
     if (git(h, 'sag')) return;
     if (!yeniSatir) return;
     if (await yeniSatir() === false) return; // yeni satır kapalı (ör. "Enter ile yeni satır aç" işaretsiz): hücrede kal
+    const son = satirlar().at(-1);
+    if (son) odakla(hucreler(son)[0]);
+  }
+
+  // Enter: sıradaki "hızlı" hücre (KDV, birim, iskonto gibi alanlar atlanır; onlara tıklayarak girilir)
+  async function enterIleri(h) {
+    if (!enterSirasi) return sonrakiVeyaYeni(h);
+    const tr = h.closest('tr[data-i]');
+    const hs = hucreler(tr); const ci = hs.indexOf(h);
+    const sagda = hs.slice(ci + 1).find((x) => enterSirasi.includes(x.dataset.k));
+    if (sagda) return odakla(sagda);
+    const rs = satirlar(); const komsu = rs[rs.indexOf(tr) + 1];
+    if (komsu) { const kh = hucreler(komsu); return odakla(kh.find((x) => x.dataset.k === enterSirasi[0]) || kh[0]); }
+    if (!yeniSatir) return;
+    if (await yeniSatir() === false) return;
     const son = satirlar().at(-1);
     if (son) odakla(hucreler(son)[0]);
   }
@@ -85,7 +102,7 @@ export function izgaraBagla(kok, { yeniSatir, satirSil, satirEkle, kisayollar = 
     }
     if (e.key === 'ArrowRight' && (!duzenleme || tumuSecili || imlecSonda)) { if (git(h, 'sag')) e.preventDefault(); return; }
     if (e.key === 'ArrowLeft' && (!duzenleme || tumuSecili || imlecBasta)) { if (git(h, 'sol')) e.preventDefault(); return; }
-    if (e.key === 'Enter') { e.preventDefault(); if (e.shiftKey) git(h, 'sol'); else await sonrakiVeyaYeni(h); return; }
+    if (e.key === 'Enter') { e.preventDefault(); if (e.shiftKey) git(h, 'sol'); else await enterIleri(h); return; }
     if (e.key === 'Tab') {
       // Tablo içinde Tab da hücreden hücreye gider; tablonun ucunda normal Tab davranışı
       if (e.shiftKey) { if (git(h, 'sol')) e.preventDefault(); return; }
@@ -110,4 +127,4 @@ export function izgaraBagla(kok, { yeniSatir, satirSil, satirEkle, kisayollar = 
   };
 }
 
-export const KISAYOL_YARDIM = '↑↓←→ hücreler · Enter/Tab sonraki · F2 düzenle · Esc geri al · Ctrl+Ins satır ekle · Ctrl+Del satır sil · F4 stok listesi · Ctrl+B barkod · Ctrl+S kaydet';
+export const KISAYOL_YARDIM = '↑↓←→ hücreler · Enter miktar → fiyat → alt satır · Tab sonraki · F2 düzenle · Esc geri al · Ctrl+Ins satır ekle · Ctrl+Del satır sil · F4 stok listesi · Ctrl+B barkod · Ctrl+S kaydet';
