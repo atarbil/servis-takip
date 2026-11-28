@@ -138,4 +138,4 @@ export function izgaraBagla(kok, { yeniSatir, satirSil, satirEkle, kisayollar = 
   };
 }
 
-export const KISAYOL_YARDIM = '↑↓←→ hücreler · Enter miktar → fiyat → alt satır · Tab sonraki · F2 düzenle · Esc geri al · Ctrl+Ins satır ekle · Ctrl+Del satır sil · F4 stok listesi · Ctrl+B barkod · Ctrl+S kaydet';
+export const KISAYOL_YARDIM = '↑↓←→ hücreler · Enter miktar → fiyat → alt satır · son satırda fiyatta 2× Enter yeni satır · Tab sonraki · F2 düzenle · Esc geri al · Ctrl+Ins satır ekle · Ctrl+Del satır sil · F4 stok listesi · Ctrl+B barkod · Ctrl+S kaydet';

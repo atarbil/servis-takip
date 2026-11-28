@@ -42,7 +42,8 @@ export default async function (el, [id], ctx) {
   // Excel gibi klavye ile gezinme (yeniden çizimde odak korunur)
   let izgara = null;
   function ciz() { const o = izgara?.odakNe(); cizIc(); if (o) izgara.odakla(o); }
-  const enterYeniSatir = () => { try { return localStorage.getItem('enterYeniSatir') === '1'; } catch { return false; } };
+  // Yeni satır: son satırda birim fiyatta iki kez Enter (tek Enter seçeneği kaldırıldı, 34.9)
+  const enterYeniSatir = () => false;
   const STOKSUZ_AD = { iscilik: 'İşçilik', egitim: 'Eğitim', hizmet: 'Hizmet' };
   const bosSatir = (tip = 'urun') => (STOKSUZ_AD[tip]
     ? { tip, urun_id: null, aciklama: STOKSUZ_AD[tip], miktar: 1, birim: tip === 'hizmet' ? 'adet' : 'saat', birim_fiyat: 0, iskonto_orani: 0, kdv_orani: 20 }
@@ -155,7 +156,7 @@ export default async function (el, [id], ctx) {
             <button class="btn ikincil kucuk" data-stok-listesi title="F4">📦 Stok listesi</button>
             <button class="btn ikincil kucuk" data-barkod title="Ctrl+B">📷 Barkod</button></div>` : html`<span></span>`}
           <span class="bosluk"></span>
-          ${ac ? html`<label class="kutu-sec enter-yeni" style="margin:0" title="İşaretliyse son hücrede Enter yeni satır açar"><input type="checkbox" id="enter-yeni-satir" ${enterYeniSatir() ? 'checked' : ''}> Enter ile yeni satır aç</label>` : ''}
+          ${ac ? html`` : ''}
           <label class="kutu-sec kar-bilgi" style="margin:0"><input type="checkbox" id="maliyet-goster" ${mg ? 'checked' : ''}> Maliyet / kâr</label>
           ${ac ? html`<label class="kutu-sec" style="margin:0"><input type="checkbox" id="kdv-dahil" ${kdvDahil ? 'checked' : ''}> Fiyatlar KDV dahil</label>` : ''}
         </div>
@@ -200,7 +201,7 @@ export default async function (el, [id], ctx) {
         setTimeout(() => izgara?.odakla({ i, k: 'miktar' }), 30);
       }, { bulunamadi: true, iptal: () => { satirlar[i].aciklama = ''; ciz(); } });
     });
-    $('#enter-yeni-satir', el).onchange = (e) => { try { localStorage.setItem('enterYeniSatir', e.target.checked ? '1' : '0'); } catch { /* */ } };
+    const eys = $('#enter-yeni-satir', el); if (eys) eys.onchange = (e) => { try { localStorage.setItem('enterYeniSatir', e.target.checked ? '1' : '0'); } catch { /* */ } };
     $('#kdv-dahil', el).onchange = (e) => { kdvDahil = e.target.checked; try { localStorage.setItem('kdvDahil', kdvDahil ? '1' : '0'); } catch { /* */ } ciz(); };
   }
   function toplamCiz() {

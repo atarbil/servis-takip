@@ -52,23 +52,17 @@ const kontrol = (ad, kosul, ek) => { if (kosul) console.log('OK  ', ad); else { 
   await tus('Escape'); o = await odak();
   kontrol('Esc hücreyi geri aldı', o.k === 'iskonto_orani' && o.v === '', o);
   await p.keyboard.type('10');
-  // Son hücrede (KDV) Enter: "Enter ile yeni satır aç" işaretsizken yeni satır AÇMAZ
-  kontrol('"Enter ile yeni satır aç" varsayılan kapalı', !(await p.isChecked('#enter-yeni-satir')));
+  // Son satırda tek Enter yeni satır açmaz (önceden kalmış "tek Enter" tercihi olsa bile)
+  await p.evaluate(() => localStorage.setItem('enterYeniSatir', '1'));
+  kontrol('"Enter ile yeni satır aç" kutusu kaldırıldı', !(await p.$('#enter-yeni-satir')));
   await tus('Enter'); o = await odak();
-  kontrol('Kutu kapalıyken son satırda Enter yeni satır açmadı', (await p.$$('tr[data-i]')).length === 1 && o.i === '0' && o.k === 'iskonto_orani', o);
-  // Son satırda birim fiyatta iki kez Enter → yeni satır (kutu kapalıyken de)
+  kontrol('Son satırda tek Enter yeni satır açmadı', (await p.$$('tr[data-i]')).length === 1 && o.i === '0' && o.k === 'iskonto_orani', o);
+  // Son satırda birim fiyatta iki kez Enter → yeni satır
   await p.click('tr[data-i="0"] [data-k=birim_fiyat]');
   await tus('Enter'); o = await odak();
   kontrol('Fiyatta tek Enter: yeni satır yok, ipucu', (await p.$$('tr[data-i]')).length === 1 && o.k === 'birim_fiyat' && await p.isVisible('.bildirim >> text=tekrar Enter'), o);
   await tus('Enter'); o = await odak();
   kontrol('Fiyatta ikinci Enter: yeni satır, imleç ürün hücresinde', (await p.$$('tr[data-i]')).length === 2 && o.i === '1' && o.k === 'aciklama', o);
-  await p.click('tr[data-i="1"] [data-sil], tr[data-i="1"] .sil button').catch(() => {});
-  if ((await p.$$('tr[data-i]')).length === 2) { await p.click('tr[data-i="1"] [data-k=aciklama]'); await tus('Control+Delete'); }
-  await p.click('tr[data-i="0"] [data-k=iskonto_orani]');
-  await p.check('#enter-yeni-satir');
-  await p.click('tr[data-i="0"] [data-k=kdv_orani]');
-  await tus('Enter'); o = await odak();
-  kontrol('Kutu açıkken son hücrede Enter yeni satır açtı, imleç ürün hücresinde', o.i === '1' && o.k === 'aciklama', o);
   await p.keyboard.type('klavye kablo', { delay: 20 });
   await p.waitForSelector('.secici-liste:not([hidden]) .secici-oge');
   await tus('Enter'); await p.waitForTimeout(250);

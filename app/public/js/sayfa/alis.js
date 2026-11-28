@@ -41,7 +41,8 @@ export default async function (el, [id], ctx) {
   let izgara = null;
   let kaydedildi = () => {};
   function ciz() { const o = izgara?.odakNe(); cizIc(); if (o) izgara.odakla(o); }
-  const enterYeniSatir = () => { try { return localStorage.getItem('enterYeniSatir') === '1'; } catch { return false; } };
+  // Yeni satır: son satırda birim fiyatta iki kez Enter (tek Enter seçeneği kaldırıldı, 34.9)
+  const enterYeniSatir = () => false;
   const bosSatir = () => ({ urun_id: null, ad: '', miktar: 1, birim_fiyat: 0, kdv_orani: 20 });
   izgara = izgaraBagla(el, {
         // Enter yalnız miktar → birim fiyat → alt satırın miktarı; KDV / birim / iskonto tıklanarak girilir
@@ -122,7 +123,7 @@ export default async function (el, [id], ctx) {
             <button class="btn ikincil kucuk" data-barkod title="Ctrl+B">📷 Barkod</button>
             ${!a.id ? html`<a class="btn ikincil kucuk" href="#/resmi-yukle">📄 XML'den aktar</a>` : ''}</div>` : html`<span></span>`}
           <span class="bosluk"></span>
-          ${taslak ? html`<label class="kutu-sec enter-yeni" style="margin:0" title="İşaretliyse son hücrede Enter yeni satır açar"><input type="checkbox" id="enter-yeni-satir" ${enterYeniSatir() ? 'checked' : ''}> Enter ile yeni satır aç</label>
+          ${taslak ? html`
             <label class="kutu-sec" style="margin:0"><input type="checkbox" id="kdv-dahil" ${kdvDahil ? 'checked' : ''}> Fiyatlar KDV dahil</label>` : ''}
         </div>
 
@@ -150,7 +151,7 @@ export default async function (el, [id], ctx) {
       urunSecici(inp, sec, { yeniIzin: true, bulunamadi: true, iptal: () => { satirlar[i].ad = ''; ciz(); } });
       inp._sec = sec;
     });
-    $('#enter-yeni-satir', el).onchange = (e) => { try { localStorage.setItem('enterYeniSatir', e.target.checked ? '1' : '0'); } catch { /* */ } };
+    const eys = $('#enter-yeni-satir', el); if (eys) eys.onchange = (e) => { try { localStorage.setItem('enterYeniSatir', e.target.checked ? '1' : '0'); } catch { /* */ } };
     $('#kdv-dahil', el).onchange = (e) => { kdvDahil = e.target.checked; ciz(); };
     $('#a-doviz', el).onchange = (e) => {
       const eski = a.doviz; a.doviz = e.target.value;

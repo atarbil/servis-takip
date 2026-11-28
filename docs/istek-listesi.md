@@ -32,6 +32,9 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 29.11.2026 — 34.9: Tek Enter yeni satır açmaz (yalnız fiyatta iki kez Enter)
+- Kullanıcı: "birim fiyatı yazıp Enter'a basınca yeni satır açıyor" (daha önce işaretlenmiş "Enter ile yeni satır aç" tercihi yüzünden). Bu kutu kaldırıldı; son satırda yeni satır **yalnız birim fiyatta iki kez Enter** ile açılır (satış fişi, teklif, alış). Kısayol satırına da yazıldı.
+
 ### 29.11.2026 — 34.8: Son satırda birim fiyatta iki kez Enter → yeni satır
 - Satış fişi / teklif / alış kalem tablosunda son satırın birim fiyatında Enter'a bir kez basınca "Yeni satır için tekrar Enter" ipucu çıkar; ikinci Enter yeni satır açar ve imleç ürün hücresine gelir ("Enter ile yeni satır aç" işaretsizken de). İşaretliyse tek Enter yeter.
 

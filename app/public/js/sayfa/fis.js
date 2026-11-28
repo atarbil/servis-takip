@@ -43,7 +43,8 @@ export default async function (el, [id], ctx) {
 
   const maliyetGoster = () => { if (ctx.muhasebe) return false; try { return localStorage.getItem('fisMaliyet') !== '0'; } catch { return true; } };
   const STOKSUZ = { iscilik: 'İşçilik', egitim: 'Eğitim', hizmet: 'Hizmet' };
-  const enterYeniSatir = () => { try { return localStorage.getItem('enterYeniSatir') === '1'; } catch { return false; } };
+  // Yeni satır: son satırda birim fiyatta iki kez Enter (tek Enter seçeneği kaldırıldı, 34.9)
+  const enterYeniSatir = () => false;
   let izgara = null;
 
   function ciz() {
@@ -99,8 +100,7 @@ export default async function (el, [id], ctx) {
             ${satirlar.some((s) => s.doviz) ? html`<button class="btn ikincil kucuk" data-a="kurguncelle" title="F9 — dövizli satırları bugünkü TCMB satış kuruyla yeniden hesapla">
               💱 Kurları güncelle${kur?.usd ? ` (USD ${kurFmt(kur.usd.satis)})` : ''}</button>` : ''}</div>` : html`<span></span>`}
           <span class="bosluk"></span>
-          ${taslak ? html`<label class="kutu-sec enter-yeni" style="margin:0" title="İşaretliyse son hücrede Enter yeni satır açar; değilse yeni satırı + Satır ya da Ctrl+Insert ile siz açarsınız">
-            <input type="checkbox" id="enter-yeni-satir" ${enterYeniSatir() ? 'checked' : ''}> Enter ile yeni satır aç</label>` : ''}
+          ${taslak ? html`` : ''}
           <label class="kutu-sec kar-bilgi" style="margin:0"><input type="checkbox" id="maliyet-goster" ${mg ? 'checked' : ''}> Maliyet / kâr</label>
           ${taslak ? html`<label class="kutu-sec" style="margin:0"><input type="checkbox" id="kdv-dahil" ${kdvDahil ? 'checked' : ''}> Fiyatlar KDV dahil</label>` : ''}
         </div>
@@ -125,7 +125,7 @@ export default async function (el, [id], ctx) {
         // Son satırda birim fiyatta iki kez Enter: yeni satır
         ciftEnter: () => { satirlar.push(bosSatir('urun')); degisti = true; ciz(); return true; },
         ipucu: (m) => bildir(m, 'bilgi', 1500),
-        // Son hücrede Enter: yalnız "Enter ile yeni satır aç" işaretliyse yeni satır
+        // Tek Enter yeni satır açmaz; son satırda birim fiyatta iki kez Enter (ciftEnter) açar
         yeniSatir: () => { if (!enterYeniSatir()) return false; satirlar.push(bosSatir('urun')); degisti = true; ciz(); return true; },
         satirSil: (i) => { satirlar.splice(i, 1); degisti = true; ciz(); },
         satirEkle: (i) => { satirlar.splice(i, 0, bosSatir()); degisti = true; ciz(); },
