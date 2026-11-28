@@ -4,7 +4,7 @@ import { api } from '../api.js';
 import { html, ham, $, $$, bildir, pencere, onayla, zaman, yazdir, gorselKucult, debounce } from '../ui.js';
 import {
   TUR_AD, BOLUM_AD, KOLON_AD, ALAN_AD, TOPLAM_AD, TEMALAR, YAZI_TIPLERI, KAGITLAR,
-  belgeHtml, sayfaStili, ornekVeri, veriHazirla, ayarTamamla, alanlarTur, kalemliMi, varsayilanAyar,
+  belgeHtml, sayfaStili, yazdirmaHtml, ornekVeri, veriHazirla, ayarTamamla, alanlarTur, kalemliMi, varsayilanAyar,
   etiketlerTur, etiketVarsayilan, baslikVarsayilan,
 } from '../form.js';
 import { sablonOnbellekSil } from '../belgeler.js';
@@ -340,7 +340,7 @@ export default async function (el, [id], ctx) {
     if (a === 'kaydet') return kaydet();
     if (a === 'geri' && gi > 0) { gi--; return gecmisYukle(); }
     if (a === 'ileri' && gi < gecmis.length - 1) { gi++; return gecmisYukle(); }
-    if (a === 'dene') return yazdir(`<style>${sayfaStili(tur, ayar)}</style>${belgeHtml(ctx, tur, ayar, veri)}`);
+    if (a === 'dene') return yazdir(yazdirmaHtml(tur, ayar, belgeHtml(ctx, tur, ayar, veri)));
     if (a === 'sil') {
       if (!await onayla('Bu şablon silinsin mi?', { evet: 'Sil', tehlike: true })) return;
       try { await api.del(`/sablonlar/${id}`); sablonOnbellekSil(); isaretle(false); ctx.git(`formlar?tur=${tur}`); } catch (h) { bildir(h.message, 'hata'); }

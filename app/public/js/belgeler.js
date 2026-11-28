@@ -2,7 +2,7 @@
 import { html, paraSade, tarih, yazdir, pencere } from './ui.js';
 import { belgeUst } from './bilesen.js';
 import { api } from './api.js';
-import { belgeHtml, sayfaStili, veriHazirla, TUR_AD, tutarYaziyla } from './form.js';
+import { belgeHtml, sayfaStili, yazdirmaHtml, veriHazirla, TUR_AD, tutarYaziyla } from './form.js';
 
 export { tutarYaziyla };
 
@@ -105,5 +105,5 @@ export async function formYazdir(ctx, tur, ham, secenek = {}) {
     sablon = liste.find((x) => String(x.id) === String(sec.sablon)) || sablon;
   }
   const veri = veriHazirla(tur, ham);
-  yazdir(`<style>${sayfaStili(tur, sablon.ayar)}</style>${belgeHtml(ctx, tur, sablon.ayar, veri, secenek)}`);
+  yazdir(yazdirmaHtml(tur, sablon.ayar, belgeHtml(ctx, tur, sablon.ayar, veri, secenek)));
 }

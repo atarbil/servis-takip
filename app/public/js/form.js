@@ -233,8 +233,8 @@ export function ornekVeri(tur) {
 }
 
 // ---------- Yardımcılar ----------
-const BIRIM_KISA = { adet: 'ad', metre: 'm', paket: 'pk', kutu: 'kt', takım: 'tk', saat: 'sa' };
-const miktarBirim = (m, b) => `${miktar(m)} ${BIRIM_KISA[b] || b || ''}`.trim();
+// Birim olduğu gibi yazılır (eskiden "adet" → "ad" kısaltılıyordu, yanlış okunuyordu)
+const miktarBirim = (m, b) => `${miktar(m)} ${String(b || '').trim()}`.trim();
 const BELGE = { devir: 'Devir', satis_fisi: 'Satış fişi', alis_faturasi: 'Alış faturası', tahsilat: 'Tahsilat', odeme: 'Ödeme', duzeltme: 'Düzeltme' };
 
 export function tutarYaziyla(tutar) {
@@ -493,5 +493,17 @@ export function sayfaStili(tur, ayarHam) {
   const sayfaYazi = typeof a.etiket?.sayfa === 'string' && a.etiket.sayfa.trim() ? a.etiket.sayfa.trim().replace(/["\\]/g, '') : d.sayfa;
   const no = a.alan.sayfa_no ? `@bottom-right { content: "${sayfaYazi} " counter(page) " / " counter(pages); font: 9px Arial, sans-serif; color: #555; }` : '';
   return `@page { size: ${boyut}; margin: ${k}mm; ${no} }`;
+}
+// Yazdırılacak belge: sayfa numarası kapalıysa kâğıt kenarı 0 verilir, boşluk içerik etrafında bırakılır.
+// Böylece tarayıcı üst/alt bilgisi (tarih saat, sayfa başlığı, adres) basılmaz; thead/tfoot boşluğu her sayfada tekrarlanır.
+export function yazdirmaHtml(tur, ayarHam, icerik) {
+  const a = ayarTamamla(tur, ayarHam);
+  if (a.alan.sayfa_no) return `<style>${sayfaStili(tur, ayarHam)}</style>${icerik}`;
+  const boyut = { A4: 'A4 portrait', A4Y: 'A4 landscape', A5: 'A5 portrait' }[a.kagit] || 'A4 portrait';
+  const k = Math.max(4, Math.min(30, Number(a.kenar) || 12));
+  const td = `padding:0 ${k}mm;border:0;background:none;vertical-align:top`;
+  const bosluk = `<tr><td style="${td}"><div style="height:${k}mm"></div></td></tr>`;
+  return `<style>@page { size: ${boyut}; margin: 0; } @media print { html, body { margin: 0 !important; padding: 0 !important; } }</style>`
+    + `<table class="yz-sarmal" style="width:100%;border-collapse:collapse;border:0;margin:0"><thead>${bosluk}</thead><tbody><tr><td style="${td}">${icerik}</td></tr></tbody><tfoot>${bosluk}</tfoot></table>`;
 }
 export { ham, html };

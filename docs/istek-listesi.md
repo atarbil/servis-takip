@@ -32,6 +32,13 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 29.11.2026 — 35.1: Yazdırmada tarayıcı üst/alt bilgisi kalktı; birim "ad" yerine "adet"
+- Teklif, proforma, satış fişi ve diğer form belgelerinde kâğıt kenarı 0 verilip boşluk belgenin içinde bırakıldı; tarayıcı sayfanın
+  başına ve sonuna tarih-saat, belge başlığı (ör. "PF-2026-0004 · ATAR BİLİŞİM") ve adres basmaz. Çok sayfalı belgede her sayfada aynı kenar boşluğu kalır.
+- Form şablonunda "Sayfa numarası" açıksa eski düzen kullanılır (numara kâğıt kenarına basıldığı için); o durumda tarayıcının
+  yazdırma penceresinde "Üstbilgi ve altbilgi" işaretini kaldırmak gerekir.
+- Basılı belgelerde birim kısaltılmıyor: "1 ad" yerine "1 adet", "pk" yerine "paket" vb.
+
 ### 29.11.2026 — 35: Tutara yazılan fiyat adede bölünür
 - Satış fişi, teklif/proforma ve alış faturasında Tutar hücresi yazılabilir; yazılan tutar miktara bölünüp birim fiyat olur (3 adet, 900 → 300). Miktar boşsa 1 sayılır.
 - İskonto varsa tutar iskonto düşülmüş son tutar sayılır, birim fiyat ona göre geri hesaplanır.
