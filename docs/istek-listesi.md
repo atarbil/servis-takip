@@ -32,6 +32,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 29.11.2026 — 34.7: Detaylı ekstre başlığı toparlandı; kalemlerde KDV dahil fiyat
+- Üst başlık tek satırda üç sütun: **solda firmamızın bilgileri**, **ortada logo** + "CARİ HESAP EKSTRESİ" + dönem, **sağda müşterinin cari bilgileri** (ekranda ve yazdırmada).
+- Belge sütunu **"Satış fişi - SF-2026-000021"** biçiminde tek satır; açıklamada belge türünün tekrarı ("Satış fişi") yazılmaz.
+- Kalem tablosunda KDV sütunu kalktı; **birim fiyat ve tutar KDV dahil**.
+
 ### 29.11.2026 — 34.6: Fiş onaylanınca son kontrol için detaylı ekstre
 - Satış fişinde "✓ Onayla ve cariye işle" (telefonda ✓ Onayla) sonrası cari kartı **Detaylı ekstre** sekmesiyle açılır; işlenen fiş satırı (ve kalemleri) sarı vurgulu olarak ekranın ortasına kaydırılır. Yazdırmada vurgu görünmez.
 

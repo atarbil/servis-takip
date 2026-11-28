@@ -122,7 +122,7 @@ module.exports = (r, { db, web, Y, G }) => {
       return {
         tarih: h.tarih, belge_tip: h.belge_tip, belge_id: h.belge_id, belge_no: h.belge_no,
         aciklama: h.belge_tip === 'satis_fisi' && isBasliklari[h.belge_id] != null
-          && (String(h.aciklama || '').includes(String(isBasliklari[h.belge_id]).trim()) || /^İş #\d+/.test(String(h.aciklama || ''))) ? 'Satış fişi' : h.aciklama,
+          && (String(h.aciklama || '').includes(String(isBasliklari[h.belge_id]).trim()) || /^İş #\d+/.test(String(h.aciklama || ''))) ? null : h.aciklama,
         borc: b, alacak: a,
         bakiye: Math.round(bakiye * 100) / 100,
         odeme: fin[h.belge_id] && ['tahsilat', 'odeme'].includes(h.belge_tip) ? fin[h.belge_id] : null,

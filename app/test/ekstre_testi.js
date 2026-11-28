@@ -56,7 +56,12 @@ const kontrol = (ad, kosul, ek) => { if (kosul) console.log('OK  ', ad); else { 
   await p.click('[data-sekme="detayli"]'); await p.waitForSelector('.dekstre');
   await p.click('[data-dar^="2000-01-01"]'); await p.waitForTimeout(500);
   const t = (await p.textContent('.dekstre')).replace(/\s+/g, ' ');
-  kontrol('Kurumsal başlık, cari, dönem', /CARİ HESAP EKSTRESİ/.test(t) && t.includes(secilen.unvan) && /Dönem:/.test(t), t.slice(0, 200));
+  kontrol('Kurumsal başlık, cari, dönem', /CARİ HESAP EKSTRESİ/.test(t) && t.includes(secilen.unvan) && /\d{2}\.\d{2}\.\d{4} – \d{2}\.\d{2}\.\d{4}/.test(t), t.slice(0, 200));
+  // Kompakt başlık: solda firmamız, ortada logo / başlık, sağda müşteri (34.7)
+  const ust = await p.$$eval('.dek-ust > div', (x) => x.map((e) => e.className));
+  kontrol('Başlık üç sütun: firma | logo | müşteri', ust.join(',') === 'dek-firma,dek-logo,dek-musteri', ust);
+  kontrol('Belge sütunu "Satış fişi - SF-…"', /Satış fişi - SF-\d{4}-\d+/.test(t));
+  kontrol('Kalemlerde KDV sütunu yok', !(await p.$$eval('.dek-kalem th', (x) => x.some((e) => /KDV/.test(e.textContent)))));
   const bas = await p.$$eval('.dek-tablo > thead th', (x) => x.map((q) => q.textContent.trim()));
   kontrol('Sütunlar: Tarih, Belge, Açıklama, Borç, Alacak, Bakiye (vade yok)', bas.join('|') === 'Tarih|Belge|Açıklama|Borç|Alacak|Bakiye', bas);
   kontrol('Satış fişinin altında aldığı kalemler', (await p.$$('.dek-kalem')).length >= 1 && /Aldığı ürün/.test(t));

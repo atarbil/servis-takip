@@ -21,24 +21,32 @@ export function detayliEkstreHtml(ctx, e) {
   const c = e.cari;
   const yer = [c.ilce, c.il].filter(Boolean).join(' / ');
   const kalan = e.toplam.bakiye;
+  const a = ctx.ayarlar;
+  const vergi = (vd, vn) => (vd || vn ? html`<div>${vd ? `V.D.: ${vd}` : ''}${vd && vn ? ' · ' : ''}${vn ? `V.N.: ${vn}` : ''}</div>` : '');
+  // Kompakt başlık: solda firmamız, ortada logo, sağda müşteri
   return html`<div class="belge dekstre">
-    ${belgeUst(ctx, 'CARİ HESAP EKSTRESİ', html`<div class="dek-donem">Dönem: <b>${tarih(e.bas)} – ${tarih(e.bit)}</b></div><div>Düzenleme: ${tarih(new Date().toISOString())}</div>`)}
-    <div class="dek-cari">
-      <div><div class="dek-etiket">SAYIN</div><div class="dek-unvan">${c.unvan}</div>
+    <div class="dek-ust">
+      <div class="dek-firma"><div class="dek-unvan">${a.firma_adi || ''}</div>
+        ${a.firma_adres ? html`<div>${a.firma_adres}</div>` : ''}
+        ${a.firma_telefon || a.firma_gsm || a.firma_eposta ? html`<div>${[a.firma_telefon && `Tel: ${a.firma_telefon}`, a.firma_gsm && `Gsm: ${a.firma_gsm}`, a.firma_eposta].filter(Boolean).join(' · ')}</div>` : ''}
+        ${vergi(a.firma_vergi_dairesi, a.firma_vergi_no) || (a.firma_vergi ? html`<div>${a.firma_vergi}</div>` : '')}</div>
+      <div class="dek-logo">${a.firma_logo ? html`<img src="/logo?v=${encodeURIComponent(a.firma_logo)}" alt="">` : ''}
+        <div class="dek-baslik">CARİ HESAP EKSTRESİ</div>
+        <div class="dek-donem">${tarih(e.bas)} – ${tarih(e.bit)}</div></div>
+      <div class="dek-musteri"><div class="dek-etiket">SAYIN</div><div class="dek-unvan">${c.unvan}</div>
         ${c.adres || yer ? html`<div>${c.adres || ''} ${yer}</div>` : ''}
-        ${c.vergi_dairesi || c.vergi_no ? html`<div>${c.vergi_dairesi ? `V.D.: ${c.vergi_dairesi}` : ''}${c.vergi_dairesi && c.vergi_no ? ' · ' : ''}${c.vergi_no ? `V.N./TCKN: ${c.vergi_no}` : ''}</div>` : ''}
-        ${c.telefon || c.eposta ? html`<div>${[c.telefon && `Tel: ${c.telefon}`, c.eposta].filter(Boolean).join(' · ')}</div>` : ''}</div>
-      <div class="dek-cari-sag">${c.kod ? html`<div>Cari kodu: <b>${c.kod}</b></div>` : ''}<div>Hareket: <b>${e.satirlar.length}</b></div></div>
+        ${c.telefon || c.eposta ? html`<div>${[c.telefon && `Tel: ${c.telefon}`, c.eposta].filter(Boolean).join(' · ')}</div>` : ''}
+        ${vergi(c.vergi_dairesi, c.vergi_no)}${c.kod ? html`<div>Cari kodu: ${c.kod}</div>` : ''}</div>
     </div>
     <table class="dek-tablo"><thead><tr><th class="dek-t">Tarih</th><th class="dek-b">Belge</th><th>Açıklama</th><th class="sayi dek-p">Borç</th><th class="sayi dek-p">Alacak</th><th class="sayi dek-p">Bakiye</th></tr></thead>
       <tbody>
         <tr class="dek-devir"><td>${tarih(e.bas)}</td><td>Devir</td><td>${tarih(e.bas)} öncesi bakiye</td><td class="sayi">${e.devir > 0 ? paraSade(e.devir) : ''}</td><td class="sayi">${e.devir < 0 ? paraSade(-e.devir) : ''}</td><td class="sayi"><b>${bakiyeYaz(e.devir)}</b></td></tr>
         ${e.satirlar.map((s) => html`<tr class="dek-satir ${s.kalemler.length ? 'kalemli' : ''}" ${s.belge_tip === 'satis_fisi' && s.belge_id ? html`data-fis="${s.belge_id}"` : s.belge_tip === 'alis_faturasi' && s.belge_id ? html`data-alis="${s.belge_id}"` : ''}>
-            <td>${tarih(s.tarih)}</td><td><b>${BELGE[s.belge_tip] || s.belge_tip}</b>${s.belge_no ? html`<div class="dek-no">${s.belge_no}</div>` : ''}</td>
-            <td>${s.aciklama || ''}${s.odeme ? html`<div class="dek-no">${HESAP_TIP[s.odeme.hesap_tip] || 'Ödeme'} · ${s.odeme.hesap}</div>` : ''}</td>
+            <td>${tarih(s.tarih)}</td><td><b>${BELGE[s.belge_tip] || s.belge_tip}${s.belge_no ? ` - ${s.belge_no}` : ''}</b></td>
+            <td>${s.aciklama && s.aciklama !== BELGE[s.belge_tip] ? s.aciklama : ''}${s.odeme ? html`<div class="dek-no">${HESAP_TIP[s.odeme.hesap_tip] || 'Ödeme'} · ${s.odeme.hesap}</div>` : ''}</td>
             <td class="sayi">${s.borc ? paraSade(s.borc) : ''}</td><td class="sayi">${s.alacak ? paraSade(s.alacak) : ''}</td><td class="sayi"><b>${bakiyeYaz(s.bakiye)}</b></td></tr>
-          ${s.kalemler.length ? html`<tr class="dek-kalem-satir"><td></td><td colspan="5"><table class="dek-kalem"><thead><tr><th>${s.belge_tip === 'alis_faturasi' ? 'Alınan ürün / hizmet' : 'Aldığı ürün / hizmet'}</th><th class="sayi">Miktar</th><th class="sayi">Birim fiyat</th><th class="sayi">İsk. %</th><th class="sayi">KDV %</th><th class="sayi">Tutar (KDV dahil)</th></tr></thead>
-            <tbody>${s.kalemler.map((k) => html`<tr><td>${k.ad}</td><td class="sayi">${String(k.miktar).replace('.', ',')} ${k.birim || ''}</td><td class="sayi">${paraSade(k.birim_fiyat)}</td><td class="sayi">${k.iskonto_orani ? String(k.iskonto_orani).replace('.', ',') : ''}</td><td class="sayi">${k.kdv_orani}</td><td class="sayi">${paraSade(k.kdvli)}</td></tr>`)}</tbody></table></td></tr>` : ''}`)}
+          ${s.kalemler.length ? html`<tr class="dek-kalem-satir"><td></td><td colspan="5"><table class="dek-kalem"><thead><tr><th>${s.belge_tip === 'alis_faturasi' ? 'Alınan ürün / hizmet' : 'Aldığı ürün / hizmet'}</th><th class="sayi">Miktar</th><th class="sayi">Birim fiyat</th><th class="sayi">İsk. %</th><th class="sayi">Tutar</th></tr></thead>
+            <tbody>${s.kalemler.map((k) => html`<tr><td>${k.ad}</td><td class="sayi">${String(k.miktar).replace('.', ',')} ${k.birim || ''}</td><td class="sayi">${paraSade(Math.round(k.birim_fiyat * (1 + k.kdv_orani / 100) * 100) / 100)}</td><td class="sayi">${k.iskonto_orani ? String(k.iskonto_orani).replace('.', ',') : ''}</td><td class="sayi">${paraSade(k.kdvli)}</td></tr>`)}</tbody></table></td></tr>` : ''}`)}
         ${!e.satirlar.length ? html`<tr><td colspan="6" class="dek-bos">Bu dönemde hareket yok.</td></tr>` : ''}
       </tbody>
       <tfoot><tr><td colspan="3">Dönem toplamı</td><td class="sayi">${paraSade(e.toplam.borc)}</td><td class="sayi">${paraSade(e.toplam.alacak)}</td><td class="sayi">${bakiyeYaz(kalan)}</td></tr></tfoot>
