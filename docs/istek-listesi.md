@@ -19,6 +19,10 @@ Satış fişi 32. derlemede yapıldı; aynı düzen (kalem kartı, tam ekran kal
 ### 3. (Hatırlatma) Güncellemede şifre onayını tekrar aç
 Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut gelince `SIFRE_ONAYI = true` (iki dosya), test/guncelleme_testi.js'te şifre adımları geri.
 
+### 4. Tutar sütununa yazılan fiyat adede bölünsün (29.11.2026)
+- Satış fişi, teklif ve proformada Tutar hücresine yazılabilsin; yazılan tutar miktara bölünüp birim fiyat olsun.
+- Öneri: "Fiyatlar KDV dahil" işaretliyse Tutar KDV dahil gösterilir/girilir, değilse KDV hariç. İskonto varsa birim fiyat ona göre geri hesaplanır.
+
 ## İsteğe bağlı fikirler
 - **İptal edildi (kullanıcı 24.11.2026 23:36, "ilk 2 iş iptal, onları istemiyorum"):** ekibe atanan işe "Servis" kalemi eklenmesi;
   cari açarken vergi numarası ile sorgulama.
