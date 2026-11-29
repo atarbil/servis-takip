@@ -19,6 +19,11 @@ Satış fişi 32. derlemede yapıldı; aynı düzen (kalem kartı, tam ekran kal
 ### 3. (Hatırlatma) Güncellemede şifre onayını tekrar aç
 Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut gelince `SIFRE_ONAYI = true` (iki dosya), test/guncelleme_testi.js'te şifre adımları geri.
 
+### 4. Ürün ve cari adları standart yazım; birimler düzeltilsin (29.11.2026)
+- Stok kartı adlarında her kelimenin baş harfi büyük, diğerleri küçük olsun; cari kartları da standart biçimde yazılsın.
+- Birimler: "ad" → "Adet", "mt" → "Metre" (yazımlar tek tipe düzeltilsin). Mevcut kayıtlar da düzeltilsin.
+- Açık sorular: model kodları / kısaltmalar (CAT6, NVR, TP-Link), cari unvan kalıpları (Ltd. Şti., A.Ş.), mevcut veri düzeltmesi.
+
 ## İsteğe bağlı fikirler
 - **İptal edildi (kullanıcı 24.11.2026 23:36, "ilk 2 iş iptal, onları istemiyorum"):** ekibe atanan işe "Servis" kalemi eklenmesi;
   cari açarken vergi numarası ile sorgulama.
