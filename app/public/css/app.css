@@ -1298,10 +1298,11 @@ dialog.imza-dialog[open] { display: flex; flex-direction: column; }
 .benzer-urunler { display: flex; flex-wrap: wrap; gap: .35rem; }
 .enter-yeni { font-size: .88rem; white-space: nowrap; }
 /* Üst çubuk: + Satış fişi */
-#btn-fis .kisa { display: none; }
-.ust-cubuk #btn-fis { flex: none; }
-@media (max-width: 1100px) { #btn-fis .uzun { display: none; } #btn-fis .kisa { display: inline; font-size: 1.05rem; } #btn-fis { padding: .3rem .6rem; } }
-@media (max-width: 860px) { #btn-fis { min-height: 34px; } }
+#btn-fis .kisa, #btn-pc .kisa { display: none; }
+.ust-cubuk #btn-fis, .ust-cubuk #btn-pc { flex: none; }
+#btn-pc { text-decoration: none; }
+@media (max-width: 1100px) { #btn-fis .uzun, #btn-pc .uzun { display: none; } #btn-fis .kisa, #btn-pc .kisa { display: inline; font-size: 1.05rem; } #btn-fis, #btn-pc { padding: .3rem .6rem; } }
+@media (max-width: 860px) { #btn-fis, #btn-pc { min-height: 34px; } }
 
 /* 19. derleme: stoksuz işçilik / eğitim / hizmet satırları, fiş düzeninde teklif */
 .stoksuz-dugme { border-style: dashed; }

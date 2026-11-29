@@ -32,6 +32,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 29.11.2026 — 38: Üst çubukta "🖥 PC toplama" (+ Satış fişi'nin yanında)
+- Claude'daki PC toplama sayfasını yeni sekmede açar (ivent stok listesinden istenen konfigürasyonu toplar).
+- Adres Ayarlar'da `pc_toplama_url` ile değiştirilebilir; varsayılan claude.ai/artifact/A9X6PJS45houjGMzQ7JH4V.
+- Dar ekranda yalnız 🖥 simgesi görünür.
+
 ### 29.11.2026 — 37.1: Telefonda "WhatsApp'tan gönder" görünür
 - Telefonda butonlar ⋯ menüsüne / Filtre'nin içine taşındığı için görünmüyordu; WhatsApp butonu artık teklif/proformanın
   üstünde ve Detaylı ekstrede Filtre'nin yanında yerinde duruyor (`mb-kal`).
