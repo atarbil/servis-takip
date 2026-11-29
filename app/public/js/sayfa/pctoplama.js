@@ -17,13 +17,15 @@ export async function bayiPaneliPenceresi(cari) {
     baslik: `Bayi paneli — ${cari.unvan}`,
     icerik: html`<div class="bilgi-kutu">PC toplama, bu firmanın bayi panelinden stok ve fiyat listesini sizin hesabınızla çeker. Şifre sunucuda şifrelenmiş saklanır ve bir daha gösterilmez.</div>
       <label class="alan"><span>Panel</span><select name="kaynak">${Object.entries(kaynaklar).map(([k, ad]) => html`<option value="${k}" ${h?.kaynak === k || (!h && new RegExp(k, 'i').test(cari.unvan)) ? 'selected' : ''}>${ad}</option>`)}</select></label>
+      <label class="alan" id="b2b-kod" ${(h?.kaynak || (/pcbayi/i.test(cari.unvan) ? 'pcbayi' : '')) === 'pcbayi' ? '' : 'hidden'}><span>Cari kod</span><input name="cari_kod" value="${h?.cari_kod || ''}" autocomplete="off" placeholder="pcbayi girişindeki Cari Kod"></label>
       <label class="alan"><span>Kullanıcı adı / e-posta</span><input name="kullanici" value="${h?.kullanici || ''}" autocomplete="off" required></label>
       <label class="alan"><span>Şifre</span><input name="sifre" type="password" autocomplete="new-password" placeholder="${h ? 'Değiştirmek için yazın' : ''}" ${h ? '' : 'required'}></label>
       <label class="kutu-sec"><input type="checkbox" name="aktif" ${!h || h.aktif ? 'checked' : ''}> Her sabah listeyi güncelle</label>
       ${h ? html`<p class="soluk" style="font-size:.86rem">Son başarılı: ${h.son_basari ? `${zaman(h.son_basari)} · ${h.urun_sayisi || 0} ürün` : 'henüz yok'}${h.son_hata ? html`<br><span style="color:var(--kirmizi)">Son hata: ${h.son_hata}</span>` : ''}</p>` : ''}`,
     altBilgi: h ? html`<button type="button" class="btn tehlike-cizgi" id="b2b-kaldir">Bağlantıyı kaldır</button>` : '',
-    acildi: (d, kapat) => { const b = $('#b2b-kaldir', d); if (b) b.onclick = async () => { await api.del(`/cariler/${cari.id}/b2b`); bildir('Bayi paneli bağlantısı kaldırıldı.', 'basari'); kapat('silindi'); }; },
-    kaydet: async (v) => { await api.put(`/cariler/${cari.id}/b2b`, { kaynak: v.kaynak, kullanici: v.kullanici, sifre: v.sifre || null, aktif: !!v.aktif }); return true; },
+    acildi: (d, kapat) => { const sec = $('[name=kaynak]', d); const kodAlan = () => { $('#b2b-kod', d).hidden = sec.value !== 'pcbayi'; }; sec.onchange = kodAlan; kodAlan();
+      const b = $('#b2b-kaldir', d); if (b) b.onclick = async () => { await api.del(`/cariler/${cari.id}/b2b`); bildir('Bayi paneli bağlantısı kaldırıldı.', 'basari'); kapat('silindi'); }; },
+    kaydet: async (v) => { await api.put(`/cariler/${cari.id}/b2b`, { kaynak: v.kaynak, kullanici: v.kullanici, sifre: v.sifre || null, aktif: !!v.aktif, cari_kod: v.kaynak === 'pcbayi' ? (v.cari_kod || null) : null }); return true; },
   });
   if (sonuc === true) bildir('Kaydedildi. PC toplama sayfasından "Şimdi güncelle" ile listeyi çekebilirsiniz.', 'basari', 6000);
   return sonuc;

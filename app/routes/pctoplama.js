@@ -69,11 +69,11 @@ module.exports = (r, { db, web, AYAR, Y }) => {
 
   // ---------- Tedarikçi carisinin bayi paneli hesabı ----------
   r.get('/cariler/:id/b2b', Y, async (req) => {
-    const b = (await db.query('SELECT kaynak, kullanici, aktif, son_deneme, son_basari, son_hata, urun_sayisi FROM tedarikci_b2b WHERE cari_id = $1', [req.params.id])).rows[0];
+    const b = (await db.query('SELECT kaynak, kullanici, cari_kod, aktif, son_deneme, son_basari, son_hata, urun_sayisi FROM tedarikci_b2b WHERE cari_id = $1', [req.params.id])).rows[0];
     return { hesap: b || null, kaynaklar: KAYNAKLAR };
   });
   r.put('/cariler/:id/b2b', Y, async (req) => {
-    const kaynak = req.body?.kaynak; const kullanici = metin(req.body?.kullanici); const sifre = req.body?.sifre ? String(req.body.sifre) : null;
+    const kaynak = req.body?.kaynak; const kullanici = metin(req.body?.kullanici); const cariKod = metin(req.body?.cari_kod); const sifre = req.body?.sifre ? String(req.body.sifre) : null;
     if (!KAYNAKLAR[kaynak]) throw web.hata(400, 'Bayi paneli seçin.');
     if (!kullanici) throw web.hata(400, 'Kullanıcı adı / e-posta boş olamaz.');
     const var_ = (await db.query('SELECT cari_id FROM tedarikci_b2b WHERE cari_id = $1', [req.params.id])).rows[0];
@@ -81,10 +81,10 @@ module.exports = (r, { db, web, AYAR, Y }) => {
     if (baska) throw web.hata(400, `${KAYNAKLAR[kaynak]} başka bir tedarikçi carisine bağlı.`);
     if (!var_ && !sifre) throw web.hata(400, 'Şifre boş olamaz.');
     await db.islem(req.kullanici.id, async (q) => {
-      if (var_) await q(`UPDATE tedarikci_b2b SET kaynak = $2, kullanici = $3, sifre_sifreli = coalesce($4, sifre_sifreli), aktif = $5, guncelleme = now(), son_hata = NULL WHERE cari_id = $1`,
-        [req.params.id, kaynak, kullanici, sifre ? sifrele(sifre, AYAR.dosyaKlasor) : null, req.body?.aktif !== false]);
-      else await q('INSERT INTO tedarikci_b2b (cari_id, kaynak, kullanici, sifre_sifreli, aktif) VALUES ($1, $2, $3, $4, $5)',
-        [req.params.id, kaynak, kullanici, sifrele(sifre, AYAR.dosyaKlasor), req.body?.aktif !== false]);
+      if (var_) await q(`UPDATE tedarikci_b2b SET kaynak = $2, kullanici = $3, sifre_sifreli = coalesce($4, sifre_sifreli), aktif = $5, cari_kod = $6, guncelleme = now(), son_hata = NULL WHERE cari_id = $1`,
+        [req.params.id, kaynak, kullanici, sifre ? sifrele(sifre, AYAR.dosyaKlasor) : null, req.body?.aktif !== false, cariKod]);
+      else await q('INSERT INTO tedarikci_b2b (cari_id, kaynak, kullanici, sifre_sifreli, aktif, cari_kod) VALUES ($1, $2, $3, $4, $5, $6)',
+        [req.params.id, kaynak, kullanici, sifrele(sifre, AYAR.dosyaKlasor), req.body?.aktif !== false, cariKod]);
     });
     return { tamam: true };
   });

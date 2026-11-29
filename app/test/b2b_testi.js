@@ -2,6 +2,7 @@
 const http = require('http');
 const PORT = 3198;
 process.env.IVENT_URL = `http://127.0.0.1:${PORT}`;
+process.env.PCBAYI_URL = `http://127.0.0.1:${PORT}/pcb`;
 const cdp = require('../lib/cdp');
 const { ADAPTOR } = require('../lib/b2b');
 let hata = 0;
@@ -15,6 +16,15 @@ const VERI = {
 const srv = http.createServer((q, s) => {
   const u = new URL(q.url, 'http://x'); const giris = /oturum=1/.test(q.headers.cookie || '');
   const gonder = (kod, govde, ek = {}) => { s.writeHead(kod, { 'content-type': 'text/html; charset=utf-8', ...ek }); s.end(govde); };
+  // pcbayi benzeri: sekmeli giriş, etiketler alanların üstünde, giriş betikle yapılır
+  if (u.pathname === '/pcb/login') return gonder(200, `<html><head><title>Giriş</title></head><body>
+    <div><button type="button" id="t1" onclick="document.getElementById('f').hidden=false">Cari Kod ile Giriş</button><button type="button" onclick="document.getElementById('f').hidden=true">SMS ile Giriş</button></div>
+    <form id="f" hidden onsubmit="event.preventDefault();const v=(n)=>this.querySelector('[data-n='+n+']').value;
+      if(v('k')==='C-123'&&v('e')==='info@ornek.com'&&v('p')==='S1fre!'){document.cookie='pcb=1;path=/';location.href='/pcb/panel'}else{document.getElementById('h').textContent='Hatalı giriş'}">
+      <div>Cari Kod</div><div><input data-n="k" placeholder="Cari Kod"></div>
+      <div>E-posta</div><div><input data-n="e" placeholder="E-posta" type="email"></div>
+      <div>Şifre</div><div><input data-n="p" type="password"></div><button type="submit">Giriş Yap</button><div id="h"></div></form></body></html>`);
+  if (u.pathname === '/pcb/panel') return /pcb=1/.test(q.headers.cookie || '') ? gonder(200, '<html><body><a href="/pcb/kategori/islemci">İşlemci</a><a href="/pcb/kategori/anakart">Anakart</a></body></html>') : gonder(302, '', { location: '/pcb/login' });
   if (u.pathname === '/login' && q.method === 'POST') {
     let b = ''; q.on('data', (d) => { b += d; }); q.on('end', () => { const p = new URLSearchParams(b);
       if (p.get('email') === 'bayi@ornek.com' && p.get('password') === 'Gizli"Şifre1' && p.get('_token') === 'tk') gonder(302, '', { location: '/', 'set-cookie': 'oturum=1; Path=/' });
@@ -51,6 +61,12 @@ const srv = http.createServer((q, s) => {
   t = await cdp.ac();
   try { await ADAPTOR.ivent(t, { kullanici: 'bayi@ornek.com', sifre: 'yanlis' }, () => {}); kontrol('Hatalı şifre reddedilir', false); }
   catch (e) { kontrol('Hatalı şifre anlaşılır mesajla reddedilir', /başarısız/.test(e.message) && /eşleşmiyor/.test(e.message), e.message); } finally { await t.kapat(); }
+  t = await cdp.ac();
+  try { await ADAPTOR.pcbayi(t, { kullanici: 'info@ornek.com', sifre: 'S1fre!', cari_kod: 'C-123' }, () => {}); kontrol('pcbayi', false); }
+  catch (e) { kontrol('pcbayi: cari kod + e-posta + şifre ile giriş yapılır', e.girisOk && /giriş yapıldı/.test(e.message) && /İşlemci/.test(e.teshis), [e.message, e.teshis]); } finally { await t.kapat(); }
+  t = await cdp.ac();
+  try { await ADAPTOR.pcbayi(t, { kullanici: 'info@ornek.com', sifre: 'S1fre!', cari_kod: null }, () => {}); kontrol('pcbayi kodsuz', false); }
+  catch (e) { kontrol('pcbayi: cari kod girilmemişse anlaşılır uyarı', /Cari Kod/.test(e.message), e.message); } finally { await t.kapat(); }
   srv.close();
   console.log(hata ? `\n${hata} KONTROL BAŞARISIZ` : '\nTÜM KONTROLLER BAŞARILI');
   process.exit(hata ? 1 : 0);

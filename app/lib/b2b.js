@@ -11,6 +11,7 @@ const fiyatSayi = (s) => { const t = String(s || '').replace(/[^\d.,]/g, ''); if
 
 // ---------- ivent2b.com ----------
 const IVENT = process.env.IVENT_URL || 'https://ivent2b.com'; // testte sahte sunucu
+const PCBAYI = process.env.PCBAYI_URL || 'https://www.pcbayi.com';
 const IVENT_KATEGORI = [
   ['islemci', 52328], ['sogutucu', 52331], ['anakart', 52333], ['anakart', 52335], ['ekran_karti', 52337], ['ekran_karti', 52338],
   ['ram', 52362], ['ssd', 52351], ['kasa', 52365], ['guc', 52366],
@@ -58,19 +59,33 @@ async function ivent(t, { kullanici, sifre }, log) {
 // ---------- pcbayi.com ----------
 // Sitede bot koruması var; sunucudan geçilebiliyorsa giriş yapılır. Ürün listesi yapısı henüz tanımlanmadı:
 // giriş başarılıysa sayfadaki kategori bağlantıları teşhis olarak saklanır, sonraki sürümde okuyucu eklenir.
-async function pcbayi(t, { kullanici, sifre }, log) {
-  await t.git('https://www.pcbayi.com/login', 60000);
+async function pcbayi(t, { kullanici, sifre, cari_kod: cariKod }, log) {
+  await t.git(`${PCBAYI}/login`, 60000);
   const gecti = await t.bekle(`!/Bir dakika|Güvenlik doğrulaması|Just a moment/i.test(document.title + ' ' + document.body.innerText.slice(0, 400))`, 30000);
   if (!gecti) throw Object.assign(new Error('pcbayi bot koruması sunucudan girişi engelledi.'), { teshis: 'bot-koruma' });
+  // "Cari Kod ile Giriş" sekmesi (SMS ile giriş değil)
+  await t.degerlendir(`const b = [...document.querySelectorAll('button, a, [role=tab], li, label')].find((x) => /cari\\s*kod\\s*ile/i.test(x.textContent || ''));
+    if (b) b.click(); return 1;`).catch(() => {});
   const form = await t.bekle(`document.querySelector('input[type=password]')`, 15000);
   if (!form) throw Object.assign(new Error('pcbayi giriş formu bulunamadı.'), { teshis: (await t.degerlendir('return document.title + " | " + location.href;').catch(() => '')) });
   const yuklendi = t.olay('Page.loadEventFired', 40000);
-  await t.degerlendir(`const p = document.querySelector('input[type=password]'); const f = p.form || document;
-    const k = [...f.querySelectorAll('input')].find((i) => i !== p && /^(text|email|tel)$/i.test(i.type) && i.offsetParent !== null);
-    if (!k) throw new Error('kullanıcı alanı yok');
-    const yaz = (i, v) => { i.focus(); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); };
-    yaz(k, ${JSON.stringify(kullanici)}); yaz(p, ${JSON.stringify(sifre)});
-    const b = f.querySelector('button[type=submit], input[type=submit], button:not([type])'); if (b) b.click(); else if (p.form) p.form.submit(); return 1;`);
+  const alanlar = await t.degerlendir(`const p = [...document.querySelectorAll('input[type=password]')].find((i) => i.offsetParent !== null) || document.querySelector('input[type=password]');
+    const f = p.form || document;
+    const gorunur = [...f.querySelectorAll('input')].filter((i) => i !== p && i.offsetParent !== null && /^(text|email|tel|number|)$/i.test(i.type));
+    const etiket = (i) => [i.name, i.id, i.placeholder, i.getAttribute('aria-label'), i.closest('label')?.textContent, i.id && document.querySelector('label[for="' + i.id + '"]')?.textContent,
+      i.parentElement?.previousElementSibling?.textContent, i.closest('div')?.previousElementSibling?.textContent].filter(Boolean).join(' ').toLocaleLowerCase('tr-TR');
+    const kod = gorunur.find((i) => /cari|kod|code|musteri|müşteri|bayi/.test(etiket(i)) && !/posta|mail/.test(etiket(i)));
+    const ep = gorunur.find((i) => i !== kod && (i.type === 'email' || /posta|mail|kullan|user/.test(etiket(i)))) || gorunur.find((i) => i !== kod);
+    if (!ep) throw new Error('e-posta alanı yok');
+    const yaz = (i, v) => { i.focus(); const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(i, v);
+      i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); i.blur(); };
+    if (kod) yaz(kod, ${JSON.stringify(cariKod || '')});
+    yaz(ep, ${JSON.stringify(kullanici)}); yaz(p, ${JSON.stringify(sifre)});
+    const b = [...f.querySelectorAll('button[type=submit], input[type=submit], button')].find((x) => x.offsetParent !== null && /giriş|giris|login|oturum/i.test(x.textContent || x.value || '')) || f.querySelector('button[type=submit], input[type=submit]');
+    if (b) b.click(); else if (p.form) p.form.requestSubmit ? p.form.requestSubmit() : p.form.submit();
+    return { kod: !!kod, alanSayisi: gorunur.length };`);
+  if (!alanlar.kod && !cariKod) log('pcbayi: cari kod alanı bulunamadı');
+  if (alanlar.kod && !cariKod) throw new Error('pcbayi girişi "Cari Kod" istiyor; tedarikçi kartındaki Bayi paneli\'ne cari kodu girin.');
   await yuklendi;
   await new Promise((r) => setTimeout(r, 2000));
   const durum = await t.degerlendir(`return { url: location.href, sifreVar: !!document.querySelector('input[type=password]'),
@@ -95,7 +110,7 @@ async function guncelle(db, { kaynak = null, log = () => {} } = {}) {
       try {
         const sifre = coz(h.sifre_sifreli);
         t = await cdp.ac({ sure: 10 * 60 * 1000 });
-        const r = await ADAPTOR[h.kaynak](t, { kullanici: h.kullanici, sifre }, log);
+        const r = await ADAPTOR[h.kaynak](t, { kullanici: h.kullanici, sifre, cari_kod: h.cari_kod }, log);
         if (!r.urunler.length) throw new Error('Hiç ürün okunamadı; site yapısı değişmiş olabilir.');
         await db.islem(null, async (q) => {
           await q('DELETE FROM pc_katalog WHERE kaynak = $1', [h.kaynak]);

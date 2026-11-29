@@ -32,6 +32,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 29.11.2026 — 39.1: pcbayi girişi Cari Kod + e-posta + şifre
+- Bayi paneli penceresinde pcbayi seçilince "Cari kod" alanı çıkar (db/026). Giriş "Cari Kod ile Giriş" sekmesinden yapılır;
+  alanlar etiketlerinden bulunur. Cari kod girilmemişse anlaşılır uyarı verilir. Test: test/b2b_testi.js (sahte pcbayi sayfası).
+
 ### 29.11.2026 — 39: PC toplama programın içinde (ivent / pcbayi bayi girişiyle)
 - Satış → PC toplama (ve üst çubuktaki 🖥 PC toplama). Claude'a bağlı değil; seçimi program kurallarla yapar.
 - Tedarikçi carisinde **Bayi paneli** butonu: panel (ivent2b.com / pcbayi.com), kullanıcı adı, şifre. Şifre AES-256-GCM ile
