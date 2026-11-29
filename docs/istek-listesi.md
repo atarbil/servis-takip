@@ -20,9 +20,10 @@ Satış fişi 32. derlemede yapıldı; aynı düzen (kalem kartı, tam ekran kal
 Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut gelince `SIFRE_ONAYI = true` (iki dosya), test/guncelleme_testi.js'te şifre adımları geri.
 
 ### 4. Teklif, proforma ve detaylı ekstreye "WhatsApp'tan gönder" butonu (29.11.2026)
-- Öneri: belge için tahmin edilemez, süreli ve iptal edilebilir bir paylaşım bağlantısı üretilir; WhatsApp cari telefonuna
-  hazır mesaj + bağlantıyla açılır. Müşteri bağlantıyı açınca belgeyi giriş yapmadan görür, PDF olarak kaydedebilir/yazdırabilir.
-- Telefonda ayrıca "Paylaş" menüsü (WhatsApp, e-posta vb.).
+- Kullanıcı kararı: bağlantı değil, PDF dosyası doğrudan gitsin.
+- Plan: sunucu belgeyi yazdırma görünümüyle PDF'e çevirir (konteynere başsız Chromium + Türkçe yazı tipi); telefonda ve
+  Windows'ta paylaşım menüsü açılır → WhatsApp → kişi seçilir. Paylaşım desteklemeyen tarayıcıda PDF iner ve WhatsApp
+  carinin numarasıyla açılır, dosya sürüklenir. Dosya paylaşımında kişi önceden seçilemez (WhatsApp kısıtı).
 
 ## İsteğe bağlı fikirler
 - **İptal edildi (kullanıcı 24.11.2026 23:36, "ilk 2 iş iptal, onları istemiyorum"):** ekibe atanan işe "Servis" kalemi eklenmesi;
