@@ -19,12 +19,6 @@ Satış fişi 32. derlemede yapıldı; aynı düzen (kalem kartı, tam ekran kal
 ### 3. (Hatırlatma) Güncellemede şifre onayını tekrar aç
 Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut gelince `SIFRE_ONAYI = true` (iki dosya), test/guncelleme_testi.js'te şifre adımları geri.
 
-### 4. PC toplama programın içinde; ivent ve pcbayi bayi girişiyle (29.11.2026)
-- Claude sayfası yerine Servis Takip içinde "PC toplama" sayfası. Sunucu ivent2b.com ve pcbayi.com'a bayi hesabıyla girip
-  stok/fiyat listesini çeker; istek metninden ("i7 16 GB RAM 512 GB SSD") uyumlu konfigürasyon çıkarır.
-- Açık sorular: seçim kurallı mı (sunucuda) yoksa Claude API ile mi; şifrelerin saklanması; güncelleme sıklığı;
-  pcbayi bot koruması / XML-Excel fiyat listesi; sonucun teklif/satış fişine aktarılması.
-
 ## İsteğe bağlı fikirler
 - **İptal edildi (kullanıcı 24.11.2026 23:36, "ilk 2 iş iptal, onları istemiyorum"):** ekibe atanan işe "Servis" kalemi eklenmesi;
   cari açarken vergi numarası ile sorgulama.
@@ -37,6 +31,22 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Logonun yüksek çözünürlüklü orijinal dosyası gelirse Ayarlar'dan değiştirilmesi (şu anki logo e-posta imzasından kırpıldı, ~300 px).
 
 ## Tamamlananlar
+
+### 29.11.2026 — 39: PC toplama programın içinde (ivent / pcbayi bayi girişiyle)
+- Satış → PC toplama (ve üst çubuktaki 🖥 PC toplama). Claude'a bağlı değil; seçimi program kurallarla yapar.
+- Tedarikçi carisinde **Bayi paneli** butonu: panel (ivent2b.com / pcbayi.com), kullanıcı adı, şifre. Şifre AES-256-GCM ile
+  şifreli saklanır (anahtar OTURUM_GIZLI ya da dosya klasöründeki anahtar dosyası), ekrana / API'ye bir daha dönmez.
+- Sunucu başsız Chromium ile panele girip işlemci, soğutucu, anakart, RAM, SSD, ekran kartı, kasa ve güç kaynağı listelerini
+  (stok, fiyat, üretici kodu) çeker: her gün 08:00'den sonra bir kez kendiliğinden ve "Şimdi güncelle" ile. Kur da panelden alınır.
+- İstek: "i7 16 GB RAM 512 GB SSD", "1080p oyun", "60 bin TL bütçe oyun", "ryzen 7 7800x3d rtx 5070" gibi. Uyum: soket,
+  DDR4/DDR5, kasa boyu, güç (kalitesiz PSU %70 sayılır), soğutucu, dahili grafik yoksa ekran kartı, stok adedi.
+  Aynı ürün iki tedarikçide varsa ucuz olan. Daha ucuz / Daha güçlü / Başka seçenek (diğer marka).
+- **Teklif oluştur**: cari seçilir; programda olmayan parçaların stok kartları (üretici koduyla, ana grup "Bilgisayar
+  Bileşenleri", maliyet = tedarikçi fiyatı × kur) açılır; satış fiyatı = maliyet × (1 + kâr %), KDV %20.
+- pcbayi: bot koruması sunucudan geçilebiliyorsa giriş yapılır; ürün listesi okuyucusu panel yapısı görülünce eklenecek
+  (durum ve teşhis tedarikçi kartında / PC toplama sayfasında görünür).
+- Muhasebe rolü PC toplamayı görmez. Chromium kapanırken oluşan boru hatası artık sunucuyu düşürmez (PDF gönderiminde de).
+- Testler: test/pctoplama_testi.js (kurallar), test/b2b_testi.js (sahte ivent ile giriş + okuma), test/pc_sayfa_testi.js.
 
 ### 29.11.2026 — 38: Üst çubukta "🖥 PC toplama" (+ Satış fişi'nin yanında)
 - Claude'daki PC toplama sayfasını yeni sekmede açar (ivent stok listesinden istenen konfigürasyonu toplar).

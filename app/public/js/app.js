@@ -18,6 +18,7 @@ export const YONETICI_MENU = [
     { yol: 'fiyatlandirma', ad: 'Fiyatlandırma', ikon: 'etiket', sayac: 'fiyatlandirma' },
     { yol: 'fisler', ad: 'Satış Fişleri', ikon: 'fis' },
     { yol: 'teklifler', ad: 'Teklif / Proforma', ikon: 'belge' },
+    { yol: 'pc-toplama', ad: 'PC toplama', ikon: 'cihaz' },
   ] },
   { grup: 'cari', ad: 'Cariler', ikon: 'kisi', alt: [
     { yol: 'cariler', ad: 'Cariler', ikon: 'kisi' },
@@ -93,8 +94,6 @@ const IKON = {
 };
 export const ikon = (ad, boyut = 20) => html`<svg class="ikon" width="${boyut}" height="${boyut}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IKON[ad] || ''}"/></svg>`;
 
-// PC toplama: Claude'daki konfigürasyon sayfası (Ayarlar'daki pc_toplama_url ile değiştirilebilir)
-const PC_TOPLAMA_URL = 'https://claude.ai/artifact/A9X6PJS45houjGMzQ7JH4V';
 const ctx = {
   kullanici: null,
   ayarlar: {},
@@ -428,7 +427,7 @@ function kabukCiz() {
         <span class="bosluk"></span>
         <div class="kur-kutu" id="kur" hidden></div>
         <button class="btn-ikon sekme-dugme" id="btn-sekmeler" title="Açık sayfalar" aria-label="Açık sayfalar"><span>${ikon('sekme')}</span><b id="sekme-sayi">1</b></button>
-        <a class="btn ikincil" id="btn-pc" href="${ctx.ayarlar?.pc_toplama_url || PC_TOPLAMA_URL}" target="_blank" rel="noopener" title="PC toplama (Claude)"><span class="uzun">🖥 PC toplama</span><span class="kisa" aria-hidden="true">🖥</span></a>
+        ${ctx.muhasebe ? '' : html`<a class="btn ikincil" id="btn-pc" href="#/pc-toplama" title="PC toplama"><span class="uzun">🖥 PC toplama</span><span class="kisa" aria-hidden="true">🖥</span></a>`}
         <button class="btn birincil" id="btn-fis" title="Yeni satış fişi"><span class="uzun">+ Satış fişi</span><span class="kisa" aria-hidden="true">🧾</span></button>
         <button class="btn birincil" id="btn-hizli">+ İş ekle</button>
         ${kullaniciGrup('yalniz-masa')}
@@ -494,7 +493,7 @@ const SAYFALAR = {
   panel: 'panel', havuz: 'havuz', takvim: 'takvim', isler: 'isler', is: 'is', saha: 'saha', islerim: 'islerim',
   cariler: 'cariler', cari: 'cari', fisler: 'fisler', fis: 'fis', alislar: 'alislar', alis: 'alis',
   fiyatlandirma: 'fiyatlandirma', teklifler: 'teklifler', teklif: 'teklif', envanter: 'envanter',
-  urunler: 'urunler', urun: 'urun', kasa: 'kasa', raporlar: 'raporlar', ayarlar: 'ayarlar', silinenler: 'silinenler', 'dis-servis': 'disservis', guncelleme: 'guncelleme', formlar: 'formlar', form: 'form', efatura: 'efatura', 'resmi-yukle': 'efatura', 'resmi-faturalar': 'resmifaturalar', kdv: 'kdv', 'ekip-konum': 'konum',
+  urunler: 'urunler', urun: 'urun', kasa: 'kasa', raporlar: 'raporlar', ayarlar: 'ayarlar', silinenler: 'silinenler', 'dis-servis': 'disservis', guncelleme: 'guncelleme', formlar: 'formlar', form: 'form', efatura: 'efatura', 'resmi-yukle': 'efatura', 'resmi-faturalar': 'resmifaturalar', kdv: 'kdv', 'ekip-konum': 'konum', 'pc-toplama': 'pctoplama',
 };
 const TEKNISYEN_IZINLI = new Set(['islerim', 'saha']);
 // Her girişte yeniden yüklenen sayfalar (canlı döngüsü olanlar)

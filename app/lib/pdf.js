@@ -28,6 +28,8 @@ function uret(html, sure) {
     '--mute-audio', '--hide-scrollbars', `--user-data-dir=${profil}`, 'about:blank'],
   { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
   const yaz = c.stdio[3]; const oku = c.stdio[4];
+  // Tarayıcı kapanınca borular ECONNRESET/EPIPE verebilir: sunucuyu düşürmesin
+  for (const b of c.stdio) b?.on?.('error', () => {});
   let no = 0; const bekleyen = new Map(); let tampon = Buffer.alloc(0); let hataMetni = '';
   c.stderr.on('data', (d) => { hataMetni = (hataMetni + d).slice(-2000); });
   oku.on('data', (d) => {

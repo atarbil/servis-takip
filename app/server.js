@@ -63,7 +63,7 @@ const telegram = process.env.TELEGRAM_TOKEN
   : null;
 
 const ctx = { db, AYAR, web, oturum, telegram, G: girisGerekli, Y: yonetici };
-for (const modul of ['giris', 'isler', 'takvim', 'cariler', 'urunler', 'fisler', 'alis', 'finans', 'raporlar', 'ayarlar', 'telegram', 'teklifler', 'envanter', 'silme', 'disservis', 'guncelleme', 'sablonlar', 'efatura', 'kdv', 'resmi', 'konum', 'pdf']) {
+for (const modul of ['giris', 'isler', 'takvim', 'cariler', 'urunler', 'fisler', 'alis', 'finans', 'raporlar', 'ayarlar', 'telegram', 'teklifler', 'envanter', 'silme', 'disservis', 'guncelleme', 'sablonlar', 'efatura', 'kdv', 'resmi', 'konum', 'pdf', 'pctoplama']) {
   require(`./routes/${modul}`)(r, ctx);
 }
 
@@ -160,6 +160,8 @@ async function basla() {
   await semaGuncelle(db, AYAR.dbKlasor);
   await uygulamaRolu(db);
   // Ürün / cari adlarını ve birimleri bir kez standart yazıma çevir (36. derleme)
+  // PC toplama: tedarikçi listeleri her gün 08:00'den sonra bir kez güncellenir
+  if (process.env.PC_ZAMANLAYICI !== '0') require('./lib/b2b').zamanlayiciBaslat(db, (m) => console.log(m));
   await require('./lib/yazim').mevcutDuzelt(db)
     .then((s) => { if (s) console.log(`[yazım] ${s.urun} ürün kartı, ${s.cari} cari standart yazıma çevrildi`); })
     .catch((e) => console.error('[yazım]', e.message));

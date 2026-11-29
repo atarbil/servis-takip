@@ -37,6 +37,7 @@ export default async function (el, [id], ctx) {
       ${c.tip !== 'musteri' ? html`<button class="btn birincil" data-a="odeme">Ödeme yap</button>` : ''}
       ${c.tip !== 'tedarikci' ? html`<button class="btn ikincil" data-a="is">+ Yeni iş</button><button class="btn ikincil" data-a="fis">+ Satış fişi</button>` : ''}
       ${c.tip !== 'musteri' ? html`<a class="btn ikincil" href="#/alis/yeni?cari=${c.id}">+ Alış faturası</a>` : ''}
+      ${c.tip !== 'musteri' ? html`<button class="btn ikincil" data-a="b2b" title="PC toplama için bayi paneli girişi">Bayi paneli</button>` : ''}
       ${c.tip !== 'tedarikci' ? html`<button class="btn ikincil" data-a="teklif">+ Teklif</button><button class="btn ikincil" data-a="proforma">+ Proforma</button>` : ''}
       <button class="btn ikincil" data-a="devir">Devir / düzeltme</button>
       <button class="btn ikincil" data-a="duzenle">Düzenle</button>
@@ -213,6 +214,7 @@ export default async function (el, [id], ctx) {
       else if (a === 'duzenle') { if (await cariFormu(c)) ctx.yenile(); }
       else if (a === 'sil') { if (await silOnay('cari', c.id)) ctx.kapatVeGit('cariler'); }
       else if (a === 'is') { const r = await yeniIsPenceresi(ctx, { cari: c, havuza: true }); if (r) ctx.git(`is/${r.id}`); }
+      else if (a === 'b2b') { const { bayiPaneliPenceresi } = await import('./pctoplama.js'); await bayiPaneliPenceresi(c); }
       else if (a === 'fis') { const r = await api.post('/fisler', { cari_id: c.id }); ctx.git(`fis/${r.id}`); }
       else if (a === 'teklif' || a === 'proforma') { const { yeniBelge } = await import('./teklifler.js'); yeniBelge(ctx, a, c); }
       else if (a === 'devir') {

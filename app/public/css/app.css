@@ -1869,3 +1869,13 @@ tr.dek-satir.dek-vurgu > td:first-child { box-shadow: inset 4px 0 0 var(--turunc
 /* 37: WhatsApp'tan PDF gönder */
 .btn.wp-dugme { color: #128c4a; border-color: #25d36680; }
 .btn.wp-dugme::before { content: ''; display: inline-block; width: .55em; height: .55em; border-radius: 50%; background: #25d366; margin-right: .35em; vertical-align: .05em; }
+
+/* 39: PC toplama */
+.bilgi-kutu.uyari { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+.pc-ornek { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 .9rem; }
+.pc-bas { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid var(--yazi, #111); padding-bottom: .7rem; margin-bottom: .4rem; }
+.pc-bas h3 { margin: 0 0 .2rem; font-size: 1.35rem; }
+.pc-rakam { text-align: right; display: grid; }
+.pc-rakam b { font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.1; color: var(--ana-koyu, #1e40af); white-space: nowrap; }
+.pc-rakam span { font-size: .85rem; color: var(--soluk, #6b7280); }
+@media (max-width: 600px) { .pc-rakam { text-align: left; } }
