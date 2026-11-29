@@ -19,6 +19,11 @@ Satış fişi 32. derlemede yapıldı; aynı düzen (kalem kartı, tam ekran kal
 ### 3. (Hatırlatma) Güncellemede şifre onayını tekrar aç
 Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut gelince `SIFRE_ONAYI = true` (iki dosya), test/guncelleme_testi.js'te şifre adımları geri.
 
+### 4. Teklif, proforma ve detaylı ekstreye "WhatsApp'tan gönder" butonu (29.11.2026)
+- Öneri: belge için tahmin edilemez, süreli ve iptal edilebilir bir paylaşım bağlantısı üretilir; WhatsApp cari telefonuna
+  hazır mesaj + bağlantıyla açılır. Müşteri bağlantıyı açınca belgeyi giriş yapmadan görür, PDF olarak kaydedebilir/yazdırabilir.
+- Telefonda ayrıca "Paylaş" menüsü (WhatsApp, e-posta vb.).
+
 ## İsteğe bağlı fikirler
 - **İptal edildi (kullanıcı 24.11.2026 23:36, "ilk 2 iş iptal, onları istemiyorum"):** ekibe atanan işe "Servis" kalemi eklenmesi;
   cari açarken vergi numarası ile sorgulama.
