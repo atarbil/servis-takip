@@ -91,7 +91,7 @@ export default async function (el, [id], ctx) {
         <label>Başlangıç <input type="date" id="d-bas" value="${aralikD.bas}"></label><label>Bitiş <input type="date" id="d-bit" value="${aralikD.bit}"></label>
         <button class="btn ikincil kucuk" data-dar="${ay}-01|${ayBitis(ay)}">Bu ay</button><button class="btn ikincil kucuk" data-dar="${oncekiAy}-01|${ayBitis(oncekiAy)}">Geçen ay</button>
         <button class="btn ikincil kucuk" data-dar="${yil}-01-01|${yil}-12-31">Bu yıl</button><button class="btn ikincil kucuk" data-dar="2000-01-01|${yil + 1}-12-31">Tümü</button>
-        <span class="bosluk"></span><button class="btn ikincil" id="d-yazdir">🖨 Yazdır / PDF</button><button class="btn ikincil wp-dugme" id="d-wp" title="Ekstreyi PDF olarak WhatsApp'tan gönder">WhatsApp'tan gönder</button><button class="btn ikincil" id="d-csv">Excel</button></div>
+        <span class="bosluk"></span><button class="btn ikincil" id="d-yazdir">🖨 Yazdır / PDF</button><button class="btn ikincil wp-dugme mb-kal" id="d-wp" title="Ekstreyi PDF olarak WhatsApp'tan gönder">WhatsApp'tan gönder</button><button class="btn ikincil" id="d-csv">Excel</button></div>
         <div class="dek-kagit">${detayliEkstreHtml(ctx, e)}</div>`);
       // Fiş onaylanınca buraya gelindiyse işlenen satır ortaya kaydırılıp vurgulanır (son kontrol)
       const hedefFis = ctx.sorgu.fis;

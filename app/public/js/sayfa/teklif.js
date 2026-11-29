@@ -119,7 +119,7 @@ export default async function (el, [id], ctx) {
           ${ac ? html`<button class="btn ikincil" data-a="kaydet" title="Ctrl+S">Kaydet</button>` : ''}
           ${t.id && !t.fis_id && t.durum !== 'iptal' ? html`<button class="btn basari" data-a="fis">🧾 Satış fişine dönüştür</button>` : ''}
           <button class="btn ikincil" data-a="yazdir">🖨 Yazdır / PDF</button>
-          <button class="btn ikincil wp-dugme" data-a="wp" title="Belgeyi PDF olarak WhatsApp'tan gönder">WhatsApp'tan gönder</button>
+          <button class="btn ikincil wp-dugme mb-kal" data-a="wp" title="Belgeyi PDF olarak WhatsApp'tan gönder">WhatsApp'tan gönder</button>
           ${t.id ? html`<button class="btn ikincil" data-a="kopyala">${t.tur === 'teklif' ? 'Proformaya kopyala' : 'Teklife kopyala'}</button>` : ''}
           ${t.id && t.durum !== 'iptal' && !t.fis_id ? html`<button class="btn tehlike-cizgi" data-a="iptal">İptal et</button>` : ''}
           ${t.id ? html`<button class="btn tehlike-cizgi" data-a="sil" title="Sil (30 gün geri alınabilir)">🗑 Sil</button>` : ''}

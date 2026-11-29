@@ -32,6 +32,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 29.11.2026 — 37.1: Telefonda "WhatsApp'tan gönder" görünür
+- Telefonda butonlar ⋯ menüsüne / Filtre'nin içine taşındığı için görünmüyordu; WhatsApp butonu artık teklif/proformanın
+  üstünde ve Detaylı ekstrede Filtre'nin yanında yerinde duruyor (`mb-kal`).
+
 ### 29.11.2026 — 37: Teklif, proforma ve detaylı ekstre WhatsApp'tan PDF olarak gönderilir
 - "WhatsApp'tan gönder" butonu: teklif/proforma sayfasında ve carinin Detaylı ekstre sekmesinde.
 - Belge yazdırma görünümüyle (şablon, logo, kaşe dahil) sunucuda PDF'e çevrilir; dosya adı "PF-2026-0004 Cari Adı.pdf",

@@ -1037,7 +1037,7 @@ dialog.imza-dialog[open] { display: flex; flex-direction: column; }
   .filtre.mb-filtre > .mb-ara { flex: 1 1 calc(100% - 7.5rem); min-width: 0; }
   .mb-filtre-dugme { display: inline-flex; flex: 0 0 auto; gap: .35rem; align-items: center; }
   .mb-filtre-dugme b { background: var(--ana); color: #fff; border-radius: 99px; font-size: .72rem; padding: 0 .45rem; }
-  .filtre.mb-filtre:not(.mb-acik) > :not(.mb-ara):not(.mb-filtre-dugme) { display: none !important; }
+  .filtre.mb-filtre:not(.mb-acik) > :not(.mb-ara):not(.mb-filtre-dugme):not(.mb-kal) { display: none !important; }
   .filtre.mb-filtre.mb-acik { background: #fff; border: 1px solid var(--cizgi); border-radius: 12px; padding: .6rem; }
   .filtre.mb-filtre.mb-acik > :not(.mb-ara):not(.mb-filtre-dugme) { flex: 1 1 45%; }
 

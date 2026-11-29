@@ -53,6 +53,7 @@ function ustDuzenle(sayfa) {
     const ikincil = [];
     for (const b of dugmeler) {
       const t = yazi(b);
+      if (b.classList.contains('mb-kal')) continue; // telefonda da yerinde görünsün (ör. WhatsApp'tan gönder)
       if (b.dataset.a === 'kaydet') kaydet = b;
       else if (b.dataset.a === 'onayla') onayla = b;
       else if (!fabAday && b.classList.contains('birincil') && t.startsWith('+') && ust.classList.contains('sayfa-ust')) { fabAday = b; b.classList.add('mb-tasindi'); continue; } else if (ust.classList.contains('detay-ust') || IKINCIL.test(t)) ikincil.push(b);
