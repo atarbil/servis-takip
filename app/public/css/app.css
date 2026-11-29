@@ -1864,3 +1864,7 @@ tr.dek-satir.dek-vurgu > td:first-child { box-shadow: inset 4px 0 0 var(--turunc
 .dekstre .dek-donem { font-size: 10.5px; color: #475569; }
 @media screen and (max-width: 700px) { .dekstre .dek-ust { grid-template-columns: 1fr 1fr; } .dekstre .dek-logo { grid-column: 1 / -1; order: -1; } }
 .dekstre .dek-tablo > tbody > tr.dek-satir > td:nth-child(2) { white-space: nowrap; }
+
+/* 37: WhatsApp'tan PDF gönder */
+.btn.wp-dugme { color: #128c4a; border-color: #25d36680; }
+.btn.wp-dugme::before { content: ''; display: inline-block; width: .55em; height: .55em; border-radius: 50%; background: #25d366; margin-right: .35em; vertical-align: .05em; }

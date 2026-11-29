@@ -1,0 +1,40 @@
+// Teklif / proforma / detaylı ekstre: "WhatsApp'tan gönder" → PDF (api_testi sonrası)
+const { chromium } = require(process.env.PLAYWRIGHT || '/opt/npm-tools/node_modules/playwright');
+const fs = require('fs'); const { execSync } = require('child_process');
+const T = process.argv[2] || 'http://127.0.0.1:3100';
+let hata = 0;
+const kontrol = (ad, ok, ek) => { console.log(ok ? 'OK  ' : 'HATA', ad, ok ? '' : JSON.stringify(ek ?? '')); if (!ok) hata++; };
+const pdfMetin = (y) => { try { return execSync(`pdftotext "${y}" -`).toString(); } catch { return ''; } };
+(async () => {
+  let cerez = '';
+  const y = async (m, yol, g) => { const r = await fetch(T + '/api' + yol, { method: m, headers: { 'content-type': 'application/json', 'x-istek': '1', cookie: cerez }, body: g ? JSON.stringify(g) : undefined }); const sc = r.headers.get('set-cookie'); if (sc) cerez = sc.split(';')[0]; return r.json().catch(() => null); };
+  await y('POST', '/giris', { kullanici_adi: 'Patron', sifre: '12345678' });
+  const cari = await y('POST', '/cariler', { unvan: 'WhatsApp Deneme Ltd', tip: 'musteri', telefon: '0532 111 22 33' });
+  const tk = await y('POST', '/teklifler', { cari_id: cari.id, tur: 'proforma', satirlar: [{ tip: 'hizmet', aciklama: 'Kamera Kurulumu', miktar: 2, birim: 'Adet', birim_fiyat: 500, iskonto_orani: 0, kdv_orani: 20 }] });
+  const b = await chromium.launch();
+  const bag = await b.newContext({ viewport: { width: 1366, height: 860 }, acceptDownloads: true });
+  const p = await bag.newPage();
+  const hatalar = []; p.on('pageerror', (e) => hatalar.push(e.message));
+  const acilan = []; bag.on('request', (q) => { if (q.url().includes('wa.me')) acilan.push(q.url()); });
+  await bag.route('https://wa.me/**', (r) => r.fulfill({ status: 200, body: 'wa' }));
+  await p.goto(T); await p.fill('[name=kullanici_adi]', 'Patron'); await p.fill('[name=sifre]', '12345678'); await p.click('#giris-form button'); await p.waitForTimeout(700);
+  await p.goto(`${T}/#/teklif/${tk.id}`); await p.waitForSelector('[data-a=wp]');
+  const [ind] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), p.click('[data-a=wp]')]);
+  const yol = '/tmp/wp_proforma.pdf'; await ind.saveAs(yol);
+  kontrol('Proforma: dosya adı belge no + cari', /^PF-\d{4}-\d+ WhatsApp Deneme Ltd\.\.?pdf$/.test(ind.suggestedFilename()), ind.suggestedFilename());
+  const m1 = pdfMetin(yol);
+  kontrol('Proforma PDF içeriği (cari, kalem)', m1.toLocaleUpperCase('tr').includes('WHATSAPP DENEME') && m1.includes('Kamera Kurulumu'), m1.slice(0, 300));
+  kontrol('Proforma PDF başlıkta tarih/URL yok', !/https?:\/\/|127\.0\.0\.1/.test(m1), m1.slice(0, 200));
+  await p.waitForTimeout(500);
+  kontrol('WhatsApp carinin numarasıyla açıldı', acilan.some((u) => u.startsWith('https://wa.me/905321112233?text=')), acilan);
+  // Detaylı ekstre
+  await p.goto(`${T}/#/cari/${cari.id}?sekme=detayli`); await p.waitForSelector('#d-wp');
+  const [ind2] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), p.click('#d-wp')]);
+  await ind2.saveAs('/tmp/wp_ekstre.pdf');
+  kontrol('Ekstre: dosya adı', /^Ekstre - WhatsApp Deneme Ltd\. - \d\d\.\d\d\.\d{4}\.pdf$/.test(ind2.suggestedFilename()), ind2.suggestedFilename());
+  kontrol('Ekstre PDF açılıyor', fs.statSync('/tmp/wp_ekstre.pdf').size > 2000 && pdfMetin('/tmp/wp_ekstre.pdf').toLocaleUpperCase('tr').includes('WHATSAPP DENEME'));
+  kontrol('Sayfa hatası yok', !hatalar.length, hatalar);
+  await b.close();
+  console.log(hata ? `\n${hata} KONTROL BAŞARISIZ` : '\nTÜM KONTROLLER BAŞARILI');
+  process.exit(hata ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

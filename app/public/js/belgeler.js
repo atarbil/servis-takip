@@ -1,5 +1,5 @@
 // Yazdırılabilir belgeler (tarayıcıdan "PDF olarak kaydet" de yapılabilir)
-import { html, paraSade, tarih, yazdir, pencere } from './ui.js';
+import { html, paraSade, tarih, yazdir, pencere, pdfPaylas } from './ui.js';
 import { belgeUst } from './bilesen.js';
 import { api } from './api.js';
 import { belgeHtml, sayfaStili, yazdirmaHtml, veriHazirla, TUR_AD, tutarYaziyla } from './form.js';
@@ -60,9 +60,10 @@ export function detayliEkstreHtml(ctx, e) {
     <div class="dek-not">(B) borç bakiyesi: cari firmamıza borçlu · (A) alacak bakiyesi: firmamız cariye borçlu. Bu ekstre ${tarih(new Date().toISOString())} tarihinde düzenlenmiştir; mutabık değilseniz 15 gün içinde bildirmenizi rica ederiz.</div>
   </div>`;
 }
-export function detayliEkstreYazdir(ctx, e) {
+// gonder: { ad, mesaj, tel } verilirse yazdırmak yerine PDF olarak paylaşılır (WhatsApp)
+export function detayliEkstreYazdir(ctx, e, gonder = null) {
   // A4 dikey, sayfa numaralı
-  yazdir(`<style>@page { size: A4 portrait; margin: 12mm 11mm 14mm; @bottom-right { content: "Sayfa " counter(page) " / " counter(pages); font: 9px Arial, sans-serif; color: #555; } }</style>${detayliEkstreHtml(ctx, e)}`);
+  (gonder ? (h) => pdfPaylas(h, gonder) : yazdir)(`<style>@page { size: A4 portrait; margin: 12mm 11mm 14mm; @bottom-right { content: "Sayfa " counter(page) " / " counter(pages); font: 9px Arial, sans-serif; color: #555; } }</style>${detayliEkstreHtml(ctx, e)}`);
 }
 
 export function tabloYazdir(ctx, baslik, altBaslik, basliklar, satirlar, toplam) {
@@ -72,9 +73,9 @@ export function tabloYazdir(ctx, baslik, altBaslik, basliklar, satirlar, toplam)
     ${toplam ? html`<tfoot><tr>${toplam.map((v, i) => html`<td class="${basliklar[i].sayi ? 'sayi' : ''}">${v}</td>`)}</tr></tfoot>` : ''}</table></div>`);
 }
 
-export function proformaYazdir(ctx, t, { kaseImza = t.kase_imza } = {}) { return formYazdir(ctx, 'proforma', t, { kase: !!kaseImza }); }
+export function proformaYazdir(ctx, t, { kaseImza = t.kase_imza, gonder = null } = {}) { return formYazdir(ctx, 'proforma', t, { kase: !!kaseImza, gonder }); }
 
-export function teklifYazdir(ctx, t, { kaseImza = t.kase_imza } = {}) { return formYazdir(ctx, 'teklif', t, { kase: !!kaseImza }); }
+export function teklifYazdir(ctx, t, { kaseImza = t.kase_imza, gonder = null } = {}) { return formYazdir(ctx, 'teklif', t, { kase: !!kaseImza, gonder }); }
 
 export function makbuzYazdir(ctx, m, { kaseImza = true, ikiNusha = false } = {}) {
   return formYazdir(ctx, 'makbuz', m, { kase: kaseImza, nusha: ikiNusha ? 2 : 1 });
@@ -97,7 +98,7 @@ export async function formYazdir(ctx, tur, ham, secenek = {}) {
   let sablon = liste.find((x) => String(x.id) === String(secenek.sablonId)) || liste.find((x) => x.varsayilan) || liste[0] || { ayar: {} };
   if (liste.length > 1 && !secenek.sablonId) {
     const sec = await pencere({
-      baslik: `${TUR_AD[tur]} — şablon seçin`, kaydetMetin: '🖨 Yazdır',
+      baslik: `${TUR_AD[tur]} — şablon seçin`, kaydetMetin: secenek.gonder ? '📤 Gönder' : '🖨 Yazdır',
       icerik: html`<div class="sablon-sec">${liste.map((x) => html`<label class="kutu-sec"><input type="radio" name="sablon" value="${x.id}" ${x.id === sablon.id ? 'checked' : ''}>
         ${x.ad}${x.varsayilan ? html` <span class="rozet">varsayılan</span>` : ''}</label>`)}</div>`,
     });
@@ -105,5 +106,7 @@ export async function formYazdir(ctx, tur, ham, secenek = {}) {
     sablon = liste.find((x) => String(x.id) === String(sec.sablon)) || sablon;
   }
   const veri = veriHazirla(tur, ham);
-  yazdir(yazdirmaHtml(tur, sablon.ayar, belgeHtml(ctx, tur, sablon.ayar, veri, secenek)));
+  const belge = yazdirmaHtml(tur, sablon.ayar, belgeHtml(ctx, tur, sablon.ayar, veri, secenek));
+  if (secenek.gonder) return pdfPaylas(belge, secenek.gonder);
+  yazdir(belge);
 }

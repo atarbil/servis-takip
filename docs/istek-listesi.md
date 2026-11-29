@@ -19,12 +19,6 @@ Satış fişi 32. derlemede yapıldı; aynı düzen (kalem kartı, tam ekran kal
 ### 3. (Hatırlatma) Güncellemede şifre onayını tekrar aç
 Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut gelince `SIFRE_ONAYI = true` (iki dosya), test/guncelleme_testi.js'te şifre adımları geri.
 
-### 4. Teklif, proforma ve detaylı ekstreye "WhatsApp'tan gönder" butonu (29.11.2026)
-- Kullanıcı kararı: bağlantı değil, PDF dosyası doğrudan gitsin.
-- Plan: sunucu belgeyi yazdırma görünümüyle PDF'e çevirir (konteynere başsız Chromium + Türkçe yazı tipi); telefonda ve
-  Windows'ta paylaşım menüsü açılır → WhatsApp → kişi seçilir. Paylaşım desteklemeyen tarayıcıda PDF iner ve WhatsApp
-  carinin numarasıyla açılır, dosya sürüklenir. Dosya paylaşımında kişi önceden seçilemez (WhatsApp kısıtı).
-
 ## İsteğe bağlı fikirler
 - **İptal edildi (kullanıcı 24.11.2026 23:36, "ilk 2 iş iptal, onları istemiyorum"):** ekibe atanan işe "Servis" kalemi eklenmesi;
   cari açarken vergi numarası ile sorgulama.
@@ -37,6 +31,17 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Logonun yüksek çözünürlüklü orijinal dosyası gelirse Ayarlar'dan değiştirilmesi (şu anki logo e-posta imzasından kırpıldı, ~300 px).
 
 ## Tamamlananlar
+
+### 29.11.2026 — 37: Teklif, proforma ve detaylı ekstre WhatsApp'tan PDF olarak gönderilir
+- "WhatsApp'tan gönder" butonu: teklif/proforma sayfasında ve carinin Detaylı ekstre sekmesinde.
+- Belge yazdırma görünümüyle (şablon, logo, kaşe dahil) sunucuda PDF'e çevrilir; dosya adı "PF-2026-0004 Cari Adı.pdf",
+  "Ekstre - Cari Adı - 29.11.2026.pdf". Yanında kısa mesaj: "Merhaba, … numaralı proformanız ektedir. Firma".
+- Telefonda (ve Windows'ta WhatsApp yüklüyse) paylaşım menüsü açılır → WhatsApp → kişi seçilir. WhatsApp dosya
+  paylaşımında kişinin önceden seçilmesine izin vermez. Paylaşım menüsü olmayan tarayıcıda PDF iner ve WhatsApp carinin
+  numarasıyla açılır; dosya sohbete sürüklenir.
+- Sunucu konteynerine Chromium + DejaVu/Liberation yazı tipleri eklendi (ilk güncelleme birkaç dakika uzun sürer).
+  PDF sayfasında betik çalışmaz, dışarıya istek atılmaz; görseller tarayıcıdan gömülü gelir. Aynı anda tek PDF üretilir.
+- Test: test/whatsapp_testi.js.
 
 ### 29.11.2026 — 36: Ürün ve cari adları standart yazım; birimler tek tip
 - Ürün adı ve marka: her kelimenin baş harfi büyük, gerisi küçük (Türkçe harfler doğru). İçinde rakam olan model kodları büyük

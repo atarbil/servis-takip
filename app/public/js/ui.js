@@ -93,6 +93,7 @@ export function bildir(mesaj, tur = 'bilgi', sure = 3500, { eylem } = {}) {
   }
   kap.append(el);
   setTimeout(() => { el.classList.add('cik'); setTimeout(() => el.remove(), 300); }, sure);
+  return el;
 }
 
 // ---------- Pencere (dialog) ----------
@@ -390,6 +391,58 @@ export function yazdir(icerik) {
   const resimler = $$('img', el);
   Promise.all(resimler.map((r) => (r.complete ? 0 : new Promise((c) => { r.onload = r.onerror = c; }))))
     .then(() => setTimeout(() => window.print(), 50));
+}
+
+// ---------- PDF olarak paylaş (WhatsApp vb.) — 37. derleme ----------
+// Telefon numarasını WhatsApp biçimine çevirir: 0532… / 532… / +90 532… → 90532…
+export function waNumara(tel) {
+  let d = String(tel || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.length === 11 && d.startsWith('0')) d = '90' + d.slice(1);
+  if (d.length === 10 && d.startsWith('5')) d = '90' + d;
+  return d.length >= 11 ? d : '';
+}
+// Görselleri data: adresine çevirir (sunucudaki PDF çevirici dışarıya / oturumlu adreslere istek atmaz)
+async function gorselleriGom(kap) {
+  const oku = (b) => new Promise((coz) => { const r = new FileReader(); r.onload = () => coz(r.result); r.onerror = () => coz(null); r.readAsDataURL(b); });
+  await Promise.all($$('img', kap).map(async (img) => {
+    const src = img.getAttribute('src') || '';
+    if (!src || src.startsWith('data:')) return;
+    try { const r = await fetch(new URL(src, location.href), { credentials: 'same-origin' }); if (r.ok) { const d = await oku(await r.blob()); if (d) img.setAttribute('src', d); } } catch { /* görsel atlanır */ }
+  }));
+}
+// icerik: yazdir()'a verilen belge HTML'i. ad: dosya adı (uzantısız). mesaj: dosyanın yanındaki metin. tel: carinin telefonu
+export async function pdfPaylas(icerik, { ad = 'Belge', mesaj = '', tel = '' } = {}) {
+  const metin = String(icerik);
+  const kap = document.createElement('div');
+  kap.innerHTML = /@page/.test(metin) ? metin : `<style>@page { size: A4 portrait; margin: 12mm; }</style>${metin}`;
+  const yukleniyor = bildir('PDF hazırlanıyor…', 'bilgi', 20000);
+  let dosya;
+  try {
+    await gorselleriGom(kap);
+    const r = await fetch('/api/pdf', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', 'x-istek': '1' }, body: JSON.stringify({ html: kap.innerHTML, ad }) });
+    if (!r.ok) { let m = 'PDF oluşturulamadı.'; try { m = (await r.json()).hata || m; } catch { /* */ } throw new Error(m); }
+    dosya = new File([await r.blob()], `${ad.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Belge'}.pdf`, { type: 'application/pdf' });
+  } catch (e) { yukleniyor?.remove?.(); bildir(e.message, 'hata', 6000); return; }
+  yukleniyor?.remove?.();
+  const paylasabilir = !!navigator.canShare && (() => { try { return navigator.canShare({ files: [dosya] }); } catch { return false; } })();
+  const paylas = () => navigator.share({ files: [dosya], text: mesaj || undefined, title: dosya.name });
+  if (paylasabilir) {
+    try { await paylas(); return; } catch (e) {
+      if (e?.name === 'AbortError') return; // kullanıcı vazgeçti
+      // Hazırlık uzun sürdüyse tarayıcı paylaşımı yeni bir dokunuş ister
+      const ok = await pencere({ baslik: 'PDF hazır', icerik: html`<p><b>${dosya.name}</b> hazır. Paylaş'a basıp WhatsApp'ı ve kişiyi seçin.</p>`, kaydetMetin: '📤 Paylaş', iptalMetin: 'İndir' });
+      if (ok) { try { await paylas(); } catch (e2) { if (e2?.name !== 'AbortError') bildir(e2.message, 'hata'); } return; }
+    }
+  }
+  // Paylaşım menüsü yoksa: dosyayı indir, WhatsApp'ı carinin numarasıyla aç
+  const u = URL.createObjectURL(dosya);
+  const a = document.createElement('a'); a.href = u; a.download = dosya.name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+  const no = waNumara(tel);
+  window.open(`https://wa.me/${no}${mesaj ? `?text=${encodeURIComponent(mesaj)}` : ''}`, '_blank', 'noopener');
+  bildir(`PDF indirildi (${dosya.name}). WhatsApp'ta sohbete sürükleyip gönderin.`, 'basari', 8000);
 }
 
 export const debounce = (f, ms = 250) => { let z; return (...a) => { clearTimeout(z); z = setTimeout(() => f(...a), ms); }; };

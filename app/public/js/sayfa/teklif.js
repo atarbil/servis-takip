@@ -119,6 +119,7 @@ export default async function (el, [id], ctx) {
           ${ac ? html`<button class="btn ikincil" data-a="kaydet" title="Ctrl+S">Kaydet</button>` : ''}
           ${t.id && !t.fis_id && t.durum !== 'iptal' ? html`<button class="btn basari" data-a="fis">🧾 Satış fişine dönüştür</button>` : ''}
           <button class="btn ikincil" data-a="yazdir">🖨 Yazdır / PDF</button>
+          <button class="btn ikincil wp-dugme" data-a="wp" title="Belgeyi PDF olarak WhatsApp'tan gönder">WhatsApp'tan gönder</button>
           ${t.id ? html`<button class="btn ikincil" data-a="kopyala">${t.tur === 'teklif' ? 'Proformaya kopyala' : 'Teklife kopyala'}</button>` : ''}
           ${t.id && t.durum !== 'iptal' && !t.fis_id ? html`<button class="btn tehlike-cizgi" data-a="iptal">İptal et</button>` : ''}
           ${t.id ? html`<button class="btn tehlike-cizgi" data-a="sil" title="Sil (30 gün geri alınabilir)">🗑 Sil</button>` : ''}
@@ -353,10 +354,17 @@ export default async function (el, [id], ctx) {
     try {
       if (a === 'kaydet') { await kaydet(); bildir('Kaydedildi.', 'basari'); ciz(); }
       else if (a === 'sil') { degisti = false; if (await silOnay('teklif', t.id)) ctx.kapatVeGit('teklifler'); }
-      else if (a === 'yazdir') {
+      else if (a === 'yazdir' || a === 'wp') {
         if (degisti && !kilitli()) { await kaydet(); ciz(); }
         if (!t.id) return;
-        (t.tur === 'teklif' ? teklifYazdir : proformaYazdir)(ctx, t, { kaseImza: t.kase_imza });
+        const turAd = t.tur === 'teklif' ? 'teklifiniz' : 'proformanız';
+        const firma = ctx.ayarlar?.firma_unvan || ctx.ayarlar?.firma_adi || '';
+        const gonder = a === 'wp' ? {
+          ad: `${t.belge_no}${t.unvan ? ` ${t.unvan}` : ''}`,
+          mesaj: `Merhaba, ${t.belge_no} numaralı ${turAd} ektedir.${firma ? ` ${firma}` : ''}`,
+          tel: t.cari_telefon,
+        } : null;
+        await (t.tur === 'teklif' ? teklifYazdir : proformaYazdir)(ctx, t, { kaseImza: t.kase_imza, gonder });
         if (t.durum === 'taslak') { t = await api.post(`/teklifler/${t.id}/durum`, { durum: 'gonderildi' }); satirlar = t.satirlar.map((s) => ({ ...s })); setTimeout(ciz, 500); }
       } else if (a === 'fis') {
         if (degisti && !kilitli()) await kaydet();

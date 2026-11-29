@@ -4,7 +4,9 @@ ENV NODE_ENV=production \
     DB_KLASOR=/app/db \
     DOSYA_KLASOR=/data/dosyalar \
     TZ=Europe/Istanbul
-RUN apk add --no-cache tzdata
+# chromium + yazı tipleri: belgeleri PDF olarak WhatsApp'tan göndermek için (37. derleme; uygulama dışarıya istek atmaz)
+RUN apk add --no-cache tzdata chromium font-dejavu font-liberation
+ENV CHROMIUM_YOL=/usr/bin/chromium-browser
 COPY app/ /app/
 COPY db/ /app/db/
 RUN rm -rf /app/test && mkdir -p /data/dosyalar && chown -R node:node /data
