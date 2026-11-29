@@ -19,6 +19,12 @@ Satış fişi 32. derlemede yapıldı; aynı düzen (kalem kartı, tam ekran kal
 ### 3. (Hatırlatma) Güncellemede şifre onayını tekrar aç
 Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut gelince `SIFRE_ONAYI = true` (iki dosya), test/guncelleme_testi.js'te şifre adımları geri.
 
+### 4. PC toplama programın içinde; ivent ve pcbayi bayi girişiyle (29.11.2026)
+- Claude sayfası yerine Servis Takip içinde "PC toplama" sayfası. Sunucu ivent2b.com ve pcbayi.com'a bayi hesabıyla girip
+  stok/fiyat listesini çeker; istek metninden ("i7 16 GB RAM 512 GB SSD") uyumlu konfigürasyon çıkarır.
+- Açık sorular: seçim kurallı mı (sunucuda) yoksa Claude API ile mi; şifrelerin saklanması; güncelleme sıklığı;
+  pcbayi bot koruması / XML-Excel fiyat listesi; sonucun teklif/satış fişine aktarılması.
+
 ## İsteğe bağlı fikirler
 - **İptal edildi (kullanıcı 24.11.2026 23:36, "ilk 2 iş iptal, onları istemiyorum"):** ekibe atanan işe "Servis" kalemi eklenmesi;
   cari açarken vergi numarası ile sorgulama.
