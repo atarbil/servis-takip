@@ -97,6 +97,12 @@ module.exports = (r, { db, web, Y }) => {
     return fisGetir(req.params.id);
   });
 
+  // Onaylı fişi düzenlemek için taslağa alır (cari ve stok etkileri geri alınır; yeniden onaylanınca tekrar işlenir)
+  r.post('/fisler/:id/duzenle', Y, async (req) => {
+    await db.islem(req.kullanici.id, (q) => q('SELECT satis_fisi_taslaga_al($1)', [req.params.id]));
+    return fisGetir(req.params.id);
+  });
+
   r.post('/fisler/:id/iptal', Y, async (req) => {
     await db.islem(req.kullanici.id, (q) => q('SELECT satis_fisi_iptal($1)', [req.params.id]));
     return fisGetir(req.params.id);

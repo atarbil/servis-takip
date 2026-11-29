@@ -134,6 +134,7 @@ export default async function (el, [id], ctx) {
       !ctx.muhasebe && { k: 'maliyet', ad: `${maliyetGoster() ? '☑' : '☐'} Maliyet / kâr göster` },
       taslak && satirlar.some((s) => s.doviz) && { k: 'kurguncelle', ad: '💱 Dövizli kalemleri bugünkü kurla hesapla' },
       { k: 'yazdir', ad: '🖨 Yazdır / PDF' },
+      f.durum === 'onaylandi' && { k: 'duzenle', ad: '✎ Düzenle (taslağa al)' },
       f.durum === 'onaylandi' && { k: 'tahsilat', ad: '💰 Tahsilat al' },
       f.is_id && { k: 'is', ad: `🔧 İş #${f.is_id}` },
       { k: 'cari', ad: '👤 Cari kartı' },
@@ -323,7 +324,7 @@ export default async function (el, [id], ctx) {
         const t = toplamlar();
         const sifir = satirlar.filter((s) => !Number(s.birim_fiyat));
         if (!await onayla(html`${sifir.length ? html`<span style="color:var(--turuncu)"><b>${sifir.length} kalemin fiyatı 0.</b></span><br>` : ''}
-          <b>${esc(f.unvan)}</b> carisine <b>${para(t.genel)}</b> borç yazılacak. Onaylanan fiş değiştirilemez (sadece iptal edilebilir).`, { evet: 'Onayla' })) return;
+          <b>${esc(f.unvan)}</b> carisine <b>${para(t.genel)}</b> borç yazılacak. Sonradan değiştirmek gerekirse fişte <b>✎ Düzenle</b> ile taslağa alabilirsiniz.`, { evet: 'Onayla' })) return;
         f = await api.post(`/fisler/${f.id}/onayla`);
         yukle(); bildir('Fiş onaylandı ve cariye işlendi. Son kontrol için detaylı ekstre açılıyor.', 'basari'); ciz();
         ctx.git(`cari/${f.cari_id}?sekme=detayli&fis=${f.id}`);
@@ -337,6 +338,9 @@ export default async function (el, [id], ctx) {
       else if (a === 'tahsilat') {
         const c = await api.get(`/cariler/${f.cari_id}`);
         await finansPenceresi('tahsilat', { cari: c, tutar: Math.min(f.genel_toplam, Math.max(0, c.bakiye)) || f.genel_toplam });
+      } else if (a === 'duzenle') {
+        if (!await onayla(html`Fiş düzenleme için taslağa alınacak: cari borcu ve stoktan düşülen ürünler geçici olarak geri alınır. Düzenledikten sonra yeniden <b>Onayla ve cariye işle</b> deyin.`, { evet: 'Taslağa al' })) return;
+        f = await api.post(`/fisler/${f.id}/duzenle`); kur = await kurAl(ctx); yukle(); bildir('Fiş taslağa alındı; düzenleyip yeniden onaylayın.', 'basari', 6000); ciz();
       } else if (a === 'iptal') {
         if (!await onayla('Fiş iptal edilecek: cari borcu ve stok hareketleri geri alınacak. Devam edilsin mi?', { evet: 'İptal et', tehlike: true })) return;
         f = await api.post(`/fisler/${f.id}/iptal`); yukle(); bildir('Fiş iptal edildi.'); ciz();

@@ -1,0 +1,40 @@
+// Onaylı satış fişi: Düzenle (taslağa al) → cari ve stok geri alınır → değiştirip yeniden onay (api_testi sonrası)
+const { chromium } = require(process.env.PLAYWRIGHT || '/opt/npm-tools/node_modules/playwright');
+const T = process.argv[2] || 'http://127.0.0.1:3100';
+let hata = 0;
+const kontrol = (ad, ok, ek) => { console.log(ok ? 'OK  ' : 'HATA', ad, ok ? '' : JSON.stringify(ek ?? '')); if (!ok) hata++; };
+(async () => {
+  let cerez = '';
+  const y = async (m, yol, g) => { const r = await fetch(T + '/api' + yol, { method: m, headers: { 'content-type': 'application/json', 'x-istek': '1', cookie: cerez }, body: g ? JSON.stringify(g) : undefined }); const sc = r.headers.get('set-cookie'); if (sc) cerez = sc.split(';')[0]; const j = await r.json().catch(() => null); return r.ok ? j : { _hata: j?.hata || r.status }; };
+  await y('POST', '/giris', { kullanici_adi: 'Patron', sifre: '12345678' });
+  const cari = await y('POST', '/cariler', { unvan: 'Düzenleme Testi', tip: 'musteri' });
+  const u = await y('POST', '/urunler', { ad: 'Düzenle Deneme Kablo', kdv_orani: 20, onerilen_satis: 100, ort_maliyet: 50, acilis_stok: 10 });
+  const fis = await y('POST', '/fisler', { cari_id: cari.id });
+  await y('PUT', `/fisler/${fis.id}`, { cari_id: cari.id, tarih: fis.tarih, satirlar: [{ tip: 'urun', urun_id: u.id, aciklama: u.ad, miktar: 2, birim: 'Adet', birim_fiyat: 100, iskonto_orani: 0, kdv_orani: 20 }] });
+  await y('POST', `/fisler/${fis.id}/onayla`);
+  const stok = async () => Number((await y('GET', `/urunler/${u.id}`)).stok_miktari);
+  const bakiye = async () => Number((await y('GET', `/cariler/${cari.id}`)).bakiye);
+  kontrol('Onay: borç 240, stok 8', await bakiye() === 240 && await stok() === 8, [await bakiye(), await stok()]);
+
+  const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 1366, height: 900 } })).newPage();
+  const hatalar = []; p.on('pageerror', (e) => hatalar.push(e.message));
+  await p.goto(T); await p.fill('[name=kullanici_adi]', 'Patron'); await p.fill('[name=sifre]', '12345678'); await p.click('#giris-form button'); await p.waitForTimeout(700);
+  await p.goto(`${T}/#/fis/${fis.id}`); await p.waitForSelector('[data-a=duzenle]');
+  await p.click('[data-a=duzenle]'); await p.waitForSelector('dialog[open]'); await p.click('dialog[open] button[type=submit]');
+  await p.waitForSelector('[data-a=onayla]');
+  const f1 = await y('GET', `/fisler/${fis.id}`);
+  kontrol('Düzenle: fiş taslak, borç 0, stok 10', f1.durum === 'taslak' && await bakiye() === 0 && await stok() === 10, [f1.durum, await bakiye(), await stok()]);
+  kontrol('Satırlar korunur, düzenlenebilir', f1.satirlar.length === 1 && !!(await p.$('tr[data-i="0"] [data-k=miktar]')));
+  await p.fill('tr[data-i="0"] [data-k=miktar]', '3'); await p.waitForTimeout(200);
+  await p.click('[data-a=onayla]'); await p.waitForSelector('dialog[open]'); await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(1200);
+  const f2 = await y('GET', `/fisler/${fis.id}`);
+  kontrol('Yeniden onay: borç 360, stok 7', f2.durum === 'onaylandi' && await bakiye() === 360 && await stok() === 7, [f2.durum, await bakiye(), await stok()]);
+  const ek = await y('GET', `/cariler/${cari.id}/ekstre`, undefined);
+  kontrol('Ekstrede fiş bir kez görünür', (ek.satirlar || []).filter((s) => s.belge_tip === 'satis_fisi').length === 1, ek.satirlar?.length);
+  const ip = await y('POST', `/fisler/${fis.id}/iptal`); const d = await y('POST', `/fisler/${fis.id}/duzenle`);
+  kontrol('İptal edilmiş fiş düzenlenemez', ip.durum === 'iptal' && !!d._hata, d);
+  kontrol('Sayfa hatası yok', !hatalar.length, hatalar);
+  await b.close();
+  console.log(hata ? `\n${hata} KONTROL BAŞARISIZ` : '\nTÜM KONTROLLER BAŞARILI');
+  process.exit(hata ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

@@ -32,6 +32,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 29.11.2026 — 40: Onaylı satış fişinde "✎ Düzenle"
+- Cariye işlenmiş fişte (bilgisayar ve telefon) "✎ Düzenle": fiş taslağa alınır, cari borcu ve stoktan düşülen ürünler geri
+  alınır (işe bağlıysa iş "tamamlandı"ya döner), satırlar korunur; düzenlenip yeniden "Onayla ve cariye işle". (db/027)
+- İptal edilmiş fiş düzenlenemez. Test: test/fis_duzenle_testi.js.
+
 ### 29.11.2026 — 39.1: pcbayi girişi Cari Kod + e-posta + şifre
 - Bayi paneli penceresinde pcbayi seçilince "Cari kod" alanı çıkar (db/026). Giriş "Cari Kod ile Giriş" sekmesinden yapılır;
   alanlar etiketlerinden bulunur. Cari kod girilmemişse anlaşılır uyarı verilir. Test: test/b2b_testi.js (sahte pcbayi sayfası).
