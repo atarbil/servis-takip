@@ -1,4 +1,5 @@
 'use strict';
+const yazim = require('../lib/yazim');
 const { zorunlu, metin, sayi, tarih, doviz } = require('../lib/yardim');
 
 // Satırın döviz kaynağı (bilgi amaçlı; fiş her zaman TL)
@@ -81,7 +82,7 @@ module.exports = (r, { db, web, Y }) => {
           await q(`INSERT INTO satis_fisi_satirlari (fis_id, sira, tip, urun_id, aciklama, miktar, birim, birim_fiyat, iskonto_orani,
                      kdv_orani, birim_maliyet, stoktan_dus, notu, doviz, doviz_fiyat, kur)
                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
-          [f.id, sira++, tip, urunId, aciklama, sayi(s.miktar, 'Miktar') || 1, metin(s.birim) || 'adet',
+          [f.id, sira++, tip, urunId, aciklama, sayi(s.miktar, 'Miktar') || 1, yazim.birim(metin(s.birim) || 'Adet'),
             sayi(s.birim_fiyat, 'Fiyat') || 0, sayi(s.iskonto_orani, 'İskonto') || 0, sayi(s.kdv_orani, 'KDV') ?? 20,
             ayniUrun ? onceki.birim_maliyet : 0, ayniUrun ? onceki.stoktan_dus : true, metin(s.notu),
             ...dovizSatir(s)]);

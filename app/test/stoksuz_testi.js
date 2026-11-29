@@ -45,7 +45,7 @@ const kontrol = (ad, kosul, ek) => { if (kosul) console.log('OK  ', ad); else { 
   await p.screenshot({ path: `${EKRAN}/stoksuz-fis.png` });
   await p.click('[data-a=kaydet]'); await p.waitForTimeout(600);
   const fx = await api('GET', `/fisler/${f.id}`);
-  kontrol('Fiş kaydedildi: 1 ürün + işçilik + eğitim', fx.satirlar.length === 3 && fx.satirlar[1].tip === 'iscilik' && !fx.satirlar[1].urun_id && fx.satirlar[1].aciklama === 'Kamera montaj işçiliği' && fx.satirlar[1].birim === 'saat' && fx.satirlar[2].tip === 'egitim', fx.satirlar.map((s) => [s.tip, s.aciklama, s.birim]));
+  kontrol('Fiş kaydedildi: 1 ürün + işçilik + eğitim', fx.satirlar.length === 3 && fx.satirlar[1].tip === 'iscilik' && !fx.satirlar[1].urun_id && fx.satirlar[1].aciklama === 'Kamera montaj işçiliği' && fx.satirlar[1].birim === 'Saat' && fx.satirlar[2].tip === 'egitim', fx.satirlar.map((s) => [s.tip, s.aciklama, s.birim]));
   kontrol('Fiş toplamı (2000 + 1200 + 250)', Number(fx.ara_toplam) === 3450, fx.ara_toplam);
   // Boş açıklamalı stoksuz satır kaydedilmez
   await p.click('[data-ekle=hizmet]'); await p.waitForTimeout(100);
@@ -90,7 +90,7 @@ const kontrol = (ad, kosul, ek) => { if (kosul) console.log('OK  ', ad); else { 
   await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(900);
   const sonFis = (await api('GET', '/fisler')).sort((a1, b1) => b1.id - a1.id)[0];
   const sf = sonFis && await api('GET', `/fisler/${sonFis.id}`);
-  kontrol('İşi ben yaptım: fişe stoksuz işçilik geçti', sf?.satirlar?.some((x) => x.tip === 'iscilik' && !x.urun_id && x.aciklama === 'Kamera bakımı' && x.birim === 'saat'), sf?.satirlar);
+  kontrol('İşi ben yaptım: fişe stoksuz işçilik geçti', sf?.satirlar?.some((x) => x.tip === 'iscilik' && !x.urun_id && x.aciklama === 'Kamera bakımı' && x.birim === 'Saat'), sf?.satirlar);
 
   kontrol('Sayfa hatası yok', !hatalar.length, hatalar);
   await b.close();

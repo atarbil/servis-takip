@@ -1,4 +1,5 @@
 'use strict';
+const yazim = require('../lib/yazim');
 const { zorunlu, metin, sayi, tarih } = require('../lib/yardim');
 const { doviz } = require('../lib/yardim');
 
@@ -48,7 +49,7 @@ module.exports = (r, { db, web, Y }) => {
       if (stoksuz && !aciklama) throw web.hata(400, 'İşçilik / eğitim / hizmet satırının açıklaması boş olamaz.');
       await q(`INSERT INTO teklif_satirlari (teklif_id, sira, tip, urun_id, aciklama, notu, miktar, birim, birim_fiyat, iskonto_orani, kdv_orani)
                VALUES ($1, $2, $11, $3, $4, $5, $6, $7, $8, $9, $10)`,
-      [id, ++sira, urunId, aciklama, metin(s.notu), sayi(s.miktar, 'Miktar') || 1, metin(s.birim) || 'adet',
+      [id, ++sira, urunId, aciklama, metin(s.notu), sayi(s.miktar, 'Miktar') || 1, yazim.birim(metin(s.birim) || 'Adet'),
         sayi(s.birim_fiyat, 'Fiyat') || 0, sayi(s.iskonto_orani, 'İskonto') || 0, sayi(s.kdv_orani, 'KDV') ?? 20, stoksuz ? s.tip : 'urun']);
     }
   }

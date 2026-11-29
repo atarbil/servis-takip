@@ -28,7 +28,7 @@ export async function cariFormu(cari, varsayilan = {}) {
     genis: true,
     icerik: html`
       <div class="satir2">
-        <label class="alan"><span>Ünvan / Ad soyad *</span><input name="unvan" value="${c.unvan || ''}" required></label>
+        <label class="alan"><span>Ünvan / Ad soyad *</span><input name="unvan" value="${c.unvan || ''}" required data-yazim="cari"></label>
         <label class="alan"><span>Tür</span><select name="tip">
           ${[['musteri', 'Müşteri'], ['tedarikci', 'Tedarikçi'], ['her_ikisi', 'Müşteri + Tedarikçi']].map(([v, a]) => html`<option value="${v}" ${c.tip === v ? 'selected' : ''}>${a}</option>`)}
         </select></label>
@@ -267,7 +267,7 @@ export async function urunBulunamadi(metin, { barkod = null } = {}) {
 export function urunYeniYakala() {}
 
 export async function urunFormu(urun, varsayilan = {}) {
-  const u = { birim: 'adet', kdv_orani: 20, ...varsayilan, ...(urun || {}) };
+  const u = { birim: 'Adet', kdv_orani: 20, ...varsayilan, ...(urun || {}) };
   const barkodlar = [...(u.barkodlar || [])];
   const gruplar = await api.get('/urun-gruplari').catch(() => ({ markalar: [], gruplar: [] }));
   const altlar = [...new Set(gruplar.gruplar.flatMap((g) => g.altlar))];
@@ -276,18 +276,17 @@ export async function urunFormu(urun, varsayilan = {}) {
     genis: true,
     icerik: html`
       <div class="satir2">
-        <label class="alan"><span>Ürün / hizmet adı *</span><input name="ad" value="${u.ad || ''}" required></label>
+        <label class="alan"><span>Ürün / hizmet adı *</span><input name="ad" value="${u.ad || ''}" required data-yazim="urun"></label>
         <label class="alan"><span>Tür</span><select name="tur" id="urun-tur"><option value="urun" ${u.tur !== 'hizmet' ? 'selected' : ''}>Ürün (stoklu)</option><option value="hizmet" ${u.tur === 'hizmet' ? 'selected' : ''}>Hizmet / işçilik (stok tutulmaz)</option></select></label>
         <label class="alan"><span>Ürün kodu</span><input name="kod" value="${u.kod || ''}"></label>
-        <label class="alan"><span>Marka</span><input name="marka" value="${u.marka || ''}" list="marka-liste" placeholder="Örn: Hikvision">
+        <label class="alan"><span>Marka</span><input name="marka" value="${u.marka || ''}" list="marka-liste" placeholder="Örn: Hikvision" data-yazim="urun">
           <datalist id="marka-liste">${gruplar.markalar.map((k) => html`<option value="${k}">`)}</datalist></label>
         <label class="alan"><span>Model</span><input name="model" value="${u.model || ''}" placeholder="Örn: DS-2CD1043G0-I"></label>
         <label class="alan"><span>Ana grup</span><input name="ana_grup" value="${u.ana_grup || ''}" list="ana-liste" placeholder="Örn: Güvenlik Kamerası">
           <datalist id="ana-liste">${gruplar.gruplar.map((g) => html`<option value="${g.ana}">`)}</datalist></label>
         <label class="alan"><span>Alt grup</span><input name="alt_grup" value="${u.alt_grup || ''}" list="alt-liste" placeholder="Örn: IP Kamera">
           <datalist id="alt-liste">${altlar.map((k) => html`<option value="${k}">`)}</datalist></label>
-        <label class="alan"><span>Birim</span><input name="birim" value="${u.birim || 'adet'}" list="birim-liste">
-          <datalist id="birim-liste"><option value="adet"><option value="metre"><option value="paket"><option value="kutu"><option value="takım"><option value="saat"></datalist></label>
+        <label class="alan"><span>Birim</span><input name="birim" value="${u.birim || 'Adet'}" list="birim-liste" data-yazim="birim"></label>
         <label class="alan"><span>Satış fiyatı (KDV hariç)</span><div class="fiyat-doviz"><input name="onerilen_satis" inputmode="decimal" value="${u.onerilen_satis ?? ''}">
           <select name="satis_doviz" title="Fiyatın para birimi">${['TRY', 'USD', 'EUR'].map((d) => html`<option value="${d}" ${(u.satis_doviz || 'TRY') === d ? 'selected' : ''}>${d === 'TRY' ? '₺ TL' : d}</option>`)}</select></div>
           <small>Dolar/Euro seçilirse fişte günün kuruyla TL'ye çevrilir</small></label>
@@ -306,7 +305,7 @@ export async function urunFormu(urun, varsayilan = {}) {
       ${urun ? html`<label class="kutu-sec"><input type="checkbox" name="aktif" ${u.aktif !== false ? 'checked' : ''}> Aktif</label>` : ''}`,
     acildi: (d) => {
       const turGuncelle = () => { const h = $('#urun-tur', d).value === 'hizmet'; d.querySelectorAll('.stoklu').forEach((x) => { x.hidden = h; }); };
-      $('#urun-tur', d).addEventListener('change', (e) => { turGuncelle(); const b = d.querySelector('[name=birim]'); if (e.target.value === 'hizmet' && b.value === 'adet') b.value = 'adet'; });
+      $('#urun-tur', d).addEventListener('change', (e) => { turGuncelle(); });
       turGuncelle();
       const ciz = () => { $('#barkod-cipler', d).innerHTML = String(html`${barkodlar.map((b, i) => html`<span class="cip">${b}<button type="button" data-sil="${i}">×</button></span>`)}`); };
       ciz();

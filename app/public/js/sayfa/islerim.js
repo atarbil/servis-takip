@@ -13,7 +13,7 @@ function teknisyenCariSecici(input, sec) {
     sonKullanilan: 'cari-tek',
     yeni: (q) => pencere({
       baslik: 'Yeni cari',
-      icerik: html`<label class="alan"><span>Ünvan / ad soyad *</span><input name="unvan" value="${q || ''}" required></label>
+      icerik: html`<label class="alan"><span>Ünvan / ad soyad *</span><input name="unvan" value="${q || ''}" required data-yazim="cari"></label>
         <label class="alan"><span>Telefon</span><input name="telefon" type="tel" inputmode="tel"></label>
         <label class="alan"><span>Adres</span><textarea name="adres" rows="2"></textarea></label>`,
       kaydetMetin: 'Cariyi aç',

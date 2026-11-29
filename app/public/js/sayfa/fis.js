@@ -143,8 +143,8 @@ export default async function (el, [id], ctx) {
   }
   // tip: 'urun' (stok kartından seçilir) ya da stoksuz 'iscilik' / 'egitim' / 'hizmet' (açıklama yazılır, stoktan düşmez)
   const bosSatir = (tip = 'urun') => (STOKSUZ[tip]
-    ? { tip, urun_id: null, aciklama: STOKSUZ[tip], miktar: 1, birim: tip === 'hizmet' ? 'adet' : 'saat', birim_fiyat: 0, iskonto_orani: 0, kdv_orani: 20, _tahmin: 0 }
-    : { tip: 'urun', urun_id: null, aciklama: '', miktar: 1, birim: 'adet', birim_fiyat: 0, iskonto_orani: 0, kdv_orani: 20, _tahmin: 0 });
+    ? { tip, urun_id: null, aciklama: STOKSUZ[tip], miktar: 1, birim: tip === 'hizmet' ? 'Adet' : 'Saat', birim_fiyat: 0, iskonto_orani: 0, kdv_orani: 20, _tahmin: 0 }
+    : { tip: 'urun', urun_id: null, aciklama: '', miktar: 1, birim: 'Adet', birim_fiyat: 0, iskonto_orani: 0, kdv_orani: 20, _tahmin: 0 });
   const stoksuzMu = (s) => !s.urun_id && !!STOKSUZ[s.tip];
   const turRozet = (s) => (stoksuzMu(s) ? html`<span class="rozet satir-tur ${s.tip}">${STOKSUZ[s.tip]}</span>` : s.urun_id && s.tip === 'hizmet' ? html`<span class="rozet mavi satir-tur">hizmet</span>` : '');
 
@@ -170,7 +170,7 @@ export default async function (el, [id], ctx) {
           <input data-k="notu" class="not-giris" value="${s.notu || ''}" placeholder="not: seri no, garanti…">`
         : html`<input data-k="aciklama" value="${s.aciklama || ''}" placeholder="Ürün / hizmet ara… (ad, kod, model)" class="urun-ara">`}</td>
       <td data-et="Miktar"><input class="sayi" data-k="miktar" inputmode="decimal" value="${sayiGiris(s.miktar)}"></td>
-      <td data-et="Birim"><input data-k="birim" value="${s.birim || 'adet'}"></td>
+      <td data-et="Birim"><input data-k="birim" value="${s.birim || 'Adet'}" list="birim-liste" data-yazim="birim"></td>
       <td data-et="Birim fiyat"><input class="sayi" data-k="birim_fiyat" inputmode="decimal" value="${sayiGiris(gosterFiyat(s))}" placeholder="0,00">${dovizNot(s)}</td>
       <td data-et="İsk. %"><input class="sayi" data-k="iskonto_orani" inputmode="decimal" value="${Number(s.iskonto_orani) ? sayiGiris(s.iskonto_orani) : ''}" placeholder="0"></td>
       <td data-et="KDV %"><input class="sayi" data-k="kdv_orani" inputmode="decimal" value="${sayiGiris(s.kdv_orani)}"></td>

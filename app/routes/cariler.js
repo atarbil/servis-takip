@@ -1,4 +1,5 @@
 'use strict';
+const yazim = require('../lib/yazim');
 const { bugun, zorunlu, metin, sayi, tarih, sec, setIfadesi } = require('../lib/yardim');
 
 const ALANLAR = ['kod', 'tip', 'unvan', 'yetkili', 'telefon', 'telefon2', 'eposta', 'adres', 'il', 'ilce',
@@ -14,7 +15,7 @@ module.exports = (r, { db, web, Y, G }) => {
     return (await db.query(`SELECT id, unvan, telefon, il, ilce, adres FROM cariler WHERE ${kosul} ORDER BY unvan LIMIT 20`, p)).rows;
   });
   r.post('/cariler/hizli', G, async (req) => {
-    const unvan = metin(req.body.unvan);
+    const unvan = await yazim.cariUnvan(db, metin(req.body.unvan));
     if (!unvan) throw web.hata(400, 'Ünvan / ad soyad yazın.');
     return db.islem(req.kullanici.id, (q) => q.bir(`INSERT INTO cariler (unvan, telefon, adres, tip) VALUES ($1, $2, $3, 'musteri') RETURNING id, unvan, telefon, adres`,
       [unvan, metin(req.body.telefon), metin(req.body.adres)]));
@@ -55,7 +56,7 @@ module.exports = (r, { db, web, Y, G }) => {
   r.post('/cariler', Y, async (req) => {
     zorunlu(req.body, { unvan: 'Ünvan / ad soyad' });
     const a = sec(req.body, ALANLAR);
-    a.unvan = metin(a.unvan);
+    a.unvan = await yazim.cariUnvan(db, metin(a.unvan));
     const devir = sayi(req.body.devir_bakiye, 'Açılış bakiyesi');
     return db.islem(req.kullanici.id, async (q) => {
       const anahtarlar = Object.keys(a);
@@ -70,6 +71,7 @@ module.exports = (r, { db, web, Y, G }) => {
   r.put('/cariler/:id', Y, async (req) => {
     const a = sec(req.body, ALANLAR);
     if ('unvan' in a && !metin(a.unvan)) throw web.hata(400, 'Ünvan boş olamaz.');
+    if ('unvan' in a) a.unvan = await yazim.cariUnvan(db, metin(a.unvan));
     if (!Object.keys(a).length) return { tamam: true };
     await db.islem(req.kullanici.id, (q) => {
       const { ifade, degerler } = setIfadesi(a, 2);

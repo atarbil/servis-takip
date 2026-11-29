@@ -1,4 +1,5 @@
 'use strict';
+const yazim = require('../lib/yazim');
 const { zorunlu, metin, gorselKaydet } = require('../lib/yardim');
 
 const GORSEL = { logo: 'firma_logo', kase: 'kase_imza', serit: 'teklif_serit' };
@@ -44,6 +45,7 @@ module.exports = (r, { db, web, oturum, G, Y, AYAR }) => {
         await q('INSERT INTO ayarlar (anahtar, deger) VALUES ($1, $2) ON CONFLICT (anahtar) DO UPDATE SET deger = excluded.deger', [k, v == null ? '' : String(v)]);
       }
     });
+    if ('yazim_kisaltmalar' in req.body) yazim.sifirla();
     return { tamam: true };
   });
 

@@ -159,6 +159,10 @@ async function basla() {
   }
   await semaGuncelle(db, AYAR.dbKlasor);
   await uygulamaRolu(db);
+  // Ürün / cari adlarını ve birimleri bir kez standart yazıma çevir (36. derleme)
+  await require('./lib/yazim').mevcutDuzelt(db)
+    .then((s) => { if (s) console.log(`[yazım] ${s.urun} ürün kartı, ${s.cari} cari standart yazıma çevrildi`); })
+    .catch((e) => console.error('[yazım]', e.message));
   // 30 günü dolan silinenler kalıcı olur
   const temizle = () => db.query('SELECT silinenleri_temizle() AS n').then((x) => { if (x.rows[0].n) console.log(`[silinenler] ${x.rows[0].n} kayıt kalıcı oldu`); }).catch((e) => console.error('[silinenler]', e.message));
   temizle(); setInterval(temizle, 6 * 3600 * 1000).unref();

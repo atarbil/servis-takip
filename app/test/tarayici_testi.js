@@ -288,7 +288,7 @@ async function sec(p, inputSec, metin, secim) {
   await y.fill(`${pen} [name=birim]`, 'saat');
   await y.fill(`${pen} [name=onerilen_satis]`, '1.500');
   await penKaydet(y);
-  await y.waitForSelector('tr[data-i]:last-child .urun-adi >> text=Montaj işçiliği');
+  await y.waitForSelector('tr[data-i]:last-child .urun-adi >> text=Montaj İşçiliği');
   ok('Hizmet kartı açıldı ve satıra bağlandı');
   await y.fill('tr[data-i]:last-child [data-k=birim_fiyat]', '1.500');
   await y.waitForTimeout(200);

@@ -43,7 +43,7 @@ export default async function (el, [id], ctx) {
   };
   const gosterFiyat = (s) => (kdvDahil ? r2(Number(s.birim_fiyat) * (1 + Number(s.kdv_orani) / 100)) : Number(s.birim_fiyat));
   const stoksuzMu = (s) => !s.urun_id && !!STOKSUZ[s.tip];
-  const bosSatir = (tip) => ({ tip, urun_id: null, aciklama: STOKSUZ[tip] || '', miktar: 1, birim: tip === 'hizmet' ? 'adet' : 'saat', birim_fiyat: 0, iskonto_orani: 0, kdv_orani: 20, _tahmin: 0 });
+  const bosSatir = (tip) => ({ tip, urun_id: null, aciklama: STOKSUZ[tip] || '', miktar: 1, birim: tip === 'hizmet' ? 'Adet' : 'Saat', birim_fiyat: 0, iskonto_orani: 0, kdv_orani: 20, _tahmin: 0 });
   const urunSatiri = (u, m = 1) => ({ tip: u.tur === 'hizmet' ? 'hizmet' : 'urun', urun_id: u.id, aciklama: u.ad, miktar: m, birim: u.birim, ...fiyatAlanlari(u),
     iskonto_orani: 0, kdv_orani: Number(u.kdv_orani ?? 20), _tahmin: Number(u.ort_maliyet || 0), onay_bekliyor: u.onay_bekliyor, _kod: u.kod });
   const isaretle = () => { degisti = true; const r = $('[data-kaydedilmedi]', el); if (r) r.hidden = false; };
@@ -166,7 +166,7 @@ export default async function (el, [id], ctx) {
           <div class="mf-daha-govde">
             <label class="alan"><span>İskonto %</span><input name="iskonto_orani" inputmode="decimal" value="${Number(s.iskonto_orani) ? sayiGiris(s.iskonto_orani) : ''}" placeholder="0"></label>
             <label class="alan"><span>KDV %</span><input name="kdv_orani" inputmode="decimal" value="${sayiGiris(s.kdv_orani)}"></label>
-            <label class="alan"><span>Birim</span><input name="birim" value="${s.birim || 'adet'}"></label>
+            <label class="alan"><span>Birim</span><input name="birim" value="${s.birim || 'Adet'}" list="birim-liste" data-yazim="birim"></label>
             <label class="alan tam"><span>Not (seri no, garanti…)</span><input name="notu" value="${s.notu || ''}"></label>
           </div></details>`,
       altBilgi: html`<button type="button" class="btn tehlike-cizgi" data-kalem-sil>Sil</button>`,

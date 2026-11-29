@@ -11,7 +11,7 @@ function miktarPenceresi(urun, baslik = 'Miktar') {
     baslik,
     icerik: html`<p style="margin-top:0"><b>${urun.ad}</b>${urun.kod ? html` <small>${urun.kod}</small>` : ''}</p>
       <div class="miktar-giris"><button type="button" data-d="-1">−</button><input name="miktar" inputmode="decimal" value="1"><button type="button" data-d="1">+</button>
-      <span style="min-width:3rem">${urun.birim || 'adet'}</span></div>`,
+      <span style="min-width:3rem">${urun.birim || 'Adet'}</span></div>`,
     kaydetMetin: 'Ekle',
     acildi: (d) => {
       const inp = $('[name=miktar]', d);
@@ -78,7 +78,7 @@ export async function tanimsizAkisi(isId, { barkod = '' } = {}) {
   const r = await pencere({
     baslik: 'Tanımsız ürün ekle',
     icerik: html`<div class="bilgi-kutu">Sistemde olmayan bir ürün kullandıysanız buradan ekleyin. Yönetici daha sonra maliyetini girecek.</div>
-      <label class="alan"><span>Ürün nedir? *</span><input name="ad" required placeholder="Örn: Dahua 2MP dome kamera" autofocus></label>
+      <label class="alan"><span>Ürün nedir? *</span><input name="ad" required placeholder="Örn: Dahua 2MP dome kamera" autofocus data-yazim="urun"></label>
       <div class="satir2"><label class="alan"><span>Miktar *</span><input name="miktar" inputmode="decimal" value="1"></label>
         <label class="alan"><span>Barkod</span><input name="barkod" value="${barkod}" inputmode="numeric"></label></div>
       <label class="alan"><span>Not (nereden alındı, marka vs.)</span><input name="not"></label>`,

@@ -2,6 +2,7 @@
 import { api } from './api.js';
 import { html, ham, $, $$, bildir, pencere } from './ui.js';
 import { mobilBaslat, uygulamaEkle, uygulamaKurulu } from './mobil.js';
+import { urunAdi, cariUnvan, birim, kisaltmaHaritasi, BIRIM_LISTESI } from './yazim.js';
 
 // Menü: üstte gruplu açılır menü. Adlar Ayarlar → Menü'den değiştirilebilir (ayarlar.menu_adlari).
 export const YONETICI_MENU = [
@@ -127,6 +128,7 @@ async function basla() {
   if (!durum.kullanici) return girisEkrani();
   ctx.kullanici = durum.kullanici;
   try { ctx.ayarlar = await api.get('/ayarlar'); } catch { /* */ }
+  yazimBaslat();
   menuAdlariYukle();
   // Telefonda ayrı arayüz (Menü → "Bilgisayar görünümüne geç" ile eski görünüm)
   const mk = await import('./m/kabuk.js');
@@ -760,3 +762,24 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 }
 
 basla();
+
+// ---------- Standart yazım (36. derleme) ----------
+// data-yazim="urun|cari|birim" olan kutudan çıkınca değer standart yazıma çevrilir (sunucu da kaydederken çevirir)
+let yazimHarita = null; let yazimKaynak = null;
+function yazimBaslat() {
+  if (!document.getElementById('birim-liste')) {
+    const d = document.createElement('datalist'); d.id = 'birim-liste';
+    d.innerHTML = BIRIM_LISTESI.map((b) => `<option value="${b}">`).join('');
+    document.body.append(d);
+  }
+  if (document.body.dataset.yazim) return;
+  document.body.dataset.yazim = '1';
+  document.addEventListener('focusout', (e) => {
+    const el = e.target; const tur = el?.dataset?.yazim;
+    if (!tur || !('value' in el) || !el.value.trim()) return;
+    const ek = ctx.ayarlar?.yazim_kisaltmalar || '';
+    if (yazimKaynak !== ek) { yazimHarita = kisaltmaHaritasi(ek); yazimKaynak = ek; }
+    const yeni = tur === 'urun' ? urunAdi(el.value, yazimHarita) : tur === 'cari' ? cariUnvan(el.value, yazimHarita) : birim(el.value);
+    if (yeni !== el.value) { el.value = yeni; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+  }, true);
+}

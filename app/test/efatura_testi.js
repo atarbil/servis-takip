@@ -47,7 +47,7 @@ const b64 = (s) => Buffer.from(s).toString('base64');
   kontrol('Alış: tedarikçi, no, tarih, vade, ETTN', a.durum === 'taslak' && a.belge_no === 'ABC2026000000123' && a.unvan === 'Teknoloji Dağıtım A.Ş.' && a.vergi_no === '1234567890' && a.vade === '2026-12-20' && a.ettn === '6f1c2b8e-3d4a-4b5c-9e7f-0a1b2c3d4e5f', a);
   kontrol('Alış satırları ve toplam', a.satirlar.length === 3 && Number(a.ara_toplam) === 19550 && Number(a.genel_toplam) === 23460 && a.satirlar[1].urun_id === kablo.id, a.satirlar);
   const hizmet = (await y('GET', `/urunler/${a.satirlar[2].urun_id}`)).veri;
-  kontrol('Yeni hizmet kartı açıldı', hizmet.ad === 'Kurulum & montaj hizmeti' && hizmet.tur === 'hizmet' && hizmet.birim === 'saat', hizmet);
+  kontrol('Yeni hizmet kartı açıldı', hizmet.ad === 'Kurulum & Montaj Hizmeti' && hizmet.tur === 'hizmet' && hizmet.birim === 'Saat', hizmet);
   const cari = (await y('GET', `/cariler/${a.cari_id}`)).veri;
   kontrol('Yeni tedarikçi carisi', cari.tip === 'tedarikci' && cari.il === 'Ankara' && cari.vergi_dairesi === 'Kavaklıdere', cari);
 
@@ -122,7 +122,7 @@ const b64 = (s) => Buffer.from(s).toString('base64');
   kontrol('Alış: ürün seçilince miktara geçer', od === 'miktar', od);
   await p.keyboard.type('3'); await p.keyboard.press('Tab'); await p.keyboard.press('Control+a'); await p.keyboard.type('1000');
   await p.waitForTimeout(150);
-  kontrol('Alış: satır kodu ve birimi', (await p.textContent('#kalemler tbody tr[data-i="0"] td.kod')).trim() === 'EF-KAM' && (await p.textContent('#kalemler tbody tr[data-i="0"] td.brm')).trim() === 'adet');
+  kontrol('Alış: satır kodu ve birimi', (await p.textContent('#kalemler tbody tr[data-i="0"] td.kod')).trim() === 'EF-KAM' && (await p.textContent('#kalemler tbody tr[data-i="0"] td.brm')).trim() === 'Adet');
   await p.screenshot({ path: `${EKRAN}/alis-yeni.png`, fullPage: true });
   await p.click('[data-a=kaydet]'); await p.waitForTimeout(700);
   const yeniA = (await y('GET', '/alislar?q=EL-001')).veri[0];

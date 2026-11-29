@@ -1,4 +1,5 @@
 'use strict';
+const yazim = require('../lib/yazim');
 const { zorunlu, metin, sayi, sec, setIfadesi, doviz, gorselKaydet } = require('../lib/yardim');
 const { kurGetir } = require('../lib/kur');
 
@@ -100,6 +101,9 @@ module.exports = (r, { db, web, G, Y, AYAR }) => {
     for (const s of ['onerilen_satis', 'kdv_orani', 'kritik_stok']) if (s in a) a[s] = sayi(a[s]);
     if (a.kdv_orani === null) delete a.kdv_orani;
     if (!a.birim) delete a.birim;
+    a.ad = await yazim.urunAdi(db, metin(a.ad));
+    if (a.marka) a.marka = await yazim.urunAdi(db, metin(a.marka));
+    if (a.birim) a.birim = yazim.birim(a.birim);
     const maliyet = sayi(req.body.ort_maliyet) || 0;
     return db.islem(req.kullanici.id, async (q) => {
       const anahtarlar = Object.keys(a);
@@ -125,6 +129,9 @@ module.exports = (r, { db, web, G, Y, AYAR }) => {
     if ('satis_doviz' in a) a.satis_doviz = doviz(a.satis_doviz);
     for (const s of ['onerilen_satis', 'kdv_orani', 'kritik_stok']) if (s in a) a[s] = sayi(a[s]);
     if ('ad' in a && !metin(a.ad)) throw web.hata(400, 'Ürün adı boş olamaz.');
+    if ('ad' in a) a.ad = await yazim.urunAdi(db, metin(a.ad));
+    if (a.marka) a.marka = await yazim.urunAdi(db, metin(a.marka));
+    if (a.birim) a.birim = yazim.birim(a.birim);
     if (a.kdv_orani === null) delete a.kdv_orani;
     await db.islem(req.kullanici.id, async (q) => {
       if (Object.keys(a).length) {
@@ -143,7 +150,7 @@ module.exports = (r, { db, web, G, Y, AYAR }) => {
     const kur = await kurGetir().catch(() => null);
     await db.islem(req.kullanici.id, async (q) => {
       if (req.body.satis_doviz) await q('UPDATE urunler SET satis_doviz = $2 WHERE id = $1', [req.params.id, doviz(req.body.satis_doviz)]);
-      await q('SELECT urun_onayla($1, $2, $3, $4, $5)', [req.params.id, maliyet, metin(req.body.ad), metin(req.body.kod), sayi(req.body.onerilen_satis)]);
+      await q('SELECT urun_onayla($1, $2, $3, $4, $5)', [req.params.id, maliyet, await yazim.urunAdi(db, metin(req.body.ad)), metin(req.body.kod), sayi(req.body.onerilen_satis)]);
       if (Array.isArray(req.body.barkodlar)) await barkodlariYaz(q, req.params.id, req.body.barkodlar);
       // Dövizli fiyat girildiyse taslak fişlerdeki satırlar güncel kurla TL'ye çevrilir
       await q('SELECT fis_doviz_uygula(NULL, $1, $2, $3)', [kur?.usd?.satis || null, kur?.eur?.satis || null, req.params.id]);

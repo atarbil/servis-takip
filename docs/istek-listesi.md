@@ -19,11 +19,6 @@ Satış fişi 32. derlemede yapıldı; aynı düzen (kalem kartı, tam ekran kal
 ### 3. (Hatırlatma) Güncellemede şifre onayını tekrar aç
 Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut gelince `SIFRE_ONAYI = true` (iki dosya), test/guncelleme_testi.js'te şifre adımları geri.
 
-### 4. Ürün ve cari adları standart yazım; birimler düzeltilsin (29.11.2026)
-- Stok kartı adlarında her kelimenin baş harfi büyük, diğerleri küçük olsun; cari kartları da standart biçimde yazılsın.
-- Birimler: "ad" → "Adet", "mt" → "Metre" (yazımlar tek tipe düzeltilsin). Mevcut kayıtlar da düzeltilsin.
-- Açık sorular: model kodları / kısaltmalar (CAT6, NVR, TP-Link), cari unvan kalıpları (Ltd. Şti., A.Ş.), mevcut veri düzeltmesi.
-
 ## İsteğe bağlı fikirler
 - **İptal edildi (kullanıcı 24.11.2026 23:36, "ilk 2 iş iptal, onları istemiyorum"):** ekibe atanan işe "Servis" kalemi eklenmesi;
   cari açarken vergi numarası ile sorgulama.
@@ -36,6 +31,19 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Logonun yüksek çözünürlüklü orijinal dosyası gelirse Ayarlar'dan değiştirilmesi (şu anki logo e-posta imzasından kırpıldı, ~300 px).
 
 ## Tamamlananlar
+
+### 29.11.2026 — 36: Ürün ve cari adları standart yazım; birimler tek tip
+- Ürün adı ve marka: her kelimenin baş harfi büyük, gerisi küçük (Türkçe harfler doğru). İçinde rakam olan model kodları büyük
+  harfle (CAT6, DS-2CD1043G0-I), sayıdan sonra gelen ölçüler kendi yazımıyla (4MP, 12V, 500 ml), karışık yazılmış markalar
+  olduğu gibi (HiLook). NVR, DVR, IP, POE, HDD, USB, LED, TP-Link… gibi kısaltmalar korunur; Ayarlar → Firma'dan eklenebilir.
+- Metinde hiç İ / ı yoksa büyük I, i sayılır (HIKVISION → Hikvision); İ / ı varsa Türkçe okunur (KILIF → Kılıf).
+- Cari ünvanı aynı kural + şirket ekleri tek tip: Ltd. Şti., A.Ş., San. ve Tic., İnş., Taah.
+- Birimler: ad/adt/ADET → Adet, mt/m/metre → Metre, pk → Paket, kt → Kutu, tk → Takım, sa → Saat… Fiş, teklif ve telefon
+  fişindeki birim kutusunda seçim listesi.
+- Kutudan çıkınca ekranda düzelir; sunucu da kaydederken düzeltir (ürün, cari, hızlı cari, sahadan ürün, e-Fatura ve resmi
+  faturadan açılan kartlar, fiş/teklif satır birimleri).
+- Güncellemeyle mevcut tüm ürün kartları (ad, marka, birim) ve cari ünvanları bir kez düzeltilir. Geçmiş belge satırlarına dokunulmaz.
+- Test: test/yazim_testi.js.
 
 ### 29.11.2026 — 35.1: Yazdırmada tarayıcı üst/alt bilgisi kalktı; birim "ad" yerine "adet"
 - Teklif, proforma, satış fişi ve diğer form belgelerinde kâğıt kenarı 0 verilip boşluk belgenin içinde bırakıldı; tarayıcı sayfanın

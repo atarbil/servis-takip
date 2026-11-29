@@ -48,8 +48,8 @@ export default async function (el, [id], ctx) {
   const enterYeniSatir = () => false;
   const STOKSUZ_AD = { iscilik: 'İşçilik', egitim: 'Eğitim', hizmet: 'Hizmet' };
   const bosSatir = (tip = 'urun') => (STOKSUZ_AD[tip]
-    ? { tip, urun_id: null, aciklama: STOKSUZ_AD[tip], miktar: 1, birim: tip === 'hizmet' ? 'adet' : 'saat', birim_fiyat: 0, iskonto_orani: 0, kdv_orani: 20 }
-    : { tip: 'urun', urun_id: null, aciklama: '', miktar: 1, birim: 'adet', birim_fiyat: 0, iskonto_orani: 0, kdv_orani: 20 });
+    ? { tip, urun_id: null, aciklama: STOKSUZ_AD[tip], miktar: 1, birim: tip === 'hizmet' ? 'Adet' : 'Saat', birim_fiyat: 0, iskonto_orani: 0, kdv_orani: 20 }
+    : { tip: 'urun', urun_id: null, aciklama: '', miktar: 1, birim: 'Adet', birim_fiyat: 0, iskonto_orani: 0, kdv_orani: 20 });
   const kartAlanlari = (u) => ({ tip: u.tur === 'hizmet' ? 'hizmet' : 'urun', urun_tur: u.tur, urun_id: u.id, aciklama: u.ad, birim: u.birim, kdv_orani: Number(u.kdv_orani ?? 20), urun_kod: u.kod, urun_maliyet: Number(u.ort_maliyet || 0) });
   izgara = izgaraBagla(el, {
         // Enter yalnız miktar → birim fiyat → alt satırın miktarı; KDV / birim / iskonto tıklanarak girilir
@@ -95,7 +95,7 @@ export default async function (el, [id], ctx) {
             <input data-k="notu" class="not-giris" value="${x.notu || ''}" placeholder="not: model, garanti, teslim süresi…">`
           : html`<input data-k="aciklama" value="${x.aciklama || ''}" placeholder="Ürün / hizmet ara… (ad, kod, model)" class="urun-ara">`}</td>
       <td data-et="Miktar"><input class="sayi" data-k="miktar" inputmode="decimal" value="${sayiGiris(x.miktar)}"></td>
-      <td data-et="Birim"><input data-k="birim" value="${x.birim || 'adet'}"></td>
+      <td data-et="Birim"><input data-k="birim" value="${x.birim || 'Adet'}" list="birim-liste" data-yazim="birim"></td>
       <td data-et="Birim fiyat"><input class="sayi" data-k="birim_fiyat" inputmode="decimal" value="${sayiGiris(goster(x))}" placeholder="0,00"></td>
       <td data-et="İsk. %"><input class="sayi" data-k="iskonto_orani" inputmode="decimal" value="${Number(x.iskonto_orani) ? sayiGiris(x.iskonto_orani) : ''}" placeholder="0"></td>
       <td data-et="KDV %"><input class="sayi" data-k="kdv_orani" inputmode="decimal" value="${sayiGiris(x.kdv_orani)}"></td>

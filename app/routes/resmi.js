@@ -1,4 +1,5 @@
 'use strict';
+const yazim = require('../lib/yazim');
 // Resmi faturalar: tek yükleme ekranı (alış / satış ayrımı vergi numarasından), kesilen satış faturaları, yalnız KDV (gider) alışlar,
 // elle KDV kaydı. Bu kayıtlar cari bakiyesini / stoğu / kasayı etkilemez; yalnız KDV durumunda kullanılır. Dosya saklanmaz.
 const { efaturaOku } = require('../lib/efatura');
@@ -177,7 +178,7 @@ module.exports = (r, { db, web, Y }) => {
     if (req.body.yeni_cari) {
       cariId = (await q.bir(`INSERT INTO cariler (tip, unvan, vergi_no, vergi_dairesi, adres, il, ilce, telefon, eposta, olusturan_id)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
-      [x.yon === 'satis' ? 'musteri' : 'tedarikci', x.karsi_unvan, x.karsi_vkn, x.karsi_vergi_dairesi, x.karsi_adres, x.karsi_il, x.karsi_ilce, x.karsi_telefon, x.karsi_eposta, req.kullanici.id])).id;
+      [x.yon === 'satis' ? 'musteri' : 'tedarikci', await yazim.cariUnvan(db, x.karsi_unvan), x.karsi_vkn, x.karsi_vergi_dairesi, x.karsi_adres, x.karsi_il, x.karsi_ilce, x.karsi_telefon, x.karsi_eposta, req.kullanici.id])).id;
     }
     await q('UPDATE resmi_faturalar SET cari_id = $2 WHERE id = $1', [x.id, cariId]);
     if (cariId) await cariBilgiTamamla(q, cariId, { vergi_no: x.karsi_vkn, vergi_dairesi: x.karsi_vergi_dairesi, adres: x.karsi_adres, il: x.karsi_il, ilce: x.karsi_ilce, telefon: x.karsi_telefon, eposta: x.karsi_eposta });

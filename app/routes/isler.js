@@ -1,4 +1,5 @@
 'use strict';
+const yazim = require('../lib/yazim');
 const { kurGetir } = require('../lib/kur');
 const { zorunlu, metin, sayi, pozitif, gorselKaydet, sec, setIfadesi } = require('../lib/yardim');
 const { hizliIsEkle } = require('../lib/hizliis');
@@ -16,7 +17,7 @@ async function fisSatirlariEkle(q, fisId, satirlar) {
     await q(`INSERT INTO satis_fisi_satirlari (fis_id, sira, tip, urun_id, aciklama, miktar, birim, birim_fiyat, iskonto_orani, kdv_orani, birim_maliyet, stoktan_dus)
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 0, $9, 0, true)`,
     [fisId, sira++, tip, urun?.id || null, urun ? urun.ad : metin(s.aciklama), sayi(s.miktar, 'Miktar') || 1,
-      metin(s.birim) || urun?.birim || (tip === 'iscilik' || tip === 'egitim' ? 'saat' : 'adet'),
+      yazim.birim(metin(s.birim) || urun?.birim || (tip === 'iscilik' || tip === 'egitim' ? 'Saat' : 'Adet')),
       fiyat ?? Number(urun?.onerilen_satis || 0),
       sayi(s.kdv_orani, 'KDV') ?? (urun ? Number(urun.kdv_orani) : 20)]);
   }
@@ -294,7 +295,7 @@ module.exports = (r, { db, web, AYAR, G, Y, telegram }) => {
       if (!urunId && sabitAd) {
         const h = await q.bir(`SELECT id FROM urunler WHERE aktif AND arama_metni(ad) = arama_metni($1)
           ORDER BY (tur = 'hizmet') DESC, id LIMIT 1`, [sabitAd]);
-        urunId = Number(h ? h.id : (await q.bir("INSERT INTO urunler (ad, birim, tur, kdv_orani) VALUES ($1, 'adet', 'hizmet', 20) RETURNING id", [sabitAd])).id);
+        urunId = Number(h ? h.id : (await q.bir("INSERT INTO urunler (ad, birim, tur, kdv_orani) VALUES ($1, 'Adet', 'hizmet', 20) RETURNING id", [sabitAd])).id);
       }
       if (!urunId) zorunlu(req.body, { urun_id: 'Ürün' });
       const urun = await q.bir('SELECT ad, birim FROM urunler WHERE id = $1', [urunId]);
@@ -345,8 +346,9 @@ module.exports = (r, { db, web, AYAR, G, Y, telegram }) => {
     const is = await isErisim(req, req.params.id, true);
     zorunlu(req.body, { ad: 'Ürün açıklaması' });
     const miktar = pozitif(req.body.miktar ?? 1, 'Miktar');
+    const ad = await yazim.urunAdi(db, metin(req.body.ad));
     const r2 = await db.islem(req.kullanici.id, (q) => q.bir(`SELECT sahada_urun_tanimla($1, $2, $3, $4, $5) AS id`,
-      [is.id, metin(req.body.ad), miktar, metin(req.body.barkod), metin(req.body.not)]));
+      [is.id, ad, miktar, metin(req.body.barkod), metin(req.body.not)]));
     telegram?.bildirArkada('urun_onay', async () => {
       const m = (await db.query('SELECT urun_id FROM is_malzemeleri WHERE id = $1', [r2.id])).rows[0];
       return m ? telegram.urunOnayMetni(m.urun_id, is.id) : null;

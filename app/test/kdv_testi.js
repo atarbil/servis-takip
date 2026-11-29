@@ -66,7 +66,7 @@ const FIRMA = '9876543210';
   // ---- Cari eşleştirme ----
   x = await y('PUT', `/resmi/${e2.id}/cari`, { yeni_cari: true });
   const yeniC = (await y('GET', `/cariler/${x.veri.cari_id}`)).veri;
-  kontrol('Eşleşmeyen satıştan yeni cari açıldı', yeniC.unvan === 'Yeni Müşteri Ltd' && yeniC.vergi_no === '5556667778' && yeniC.tip === 'musteri', yeniC);
+  kontrol('Eşleşmeyen satıştan yeni cari açıldı', yeniC.unvan === 'Yeni Müşteri Ltd.' && yeniC.vergi_no === '5556667778' && yeniC.tip === 'musteri', yeniC);
   kontrol('Resmi faturalar cari bakiyesini etkilemez', Number((await y('GET', `/cariler/${musA.id}`)).veri.bakiye) === Number(bakiyeOnce) && Number(yeniC.bakiye || 0) === 0);
   kontrol('Gider kaydı stok kartı açmaz', (await y('GET', '/urunler')).veri.length === stokOnce);
 
@@ -76,7 +76,7 @@ const FIRMA = '9876543210';
   const kd = (l) => l.reduce((t, q) => t + q.kdv, 0);
   kontrol('KDV özeti: alış stoklu + gider, satış iki fatura, taslak ayrı', k.alis.length === 2 && kd(k.alis) === 2200 && k.alis.some((q) => q.tur === 'gider') && k.satis.length === 2 && kd(k.satis) === 4910
     && k.satis.find((q) => q.belge_no === 'ATR2026000000002').tevkifat === 300 && k.taslaklar.length === 1, k);
-  kontrol('Satışta cari adı', k.satis.find((q) => q.belge_no === 'ATR2026000000001').cari_unvan === 'Müşteri A Ltd');
+  kontrol('Satışta cari adı', k.satis.find((q) => q.belge_no === 'ATR2026000000001').cari_unvan === 'Müşteri A Ltd.');
 
   // ---------- Tarayıcı ----------
   const { chromium } = require(process.env.PLAYWRIGHT || '/opt/npm-tools/node_modules/playwright');

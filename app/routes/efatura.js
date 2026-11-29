@@ -1,4 +1,5 @@
 'use strict';
+const yazim = require('../lib/yazim');
 // e-Fatura XML (UBL-TR) → taslak alış faturası. Yüklenen dosya hiçbir yere yazılmaz; yalnız bellekte okunur.
 const { efaturaOku } = require('../lib/efatura');
 const { zipAc } = require('../lib/zip');
@@ -58,7 +59,7 @@ module.exports = (r, { db, web, Y }) => {
         if (!metin(y.unvan)) throw web.hata(400, 'Tedarikçi ünvanı yok.');
         cariId = (await q.bir(`INSERT INTO cariler (tip, unvan, vergi_no, vergi_dairesi, adres, il, ilce, telefon, eposta, olusturan_id)
           VALUES ('tedarikci', $1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
-        [metin(y.unvan), metin(y.vergi_no), metin(y.vergi_dairesi), metin(y.adres), metin(y.il), metin(y.ilce), metin(y.telefon), metin(y.eposta), req.kullanici.id])).id;
+        [await yazim.cariUnvan(db, metin(y.unvan)), metin(y.vergi_no), metin(y.vergi_dairesi), metin(y.adres), metin(y.il), metin(y.ilce), metin(y.telefon), metin(y.eposta), req.kullanici.id])).id;
       }
       // Mükerrer
       const ettn = metin(f.ettn)?.toLowerCase() || null;
@@ -77,7 +78,7 @@ module.exports = (r, { db, web, Y }) => {
           if (!metin(y.ad)) throw web.hata(400, 'Yeni stok kartının adı boş.');
           const kdv = sayi(y.kdv_orani) ?? 20;
           urunId = (await q.bir(`INSERT INTO urunler (ad, birim, kdv_orani, tur, olusturan_id) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-            [metin(y.ad), metin(y.birim) || 'adet', kdv, y.tur === 'hizmet' ? 'hizmet' : 'urun', req.kullanici.id])).id;
+            [await yazim.urunAdi(db, metin(y.ad)), yazim.birim(metin(y.birim) || 'Adet'), kdv, y.tur === 'hizmet' ? 'hizmet' : 'urun', req.kullanici.id])).id;
           const bk = metin(y.barkod);
           if (bk && !(await q.bir('SELECT 1 AS v FROM urun_barkodlari WHERE barkod = $1', [bk]))) await q('INSERT INTO urun_barkodlari (barkod, urun_id) VALUES ($1, $2)', [bk, urunId]);
         }

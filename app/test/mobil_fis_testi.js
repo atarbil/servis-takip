@@ -35,13 +35,13 @@ const pen = 'dialog.pencere[open]';
   await p.click('.secici-liste .secici-oge:has-text("Fiyatlı Test Kamera")');
   await p.waitForSelector('.mf-kalem');
   const alt = (await p.textContent('.mf-kalem .mf-kalem-alt')).replace(/\s+/g, ' ').trim();
-  kontrol('Kalem tek satır: "1 adet × 1.500,00 … 1.500,00 ₺"', /1 adet × 1\.500,00/.test(alt) && alt.includes('1.500,00 ₺'), alt);
+  kontrol('Kalem tek satır: "1 adet × 1.500,00 … 1.500,00 ₺"', /1 Adet × 1\.500,00/.test(alt) && alt.includes('1.500,00 ₺'), alt);
   kontrol('Kalemde giriş kutusu yok', !(await p.$('.mf-kalem input')));
   // Aynı ürün tekrar → miktar 2
   await p.click('[data-urun-ara]'); await p.keyboard.type('fiyatli test');
   await p.waitForSelector('.secici-liste .secici-oge:has-text("Fiyatlı Test Kamera")');
   await p.click('.secici-liste .secici-oge:has-text("Fiyatlı Test Kamera")'); await p.waitForTimeout(300);
-  kontrol('Aynı ürün → tek kalem, 2 adet', (await p.$$('.mf-kalem')).length === 1 && (await p.textContent('.mf-kalem .mf-kalem-alt')).includes('2 adet'));
+  kontrol('Aynı ürün → tek kalem, 2 adet', (await p.$$('.mf-kalem')).length === 1 && (await p.textContent('.mf-kalem .mf-kalem-alt')).includes('2 Adet'));
 
   // Fiyatsız ürün: kalem penceresi kendiliğinden açılır; fiyat girilir
   await p.click('[data-urun-ara]'); await p.keyboard.type('fiyatsiz test');

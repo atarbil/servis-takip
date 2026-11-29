@@ -81,6 +81,8 @@ export default async function (el, [secili], ctx) {
         <label class="alan"><span>Teklif kapanış metni (varsayılan)</span><textarea name="teklif_kapanis" rows="2">${a.teklif_kapanis || ''}</textarea></label>
         <label class="alan"><span>Teslim formu metni (müşteri imzası üstünde)</span><textarea name="teslim_metni" rows="2">${a.teslim_metni || ''}</textarea></label>
         <label class="alan"><span>Satış fişi alt notu (banka IBAN vb.)</span><textarea name="fis_notu" rows="2">${a.fis_notu || ''}</textarea></label>
+        <label class="alan"><span>Yazımı korunacak kısaltma ve markalar (virgülle)</span><textarea name="yazim_kisaltmalar" rows="2" placeholder="Örn: HiLook, EZVIZ, PVC">${a.yazim_kisaltmalar || ''}</textarea>
+          <small class="soluk">Ürün ve cari adları kaydedilirken her kelimenin baş harfi büyük yazılır. Buradakiler (ve NVR, DVR, IP, POE, HDD, USB, LED, TP-Link gibi hazır olanlar) yazdığınız gibi kalır.</small></label>
         <button class="btn birincil">Kaydet</button></div></form>
         <div class="kart"><div class="kart-ust"><h3>Görseller</h3></div><div class="kart-govde">
           ${GORSEL.map(([tur, anahtar, ad, aciklama]) => html`<div class="gorsel-kutu">

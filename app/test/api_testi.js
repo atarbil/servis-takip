@@ -252,7 +252,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
     { urun_id: kurulumK.id, aciklama: 'serbest yazı yok sayılır', miktar: 1, birim_fiyat: 50 }] });
   kontrol('Ürün satırı adı stok kartından geldi', x.veri.satirlar[0].aciklama === 'IP Kamera 4MP', x.veri.satirlar[0].aciklama);
   kontrol('Satır notu kaydedildi', x.veri.satirlar[0].notu === 'Seri: AB123, 2 yıl garanti', x.veri.satirlar[0].notu);
-  kontrol('Hizmet satırı adı ve türü kartından', x.veri.satirlar[1].aciklama === 'Kurulum ve ayar' && x.veri.satirlar[1].tip === 'hizmet', x.veri.satirlar[1]);
+  kontrol('Hizmet satırı adı ve türü kartından', x.veri.satirlar[1].aciklama === 'Kurulum ve Ayar' && x.veri.satirlar[1].tip === 'hizmet', x.veri.satirlar[1]);
   await y('POST', `/fisler/${x.veri.id}/iptal`);
 
   // Kur, sayaçlar, fiyatlandırma
@@ -373,7 +373,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
   kontrol('İş tamamlandı, cariye bağlı', ofIs.durum === 'tamamlandi' && ofIs.cari_id === musteri.id, ofIs.durum);
   let of = (await y('GET', `/fisler/${x.veri.fis_id}`)).veri;
   kontrol('Fiş satırları: hizmet 750, ürün adı stoktan, işçilik saat (kart birimi)', of.satirlar.length === 3 && Number(of.satirlar[0].birim_fiyat) === 750
-    && of.satirlar[1].aciklama === ofKam.ad && Number(of.satirlar[1].miktar) === 2 && of.satirlar[2].birim === 'saat', of.satirlar);
+    && of.satirlar[1].aciklama === ofKam.ad && Number(of.satirlar[1].miktar) === 2 && of.satirlar[2].birim === 'Saat', of.satirlar);
   kontrol('Fiyatlandırma listesinde', (await y('GET', '/fiyatlandirma')).veri.some((f) => f.id === x.veri.is_id));
   await y('PUT', `/fisler/${of.id}`, { cari_id: musteri.id, satirlar: of.satirlar.map((r, i) => ({ ...r, birim_fiyat: [750, 1000, 400][i] })) });
   x = await y('POST', `/fisler/${of.id}/onayla`);

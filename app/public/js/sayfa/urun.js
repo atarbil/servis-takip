@@ -67,7 +67,7 @@ export default async function (el, [id], ctx) {
       } else if (a === 'onayla') {
         const r = await pencere({
           baslik: 'Ürünü onayla',
-          icerik: html`<label class="alan"><span>Ürün adı</span><input name="ad" value="${u.ad}"></label>
+          icerik: html`<label class="alan"><span>Ürün adı</span><input name="ad" value="${u.ad}" data-yazim="urun"></label>
             <div class="satir2"><label class="alan"><span>Birim maliyet (KDV hariç) *</span><input name="birim_maliyet" inputmode="decimal" required autofocus></label>
             <label class="alan"><span>Satış fiyatı (KDV hariç)</span><div class="fiyat-doviz"><input name="onerilen_satis" inputmode="decimal">
               <select name="satis_doviz"><option value="TRY">₺ TL</option><option>USD</option><option>EUR</option></select></div></label>

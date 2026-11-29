@@ -77,7 +77,7 @@ export default async function (el, [id], ctx) {
         ? html`<div class="urun-adi" title="Ürün adı stok kartından gelir"><b>${s.ad}</b> <button type="button" class="btn-metin degistir" data-urun-degistir="${i}" tabindex="-1">değiştir</button></div>`
         : html`<input class="urun-ara" data-k="ad" value="${s.ad || ''}" placeholder="Ürün ara… (ad, kod, model, barkod)">`}</td>
       <td data-et="Miktar"><input class="s-mik sayi" data-k="miktar" inputmode="decimal" value="${sayiGiris(s.miktar)}"></td>
-      <td class="brm" data-et="Birim"><span class="brm-yazi">${s.birim || 'adet'}</span></td>
+      <td class="brm" data-et="Birim"><span class="brm-yazi">${s.birim || 'Adet'}</span></td>
       <td data-et="Birim fiyat"><input class="s-fiyat sayi" data-k="birim_fiyat" inputmode="decimal" value="${sayiGiris(kdvDahil ? r2(girisFiyat(s) * (1 + s.kdv_orani / 100)) : girisFiyat(s))}" placeholder="0,00">${dovizli() ? html`<div class="doviz-not s-tl">${para(s.birim_fiyat)}</div>` : ''}</td>
       <td data-et="KDV %"><input class="s-kdv sayi" data-k="kdv_orani" inputmode="decimal" value="${sayiGiris(s.kdv_orani)}"></td>
       <td class="tutar s-tutar" data-et="Tutar"><input class="sayi" data-k="tutar" inputmode="decimal" value="${sayiGiris(tutarGoster(s))}" placeholder="0,00" title="Tutar yazarsanız miktara bölünüp birim fiyat olur"></td>
@@ -264,7 +264,7 @@ export default async function (el, [id], ctx) {
         if (err.kod === 'BARKOD_TANIMSIZ' || err.durum === 404) {
           const { urunBulunamadi } = await import('../bilesen.js');
           const u = await urunBulunamadi('', { barkod: b });
-          if (u) { satirlar.push({ urun_id: u.id, ad: u.ad, kod: u.kod, birim: u.birim || 'adet', miktar: 1, birim_fiyat: 0, kdv_orani: Number(u.kdv_orani ?? 20) }); ciz(); }
+          if (u) { satirlar.push({ urun_id: u.id, ad: u.ad, kod: u.kod, birim: u.birim || 'Adet', miktar: 1, birim_fiyat: 0, kdv_orani: Number(u.kdv_orani ?? 20) }); ciz(); }
         } else if (err.kod !== 'BARKOD_TANIMSIZ') bildir(err.message, 'hata');
       }
       return;
@@ -295,7 +295,7 @@ export default async function (el, [id], ctx) {
   urunYeniYakala(el, (u) => {
     const bos = satirlar.findIndex((s) => !s.urun_id);
     const i = bos >= 0 ? bos : satirlar.push({ miktar: 1, birim_fiyat: 0, kdv_orani: 20 }) - 1;
-    Object.assign(satirlar[i], { urun_id: u.id, ad: u.ad, kod: u.kod, birim: u.birim || 'adet', kdv_orani: Number(u.kdv_orani ?? 20) });
+    Object.assign(satirlar[i], { urun_id: u.id, ad: u.ad, kod: u.kod, birim: u.birim || 'Adet', kdv_orani: Number(u.kdv_orani ?? 20) });
     ciz();
   });
   // Program içi sekme: kaydedilmemiş değişiklik var mı

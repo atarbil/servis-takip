@@ -36,7 +36,7 @@ export default async function (el, _p, ctx) {
     f._giderTuru = f.tercih?.gider_turu || '';
     if (f.doviz !== 'TRY' && !f.kur) f.kur = kurDegeri(piyasa, f.doviz) || null;
     for (const s of f.satirlar) {
-      s._secim = s.oneri ? { tip: 'kart', urun: s.oneri } : { tip: 'yeni', ad: s.ad, tur: /hizmet|işçilik|iscilik|montaj|kurulum|servis|bakım/i.test(s.ad) && s.birim !== 'adet' ? 'hizmet' : 'urun' };
+      s._secim = s.oneri ? { tip: 'kart', urun: s.oneri } : { tip: 'yeni', ad: s.ad, tur: /hizmet|işçilik|iscilik|montaj|kurulum|servis|bakım/i.test(s.ad) && String(s.birim || '').toLocaleLowerCase('tr') !== 'adet' ? 'hizmet' : 'urun' };
     }
     return f;
   }

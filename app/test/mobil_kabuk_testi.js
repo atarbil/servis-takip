@@ -130,7 +130,7 @@ const kartSay = (await s.$$('#mk-liste .mk-kart')).length;
   await tp.waitForFunction(() => document.querySelectorAll('dialog.pencere[open]').length === 2);
   await tp.locator('dialog.pencere[open] button[type=submit]').last().click();
   await tp.waitForFunction(() => document.querySelectorAll('dialog.pencere[open]').length === 1);
-  kontrol('Teknisyen: yeni cari seçildi', (await tp.inputValue('dialog.pencere[open] #tek-cari')) === 'Yepyeni Müşteri Ltd');
+  kontrol('Teknisyen: yeni cari seçildi', (await tp.inputValue('dialog.pencere[open] #tek-cari')) === 'Yepyeni Müşteri Ltd.');
   await tp.click('dialog.pencere[open] button[type=submit]'); await tp.waitForFunction(() => !document.querySelector('dialog.pencere[open]'));
   const yeniTekIs = (await y('GET', '/havuz')).find((q) => /Kamera kaydı izlenemiyor/.test(q.ham_mesaj || q.baslik));
   kontrol('Teknisyen: iş yeni cariyle havuza eklendi', yeniTekIs && /Yepyeni/.test(yeniTekIs.unvan || ''), yeniTekIs);
