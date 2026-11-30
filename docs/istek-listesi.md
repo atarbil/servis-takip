@@ -32,6 +32,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 30.11.2026 — 45: Not yazarken kamera düğmesi kaldırıldı
+- Ekle'nin yanındaki 📷 kaldırıldı; not yazıyla eklenir, fotoğraf notun altındaki "📷 Fotoğraf çek" ile eklenir.
+- Fotoğraf yüklenince eski "yüklenemedi" uyarısı kalkar.
+- Test: test/not_testi.js
+
 ### 30.11.2026 — 44: Not fotoğrafı çekilir çekilmez kaydedilir, fotoğraf uygulama içinde açılır
 - Telefonda "fotoğraf çek → yazı yaz → Ekle" ile fotoğraf kayboluyordu. Artık 📷 ile çekilen fotoğraf hemen kaydedilir: ilk fotoğrafla not açılır (o ana kadar yazılan yazıyla), sonraki fotoğraflar aynı nota eklenir; Ekle'ye basınca yazı aynı nota yazılır ("düzenlendi" sayılmaz). Kamera dönüşünde sayfa yenilense de fotoğraf kaybolmaz.
 - Kaydedilemeyen fotoğraf kutuda kırmızı kalır, Ekle "Tekrar dene" olur.
