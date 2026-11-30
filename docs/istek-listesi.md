@@ -32,6 +32,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 30.11.2026 — 43.1: Not fotoğrafı yalnız kameradan, yükleme durumu net
+- 📷 galeri sormadan doğrudan arka kamerayı açar (anlık ürün durumu); her dokunuş bir çekim. Nota "📷 Fotoğraf çek" de kameradan.
+- Çekilen fotoğraflar mavi kutuda büyük önizleme: "2 fotoğraf çekildi · Ekle'ye basınca kaydedilecek"; 📷 düğmesinde sayı rozeti; hazırlanırken dönen işaret.
+- Kaydederken "Kaydediliyor 1/2", her fotoğrafta ✓ ya da ! işareti. Sonuç bildirimi: "Not 2 fotoğrafla eklendi ✓"; yeni not listede sarı vurgulanır, kartta 📷 sayısı.
+- Fotoğraf yüklenemezse not kaydedilir, yüklenemeyen fotoğraf kutuda kalır ve düğme "Tekrar dene" olur (aynı nota yükler).
+
 ### 30.11.2026 — 43: Not defterine fotoğraf
 - Not yazarken 📷 ile fotoğraf (telefonda kamera ya da galeri), kaydetmeden önce önizleme ve çıkarma; not yalnız fotoğraftan da olabilir.
 - Var olan nota "📷 Fotoğraf" ile ekleme (herkes); nota en çok 10 fotoğraf. Fotoğrafa dokununca büyük açılır.
