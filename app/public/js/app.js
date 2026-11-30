@@ -1,6 +1,6 @@
 // Uygulama kabuğu: oturum, menü, sayfa yönlendirme
 import { api } from './api.js';
-import { html, ham, $, $$, bildir, pencere } from './ui.js';
+import { html, ham, $, $$, bildir, pencere, fotoBaglantilariniYakala } from './ui.js';
 import { mobilBaslat, uygulamaEkle, uygulamaKurulu } from './mobil.js';
 import { urunAdi, cariUnvan, birim, kisaltmaHaritasi, BIRIM_LISTESI } from './yazim.js';
 
@@ -123,6 +123,7 @@ const ctx = {
 window.__ctx = ctx;
 
 // ---------- Oturum ----------
+fotoBaglantilariniYakala();
 async function basla() {
   let durum;
   try { durum = await api.get('/durum'); } catch (e) { return hataEkrani(e.message); }

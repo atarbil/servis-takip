@@ -94,27 +94,37 @@ const kontrol = (ad, ok, ek) => { console.log(ok ? 'OK  ' : 'HATA', ad, ok ? '' 
     kontrol('Yalnız kamera (galeri yok, tek çekim)', !fc.isMultiple() && (await fc.element().getAttribute('capture')) === 'environment');
     await fc.setFiles(resim);
   };
+  // 44: çekilen fotoğraf hemen kaydedilir (ilk fotoğrafla not açılır), Ekle'de yazı aynı nota yazılır
+  const kartSay = async () => (await s.$$('.not-kart')).length;
+  const kartOnce = await kartSay();
   await cek(() => s.click('#not-foto'));
-  await s.waitForSelector('#not-onizleme .not-foto.hazir');
-  await cek(() => s.click('#not-foto'));
-  await s.waitForFunction(() => document.querySelectorAll('#not-onizleme .not-foto.hazir').length === 2);
-  kontrol('Çekilen fotoğraflar görünür, başlıkta sayı', (await s.textContent('#not-onizleme-baslik')).includes('2 fotoğraf'), await s.textContent('#not-onizleme-baslik'));
-  kontrol('📷 düğmesinde sayı rozeti', (await s.textContent('#not-foto .not-rozet')) === '2');
-  await s.click('#not-onizleme [data-onizleme-sil="1"]');
-  kontrol('Fotoğraf çıkarılır', (await s.$$('#not-onizleme .not-foto')).length === 1);
-  await cek(() => s.click('#not-foto')); await s.waitForFunction(() => document.querySelectorAll('#not-onizleme .not-foto.hazir').length === 2);
-  // 2. fotoğraf yüklenemesin: not kaydedilir, fotoğraf kutuda kalır, "Tekrar dene"
+  await s.waitForSelector('#not-onizleme .not-foto.tamam');
+  kontrol('Çekilen fotoğraf Ekle beklemeden kaydedildi, not listede', (await kartSay()) === kartOnce + 1 && (await s.$$('.not-kart .not-fotolar img')).length === 1, { kart: await kartSay(), once: kartOnce });
+  kontrol('Önizlemede "nota kaydedildi" yazıyor', (await s.textContent('#not-onizleme-baslik')).includes('1 fotoğraf nota kaydedildi'), await s.textContent('#not-onizleme-baslik'));
+  // 2. fotoğraf kaydedilemesin: kutuda kalır, "Tekrar dene"
   let boz = true;
   await s.route('**/api/not-defteri/*/foto', (r) => (boz ? r.fulfill({ status: 500, contentType: 'application/json', body: '{"hata":"Ağ hatası"}' }) : r.continue()));
-  await s.click('#not-form button[type=submit]');
+  await cek(() => s.click('#not-foto'));
   await s.waitForSelector('#not-onizleme .not-foto.hata');
-  kontrol('Yüklenemeyen fotoğraf işaretli, düğme "Tekrar dene"', (await s.textContent('#not-form button[type=submit]')) === 'Tekrar dene' && (await s.textContent('#not-onizleme-baslik')).includes('yüklenemedi'));
-  kontrol('Not ilk fotoğrafla kaydedildi', (await s.$$('.not-kart .not-fotolar img')).length === 1);
+  kontrol('Kaydedilemeyen fotoğraf işaretli, düğme "Tekrar dene"', (await s.textContent('#not-form button[type=submit]')) === 'Tekrar dene' && (await s.textContent('#not-onizleme-baslik')).includes('kaydedilemedi'));
+  kontrol('📷 düğmesinde sayı rozeti', (await s.textContent('#not-foto .not-rozet')) === '2');
   boz = false;
+  await s.fill('#not-form textarea', 'Kameradan sonra yazılan');
   await s.click('#not-form button[type=submit]');
   await s.waitForSelector('#not-onizleme-kutu', { state: 'hidden' });
-  kontrol('Tekrar dene ile kalan fotoğraf aynı nota yüklendi', (await s.$$('.not-kart .not-fotolar img')).length === 2 && !!(await s.$('.not-kart.yeni')));
-  kontrol('Kartta fotoğraf sayısı', (await s.textContent('.not-kart.yeni .not-foto-sayi')).includes('2'));
+  const yk = s.locator('.not-kart', { hasText: 'Kameradan sonra yazılan' });
+  await yk.waitFor();
+  kontrol('Tekrar dene ile fotoğraf ve yazı aynı nota kaydedildi', (await kartSay()) === kartOnce + 1 && (await yk.locator('.not-fotolar img').count()) === 2 && !(await yk.textContent()).includes('düzenlendi'),
+    { kart: await kartSay(), once: kartOnce, foto: await yk.locator('.not-fotolar img').count(), metin: await yk.textContent() });
+  kontrol('Kartta fotoğraf sayısı', (await yk.locator('.not-foto-sayi').textContent()).includes('2'));
+  // Fotoğraf uygulama içinde büyür; ✕ ve geri tuşu kapatır
+  await yk.locator('.not-fotolar a').first().click();
+  await s.waitForSelector('.foto-gor img');
+  kontrol('Fotoğraf uygulama içinde açılıyor', (await s.textContent('.foto-gor-sayi')) === '1 / 2');
+  await s.click('.foto-gor-kapat'); await s.waitForSelector('.foto-gor', { state: 'detached' });
+  await yk.locator('.not-fotolar a').first().click(); await s.waitForSelector('.foto-gor');
+  await s.goBack(); await s.waitForSelector('.foto-gor', { state: 'detached' });
+  kontrol('Geri tuşu fotoğrafı kapatır, Notlar\'da kalır', (await s.evaluate(() => location.hash)).includes('notlar') && !!(await s.$('#not-form')));
   await s.unroute('**/api/not-defteri/*/foto');
   const fkart = s.locator('.not-kart', { has: s.locator('.not-fotolar') }).first();
   const src = await fkart.locator('img').first().getAttribute('src');

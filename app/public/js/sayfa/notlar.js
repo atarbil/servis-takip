@@ -51,94 +51,104 @@ export default async function (el, _p, ctx) {
 
   const form = $('#not-form', el);
   const alan = form.metin;
-  // Eklenecek notun fotoğrafları. durum: hazirlaniyor → hazir → yukleniyor → tamam | hata
+  // Fotoğraf çekilir çekilmez kaydedilir: ilk fotoğrafla not açılır (o ana kadar yazılan yazıyla), sonrakiler o nota eklenir.
+  // Ekle'ye basınca yazı aynı nota yazılır. Böylece fotoğraf telefonda bekletilmez; kamera dönüşünde sayfa yenilense de kaybolmaz.
+  // durum: hazirlaniyor → yukleniyor → tamam | hata
   let yeniFotolar = [];
-  let bekleyenNotId = null; // not kaydedildi ama bazı fotoğraflar yüklenemedi: "Tekrar dene" bu nota yükler
+  let taslakId = null;          // fotoğrafla açılmış, yazısı henüz Ekle ile tamamlanmamış not
+  let kaydedilenMetin = '';     // not açılırken kaydedilen yazı
+  let sira = Promise.resolve(); // fotoğraflar sırayla kaydedilir (aynı nota gitsin)
   const ekleBtn = $('button[type=submit]', form);
   const DURUM_ISARET = { hazirlaniyor: '<i class="not-donen"></i>', yukleniyor: '<i class="not-donen"></i>', tamam: '<b class="not-ok">✓</b>', hata: '<b class="not-hata">!</b>' };
-  const onizle = (ilerleme = '') => {
+  const suruyor = () => yeniFotolar.some((f) => f.durum === 'hazirlaniyor' || f.durum === 'yukleniyor');
+  const onizle = () => {
     const kutu = $('#not-onizleme-kutu', el);
     kutu.hidden = !yeniFotolar.length;
     const hata = yeniFotolar.filter((f) => f.durum === 'hata').length;
-    const hazirlaniyor = yeniFotolar.some((f) => f.durum === 'hazirlaniyor');
-    $('#not-onizleme-baslik', el).innerHTML = String(hata
-      ? html`<span class="not-hata-yazi">⚠ ${hata} fotoğraf yüklenemedi${bekleyenNotId ? ' (not kaydedildi)' : ''}. İnternet bağlantısını kontrol edip <b>Tekrar dene</b>'ye basın.</span>`
-      : html`📷 <b>${yeniFotolar.length} fotoğraf</b> çekildi · ${hazirlaniyor ? 'hazırlanıyor…' : ilerleme || 'Ekle\'ye basınca notla birlikte kaydedilecek'}`);
+    const tamam = yeniFotolar.filter((f) => f.durum === 'tamam').length;
+    $('#not-onizleme-baslik', el).innerHTML = String(suruyor()
+      ? html`📷 Fotoğraf kaydediliyor…`
+      : hata
+        ? html`<span class="not-hata-yazi">⚠ ${hata} fotoğraf kaydedilemedi. İnterneti kontrol edip <b>Tekrar dene</b>'ye basın.</span>`
+        : html`✓ <b>${tamam} fotoğraf</b> nota kaydedildi · ${alan.value.trim() ? 'Ekle\'ye basınca yazı da nota eklenecek' : 'isterseniz yazı yazıp Ekle\'ye basın'}`);
     $('#not-onizleme', el).innerHTML = String(html`${yeniFotolar.map((f, i) => html`<span class="not-foto ${f.durum}">
       ${f.veri ? html`<img src="${f.veri}" alt="Çekilen fotoğraf ${i + 1}">` : ''}
       ${DURUM_ISARET[f.durum] ? html`<span class="not-foto-durum">${ham(DURUM_ISARET[f.durum])}</span>` : ''}
-      ${['hazir', 'hata'].includes(f.durum) && !ekleBtn.disabled ? html`<button type="button" data-onizleme-sil="${i}" aria-label="Fotoğrafı çıkar">✕</button>` : ''}</span>`)}`);
+      ${f.durum === 'hata' && !ekleBtn.disabled ? html`<button type="button" data-onizleme-sil="${i}" aria-label="Fotoğrafı çıkar">✕</button>` : ''}</span>`)}`);
     const d = $('#not-foto', el);
     d.classList.toggle('dolu', yeniFotolar.length > 0);
     d.innerHTML = yeniFotolar.length ? `📷<b class="not-rozet">${yeniFotolar.length}</b>` : '📷';
-    if (!ekleBtn.disabled) ekleBtn.textContent = hata ? 'Tekrar dene' : 'Ekle';
+    if (!ekleBtn.disabled) ekleBtn.textContent = hata && !suruyor() ? 'Tekrar dene' : 'Ekle';
   };
+  async function fotoKaydet(f) {
+    f.durum = 'yukleniyor'; onizle();
+    try {
+      if (!taslakId) {
+        const metin = alan.value.trim();
+        taslakId = (await api.post('/not-defteri', { metin, fotolar: [f.veri] })).id;
+        kaydedilenMetin = metin;
+      } else {
+        await api.post(`/not-defteri/${taslakId}/foto`, { veri: f.veri });
+      }
+      f.durum = 'tamam';
+      if (bolum === 'yapildi') bolum = 'acik';
+      await ciz(taslakId); ctx.sayacYenile?.();
+      bildir('Fotoğraf nota kaydedildi ✓', 'basari', 2000);
+    } catch (err) {
+      f.durum = 'hata';
+      bildir(`Fotoğraf kaydedilemedi: ${err.message}`, 'hata', 6000);
+    }
+    onizle();
+  }
+  const kuyruga = (f) => { sira = sira.then(() => fotoKaydet(f)); return sira; };
   $('#not-foto', el).onclick = async () => {
     if (yeniFotolar.length >= EN_COK_FOTO) { bildir(`Bir nota en çok ${EN_COK_FOTO} fotoğraf eklenebilir.`, 'uyari'); return; }
     const dosya = await fotoCek(); if (!dosya) return;
     const f = { durum: 'hazirlaniyor', veri: null };
     yeniFotolar.push(f); onizle();
-    try { f.veri = await gorselKucult(dosya); f.durum = 'hazir'; } catch (err) { yeniFotolar.splice(yeniFotolar.indexOf(f), 1); bildir(err.message, 'hata'); }
-    onizle();
+    try { f.veri = await gorselKucult(dosya); } catch (err) { yeniFotolar.splice(yeniFotolar.indexOf(f), 1); bildir(err.message, 'hata'); onizle(); return; }
+    kuyruga(f);
   };
   $('#not-onizleme', el).onclick = (e) => {
     const b = e.target.closest('[data-onizleme-sil]'); if (!b) return;
     yeniFotolar.splice(Number(b.dataset.onizlemeSil), 1);
-    if (!yeniFotolar.length && bekleyenNotId) { bekleyenNotId = null; alan.value = ''; }
     onizle();
   };
   const boyutla = () => { alan.style.height = 'auto'; alan.style.height = `${Math.min(alan.scrollHeight + 2, 220)}px`; };
-  alan.addEventListener('input', boyutla);
+  alan.addEventListener('input', () => { boyutla(); if (yeniFotolar.length && !suruyor()) onizle(); });
   alan.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); form.requestSubmit(); } });
   form.onsubmit = async (e) => {
     e.preventDefault();
-    const metin = alan.value.trim();
-    if (!metin && !yeniFotolar.length) { alan.focus(); return; }
-    if (yeniFotolar.some((f) => f.durum === 'hazirlaniyor')) { bildir('Fotoğraf hazırlanıyor, bir saniye…', 'uyari', 2000); return; }
-    const gidecek = yeniFotolar.filter((f) => f.durum !== 'tamam');
-    const toplam = gidecek.length;
-    let bitti = 0;
-    const durumYaz = () => { ekleBtn.textContent = toplam ? `Kaydediliyor ${bitti}/${toplam}` : 'Kaydediliyor…'; onizle(toplam ? `yükleniyor ${bitti}/${toplam}` : ''); };
-    ekleBtn.disabled = true; $('#not-foto', el).disabled = true; durumYaz();
-    let notId = bekleyenNotId;
+    if (ekleBtn.disabled) return;
+    if (!alan.value.trim() && !yeniFotolar.length) { alan.focus(); return; }
+    ekleBtn.disabled = true; $('#not-foto', el).disabled = true; ekleBtn.textContent = 'Kaydediliyor…'; onizle();
     try {
-      // Not ilk fotoğrafla birlikte oluşturulur; kalanlar tek tek yüklenir (her birinin sonucu görünür)
-      if (!notId) {
-        const ilk = gidecek[0];
-        if (ilk) { ilk.durum = 'yukleniyor'; durumYaz(); }
-        try {
-          notId = (await api.post('/not-defteri', { metin, fotolar: ilk ? [ilk.veri] : [] })).id;
-        } catch (err) { if (ilk) ilk.durum = 'hata'; throw err; }
-        if (ilk) { ilk.durum = 'tamam'; bitti++; durumYaz(); }
-      }
-      for (const f of gidecek) {
-        if (f.durum === 'tamam') continue;
-        f.durum = 'yukleniyor'; durumYaz();
-        try { await api.post(`/not-defteri/${notId}/foto`, { veri: f.veri }); f.durum = 'tamam'; bitti++; } catch { f.durum = 'hata'; }
-        durumYaz();
-      }
+      // Kaydedilemeyen fotoğraflar yeniden denenir, sürenler beklenir
+      for (const f of yeniFotolar) if (f.durum === 'hata') kuyruga(f);
+      await sira;
+      while (yeniFotolar.some((f) => f.durum === 'hazirlaniyor')) { await new Promise((r) => setTimeout(r, 200)); await sira; }
       const hata = yeniFotolar.filter((f) => f.durum === 'hata').length;
-      const yuklenen = yeniFotolar.filter((f) => f.durum === 'tamam').length;
-      if (hata) {
-        // Not kaydedildi, yüklenemeyenler kutuda kalır
-        bekleyenNotId = notId;
-        yeniFotolar = yeniFotolar.filter((f) => f.durum === 'hata');
-        alan.value = ''; boyutla(); // yazı nota kaydedildi; kutuda yalnız yüklenemeyen fotoğraflar kalır
-        bildir(`Not kaydedildi ama ${hata} fotoğraf yüklenemedi. "Tekrar dene"ye basın.`, 'hata', 6000);
+      if (hata) { bildir(`${hata} fotoğraf kaydedilemedi. İnterneti kontrol edip "Tekrar dene"ye basın.`, 'hata', 6000); return; }
+      const metin = alan.value.trim();
+      const adet = yeniFotolar.length;
+      let id = taslakId;
+      if (id) {
+        if (metin !== kaydedilenMetin) await api.put(`/not-defteri/${id}`, { metin, ilk: true });
       } else {
-        const onceki = bekleyenNotId;
-        bekleyenNotId = null; yeniFotolar = [];
-        document.querySelectorAll('#bildirimler .bildirim.hata').forEach((b) => b.remove()); // eski "yüklenemedi" uyarısı kalkar
-        alan.value = ''; boyutla();
-        bildir(onceki ? `Kalan ${yuklenen} fotoğraf da yüklendi ✓` : (yuklenen ? `Not ${yuklenen} fotoğrafla eklendi ✓` : 'Not eklendi ✓'), 'basari', 3000);
+        id = (await api.post('/not-defteri', { metin, fotolar: [] })).id;
       }
+      taslakId = null; kaydedilenMetin = ''; yeniFotolar = [];
+      alan.value = ''; boyutla();
+      document.querySelectorAll('#bildirimler .bildirim.hata').forEach((b) => b.remove());
+      bildir(adet ? `Not ${adet} fotoğrafla eklendi ✓` : 'Not eklendi ✓', 'basari', 3000);
       if (bolum === 'yapildi') bolum = 'acik';
-      await ciz(notId);
+      await ciz(id);
       ctx.sayacYenile?.();
     } catch (err) {
       bildir(`${err.message} Not kaydedilmedi, tekrar deneyin.`, 'hata', 6000);
+    } finally {
+      ekleBtn.disabled = false; $('#not-foto', el).disabled = false; onizle();
     }
-    ekleBtn.disabled = false; $('#not-foto', el).disabled = false; onizle();
   };
 
   el.querySelector('.not-bolumler').onclick = (e) => {

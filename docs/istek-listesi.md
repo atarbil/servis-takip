@@ -32,6 +32,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 30.11.2026 — 44: Not fotoğrafı çekilir çekilmez kaydedilir, fotoğraf uygulama içinde açılır
+- Telefonda "fotoğraf çek → yazı yaz → Ekle" ile fotoğraf kayboluyordu. Artık 📷 ile çekilen fotoğraf hemen kaydedilir: ilk fotoğrafla not açılır (o ana kadar yazılan yazıyla), sonraki fotoğraflar aynı nota eklenir; Ekle'ye basınca yazı aynı nota yazılır ("düzenlendi" sayılmaz). Kamera dönüşünde sayfa yenilense de fotoğraf kaybolmaz.
+- Kaydedilemeyen fotoğraf kutuda kırmızı kalır, Ekle "Tekrar dene" olur.
+- Fotoğrafa dokununca yeni sekme yerine uygulama içinde büyük açılır (not, iş ve saha fotoğrafları): ✕, boşluğa dokunma, Esc ya da telefonun geri tuşu kapatır; birden çok fotoğrafta ‹ › ya da kaydırma.
+- Test: test/not_testi.js
+
 ### 30.11.2026 — 43.1: Not fotoğrafı yalnız kameradan, yükleme durumu net
 - 📷 galeri sormadan doğrudan arka kamerayı açar (anlık ürün durumu); her dokunuş bir çekim. Nota "📷 Fotoğraf çek" de kameradan.
 - Çekilen fotoğraflar mavi kutuda büyük önizleme: "2 fotoğraf çekildi · Ekle'ye basınca kaydedilecek"; 📷 düğmesinde sayı rozeti; hazırlanırken dönen işaret.

@@ -71,6 +71,7 @@ module.exports = (r, { db, web, G, AYAR }) => {
     return { tamam: true };
   });
 
+  // { metin, ilk } düzenleme (yazan / yönetici); ilk: fotoğrafla açılan notun yazısı Ekle'de yazılıyor, "düzenlendi" sayılmaz
   // { metin } düzenleme (yazan / yönetici) · { yapildi } herkes · { is_id } iş olarak eklenince bağlanır (yapıldı sayılır)
   r.put('/not-defteri/:id', G, async (req) => {
     const n = await notBul(req.params.id);
@@ -96,13 +97,13 @@ module.exports = (r, { db, web, G, AYAR }) => {
       await q(`
       UPDATE notlar SET
         metin = coalesce($2, metin),
-        guncelleme = CASE WHEN $2::text IS NOT NULL THEN now() ELSE guncelleme END,
+        guncelleme = CASE WHEN $2::text IS NOT NULL AND NOT $6 THEN now() ELSE guncelleme END,
         is_id = coalesce($3, is_id),
         yapildi = coalesce($4, yapildi),
         yapildi_zamani = CASE WHEN $4::boolean IS NULL THEN yapildi_zamani WHEN $4 THEN coalesce(yapildi_zamani, now()) ELSE NULL END,
         yapan_id = CASE WHEN $4::boolean IS NULL THEN yapan_id WHEN $4 THEN coalesce(yapan_id, $5) ELSE NULL END
       WHERE id = $1`,
-    [n.id, 'metin' in b ? (metin(b.metin) || '') : null, isId, yapildi, req.kullanici.id]);
+    [n.id, 'metin' in b ? (metin(b.metin) || '') : null, isId, yapildi, req.kullanici.id, b.ilk === true && Number(n.olusturan_id) === Number(req.kullanici.id)]);
     });
     return { tamam: true };
   });

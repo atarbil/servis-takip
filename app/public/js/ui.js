@@ -465,3 +465,65 @@ export function gorselKucult(dosya, enBuyuk = 1600, kalite = 0.82) {
 }
 
 export const bekleyen = (el) => { el.innerHTML = '<div class="yukleniyor"><span></span></div>'; };
+
+// ---------- Fotoğraf görüntüleyici (44. derleme) ----------
+// Fotoğraf yeni sekmede değil uygulamanın içinde büyük açılır; ✕, boşluğa dokunma, Esc ya da telefonun geri tuşu kapatır.
+// Aynı gruptaki fotoğraflar arasında ‹ › ile ya da kaydırarak geçilir.
+export function fotoGoster(liste, bas = 0) {
+  if (!liste?.length || document.querySelector('.foto-gor')) return;
+  let i = Math.max(0, Math.min(bas, liste.length - 1));
+  const k = document.createElement('div');
+  k.className = 'foto-gor'; k.setAttribute('role', 'dialog'); k.setAttribute('aria-label', 'Fotoğraf');
+  k.innerHTML = `<img alt="Fotoğraf">
+    <button type="button" class="foto-gor-kapat" aria-label="Kapat">✕</button>
+    ${liste.length > 1 ? '<button type="button" class="foto-gor-ok sol" aria-label="Önceki">‹</button><button type="button" class="foto-gor-ok sag" aria-label="Sonraki">›</button><span class="foto-gor-sayi"></span>' : ''}`;
+  const img = k.querySelector('img');
+  const goster = () => { img.src = liste[i]; const s = k.querySelector('.foto-gor-sayi'); if (s) s.textContent = `${i + 1} / ${liste.length}`; };
+  const git = (d) => { i = (i + d + liste.length) % liste.length; goster(); };
+  let kapandi = false;
+  const kapat = (gecmisten = false) => {
+    if (kapandi) return; kapandi = true;
+    k.remove(); document.removeEventListener('keydown', tus, true); window.removeEventListener('popstate', geri);
+    document.documentElement.classList.remove('foto-gor-acik');
+    if (!gecmisten && history.state?.fotoGor) history.back();
+  };
+  const geri = () => kapat(true);
+  const tus = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); kapat(); }
+    else if (e.key === 'ArrowLeft' && liste.length > 1) git(-1);
+    else if (e.key === 'ArrowRight' && liste.length > 1) git(1);
+  };
+  k.addEventListener('click', (e) => {
+    if (e.target.closest('.foto-gor-ok')) { git(e.target.closest('.sol') ? -1 : 1); return; }
+    if (e.target === img && liste.length > 1) return;
+    kapat();
+  });
+  let x0 = null;
+  k.addEventListener('touchstart', (e) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  k.addEventListener('touchend', (e) => {
+    if (x0 == null || liste.length < 2) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) git(dx < 0 ? 1 : -1);
+  });
+  document.addEventListener('keydown', tus, true);
+  // Telefonun geri tuşu sayfadan çıkmasın, görüntüleyiciyi kapatsın (adres değişmez, sayfa yenilenmez)
+  history.pushState({ ...(history.state || {}), fotoGor: true }, '', location.href);
+  window.addEventListener('popstate', geri);
+  document.documentElement.classList.add('foto-gor-acik');
+  document.body.append(k);
+  goster();
+  k.querySelector('.foto-gor-kapat').focus();
+}
+
+// Yüklenen fotoğraf bağlantılarının (/dosya/…) hepsi görüntüleyicide açılır; aynı kutudaki fotoğraflar birlikte gezilir
+export function fotoBaglantilariniYakala() {
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const a = e.target.closest('a[href^="/dosya/"]');
+    if (!a || !a.querySelector('img') || e.target.closest('button')) return;
+    e.preventDefault();
+    const kutu = a.parentElement?.closest('.not-fotolar, .foto-izgara, .mk-foto') || a.parentElement;
+    const baglar = [...kutu.querySelectorAll('a[href^="/dosya/"]')].filter((x) => x.querySelector('img'));
+    fotoGoster(baglar.map((x) => x.getAttribute('href')), Math.max(0, baglar.indexOf(a)));
+  });
+}
