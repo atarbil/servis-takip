@@ -73,8 +73,8 @@ export function hizliIs(ctx, { mesaj: ilkMesaj = '', sonra: sonraFn = null } = {
       void sonraFn;
       // Ekibe verilecek malzeme listesi
       const hmCiz = () => {
-        $('#hm-liste', d).innerHTML = String(html`${malzemeler.map((m, i) => html`<div class="hm-satir" data-hm="${i}">
-          ${m.urun ? html`<span class="hm-ad"><b>${m.urun.ad}</b>${m.urun.kod ? html` <small class="soluk">${m.urun.kod}</small>` : ''}</span>` : html`<input class="hm-ara" placeholder="Ürün ara… (ad, kod, barkod)">`}
+        $('#hm-liste', d).innerHTML = String(html`${malzemeler.length ? html`<div class="hm-baslik"><span>Ürün</span><span>Miktar</span></div>` : ''}${malzemeler.map((m, i) => html`<div class="hm-satir" data-hm="${i}">
+          ${m.urun ? html`<span class="hm-ad" title="${m.urun.ad || ''}"><b>${m.urun.ad || `Ürün #${m.urun.id}`}</b>${m.urun.kod ? html` <small class="soluk">${m.urun.kod}</small>` : ''}</span>` : html`<input class="hm-ara" placeholder="Ürün ara… (ad, kod, barkod)">`}
           <input class="hm-mik" inputmode="decimal" value="${String(m.miktar).replace('.', ',')}" aria-label="Miktar"><span class="hm-birim">${m.urun?.birim || ''}</span>
           <button type="button" class="btn-ikon" data-hm-sil="${i}" aria-label="Kaldır">✕</button></div>`)}`);
         d.querySelectorAll('.hm-ara').forEach((inp) => {

@@ -32,6 +32,9 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 30.11.2026 — 41.1: İş ekle malzeme satırı: solda ürün adı, sağda miktar
+- "Ürün / Miktar" başlıkları; seçilen ürünün adı kutu içinde solda, miktar kutusu sağda sabit sütunda, yanında birim.
+
 ### 30.11.2026 — 41: İş eklerken stokta olmayan malzeme için yeni stok kartı (barkodla)
 - "+ İş ekle" → Ekibe verilecek malzeme: yazılan ürün stokta yoksa "stokta bulunamadı" penceresi açılır (benzer kartlar
   önerilir); "+ Yeni stok kartı aç" ile barkod alanlı (okutma / yazma / kamera) kart formu gelir, kaydedilen kart satıra düşer.

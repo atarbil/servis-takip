@@ -1584,10 +1584,17 @@ dialog.imza-dialog[open] { display: flex; flex-direction: column; }
 .hi-malzeme { border: 1px dashed var(--cizgi); border-radius: 10px; padding: .6rem .7rem; margin-top: .7rem; display: grid; gap: .45rem; }
 .hi-malzeme[hidden] { display: none; }
 .hi-malzeme-ust { display: grid; } .hi-malzeme-ust small { font-size: .76rem; }
-.hm-satir { display: grid; grid-template-columns: minmax(0, 1fr) 80px auto 32px; gap: .4rem; align-items: center; }
-.hm-satir .hm-ad { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-satir { display: grid; grid-template-columns: minmax(0, 1fr) 84px 3.2rem 32px; gap: .4rem; align-items: center; margin-bottom: .35rem; }
+/* Her hücre kendi sütununda: ürün adı solda, miktar sağda (bir hücre boş kalsa da kaymaz) */
+.hm-satir > .hm-ad, .hm-satir > .hm-ara, .hm-satir > .secici-kap { grid-column: 1; }
+.hm-satir > .hm-mik { grid-column: 2; width: 84px; }
+.hm-satir > .hm-birim { grid-column: 3; }
+.hm-satir > [data-hm-sil] { grid-column: 4; }
+.hm-satir .hm-ad { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: .45rem .6rem; border: 1px solid var(--cizgi, #e5e7eb); border-radius: 8px; background: var(--kart, #fff); }
 .hm-satir input.hm-mik { text-align: right; }
 .hm-birim { font-size: .8rem; color: var(--soluk); min-width: 2.5rem; }
+.hm-baslik { display: grid; grid-template-columns: minmax(0, 1fr) 84px 3.2rem 32px; gap: .4rem; font-size: .78rem; color: var(--soluk); margin: .5rem 0 .2rem; }
+.hm-baslik span:nth-child(2) { text-align: right; }
 .malz-etiket { font-size: .66rem; padding: .02rem .4rem; vertical-align: 1px; }
 .teslim-ozet { padding: .6rem .8rem; border-bottom: 1px solid var(--cizgi); background: #f8fafc; display: grid; gap: .25rem; }
 .teslim-ozet-baslik { font-weight: 800; font-size: 1rem; }
