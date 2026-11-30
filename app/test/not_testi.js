@@ -84,6 +84,43 @@ const kontrol = (ad, ok, ek) => { console.log(ok ? 'OK  ' : 'HATA', ad, ok ? '' 
   await s.click('[data-bolum="hepsi"]'); await s.waitForSelector('.not-is');
   kontrol('Notta "İş olarak eklendi" bağlantısı', !!(await s.$(`.not-is a[href="#/is/${not?.is_id}"]`)));
 
+  // ---- Fotoğraf: yalnız fotoğraflı not, var olan nota foto, iş olarak eklenince işe kopyalanır ----
+  const fs = require('node:fs'); const path = require('node:path'); const os = require('node:os');
+  const resim = path.join(os.tmpdir(), 'not_foto_testi.png');
+  fs.writeFileSync(resim, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mP8z8DwnwEIGBkZGRgYAAAYBgH/YbL5WQAAAABJRU5ErkJggg==', 'base64'));
+  await s.click('[data-bolum="acik"]'); await s.waitForSelector('#not-liste :is(.not-kart, .bos-durum)');
+  const secici = async (tikla) => { const [fc] = await Promise.all([s.waitForEvent('filechooser'), tikla()]); await fc.setFiles([resim, resim]); };
+  await secici(() => s.click('#not-foto'));
+  await s.waitForSelector('#not-onizleme .not-foto');
+  kontrol('Seçilen fotoğraflar önizlemede', (await s.$$('#not-onizleme .not-foto')).length === 2);
+  await s.click('#not-onizleme [data-onizleme-sil="1"]');
+  kontrol('Önizlemeden fotoğraf çıkarılır', (await s.$$('#not-onizleme .not-foto')).length === 1);
+  await s.click('#not-form button[type=submit]');
+  await s.waitForSelector('.not-kart .not-fotolar img');
+  kontrol('Yazısız, yalnız fotoğraflı not eklendi', (await s.$$('.not-kart .not-fotolar img')).length === 1);
+  const fkart = s.locator('.not-kart', { has: s.locator('.not-fotolar') }).first();
+  const src = await fkart.locator('img').first().getAttribute('src');
+  kontrol('Fotoğraf sunucudan açılıyor', (await s.evaluate(async (u) => (await fetch(u)).status, src)) === 200, src);
+  await secici(() => fkart.locator('[data-foto-ekle]').click());
+  await s.waitForFunction(() => [...document.querySelectorAll('.not-kart')].some((k) => k.querySelectorAll('.not-fotolar img').length === 3));
+  kontrol('Var olan nota fotoğraf eklendi', true);
+  // teknisyen de fotoğrafı görür
+  await t.reload(); await t.waitForSelector('.not-fotolar img');
+  kontrol('Teknisyen fotoğraflı notu görüyor', (await t.$$('.not-fotolar img')).length >= 3);
+  // İş olarak ekle → fotoğraflar işe
+  const fNot = (await api(s, 'GET', '/not-defteri')).veri.satirlar.find((n) => n.fotograflar.length === 3);
+  const yeniIs = await api(s, 'POST', '/isler/hizli', { mesaj: 'Fotoğraflı nottan iş 0532 000 00 00', cari_id: not.is_id ? (await api(s, 'GET', `/isler/${not.is_id}`)).veri.cari_id : null });
+  await api(s, 'PUT', `/not-defteri/${fNot.id}`, { is_id: yeniIs.veri.id });
+  const isF = await api(s, 'GET', `/isler/${yeniIs.veri.id}`);
+  kontrol('Not iş olarak eklenince fotoğrafları işe kopyalandı', isF.veri.fotograflar?.length === 3, isF.veri.fotograflar?.length);
+  // fotoğraf silme
+  await s.click('[data-bolum="hepsi"]'); await s.waitForSelector('[data-foto-sil]');
+  const once = (await s.$$('.not-fotolar img')).length;
+  await s.click('[data-foto-sil]'); await s.locator('dialog[open] button[type=submit]').click();
+  await s.waitForFunction((n) => document.querySelectorAll('.not-fotolar img').length === n - 1, once);
+  kontrol('Fotoğraf silindi', true);
+  await s.screenshot({ path: '/tmp/not_foto.png' });
+
   // ---- Bilgisayar görünümü ----
   const c = await b.newContext({ viewport: { width: 1366, height: 900 } }); const m = await c.newPage(); m.on('pageerror', (e) => hatalar.push(e.message));
   await m.goto(T); await m.fill('[name=kullanici_adi]', 'Patron'); await m.fill('[name=sifre]', '12345678'); await m.click('#giris-form button');

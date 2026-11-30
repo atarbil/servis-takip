@@ -32,6 +32,13 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 30.11.2026 — 43: Not defterine fotoğraf
+- Not yazarken 📷 ile fotoğraf (telefonda kamera ya da galeri), kaydetmeden önce önizleme ve çıkarma; not yalnız fotoğraftan da olabilir.
+- Var olan nota "📷 Fotoğraf" ile ekleme (herkes); nota en çok 10 fotoğraf. Fotoğrafa dokununca büyük açılır.
+- Silme (✕): fotoğrafı ekleyen, notu yazan ya da yönetici.
+- Not iş olarak eklenince fotoğrafları işin fotoğraflarına kopyalanır; işe dönüşmüş nota sonradan eklenen fotoğraf da işe gider. (db/029)
+- Test: test/not_testi.js (fotoğraf adımları).
+
 ### 30.11.2026 — 42: Not defteri (telefonda alt menüde "Not")
 - Telefonda alt menüde "İş ekle" ile "Menü" arasına **Not** sekmesi; bilgisayarda İşler → Notlar, teknisyen ekranında 📝.
 - Takvimden ayrı ortak not defteri: herkes (yönetici, muhasebe, teknisyen) yazar ve herkes görür. Her notta yazıldığı tarih/saat ve yazan kişi.

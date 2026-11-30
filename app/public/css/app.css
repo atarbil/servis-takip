@@ -1889,7 +1889,14 @@ tr.dek-satir.dek-vurgu > td:first-child { box-shadow: inset 4px 0 0 var(--turunc
 
 /* ---------- Not defteri (42. derleme) ---------- */
 .not-sayfa { max-width: 760px; }
-.not-yaz { display: flex; gap: .5rem; align-items: flex-end; padding: .6rem; margin-bottom: .75rem; }
+.not-yaz { padding: .6rem; margin-bottom: .75rem; }
+.not-yaz-satir { display: flex; gap: .5rem; align-items: flex-end; }
+.not-foto-dugme { min-width: 48px; padding-left: .5rem !important; padding-right: .5rem !important; font-size: 1.1rem; }
+.not-onizleme, .not-fotolar { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .55rem; }
+.not-fotolar { margin: .1rem 0 .45rem; }
+.not-foto { position: relative; width: 76px; height: 76px; border-radius: 8px; overflow: hidden; background: var(--cizgi2); flex: none; }
+.not-foto a, .not-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.not-foto button { position: absolute; top: 3px; right: 3px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgb(15 23 42 / .65); color: #fff; font-size: .8rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .not-yaz textarea { flex: 1; min-width: 0; resize: none; border: 1px solid var(--cizgi); border-radius: 8px; padding: .55rem .65rem; font: inherit; min-height: 44px; line-height: 1.35; }
 .not-yaz textarea:focus { outline: 2px solid var(--ana-acik); border-color: var(--ana); }
 .not-yaz .btn { min-height: 44px; }

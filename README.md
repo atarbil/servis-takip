@@ -20,7 +20,7 @@ Telefondan ve bilgisayardan tarayıcı ile kullanılır. Natro sunucusunda (Tür
 - **Ürünler/stok:** barkodlar, stok hareketleri, sayım, sahadan gelen ürünü onaylama veya var olan ürünle birleştirme
 - **Teklif / proforma fatura:** firma şablonlarıyla yazdırma (PDF), isteğe bağlı kaşe/imza, teklif ↔ proforma kopyalama, satış fişine dönüştürme
 - **Fiyatlandırma:** tamamlanmış ama fiyatlandırılmamış işler ayrı menüde
-- **Not defteri:** herkesin yazıp gördüğü günlük notlar (telefonda alt menüde "Not"); yazıldığı tarih görünür, yapıldı işaretlenir, tek dokunuşla iş olarak eklenir
+- **Not defteri:** herkesin yazıp gördüğü günlük notlar (telefonda alt menüde "Not"); yazıldığı tarih görünür, fotoğraf eklenir, yapıldı işaretlenir, tek dokunuşla iş olarak eklenir (fotoğraflar işe geçer)
 - **Kasa/banka:** tahsilat (makbuz yazdırma, tutar yazıyla), ödeme, masraf, virman, iptal
 - **Raporlar:** cari bakiyeler, vadesi geçenler, yıllık müşteri özeti, iş kârlılığı, aylık satış, ekip performansı, stok uyarıları. Hepsi yazdırılabilir ve Excel'e aktarılabilir.
 - **Ayarlar:** firma bilgileri (çıktılarda görünür), kullanıcılar, ekipler, hesaplar, **işlem kayıtları** (kim, neyi, ne zaman değiştirdi)
