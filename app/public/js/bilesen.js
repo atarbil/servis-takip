@@ -151,7 +151,9 @@ export function urunSecici(input, sec, { yonetici = true, yeniIzin = false, bulu
   return secici(input, {
     getir: (q) => api.get('/urunler', { q, limit: 30 }),
     bulunamadi: bulunamadi ? async (metin) => {
-      const u = await urunBulunamadi(metin);
+      // Yalnız rakamdan oluşan uzun metin barkoddur: yeni kartta barkod olarak eklenir
+      const barkod = /^\d{8,14}$/.test(String(metin).trim()) ? String(metin).trim() : null;
+      const u = await urunBulunamadi(barkod ? '' : metin, { barkod });
       if (u) sec(u, input); else iptal?.(input);
     } : undefined,
     yeni: yeniIzin && !bulunamadi ? (q) => urunFormu(null, { ad: q }) : undefined,

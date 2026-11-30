@@ -32,6 +32,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 30.11.2026 — 41: İş eklerken stokta olmayan malzeme için yeni stok kartı (barkodla)
+- "+ İş ekle" → Ekibe verilecek malzeme: yazılan ürün stokta yoksa "stokta bulunamadı" penceresi açılır (benzer kartlar
+  önerilir); "+ Yeni stok kartı aç" ile barkod alanlı (okutma / yazma / kamera) kart formu gelir, kaydedilen kart satıra düşer.
+- Rakamdan oluşan 8-14 haneli metin barkod sayılır: yeni kartta barkod olarak hazır gelir (fiş, teklif, alışta da).
+- Test: test/is_malzeme_testi.js.
+
 ### 29.11.2026 — 40: Onaylı satış fişinde "✎ Düzenle"
 - Cariye işlenmiş fişte (bilgisayar ve telefon) "✎ Düzenle": fiş taslağa alınır, cari borcu ve stoktan düşülen ürünler geri
   alınır (işe bağlıysa iş "tamamlandı"ya döner), satırlar korunur; düzenlenip yeniden "Onayla ve cariye işle". (db/027)

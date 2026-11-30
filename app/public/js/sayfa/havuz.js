@@ -79,7 +79,7 @@ export function hizliIs(ctx, { mesaj: ilkMesaj = '', sonra: sonraFn = null } = {
           <button type="button" class="btn-ikon" data-hm-sil="${i}" aria-label="Kaldır">✕</button></div>`)}`);
         d.querySelectorAll('.hm-ara').forEach((inp) => {
           const i = Number(inp.closest('[data-hm]').dataset.hm);
-          urunSecici(inp, (u) => { malzemeler[i].urun = u; hmCiz(); d.querySelector(`[data-hm="${i}"] .hm-mik`)?.select(); }, { yeniIzin: false });
+          urunSecici(inp, (u) => { malzemeler[i].urun = u; hmCiz(); d.querySelector(`[data-hm="${i}"] .hm-mik`)?.select(); }, { bulunamadi: true, iptal: () => hmCiz() });
         });
         d.querySelectorAll('.hm-mik').forEach((inp) => { inp.oninput = () => { malzemeler[Number(inp.closest('[data-hm]').dataset.hm)].miktar = Number(String(inp.value).replace(',', '.')) || 1; }; });
       };
