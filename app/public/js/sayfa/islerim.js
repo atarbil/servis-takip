@@ -23,12 +23,12 @@ function teknisyenCariSecici(input, sec) {
   });
 }
 
-export async function teknisyenIsEkle(ctx) {
+export async function teknisyenIsEkle(ctx, { mesaj: ilkMesaj = '' } = {}) {
   let cari = null;
   const r = await pencere({
     baslik: 'İş ekle',
     icerik: html`<label class="alan"><span>Cari (müşteri) *</span><input id="tek-cari" placeholder="Müşteri ara: ad, telefon…" autocomplete="off"></label>
-      <label class="alan"><span>Ne istendi? *</span><textarea name="mesaj" rows="4" placeholder="Örn: toner istedi, yazıcı kağıt sıkıştırıyor"></textarea></label>
+      <label class="alan"><span>Ne istendi? *</span><textarea name="mesaj" rows="4" placeholder="Örn: toner istedi, yazıcı kağıt sıkıştırıyor">${ilkMesaj}</textarea></label>
       <p class="soluk" style="font-size:.82rem;margin:-.3rem 0 .6rem">Müşteri listede yoksa aramada "Yeni cari" ile açın.</p>
       <label class="alan"><span>Öncelik</span><select name="oncelik"><option value="2">Normal</option><option value="1">Acil</option><option value="3">Düşük</option></select></label>
       <label class="kutu-sec"><input type="checkbox" name="ben"> <span><b>Bu işi ben yapıyorum</b> — bugün ekibime planlansın</span></label>`,
@@ -47,7 +47,7 @@ export async function teknisyenIsEkle(ctx) {
   if (!r) return false;
   bildir(r.ben ? 'İş eklendi ve size planlandı.' : 'İş havuza eklendi.', 'basari', 4500);
   if (r.ben) ctx.git(`saha/${r.id}`);
-  return true;
+  return r;
 }
 
 export default async function (el, _p, ctx) {

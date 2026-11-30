@@ -32,6 +32,13 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 30.11.2026 — 42: Not defteri (telefonda alt menüde "Not")
+- Telefonda alt menüde "İş ekle" ile "Menü" arasına **Not** sekmesi; bilgisayarda İşler → Notlar, teknisyen ekranında 📝.
+- Takvimden ayrı ortak not defteri: herkes (yönetici, muhasebe, teknisyen) yazar ve herkes görür. Her notta yazıldığı tarih/saat ve yazan kişi.
+- Açık / Yapıldı / Tümü; notlar gün başlıklarıyla (Bugün, Dün, tarih). Kutucukla "yapıldı" (kim, ne zaman). Açık not sayısı sekmede rozet.
+- **＋ İş olarak ekle:** not metniyle "İş ekle" penceresi açılır (teknisyende teknisyen iş ekleme); kaydedilen iş nota bağlanır, not yapıldı sayılır.
+- Düzenleme ve silme: notu yazan ya da yönetici. (db/028) Test: test/not_testi.js.
+
 ### 30.11.2026 — 41.1: İş ekle malzeme satırı: solda ürün adı, sağda miktar
 - "Ürün / Miktar" başlıkları; seçilen ürünün adı kutu içinde solda, miktar kutusu sağda sabit sütunda, yanında birim.
 

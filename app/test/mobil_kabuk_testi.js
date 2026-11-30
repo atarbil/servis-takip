@@ -14,7 +14,7 @@ const kontrol = (ad, ok, ek) => { console.log(ok ? 'OK  ' : 'HATA', ad, ok ? '' 
   await s.click('#giris-form button');
   await s.waitForSelector('body.mobil-kabuk .mk-alt');
   kontrol('Telefonda ayrı arayüz açıldı', await s.isVisible('.mk-ust') && !(await s.$('.ust-cubuk')));
-  kontrol('Alt sekmeler: Panel, İşler, Satış, Cariler, İş ekle, Menü', (await s.$$eval('#mk-alt > a span, #mk-alt > button span', (x) => x.map((e) => e.textContent).join(' '))) === 'Panel İşler Satış Cariler İş ekle Menü');
+  kontrol('Alt sekmeler: Panel, İşler, Satış, Cariler, İş ekle, Not, Menü', (await s.$$eval('#mk-alt > a span, #mk-alt > button span', (x) => x.map((e) => e.textContent).join(' '))) === 'Panel İşler Satış Cariler İş ekle Not Menü');
   kontrol('Ana sayfada geri düğmesi yok', !(await s.isVisible('#mk-geri')));
   // Yatay taşma yok
   const tasma = async () => s.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -119,7 +119,7 @@ const kartSay = (await s.$$('#mk-liste .mk-kart')).length;
   };
   const tp = await girisYap('mobilusta', 'usta1234');
   await tp.waitForSelector('#sayfa.sayfa-islerim');
-  kontrol('Teknisyen: alt menü İşlerim · İş ekle · Menü', (await tp.$$eval('#mk-alt > a span, #mk-alt > button span', (x) => x.map((e) => e.textContent).join(' '))) === 'İşlerim İş ekle Menü');
+  kontrol('Teknisyen: alt menü İşlerim · İş ekle · Not · Menü', (await tp.$$eval('#mk-alt > a span, #mk-alt > button span', (x) => x.map((e) => e.textContent).join(' '))) === 'İşlerim İş ekle Not Menü');
   // Teknisyen İş ekle: cari zorunlu; listede yoksa "Yeni cari" (telefonsuz)
   await tp.click('#mk-alt [data-hizli]'); await tp.waitForSelector('dialog.pencere[open] #tek-cari');
   await tp.fill('dialog.pencere[open] textarea[name=mesaj]', 'Kamera kaydı izlenemiyor');

@@ -6,7 +6,7 @@ import { html, $, $$, bildir } from '../ui.js';
 import { gecmisSakin } from '../mobil.js';
 
 // Telefona özel sayfalar (ad → modül)
-const MOBIL = { isler: 'isler', havuz: 'isler', takvim: 'isler', is: 'is', fis: 'fis' };
+const MOBIL = { isler: 'isler', havuz: 'isler', takvim: 'isler', is: 'is', fis: 'fis', notlar: 'notlar' };
 // Varsayılan sorgu: havuz / takvim aynı İşler sayfasının bölümleri
 const BOLUM = { havuz: 'havuz', takvim: 'takvim' };
 
@@ -26,11 +26,12 @@ export function gorunumSec(t) {
 export async function mobilKabuk(ctx, a) {
   const { SAYFALAR, MUHASEBE_SAYFA, YONETICI_MENU, KULLANICI_MENU, menuAdi, ikon, cikis, sifreDegistir, uygulamaEkle, uygulamaKurulu, mobilBaslat } = a;
   const teknisyen = !ctx.yonetici;
-  const izinli = (ad) => (teknisyen ? ['islerim', 'saha'].includes(ad) : !ctx.muhasebe || MUHASEBE_SAYFA.has(ad) || ad === 'isler');
+  const izinli = (ad) => (teknisyen ? ['islerim', 'saha', 'notlar'].includes(ad) : !ctx.muhasebe || MUHASEBE_SAYFA.has(ad) || ad === 'isler');
   const SEKMELER = teknisyen
     ? [{ yol: 'islerim', ad: 'İşlerim', ikon: 'liste' }]
     : [{ yol: 'panel', ad: 'Panel', ikon: 'ev' }, { yol: 'isler', ad: 'İşler', ikon: 'liste' }, { yol: 'fisler', ad: 'Satış', ikon: 'fis' }, { yol: 'cariler', ad: 'Cariler', ikon: 'kisi' }];
-  const KOK = new Set(SEKMELER.map((s) => s.yol));
+  // "Not" sekmesi (İş ekle ile Menü arasında) herkese açık
+  const KOK = new Set([...SEKMELER.map((s) => s.yol), 'notlar']);
   // Alt sekmenin hangi sayfalarda seçili görüneceği
   const SEKME_ESLES = { is: 'isler', havuz: 'isler', takvim: 'isler', 'dis-servis': 'isler', saha: teknisyen ? 'islerim' : 'isler', fis: 'fisler', teklifler: 'fisler', teklif: 'fisler', cari: 'cariler', envanter: 'cariler' };
   const firma = ctx.ayarlar.firma_adi || 'Servis Takip';
@@ -48,6 +49,7 @@ export async function mobilKabuk(ctx, a) {
     <nav class="mk-alt" id="mk-alt">
       ${SEKMELER.map((s) => html`<a href="#/${s.yol}" data-sekme="${s.yol}">${ikon(s.ikon, 22)}<span>${menuAdi(s)}</span>${s.yol === 'isler' ? html`<b class="mk-sayac" data-sayac="havuz" hidden></b>` : ''}</a>`)}
       <button type="button" data-hizli>${ikon('arti', 22)}<span>İş ekle</span></button>
+      <a href="#/notlar" data-sekme="notlar">${ikon('not', 22)}<span>Not</span><b class="mk-sayac" data-sayac="notlar" hidden></b></a>
       <button type="button" data-menu>${ikon('menu', 22)}<span>Menü</span></button>
     </nav>`);
 
@@ -189,11 +191,11 @@ export async function mobilKabuk(ctx, a) {
 
   // Havuz sayacı
   async function sayac() {
-    if (teknisyen) return;
+    const yaz = (anahtar, n) => { const b = $(`[data-sayac="${anahtar}"]`); if (b) { b.hidden = !n; b.textContent = n > 99 ? '99+' : n; } };
     try {
-      const s = await api.get('/sayaclar');
-      const b = $('[data-sayac="havuz"]');
-      if (b) { b.hidden = !s.havuz; b.textContent = s.havuz > 99 ? '99+' : s.havuz; }
+      // Teknisyen yalnız açık not sayısını görür
+      const s = teknisyen ? { notlar: (await api.get('/not-defteri/sayi')).acik } : await api.get('/sayaclar');
+      yaz('havuz', s.havuz); yaz('notlar', s.notlar);
     } catch { /* */ }
   }
   ctx.sayacYenile = sayac;

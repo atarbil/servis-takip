@@ -36,7 +36,7 @@ export function hizliKutu(kap, ctx, sonra) {
 // Üst çubuktaki "+ Hızlı iş" düğmesi
 // Üst çubuktaki "+ İş ekle": iş havuza atılır veya "işi ben yaptım" ile hizmet/malzeme girilip cariye taslak fiş açılır.
 // Not: pencere zaten bir form; içine ikinci form konamaz (tarayıcı yok sayar), alanlar doğrudan pencerede.
-export function hizliIs(ctx, { mesaj: ilkMesaj = '', sonra: sonraFn = null } = {}) {
+export function hizliIs(ctx, { mesaj: ilkMesaj = '', sonra: sonraFn = null, eklendi = null } = {}) {
   let cari = null; let benYaptim = false;
   const satirlar = [];
   const malzemeler = [];
@@ -117,8 +117,10 @@ export function hizliIs(ctx, { mesaj: ilkMesaj = '', sonra: sonraFn = null } = {
       bildir(`${cari.unvan} için fiş açıldı. Fiyatları kontrol edip onaylayın.`, 'basari', 5000);
       return { tur: 'ofis', ...r };
     },
-  }).then((r) => {
+  }).then(async (r) => {
     if (!r) return;
+    // Çağıran (ör. Not defteri) eklenen işi öğrenmek isterse
+    if (eklendi) { try { await eklendi(r); } catch (e) { bildir(e.message, 'hata'); } }
     ctx.sayacYenile?.();
     if (r.tur === 'ofis') ctx.git(`fis/${r.fis_id}`);
     else if (/havuz|panel|takvim/.test(location.hash || '#/panel')) ctx.yenile();

@@ -13,6 +13,7 @@ export const YONETICI_MENU = [
     { yol: 'isler', ad: 'Tüm İşler', ikon: 'liste' },
     { yol: 'dis-servis', ad: 'Dış Servis', ikon: 'anahtar', sayac: 'dis_servis' },
     { yol: 'ekip-konum', ad: 'Ekip konumları', ikon: 'konum' },
+    { yol: 'notlar', ad: 'Notlar', ikon: 'not', sayac: 'notlar' },
   ] },
   { grup: 'satis', ad: 'Satış', ikon: 'fis', alt: [
     { yol: 'fiyatlandirma', ad: 'Fiyatlandırma', ikon: 'etiket', sayac: 'fiyatlandirma' },
@@ -45,7 +46,7 @@ export const KULLANICI_MENU = [
 const MOBIL_ALT_YONETICI = ['panel', 'havuz', 'takvim', 'cariler'];
 const MOBIL_ALT_MUHASEBE = ['panel', 'havuz', 'takvim', 'cariler'];
 // Muhasebe rolünün açabildiği sayfalar
-const MUHASEBE_SAYFA = new Set(['panel', 'isler', 'is', 'havuz', 'takvim', 'dis-servis', 'cariler', 'cari', 'envanter', 'fisler', 'fis', 'teklifler', 'teklif', 'urunler', 'urun',
+const MUHASEBE_SAYFA = new Set(['panel', 'notlar', 'isler', 'is', 'havuz', 'takvim', 'dis-servis', 'cariler', 'cari', 'envanter', 'fisler', 'fis', 'teklifler', 'teklif', 'urunler', 'urun',
   'alislar', 'alis', 'kasa', 'raporlar', 'resmi-yukle', 'efatura', 'resmi-faturalar', 'kdv']);
 const menuIzinli = (m) => !ctx.muhasebe || (m.yol ? MUHASEBE_SAYFA.has(m.yol) : m.alt.some(menuIzinli));
 const DUZ_MENU = [...YONETICI_MENU.flatMap((m) => m.alt || [m]), ...KULLANICI_MENU];
@@ -91,6 +92,7 @@ const IKON = {
   cikis: 'M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3',
   geri: 'M15 18l-6-6 6-6',
   arti: 'M12 5v14M5 12h14',
+  not: 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',
 };
 export const ikon = (ad, boyut = 20) => html`<svg class="ikon" width="${boyut}" height="${boyut}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IKON[ad] || ''}"/></svg>`;
 
@@ -407,6 +409,7 @@ function kabukCiz() {
     document.body.innerHTML = String(html`<div class="kabuk teknisyen">
       <header class="ust"><div class="ust-firma"><div class="logo">ST</div><div><b>${firma}</b><small>${k.ad_soyad}${k.ekip_ad ? ' · ' + k.ekip_ad : ''}</small></div></div>
         <span class="bosluk"></span>
+        <a class="btn-ikon" href="#/notlar" title="Notlar" aria-label="Notlar">📝</a>
         ${uygulamaKurulu() ? '' : html`<button class="btn-ikon" data-uygulama title="Telefona uygulama olarak ekle">📱</button>`}
         ${matchMedia('(max-width: 860px)').matches ? html`<button class="btn-ikon" data-mobil-gorunum title="Mobil görünüm">📱</button>` : ''}
         <button class="btn-ikon" id="btn-sifre" title="Şifre">🔑</button>
@@ -493,9 +496,9 @@ const SAYFALAR = {
   panel: 'panel', havuz: 'havuz', takvim: 'takvim', isler: 'isler', is: 'is', saha: 'saha', islerim: 'islerim',
   cariler: 'cariler', cari: 'cari', fisler: 'fisler', fis: 'fis', alislar: 'alislar', alis: 'alis',
   fiyatlandirma: 'fiyatlandirma', teklifler: 'teklifler', teklif: 'teklif', envanter: 'envanter',
-  urunler: 'urunler', urun: 'urun', kasa: 'kasa', raporlar: 'raporlar', ayarlar: 'ayarlar', silinenler: 'silinenler', 'dis-servis': 'disservis', guncelleme: 'guncelleme', formlar: 'formlar', form: 'form', efatura: 'efatura', 'resmi-yukle': 'efatura', 'resmi-faturalar': 'resmifaturalar', kdv: 'kdv', 'ekip-konum': 'konum', 'pc-toplama': 'pctoplama',
+  urunler: 'urunler', urun: 'urun', kasa: 'kasa', raporlar: 'raporlar', ayarlar: 'ayarlar', silinenler: 'silinenler', 'dis-servis': 'disservis', guncelleme: 'guncelleme', formlar: 'formlar', form: 'form', efatura: 'efatura', 'resmi-yukle': 'efatura', 'resmi-faturalar': 'resmifaturalar', kdv: 'kdv', 'ekip-konum': 'konum', 'pc-toplama': 'pctoplama', notlar: 'notlar',
 };
-const TEKNISYEN_IZINLI = new Set(['islerim', 'saha']);
+const TEKNISYEN_IZINLI = new Set(['islerim', 'saha', 'notlar']);
 // Her girişte yeniden yüklenen sayfalar (canlı döngüsü olanlar)
 const HEP_YENILE = new Set(['guncelleme']);
 const MENU_ESLES = { is: 'isler', saha: 'isler', cari: 'cariler', fis: 'fisler', alis: 'alislar', efatura: 'resmi-yukle', urun: 'urunler', teklif: 'teklifler', form: 'formlar' };
