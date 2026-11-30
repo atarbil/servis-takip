@@ -445,6 +445,15 @@ export async function pdfPaylas(icerik, { ad = 'Belge', mesaj = '', tel = '' } =
   bildir(`PDF indirildi (${dosya.name}). WhatsApp'ta sohbete sürükleyip gönderin.`, 'basari', 8000);
 }
 
+// Liste ↔ küp (kutucuk) görünümü: düğme ve tercih (sayfa başına, bu cihazda hatırlanır)
+export function gorunumAnahtari(dugme, kap, anahtar) {
+  const k = `gorunum:${anahtar}`;
+  let kup = false; try { kup = localStorage.getItem(k) === 'kup'; } catch { /* */ }
+  const uygula = () => { kap.classList.toggle('kup', kup); dugme.textContent = kup ? '☰' : '▦'; dugme.title = kup ? 'Liste görünümü' : 'Küp görünümü (daha çok kayıt sığar)'; dugme.setAttribute('aria-pressed', String(kup)); };
+  dugme.addEventListener('click', () => { kup = !kup; try { localStorage.setItem(k, kup ? 'kup' : 'liste'); } catch { /* */ } uygula(); });
+  uygula();
+}
+
 export const debounce = (f, ms = 250) => { let z; return (...a) => { clearTimeout(z); z = setTimeout(() => f(...a), ms); }; };
 
 // Görseli küçültüp JPEG'e çevirir (telefon fotoğrafları 5-10 MB olabilir)

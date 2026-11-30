@@ -63,6 +63,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - **＋ İş olarak ekle:** not metniyle "İş ekle" penceresi açılır (teknisyende teknisyen iş ekleme); kaydedilen iş nota bağlanır, not yapıldı sayılır.
 - Düzenleme ve silme: notu yazan ya da yönetici. (db/028) Test: test/not_testi.js.
 
+### 30.11.2026 — 42: Cariler ve Ürünler'de küp görünümü
+- Arama kutusunun yanındaki ▦ / ☰ düğmesi listeyi kutucuklara çevirir (telefonda 2, bilgisayarda ekran genişliğince sütun).
+  Cari kutusu: ünvan (2 satır), bölge, bakiye. Ürün kutusu: ad, marka/model, stok, satış fiyatı. Tercih bu cihazda hatırlanır.
+
 ### 30.11.2026 — 41.1: İş ekle malzeme satırı: solda ürün adı, sağda miktar
 - "Ürün / Miktar" başlıkları; seçilen ürünün adı kutu içinde solda, miktar kutusu sağda sabit sütunda, yanında birim.
 

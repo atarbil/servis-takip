@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { html, $, para, dovizPara, miktar, debounce, csvIndir } from '../ui.js';
+import { html, $, para, dovizPara, miktar, debounce, csvIndir, gorunumAnahtari } from '../ui.js';
 import { urunFormu } from '../bilesen.js';
 
 export default async function (el, _p, ctx) {
@@ -10,12 +10,14 @@ export default async function (el, _p, ctx) {
     <div class="sayfa-ust"><h2>Ürünler / Stok</h2><span class="bosluk"></span>
       <button class="btn ikincil" id="csv">Excel'e aktar</button><button class="btn birincil" id="yeni">+ Yeni ürün</button></div>
     <div class="filtre"><input type="search" id="q" placeholder="Ürün adı, kod veya barkod…">
+      <button class="btn ikincil gorunum-dugme mb-kal" id="gorunum" type="button">▦</button>
       <button class="btn ikincil" id="barkod" title="Barkodla ara">📷</button>
       <select id="marka"><option value="">Tüm markalar</option>${gruplar.markalar.map((k) => html`<option>${k}</option>`)}</select>
       <select id="ana"><option value="">Tüm ana gruplar</option>${gruplar.gruplar.map((g) => html`<option>${g.ana}</option>`)}</select>
       <select id="alt" disabled><option value="">Tüm alt gruplar</option></select>
       <label class="kutu-sec" style="margin:0"><input type="checkbox" id="onay" ${f.onay_bekliyor ? 'checked' : ''}> Sadece onay bekleyenler</label></div>
     <div class="kart"><div class="tablo-kap" id="liste"></div></div>`);
+  gorunumAnahtari($('#gorunum', el), $('#liste', el), 'urunler');
   let veri = [];
   const ciz = async () => {
     veri = await api.get('/urunler', { ...f, limit: 2000 });

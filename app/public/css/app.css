@@ -1948,3 +1948,38 @@ html.foto-gor-acik, html.foto-gor-acik body { overflow: hidden; }
 .foto-gor-ok.sol { left: 6px; }
 .foto-gor-ok.sag { right: 6px; }
 .foto-gor-sayi { position: absolute; top: calc(22px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); color: #fff; font-size: .9rem; opacity: .85; }
+
+/* 42: Küp görünümü (cariler, ürünler) — kayıtlar kutucuk kutucuk, ekrana daha çok sığar */
+.gorunum-dugme { min-width: 2.6rem; font-size: 1.05rem; padding-inline: .55rem; }
+.tablo-kap.kup { overflow: visible; }
+.tablo-kap.kup table, .tablo-kap.kup tbody, .tablo-kap.kup tfoot { display: block; width: 100%; }
+.tablo-kap.kup thead { display: none; }
+.tablo-kap.kup tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: .5rem; padding: .55rem; }
+.tablo-kap.kup tbody tr:not(.bos-satir) { display: flex !important; flex-direction: column; justify-content: flex-start; gap: .15rem; min-width: 0; min-height: 5.6rem;
+  border: 1px solid var(--cizgi); border-radius: 10px; padding: .55rem .6rem !important; background: var(--kart, #fff); }
+.tablo-kap.kup tbody tr.tikla:hover { border-color: var(--ana, #2563eb); }
+.tablo-kap.kup tbody tr::before { content: none !important; }
+.tablo-kap.kup tbody td { display: none !important; border: 0; padding: 0 !important; text-align: left; }
+.tablo-kap.kup tbody td::before { content: none !important; }
+.tablo-kap.kup tbody td.ana-hucre { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; order: 0; flex: none !important; max-height: 2.5em;
+  font-weight: 650; font-size: .92rem; line-height: 1.25; color: var(--yazi); }
+.tablo-kap.kup tbody td.ana-hucre .alt-satir, .tablo-kap.kup tbody td.ana-hucre .rozet { display: none; }
+.tablo-kap.kup tbody td:is([data-et="Bölge"], [data-et="Marka / model"]) { display: block !important; order: 1; font-size: .74rem; color: var(--soluk); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tablo-kap.kup tbody td:is([data-et="Bakiye"], [data-et="Stok"], [data-et="Satış"]) { display: block !important; order: 2; font-size: .86rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tablo-kap.kup tbody td[data-et="Bakiye"], .tablo-kap.kup tbody td[data-et="Stok"] { margin-top: auto; }
+.tablo-kap.kup tbody td[data-et="Satış"] { font-weight: 500; color: var(--soluk); }
+.tablo-kap.kup tbody td.bos-durum { display: block !important; grid-column: 1 / -1; }
+.tablo-kap.kup tbody tr:has(.bos-durum) { border: 0; min-height: 0; }
+.tablo-kap.kup tfoot tr { display: flex; justify-content: space-between; padding: .4rem .8rem; }
+.tablo-kap.kup tfoot td { display: block; border: 0; padding: 0; }
+.tablo-kap.kup tfoot td::before { content: none; }
+/* Telefonda: arama · küp düğmesi · Filtre tek satırda */
+@media (max-width: 860px) {
+  .filtre.mb-filtre > .mb-ara { flex-basis: calc(100% - 10.5rem); }
+  .filtre.mb-filtre > .gorunum-dugme { flex: 0 0 auto !important; order: 1; }
+  .filtre.mb-filtre > .mb-filtre-dugme { order: 2; }
+  .filtre.mb-filtre > .mb-ara { order: 0; }
+  .filtre.mb-filtre.mb-acik > :not(.mb-ara):not(.mb-filtre-dugme):not(.gorunum-dugme) { order: 3; }
+}
+.tablo-kap.kup tbody td { flex: none !important; }
+@media (max-width: 400px) { .tablo-kap.kup tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; padding: .4rem; } .tablo-kap.kup tbody tr:not(.bos-satir) { min-height: 5.2rem; } }

@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { html, $, tarih, bakiyeHucre, debounce, csvIndir } from '../ui.js';
+import { html, $, tarih, bakiyeHucre, debounce, csvIndir, gorunumAnahtari } from '../ui.js';
 import { cariFormu } from '../bilesen.js';
 
 export default async function (el, _p, ctx) {
@@ -11,11 +11,13 @@ export default async function (el, _p, ctx) {
       <button class="btn ikincil" id="csv">Excel'e aktar</button><button class="btn birincil" id="yeni">+ Yeni cari</button></div>
     <div class="filtre">
       <input type="search" id="q" placeholder="Ara: ad, telefon, kod…" autofocus>
+      <button class="btn ikincil gorunum-dugme mb-kal" id="gorunum" type="button">▦</button>
       <select id="tip"><option value="">Tümü</option><option value="musteri" selected>Müşteriler</option><option value="tedarikci">Tedarikçiler</option></select>
       <label class="kutu-sec" style="margin:0"><input type="checkbox" id="bakiyeli"> Sadece bakiyesi olanlar</label>
       <label class="kutu-sec" style="margin:0"><input type="checkbox" id="pasif"> Pasifleri göster</label>
     </div>
     <div class="kart"><div class="tablo-kap" id="liste"></div></div>`);
+  gorunumAnahtari($('#gorunum', el), $('#liste', el), 'cariler');
   let veri = [];
   const ciz = async () => {
     veri = await api.get('/cariler', f);
