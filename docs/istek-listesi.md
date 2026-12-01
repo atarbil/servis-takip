@@ -32,6 +32,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 01.12.2026 — 48.2: İş havuzu widget'ının üstünde ＋ (kısayoldan iş ekle)
+- Panelde İş havuzu widget'ının başlığında mavi **＋**: İş ekle penceresini açar; kaydedince iş havuz widget'ında görünür.
+- Test: test/panel_widget_testi.js
+
 ### 01.12.2026 — 48: Panelde İş havuzu ve Notlar widget'ı, "+ Widget" ile pratik ekleme
 - İlk deneme (ekranın sol / sağ boşluğunda uzunlamasına sütunlar) kullanıcı beğenmedi; kaldırıldı.
 - Panelin ortasında **İş havuzu** widget'ı tüm havuz işlerini gösterir (kendi içinde kayar, acil kırmızı çizgili, 📅 Planla / ✓).

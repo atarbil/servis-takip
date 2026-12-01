@@ -48,7 +48,7 @@ export default async function (el, _p, ctx) {
         <div class="ana-metin" data-git="is/${i.id}" style="cursor:pointer"><b>${i.oncelik === 1 ? '🔴 ' : ''}${i.baslik}</b><small>${i.unvan || 'Cari bağlı değil'} · ${sureMetni(i.bekleme_sn)} önce</small></div>
         <div class="btn-grup" style="flex-wrap:nowrap"><button class="btn ikincil kucuk" data-planla="${i.id}">📅 Planla</button>
           <button class="btn ikincil kucuk" data-teslim="${i.id}" title="Teslim et / Tamamla">✓</button></div></li>`)}</ul>` : bos('Havuz boş. 👍'),
-      { sayi: havuzTum.length, sag: html`<a href="#/havuz" class="btn ikincil kucuk">Havuz</a>` }) },
+      { sayi: havuzTum.length, sag: html`<button type="button" class="btn birincil kucuk wg-arti" data-havuz-ekle title="Havuza iş ekle" aria-label="Havuza iş ekle">＋</button><a href="#/havuz" class="btn ikincil kucuk">Havuz</a>` }) },
     notlar: { ad: 'Notlar', ikon: '📝', html: () => kart('📝 Notlar', html`<form class="py-not-form" id="py-not-form"><input name="metin" placeholder="Not yaz, Enter ile ekle…" autocomplete="off" maxlength="2000"></form>
       ${notlar.length ? html`<ul class="mini-liste wg-kaydir py-liste">${notlar.map((n) => html`<li>
         <input type="checkbox" class="py-not-tik" data-not-tik="${n.id}" title="Yapıldı" aria-label="Yapıldı">
@@ -204,6 +204,10 @@ export default async function (el, _p, ctx) {
     // Düzenleme modu
     if (e.target.closest('#pk-duzenle')) { duzenleme = true; return ciz(); }
     if (e.target.closest('#pk-ekle')) return widgetPenceresi();
+    if (e.target.closest('[data-havuz-ekle]')) {
+      const { hizliIs } = await import('./havuz.js');
+      return hizliIs(ctx);
+    }
     if (e.target.closest('#pk-bitti')) { duzenleme = false; return ciz(); }
     if (e.target.closest('#pk-varsayilan')) { duzen = duzenHazirla(null); await api.put('/ben/panel', { sifirla: true }).catch(() => {}); return ciz(); }
     const pk = e.target.closest('[data-pk]');

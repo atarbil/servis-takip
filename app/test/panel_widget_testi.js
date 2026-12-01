@@ -38,6 +38,18 @@ const kontrol = (ad, ok, ek) => { console.log(ok ? 'OK  ' : 'HATA', ad, ok ? '' 
   kontrol('Düzen kaydedildi', !!(await p.$('[data-kart="notlar"]')));
   await p.locator('[data-kart="havuz"] [data-planla]').first().click();
   kontrol('Havuz widget\'ından Planla açılır', await p.waitForSelector('dialog[open]', { timeout: 5000 }).then(() => true).catch(() => false));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  const hOnce = await p.$$eval('[data-kart="havuz"] .mini-liste li', (l) => l.length);
+  await p.click('[data-kart="havuz"] [data-havuz-ekle]');
+  const ie = p.locator('dialog[open]').last();
+  kontrol('Havuzun üstündeki + İş ekle penceresini açar', /İş ekle/.test(await ie.locator('h2, h3, .pencere-baslik').first().innerText().catch(() => '')) || await ie.locator('textarea[name=mesaj]').count() === 1);
+  await ie.locator('textarea[name=mesaj]').fill('Panelden + ile eklenen iş');
+  await ie.locator('#hi-cari').fill('Ahmet'); await p.waitForSelector('.secici-liste li, [role=option]', { timeout: 5000 }).catch(() => {});
+  await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+  await ie.locator('button[type=submit]').click();
+  await p.waitForFunction((n) => document.querySelectorAll('[data-kart="havuz"] .mini-liste li').length === n + 1, hOnce, { timeout: 8000 }).catch(() => {});
+  kontrol('Eklenen iş havuz widget\'ında göründü', (await p.$$eval('[data-kart="havuz"] .mini-liste li', (l) => l.length)) === hOnce + 1 && (await p.textContent('[data-kart="havuz"]')).includes('Panelden + ile eklenen iş'));
+  await p.screenshot({ path: '/tmp/panel_arti.png', clip: { x: 540, y: 380, width: 520, height: 330 } });
   const m = await gir('muhasebe', 'muhasebe1');
   kontrol('Muhasebe de notlar ve havuz widget\'ını görür', !!(await m.$('[data-kart="notlar"]')) && !!(await m.$('[data-kart="havuz"]')) && !!(await m.$('#pk-ekle')));
   kontrol('Sayfa hatası yok', !hatalar.length, hatalar);
