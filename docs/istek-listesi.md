@@ -32,13 +32,13 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
-### 01.12.2026 — 48: Panelde geniş ekranda solda iş havuzu, sağda notlar
-- Yönetici ve muhasebe, bilgisayar (ekran genişliği 1800 px ve üstü): panelin solundaki boşlukta tüm havuz işleri
-  (📅 Planla, ✓ Teslim et, acil işler kırmızı çizgili), sağındaki boşlukta açık notlar uzunlamasına. Sütunlar sayfa
-  kaydırılınca yerinde kalır, uzun listeler kendi içinde kayar.
-- Not sütununun üstünde hızlı not kutusu (Enter ile ekler); nottaki kutucuk işaretlenince "yapıldı" olur ve listeden düşer.
-- Daha dar ekranlarda ve telefonda görünmez; panelin ortası aynı kalır.
-- Test: test/panel_yan_testi.js
+### 01.12.2026 — 48: Panelde İş havuzu ve Notlar widget'ı, "+ Widget" ile pratik ekleme
+- İlk deneme (ekranın sol / sağ boşluğunda uzunlamasına sütunlar) kullanıcı beğenmedi; kaldırıldı.
+- Panelin ortasında **İş havuzu** widget'ı tüm havuz işlerini gösterir (kendi içinde kayar, acil kırmızı çizgili, 📅 Planla / ✓).
+- **📝 Notlar** widget'ı: Enter ile hızlı not, kutucukla "yapıldı". Kayıtlı düzenlere havuzun hemen altına kendiliğinden eklenir.
+- Sağ üstte **＋ Widget**: tüm widget'lar kart olarak listelenir; dokununca panele eklenir / kaldırılır (kaydedilir).
+  Yer değiştirmek için ⚙ Paneli düzenle.
+- Test: test/panel_widget_testi.js
 
 ### 01.12.2026 — 47: Notlar üst çubukta İş ekle'nin sağında; havuzdaki iş düzenlenince / silinince havuza dönülür
 - Bilgisayarda "📝 Notlar" düğmesi "+ İş ekle"nin hemen sağında (açık not sayısıyla); İşler menüsünden kaldırıldı.

@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { html, $, $$, para, saat, tarih, durumRozet, sureMetni, bildir } from '../ui.js';
+import { html, $, $$, para, saat, tarih, durumRozet, sureMetni, bildir, pencere } from '../ui.js';
 import { planlaPenceresi, kurAl, dovizCeviriciHtml, dovizCeviriciBagla } from '../bilesen.js';
 
 const selam = () => { const s = new Date().getHours(); return s < 6 ? 'İyi geceler' : s < 12 ? 'Günaydın' : s < 18 ? 'İyi günler' : 'İyi akşamlar'; };
@@ -19,14 +19,16 @@ function isListesi(liste, bosMetin) {
 
 export default async function (el, _p, ctx) {
   ctx.baslik('Panel');
-  const [o, ds, dsSay] = await Promise.all([api.get('/ozet'), api.get('/dis-servis', { durum: 'acik', limit: 5 }), api.get('/dis-servis/sayilar')]);
+  const [o, ds, dsSay, havuzTum, nv] = await Promise.all([api.get('/ozet'), api.get('/dis-servis', { durum: 'acik', limit: 5 }), api.get('/dis-servis/sayilar'),
+    api.get('/havuz').catch(() => []), api.get('/not-defteri', { durum: 'acik' }).catch(() => ({ satirlar: [], sayi: { acik: 0 } }))]);
+  let notlar = nv.satirlar; let notSayi = nv.sayi?.acik ?? notlar.length;
   const dsAcik = dsSay.dis_serviste + dsSay.geldi;
   const gun = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const k = await kurAl(ctx);
 
   // ---------- Kartlar (her biri id'siyle; düzen kullanıcıya özel) ----------
   const KART = {
-    sayilar: { ad: 'Özet sayılar', tam: true, html: () => html`<div class="istatistik genis">
+    sayilar: { ikon: '🔢', ad: 'Özet sayılar', tam: true, html: () => html`<div class="istatistik genis">
       <a class="ist vurgu" href="#/havuz"><small>Havuzda bekleyen</small><b>${o.havuz}</b></a>
       <a class="ist" href="#/takvim"><small>Bugün planlı</small><b>${o.bugun}</b><span class="ist-alt">yarın ${o.yarin_isler.length}</span></a>
       <a class="ist uyari" href="#/isler?durum=sahada"><small>Şu an sahada</small><b>${o.sahada}</b></a>
@@ -36,50 +38,57 @@ export default async function (el, _p, ctx) {
       <a class="ist" href="#/raporlar/aylik"><small>Bu ay satış</small><b>${para(o.bu_ay.ciro)}</b><span class="ist-alt">${o.bu_ay.fis} fiş · KDV hariç</span></a>
       <a class="ist kar-bilgi" href="#/raporlar/is-karlilik"><small>Bu ay kâr</small><b class="${o.bu_ay.kar >= 0 ? 'pozitif' : 'negatif'}">${para(o.bu_ay.kar)}</b></a>
     </div>` },
-    bugun: { ad: 'Bugünkü işler', html: () => kart('Bugünkü işler', isListesi(o.bugun_isler, 'Bugün için planlanmış iş yok.'), { sayi: o.bugun_isler.length, sag: html`<a href="#/takvim" class="btn ikincil kucuk">Takvim</a>` }) },
-    yarin: { ad: 'Yarın', html: () => kart('Yarın', isListesi(o.yarin_isler, 'Yarın için planlanmış iş yok.'), { sayi: o.yarin_isler.length }) },
-    sahada: { ad: 'Şu an sahada', html: () => kart('Şu an sahada', o.sahada_isler.length ? html`<ul class="mini-liste">${o.sahada_isler.map((i) => html`<li class="tikla" data-git="is/${i.id}">
+    bugun: { ikon: '📅', ad: 'Bugünkü işler', html: () => kart('Bugünkü işler', isListesi(o.bugun_isler, 'Bugün için planlanmış iş yok.'), { sayi: o.bugun_isler.length, sag: html`<a href="#/takvim" class="btn ikincil kucuk">Takvim</a>` }) },
+    yarin: { ikon: '🗓', ad: 'Yarın', html: () => kart('Yarın', isListesi(o.yarin_isler, 'Yarın için planlanmış iş yok.'), { sayi: o.yarin_isler.length }) },
+    sahada: { ikon: '🚐', ad: 'Şu an sahada', html: () => kart('Şu an sahada', o.sahada_isler.length ? html`<ul class="mini-liste">${o.sahada_isler.map((i) => html`<li class="tikla" data-git="is/${i.id}">
         <span class="nokta" style="background:${i.ekip_renk || '#999'}"></span>
         <div class="ana-metin"><b>${i.baslik}</b><small>${i.ekip_ad || ''}${i.cari_unvan ? ' · ' + i.cari_unvan : ''}</small></div>
         <small class="sag-deger">${saat(i.baslama_zamani)}'den beri</small></li>`)}</ul>` : bos('Sahada iş yok.')) },
-    havuz: { ad: 'Havuzda bekleyenler', html: () => kart('Havuzda bekleyenler', o.havuz_isler.length ? html`<ul class="mini-liste">${o.havuz_isler.map((i) => html`<li>
+    havuz: { ad: 'İş havuzu', ikon: '📥', html: () => kart('İş havuzu', havuzTum.length ? html`<ul class="mini-liste wg-kaydir">${havuzTum.map((i) => html`<li class="${i.oncelik === 1 ? 'wg-acil' : ''}">
         <div class="ana-metin" data-git="is/${i.id}" style="cursor:pointer"><b>${i.oncelik === 1 ? '🔴 ' : ''}${i.baslik}</b><small>${i.unvan || 'Cari bağlı değil'} · ${sureMetni(i.bekleme_sn)} önce</small></div>
         <div class="btn-grup" style="flex-wrap:nowrap"><button class="btn ikincil kucuk" data-planla="${i.id}">📅 Planla</button>
-          <button class="btn ikincil kucuk" data-teslim="${i.id}" title="Teslim et / Tamamla">✓</button></div></li>`)}</ul>
-        ${o.havuz > o.havuz_isler.length ? html`<div class="mini-bos"><a href="#/havuz">Tümünü gör (${o.havuz}) →</a></div>` : ''}` : bos('Havuz boş. 👍'),
-      { sayi: o.havuz, sag: html`<a href="#/havuz" class="btn ikincil kucuk">Havuz</a>` }) },
-    dis_servis: { ad: 'Dış servis', html: () => kart('🔧 Dış servis', ds.length ? html`<ul class="mini-liste">${ds.map((d) => html`<li class="tikla" data-git="dis-servis/${d.id}">
+          <button class="btn ikincil kucuk" data-teslim="${i.id}" title="Teslim et / Tamamla">✓</button></div></li>`)}</ul>` : bos('Havuz boş. 👍'),
+      { sayi: havuzTum.length, sag: html`<a href="#/havuz" class="btn ikincil kucuk">Havuz</a>` }) },
+    notlar: { ad: 'Notlar', ikon: '📝', html: () => kart('📝 Notlar', html`<form class="py-not-form" id="py-not-form"><input name="metin" placeholder="Not yaz, Enter ile ekle…" autocomplete="off" maxlength="2000"></form>
+      ${notlar.length ? html`<ul class="mini-liste wg-kaydir py-liste">${notlar.map((n) => html`<li>
+        <input type="checkbox" class="py-not-tik" data-not-tik="${n.id}" title="Yapıldı" aria-label="Yapıldı">
+        <div class="ana-metin" data-git="notlar" style="cursor:pointer"><span class="py-not-metin">${n.metin || '(fotoğraf)'}</span>
+          <small>${n.olusturan_ad || ''} · ${sureMetni(Math.max(0, (Date.now() - new Date(n.olusturma)) / 1000))} önce${n.fotograflar?.length ? ` · 📷 ${n.fotograflar.length}` : ''}${n.is_id ? ` · İş #${n.is_id}` : ''}</small></div></li>`)}</ul>` : bos('Açık not yok. 👍')}`,
+      { sayi: notSayi, sag: html`<a href="#/notlar" class="btn ikincil kucuk">Tümü</a>` }) },
+    dis_servis: { ikon: '🔧', ad: 'Dış servis', html: () => kart('🔧 Dış servis', ds.length ? html`<ul class="mini-liste">${ds.map((d) => html`<li class="tikla" data-git="dis-servis/${d.id}">
         <div class="ana-metin"><b>${d.cihaz}${d.marka_model ? ' · ' + d.marka_model : ''}</b><small>${d.unvan} → ${d.servis_yeri}</small></div>
         <div class="sag-deger">${d.durum === 'geldi'
           ? html`<span class="rozet yesil" title="Dış servisten geldi, müşteriye teslim bekliyor">Geldi</span><br><small>${d.bekleyen_gun} gündür bizde</small>`
           : html`<b class="${d.dis_gun > 14 ? 'negatif' : ''}">${d.dis_gun} gün</b><br><small>dışarıda</small>`}</div></li>`)}</ul>
         ${dsAcik > ds.length ? html`<div class="mini-bos"><a href="#/dis-servis">Tümünü gör (${dsAcik}) →</a></div>` : ''}` : bos('Dış serviste cihaz yok.'),
       { sayi: dsAcik, sag: html`<a href="#/dis-servis?yeni=1" class="btn ikincil kucuk">+ Gönder</a>` }) },
-    fiyat: { ad: 'Fiyatlandırma bekleyen işler', html: () => kart('Fiyatlandırma bekleyen işler', o.fiyat_bekleyen.length ? html`<ul class="mini-liste">${o.fiyat_bekleyen.map((i) => html`<li class="tikla" data-fiyat="${i.id}" data-fis="${i.taslak_fis_id || ''}">
+    fiyat: { ikon: '🏷', ad: 'Fiyatlandırma bekleyen işler', html: () => kart('Fiyatlandırma bekleyen işler', o.fiyat_bekleyen.length ? html`<ul class="mini-liste">${o.fiyat_bekleyen.map((i) => html`<li class="tikla" data-fiyat="${i.id}" data-fis="${i.taslak_fis_id || ''}">
         <div class="ana-metin"><b>${i.baslik}</b><small>${i.unvan || 'Cari bağlı değil'} · bitti ${tarih(i.bitis_zamani)}</small></div>
         <div class="sag-deger kar-bilgi"><small>maliyet</small><br><b>${para(i.malzeme_maliyeti)}</b></div></li>`)}</ul>
         ${o.fis_bekleyen > o.fiyat_bekleyen.length ? html`<div class="mini-bos"><a href="#/fiyatlandirma">Tümünü gör (${o.fis_bekleyen}) →</a></div>` : ''}` : bos('Fiyatlandırılmayı bekleyen iş yok.'),
       { sayi: o.fis_bekleyen, sag: html`<a href="#/fiyatlandirma" class="btn ikincil kucuk">Tümü</a>` }) },
-    doviz: { ad: 'Döviz çevirici', html: () => (k && (k.usd || k.eur) ? html`<div class="kart kur-kart"><div class="kart-ust"><h3>💱 Döviz</h3><span class="bosluk"></span>
+    doviz: { ikon: '💱', ad: 'Döviz çevirici', html: () => (k && (k.usd || k.eur) ? html`<div class="kart kur-kart"><div class="kart-ust"><h3>💱 Döviz</h3><span class="bosluk"></span>
         ${k.usd ? html`<span class="kur-cip"><small>USD</small> <b>${kurFmt.format(k.usd.satis)}</b></span>` : ''}${k.eur ? html`<span class="kur-cip"><small>EUR</small> <b>${kurFmt.format(k.eur.satis)}</b></span>` : ''}</div>
       <div class="kart-govde">${dovizCeviriciHtml(k)}</div></div>` : kart('💱 Döviz', bos('Kur bilgisi alınamadı.'))) },
-    kasa: { ad: 'Kasa / Banka', html: () => kart('Kasa / Banka', html`<ul class="mini-liste">${o.hesaplar.map((h) => html`<li class="tikla" data-git="kasa"><div class="ana-metin"><span>${h.ad}</span></div>
+    kasa: { ikon: '🏦', ad: 'Kasa / Banka', html: () => kart('Kasa / Banka', html`<ul class="mini-liste">${o.hesaplar.map((h) => html`<li class="tikla" data-git="kasa"><div class="ana-metin"><span>${h.ad}</span></div>
         <b class="sag-deger ${h.bakiye < 0 ? 'negatif' : ''}">${para(h.bakiye)}</b></li>`)}
         <li><div class="ana-metin"><small>Tedarikçilere borç</small></div><b class="sag-deger">${para(o.toplam_borc)}</b></li></ul>`,
       { sag: html`<button class="btn ikincil kucuk" data-tahsilat>💰 Tahsilat</button>` }) },
-    tahsilat: { ad: 'Son tahsilatlar', html: () => kart('Son tahsilatlar', o.son_tahsilatlar.length ? html`<ul class="mini-liste">${o.son_tahsilatlar.map((t) => html`<li class="tikla" data-git="cari/${t.cari_id}">
+    tahsilat: { ikon: '💰', ad: 'Son tahsilatlar', html: () => kart('Son tahsilatlar', o.son_tahsilatlar.length ? html`<ul class="mini-liste">${o.son_tahsilatlar.map((t) => html`<li class="tikla" data-git="cari/${t.cari_id}">
         <div class="ana-metin"><b>${t.unvan}</b><small>${tarih(t.tarih)} · ${t.hesap}</small></div><b class="sag-deger pozitif">${para(t.tutar)}</b></li>`)}</ul>` : bos('Henüz tahsilat yok.')) },
-    vade: { ad: 'Vadesi geçen alacaklar', html: () => kart('Vadesi geçen alacaklar', o.vadesi_gecenler.length ? html`<ul class="mini-liste">${o.vadesi_gecenler.map((v) => html`<li class="tikla" data-git="cari/${v.cari_id}">
+    vade: { ikon: '⏰', ad: 'Vadesi geçen alacaklar', html: () => kart('Vadesi geçen alacaklar', o.vadesi_gecenler.length ? html`<ul class="mini-liste">${o.vadesi_gecenler.map((v) => html`<li class="tikla" data-git="cari/${v.cari_id}">
         <div class="ana-metin"><b>${v.unvan}</b><small>${v.gecikme_gun} gün gecikme${v.telefon ? ' · ' + v.telefon : ''}</small></div><b class="sag-deger negatif">${para(v.gecikmis_tutar)}</b></li>`)}</ul>` : bos('Vadesi geçen alacak yok. 👍')) },
   };
-  const VARSAYILAN = { sutunlar: [['bugun', 'yarin', 'sahada'], ['havuz', 'dis_servis', 'fiyat'], ['doviz', 'kasa', 'tahsilat', 'vade']], gizli: [] };
+  const VARSAYILAN = { sutunlar: [['bugun', 'yarin', 'sahada'], ['havuz', 'notlar', 'dis_servis', 'fiyat'], ['doviz', 'kasa', 'tahsilat', 'vade']], gizli: [] };
 
   // Kayıtlı düzen + sonradan eklenen kartlar (varsayılan sütununa) birleşir
   const duzenHazirla = (d) => {
     const sutunlar = [0, 1, 2].map((i) => (d?.sutunlar?.[i] || []).filter((x) => KART[x] && !KART[x].tam));
     const gizli = (d?.gizli || []).filter((x) => KART[x]);
     const bilinen = new Set([...sutunlar.flat(), ...gizli]);
-    VARSAYILAN.sutunlar.forEach((l, i) => l.forEach((x) => { if (!bilinen.has(x)) sutunlar[i].push(x); }));
+    // Yeni kart: varsayılandaki önceki kartın hemen altına (yoksa sütun sonuna)
+    VARSAYILAN.sutunlar.forEach((l, i) => l.forEach((x, j) => { if (bilinen.has(x)) return;
+      const once = sutunlar[i].indexOf(l[j - 1]); if (j > 0 && once >= 0) sutunlar[i].splice(once + 1, 0, x); else sutunlar[i].push(x); bilinen.add(x); }));
     if (!d) return { sutunlar: VARSAYILAN.sutunlar.map((l) => [...l]), gizli: [] };
     return { sutunlar, gizli };
   };
@@ -87,61 +96,58 @@ export default async function (el, _p, ctx) {
   let duzenleme = false;
   const kaydet = () => api.put('/ben/panel', duzen).catch((err) => bildir('Düzen kaydedilemedi: ' + err.message, 'hata'));
 
-  const kartSar = (id) => html`<div class="panel-kart ${KART[id].tam ? 'tam' : ''}" data-kart="${id}" draggable="${duzenleme && !KART[id].tam ? 'true' : 'false'}">
-    ${duzenleme ? html`<div class="pk-arac"><span class="pk-tut" title="Sürükleyerek taşıyın">⠿ ${KART[id].ad}</span><span class="bosluk"></span>
+  const kartSar = (id) => html`<div class="panel-kart ${KART[id].tam ? 'tam' : ''}" data-kart="${id}" draggable="${duzenleme && !KART[id].tam ? 'true' : 'false'}">${kartIc(id)}</div>`;
+  const kartIc = (id) => html`${duzenleme ? html`<div class="pk-arac"><span class="pk-tut" title="Sürükleyerek taşıyın">⠿ ${KART[id].ad}</span><span class="bosluk"></span>
       <button type="button" class="btn-ikon" data-pk="yukari" title="Yukarı" aria-label="Yukarı">↑</button>
       <button type="button" class="btn-ikon" data-pk="asagi" title="Aşağı" aria-label="Aşağı">↓</button>
       <button type="button" class="btn-ikon" data-pk="gizle" title="Kaldır" aria-label="Kaldır">✕</button></div>` : ''}
-    ${KART[id].html()}</div>`;
+    ${KART[id].html()}`;
 
-  // ---------- Geniş ekranda yan sütunlar: solda iş havuzu, sağda notlar (yönetici / muhasebe, bilgisayar) ----------
-  const genis = matchMedia('(min-width: 1800px)');
-  let havuzTum = null; let notlar = null; let notSayi = 0;
-  const yanHavuzHtml = () => html`<div class="kart py-kart"><div class="kart-ust"><h3>İş havuzu</h3>
-      <span class="sayi-rozet">${havuzTum ? havuzTum.length : o.havuz}</span><a href="#/havuz" class="btn ikincil kucuk">Aç</a></div>
-    <div class="kart-govde sifir py-govde">${!havuzTum ? html`<div class="yukleniyor"><span></span></div>` : havuzTum.length ? html`<ul class="mini-liste py-liste">${havuzTum.map((i) => html`<li class="${i.oncelik === 1 ? 'acil' : ''}">
-        <div class="ana-metin" data-git="is/${i.id}"><b>${i.oncelik === 1 ? '🔴 ' : ''}${i.baslik}</b><small>${i.unvan || 'Cari bağlı değil'} · ${sureMetni(i.bekleme_sn)} önce</small></div>
-        <div class="py-dugme"><button class="btn ikincil kucuk" data-planla="${i.id}" title="Takvime yerleştir">📅</button><button class="btn ikincil kucuk" data-teslim="${i.id}" title="Teslim et / Tamamla">✓</button></div></li>`)}</ul>` : bos('Havuz boş. 👍')}</div></div>`;
-  const yanNotHtml = () => html`<div class="kart py-kart"><div class="kart-ust"><h3>📝 Notlar</h3>
-      <span class="sayi-rozet">${notlar ? notSayi : ''}</span><a href="#/notlar" class="btn ikincil kucuk">Aç</a></div>
-    <form class="py-not-form" id="py-not-form"><input name="metin" placeholder="Not yaz, Enter ile ekle…" autocomplete="off" maxlength="2000"></form>
-    <div class="kart-govde sifir py-govde">${!notlar ? html`<div class="yukleniyor"><span></span></div>` : notlar.length ? html`<ul class="mini-liste py-liste">${notlar.map((n) => html`<li>
-        <input type="checkbox" class="py-not-tik" data-not-tik="${n.id}" title="Yapıldı" aria-label="Yapıldı">
-        <div class="ana-metin" data-git="notlar"><span class="py-not-metin">${n.metin || '(fotoğraf)'}</span>
-          <small>${n.olusturan_ad || ''} · ${sureMetni(Math.max(0, (Date.now() - new Date(n.olusturma)) / 1000))} önce${n.fotograflar?.length ? ` · 📷 ${n.fotograflar.length}` : ''}${n.is_id ? ` · İş #${n.is_id}` : ''}</small></div></li>`)}</ul>` : bos('Açık not yok. 👍')}</div></div>`;
-  const yanCiz = () => {
-    const h = $('#py-havuz', el); if (h) h.innerHTML = String(yanHavuzHtml());
-    const n = $('#py-not', el); if (n) { const f = document.activeElement?.closest?.('#py-not-form'); n.innerHTML = String(yanNotHtml()); if (f) $('#py-not-form input', el)?.focus(); }
-  };
-  async function yanYukle(zorla = false) {
-    if (ctx.mobil || !genis.matches) return;
-    if (havuzTum && notlar && !zorla) return;
-    const [h, nv] = await Promise.all([api.get('/havuz').catch(() => []), api.get('/not-defteri', { durum: 'acik' }).catch(() => ({ satirlar: [], sayi: { acik: 0 } }))]);
-    havuzTum = h; notlar = nv.satirlar; notSayi = nv.sayi?.acik ?? nv.satirlar.length;
-    if (el.isConnected || !el.kapandi) yanCiz();
-  }
-  genis.addEventListener?.('change', () => yanYukle());
+  // ---------- Not widget'ı: hızlı ekleme, tikle "yapıldı" ----------
+  const notCiz = () => { const k = $('[data-kart="notlar"]', el); if (!k) return; const odak = document.activeElement?.closest?.('#py-not-form');
+    k.innerHTML = String(kartIc('notlar')); if (odak) $('#py-not-form input', el)?.focus(); };
+  async function notYukle() { const nv = await api.get('/not-defteri', { durum: 'acik' }).catch(() => null); if (nv) { notlar = nv.satirlar; notSayi = nv.sayi?.acik ?? notlar.length; } notCiz(); }
   el.addEventListener('submit', async (e) => {
     if (e.target.id !== 'py-not-form') return;
     e.preventDefault();
     const inp = e.target.metin; const metin = inp.value.trim(); if (!metin) return;
     inp.disabled = true;
-    try { await api.post('/not-defteri', { metin, fotolar: [] }); inp.value = ''; await yanYukle(true); ctx.sayacYenile?.(); $('#py-not-form input', el)?.focus(); } catch (err) { bildir(err.message, 'hata'); } finally { const i = $('#py-not-form input', el); if (i) i.disabled = false; }
+    try { await api.post('/not-defteri', { metin, fotolar: [] }); inp.value = ''; await notYukle(); ctx.sayacYenile?.(); $('#py-not-form input', el)?.focus(); } catch (err) { bildir(err.message, 'hata'); } finally { const i = $('#py-not-form input', el); if (i) i.disabled = false; }
   });
   el.addEventListener('change', async (e) => {
     const t = e.target.closest('[data-not-tik]'); if (!t) return;
     const li = t.closest('li'); li.classList.add('py-bitti');
-    try { await api.put(`/not-defteri/${t.dataset.notTik}`, { yapildi: true }); bildir('Not yapıldı olarak işaretlendi.', 'basari', 2500); setTimeout(() => yanYukle(true), 500); ctx.sayacYenile?.(); } catch (err) { t.checked = false; li.classList.remove('py-bitti'); bildir(err.message, 'hata'); }
+    try { await api.put(`/not-defteri/${t.dataset.notTik}`, { yapildi: true }); bildir('Not yapıldı olarak işaretlendi.', 'basari', 2500); setTimeout(notYukle, 500); ctx.sayacYenile?.(); } catch (err) { t.checked = false; li.classList.remove('py-bitti'); bildir(err.message, 'hata'); }
   });
+
+  // ---------- "+" : panele widget ekle / kaldır ----------
+  async function widgetPenceresi() {
+    const liste = Object.entries(KART);
+    await pencere({
+      baslik: '+ Panele widget ekle',
+      kaydetMetin: 'Kapat',
+      icerik: html`<p class="soluk" style="margin:0 0 .6rem">Eklemek istediğinize dokunun. Yerini sonra <b>⚙ Paneli düzenle</b> ile sürükleyerek değiştirebilirsiniz.</p>
+        <div class="widget-liste">${liste.map(([id, k]) => { const var_ = !duzen.gizli.includes(id); return html`<button type="button" class="widget-sec ${var_ ? 'var' : ''}" data-widget="${id}">
+          <span>${k.ikon || '▦'}</span><b>${k.ad}</b><em>${var_ ? '✓ Panelde · kaldır' : '+ Ekle'}</em></button>`; })}</div>`,
+      acildi: (d) => d.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-widget]'); if (!b) return;
+        const id = b.dataset.widget; const var_ = !duzen.gizli.includes(id);
+        if (var_) { duzen.sutunlar.forEach((l) => { const j = l.indexOf(id); if (j >= 0) l.splice(j, 1); }); duzen.gizli.push(id); }
+        else { duzen.gizli = duzen.gizli.filter((x) => x !== id); if (!KART[id].tam) { const i = VARSAYILAN.sutunlar.findIndex((l) => l.includes(id)); duzen.sutunlar[i < 0 ? 1 : i].unshift(id); } }
+        b.classList.toggle('var', !var_); b.querySelector('em').textContent = !var_ ? '✓ Panelde · kaldır' : '+ Ekle';
+        kaydet(); ciz();
+        if (!var_) setTimeout(() => $(`[data-kart="${id}"]`, el)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 50);
+      }),
+      kaydet: async () => {},
+    });
+  }
 
   function ciz() {
     const ustGizli = duzen.gizli.includes('sayilar');
-    el.innerHTML = String(html`<div class="panel-yanli">
-      <aside class="panel-yan py-sol" id="py-havuz" aria-label="İş havuzu">${yanHavuzHtml()}</aside>
-      <div class="panel-orta">
+    el.innerHTML = String(html`
       <div class="sayfa-ust"><h2>${selam()}, ${ctx.kullanici.ad_soyad.split(' ')[0]}</h2><span class="alt">${gun}</span><span class="bosluk"></span>
         ${duzenleme ? html`<button class="btn ikincil" id="pk-varsayilan">Varsayılan düzen</button><button class="btn birincil" id="pk-bitti">✓ Bitti</button>`
-          : html`<button class="btn ikincil kucuk" id="pk-duzenle" title="Kartları taşı veya kaldır">⚙ Paneli düzenle</button>`}</div>
+          : html`<button class="btn birincil kucuk pk-arti" id="pk-ekle" title="Panele widget ekle" aria-label="Panele widget ekle">＋ Widget</button><button class="btn ikincil kucuk" id="pk-duzenle" title="Kartları taşı veya kaldır">⚙ Paneli düzenle</button>`}</div>
       ${duzenleme ? html`<div class="pk-bilgi">Kartları başlığından tutup sürükleyin (telefonda ↑ ↓). ✕ ile kaldırdıklarınız aşağıdan geri eklenir.
         ${duzen.gizli.length ? html`<div class="pk-gizli"><b>Gizlenen kartlar:</b>${duzen.gizli.map((x) => html`<button type="button" class="btn ikincil kucuk" data-goster="${x}">+ ${KART[x].ad}</button>`)}</div>` : ''}</div>` : ''}
       ${!ustGizli ? kartSar('sayilar') : ''}
@@ -150,9 +156,7 @@ export default async function (el, _p, ctx) {
       ${o.stok_uyari ? html`<div class="uyari-kutu">Kritik seviyede veya eksi stokta <b>${o.stok_uyari}</b> ürün var. <a href="#/raporlar/stok">Stok uyarıları →</a></div>` : ''}
       <div class="izgara uc panel-izgara ${duzenleme ? 'duzenleniyor' : ''}">
         ${duzen.sutunlar.map((l, i) => html`<div class="panel-sutun" data-sutun="${i}">${l.map(kartSar)}${duzenleme && !l.length ? html`<div class="pk-bos">Kartı buraya bırakın</div>` : ''}</div>`)}
-      </div></div>
-      <aside class="panel-yan py-sag" id="py-not" aria-label="Notlar">${yanNotHtml()}</aside></div>`);
-    yanYukle();
+      </div>`);
     if ($('[data-cevirici]', el)) dovizCeviriciBagla(el);
     if (duzenleme) suruklemeBagla();
   }
@@ -199,6 +203,7 @@ export default async function (el, _p, ctx) {
   el.addEventListener('click', async (e) => {
     // Düzenleme modu
     if (e.target.closest('#pk-duzenle')) { duzenleme = true; return ciz(); }
+    if (e.target.closest('#pk-ekle')) return widgetPenceresi();
     if (e.target.closest('#pk-bitti')) { duzenleme = false; return ciz(); }
     if (e.target.closest('#pk-varsayilan')) { duzen = duzenHazirla(null); await api.put('/ben/panel', { sifirla: true }).catch(() => {}); return ciz(); }
     const pk = e.target.closest('[data-pk]');
@@ -219,7 +224,7 @@ export default async function (el, _p, ctx) {
     if (te) { const { teslimEtPenceresi } = await import('./havuz.js'); await teslimEtPenceresi(ctx, { id: Number(te.dataset.teslim) }); return; }
     const p = e.target.closest('[data-planla]');
     if (p) {
-      const is = (havuzTum || []).find((x) => x.id === Number(p.dataset.planla)) || o.havuz_isler.find((x) => x.id === Number(p.dataset.planla));
+      const is = havuzTum.find((x) => x.id === Number(p.dataset.planla)) || o.havuz_isler.find((x) => x.id === Number(p.dataset.planla));
       if (await planlaPenceresi(ctx, is)) ctx.yenile();
       return;
     }
