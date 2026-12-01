@@ -19,6 +19,12 @@ Satış fişi 32. derlemede yapıldı; aynı düzen (kalem kartı, tam ekran kal
 ### 3. (Hatırlatma) Güncellemede şifre onayını tekrar aç
 Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut gelince `SIFRE_ONAYI = true` (iki dosya), test/guncelleme_testi.js'te şifre adımları geri.
 
+### 4. İş eklerken telefon rehberinden numara; havuza iş düşünce telefonlara bildirim (01.12.2026)
+- Rehber: Android Chrome'da tarayıcının kişi seçici penceresi (Contact Picker). iPhone Safari bu özelliği desteklemiyor;
+  orada panodan yapıştırma kolaylığı önerildi.
+- Bildirim: Web Push (uygulama kapalıyken de telefona bildirim). iPhone'da uygulamanın ana ekrana eklenmiş olması gerekir
+  (iOS 16.4+). Kim alır, hangi olaylar: kullanıcıya soruldu.
+
 ## İsteğe bağlı fikirler
 - **İptal edildi (kullanıcı 24.11.2026 23:36, "ilk 2 iş iptal, onları istemiyorum"):** ekibe atanan işe "Servis" kalemi eklenmesi;
   cari açarken vergi numarası ile sorgulama.
