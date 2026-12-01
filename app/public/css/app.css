@@ -1986,4 +1986,5 @@ html.foto-gor-acik, html.foto-gor-acik body { overflow: hidden; }
 /* 46: İş ekle — rehberden numara */
 .hi-rehber { margin: .15rem 0 0; gap: .4rem; }
 .bildirim-ipucu ol, .bildirim-ipucu ul { margin: .3rem 0 .6rem 1.1rem; padding: 0; line-height: 1.6; }
+.rehber-ipucu { font-size: .86rem; margin: 0 0 .6rem; }
 .basari-yazi { color: var(--basari, #15803d); }

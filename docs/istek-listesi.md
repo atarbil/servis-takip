@@ -32,6 +32,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 01.12.2026 — 46.1: Rehberden numara kopyalamadan
+- Kullanıcı: "Kopyalama işi hiç pratik değil". "📋 Numara yapıştır" kaldırıldı; tek düğme **📇 Rehberden**.
+- Android Chrome: telefonun kişi seçicisi. iPhone: açılan pencerede Ad / Telefon kutuları tarayıcının kişi otomatik
+  doldurmasına açık (klavyenin üstünde "Kişiyi Otomatik Doldur" → rehberden kişi seçilir). Panoda numara varsa kendiliğinden gelir.
+- iPhone'da Safari ayarlarından "Contact Picker API" deneysel özelliği açılırsa doğrudan kişi seçici kullanılır.
+
 ### 01.12.2026 — 46: Telefona bildirim (havuz, ekibe atanan, acil) ve İş ekle'de rehberden numara
 - Kişisel menü → **🔔 Bildirimler**: bu cihazda aç / kapat, deneme bildirimi. Program kapalıyken de gelir (Web Push).
 - Havuza iş eklenince işi ekleyen hariç herkese; ekibe atanınca (Planla) o ekibin üyelerine; acil işler 🔴 ile ve ekranda kalır.
