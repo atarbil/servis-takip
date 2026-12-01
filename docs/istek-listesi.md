@@ -19,6 +19,9 @@ Satış fişi 32. derlemede yapıldı; aynı düzen (kalem kartı, tam ekran kal
 ### 3. (Hatırlatma) Güncellemede şifre onayını tekrar aç
 Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut gelince `SIFRE_ONAYI = true` (iki dosya), test/guncelleme_testi.js'te şifre adımları geri.
 
+### 4. Gider menüsü: kira, personel maaşı, yakıt, araç arızası vb. günlük / aylık giderler (02.12.2026)
+- Bugün Kasa'daki "Masraf" yalnız hesap + tutar + açıklama; türü (kategori) yok, rapor yok. Ayrıntılar kullanıcıya soruldu.
+
 ## İsteğe bağlı fikirler
 - **İptal edildi (kullanıcı 24.11.2026 23:36, "ilk 2 iş iptal, onları istemiyorum"):** ekibe atanan işe "Servis" kalemi eklenmesi;
   cari açarken vergi numarası ile sorgulama.
