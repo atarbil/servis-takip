@@ -136,7 +136,7 @@ export default async function (el, [secili], ctx) {
         baslik: u ? 'Kullanıcıyı düzenle' : 'Yeni kullanıcı',
         icerik: html`<div class="satir2"><label class="alan"><span>Ad soyad *</span><input name="ad_soyad" value="${u?.ad_soyad || ''}" required></label>
           <label class="alan"><span>Kullanıcı adı *</span><input name="kullanici_adi" value="${u?.kullanici_adi || ''}" ${u ? 'readonly' : ''} autocapitalize="none" required></label>
-          <label class="alan"><span>Rol</span><select name="rol"><option value="teknisyen">Teknisyen</option><option value="yonetici" ${u?.rol === 'yonetici' ? 'selected' : ''}>Yönetici</option><option value="muhasebe" ${u?.rol === 'muhasebe' ? 'selected' : ''}>Muhasebe (kârlılık görmez)</option></select></label>
+          <label class="alan"><span>Rol</span><select name="rol"><option value="teknisyen">Teknisyen</option><option value="yonetici" ${u?.rol === 'yonetici' ? 'selected' : ''}>Yönetici</option><option value="muhasebe" ${u?.rol === 'muhasebe' ? 'selected' : ''}>Muhasebe</option></select></label>
           <label class="alan"><span>Ekip</span><select name="ekip_id"><option value="">—</option>${ekipler.map((e) => html`<option value="${e.id}" ${u?.ekip_id === e.id ? 'selected' : ''}>${e.ad}</option>`)}</select></label>
           <label class="alan"><span>Telefon</span><input name="telefon" value="${u?.telefon || ''}"></label>
           <label class="alan"><span>${u ? 'Yeni şifre (değiştirmek için)' : 'Şifre *'}</span><input name="sifre" type="password" autocomplete="new-password" placeholder="en az 8 karakter"></label></div>

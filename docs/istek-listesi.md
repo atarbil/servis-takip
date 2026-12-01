@@ -32,6 +32,14 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 01.12.2026 — 49: Kârlılık istenince görünür; rol seçiminde "kârlılık görmez" yazısı kaldırıldı
+- Yönetici: kâr / maliyet bilgileri (panelde Bu ay kâr, fiş / teklifte maliyet-kâr, fiş listesi, cari, ürün, iş, raporlarda
+  Maliyet / Kâr sütunları ve İş kârlılığı raporu) varsayılan gizli. Üst çubukta 🙈 → 👁 ile gösterilir, tekrar basınca gizlenir.
+  Telefonda Menü → "Kârlılığı göster". Program (sekme) kapatılıp açılınca yine gizli başlar.
+- Gizlenmeyenler: "maliyeti girilmemiş ürün" uyarıları (iş akışı için gerekli) ve PC toplamadaki tedarikçi maliyetleri.
+- Muhasebe için değişen bir şey yok (sunucu kârı hiç göndermez); yalnız rol seçimindeki "(kârlılık görmez)" yazısı silindi.
+- Test: test/kar_testi.js (klavye / stoksuz testleri kârlılığı açık başlatır)
+
 ### 01.12.2026 — 48.2: İş havuzu widget'ının üstünde ＋ (kısayoldan iş ekle)
 - Panelde İş havuzu widget'ının başlığında mavi **＋**: İş ekle penceresini açar; kaydedince iş havuz widget'ında görünür.
 - Test: test/panel_widget_testi.js

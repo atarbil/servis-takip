@@ -96,13 +96,13 @@ export default async function (el, _p, ctx) {
     $('#pc-sonuc', el).innerHTML = String(html`<div class="kart pc-sonuc"><div class="kart-govde">
       <div class="pc-bas"><div><h3>${son.baslik}</h3><div class="soluk">İstek: ${istek}</div></div>
         <div class="pc-rakam"><b>${tl(h.satisKdvli)}</b><span>satış, KDV dahil${h.kar ? ` (%${Math.round(h.kar * 100)} kâr)` : ''}</span>
-          <span class="kar-bilgi">Maliyet ${usd(h.top)} · ${tl(h.maliyetTl)} + KDV</span></div></div>
-      <div class="tablo-kap"><table class="tablo"><thead><tr><th>Parça</th><th>Ürün</th><th>Tedarikçi</th><th class="sayi">Adet</th><th class="sayi kar-bilgi">Birim</th><th class="sayi kar-bilgi">Tutar</th><th class="sayi">Stok</th></tr></thead>
+          <span class="kar-bilgi kar-her">Maliyet ${usd(h.top)} · ${tl(h.maliyetTl)} + KDV</span></div></div>
+      <div class="tablo-kap"><table class="tablo"><thead><tr><th>Parça</th><th>Ürün</th><th>Tedarikçi</th><th class="sayi">Adet</th><th class="sayi kar-bilgi kar-her">Birim</th><th class="sayi kar-bilgi kar-her">Tutar</th><th class="sayi">Stok</th></tr></thead>
         <tbody>${son.parcalar.map((p) => html`<tr><td class="nowrap">${KATEGORI[p.kategori] || p.kategori}</td>
           <td>${p.url ? html`<a href="${p.url}" target="_blank" rel="noopener">${p.ad}</a>` : p.ad}<div class="alt-satir">${[p.kod, p.neden].filter(Boolean).join(' · ')}</div></td>
           <td class="nowrap">${durum?.kaynaklar?.[p.kaynak] || p.kaynak}${p.digerKaynak ? html`<div class="alt-satir">${durum?.kaynaklar?.[p.digerKaynak] || p.digerKaynak}'dan ucuz</div>` : ''}</td>
-          <td class="sayi">${p.adet}</td><td class="sayi kar-bilgi">${usd(p.usd)}</td><td class="sayi kar-bilgi">${usd(p.usd * p.adet)}</td><td class="sayi">${p.stok_metin || ''}</td></tr>`)}</tbody>
-        <tfoot class="kar-bilgi"><tr><td colspan="5">Toplam maliyet (KDV hariç)</td><td class="sayi">${usd(h.top)}</td><td></td></tr></tfoot></table></div>
+          <td class="sayi">${p.adet}</td><td class="sayi kar-bilgi kar-her">${usd(p.usd)}</td><td class="sayi kar-bilgi kar-her">${usd(p.usd * p.adet)}</td><td class="sayi">${p.stok_metin || ''}</td></tr>`)}</tbody>
+        <tfoot class="kar-bilgi kar-her"><tr><td colspan="5">Toplam maliyet (KDV hariç)</td><td class="sayi">${usd(h.top)}</td><td></td></tr></tfoot></table></div>
       ${son.uyarilar.length ? html`<div class="bilgi-kutu uyari" style="margin-top:.8rem">${son.uyarilar.map((u) => html`<div>• ${u}</div>`)}</div>` : ''}
       <div class="btn-grup" style="margin-top:1rem">
         <button class="btn birincil" data-pc="teklif">📄 Teklif oluştur</button>

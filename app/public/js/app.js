@@ -138,6 +138,7 @@ async function basla() {
   const mk = await import('./m/kabuk.js');
   if (mk.mobilGorunumMu()) {
     konumBaslat();
+    karDurumUygula();
     return mk.mobilKabuk(ctx, { SAYFALAR, MUHASEBE_SAYFA, YONETICI_MENU, KULLANICI_MENU, menuAdi, ikon, cikis, sifreDegistir,
       uygulamaEkle: () => uygulamaEkle(pencere, html), uygulamaKurulu, mobilBaslat });
   }
@@ -337,6 +338,25 @@ function kurulumEkrani() {
   });
 }
 
+// Kârlılık bilgileri (kâr, maliyet) varsayılan gizli; yönetici istediğinde gösterir. Program her açılışta gizli başlar.
+export function karGorunur() { try { return sessionStorage.getItem('kar-goster') === '1'; } catch { return false; } }
+export function karDurumUygula() {
+  const g = ctx.patron && karGorunur();
+  document.body.classList.toggle('kar-gizli', !g);
+  $$('#btn-kar, [data-m="kar"]').forEach((b) => {
+    b.title = g ? 'Kârlılığı gizle' : 'Kârlılığı göster';
+    b.setAttribute('aria-pressed', String(g));
+    b.innerHTML = b.id === 'btn-kar' ? (g ? '👁' : '🙈') : `${g ? '🙈' : '👁'}<span>${g ? 'Kârlılığı gizle' : 'Kârlılığı göster'}</span>`;
+    b.classList.toggle('acik', g);
+  });
+}
+export function karDegistir() {
+  const g = !karGorunur();
+  try { sessionStorage.setItem('kar-goster', g ? '1' : '0'); } catch { /* yok */ }
+  karDurumUygula();
+  bildir(g ? 'Kârlılık bilgileri gösteriliyor.' : 'Kârlılık bilgileri gizlendi.', 'bilgi', 2200);
+  if (/^#\/raporlar/.test(location.hash)) ctx.yenile();
+}
 async function cikis() {
   await api.post('/cikis').catch(() => {});
   location.hash = '';
@@ -430,6 +450,7 @@ function kabukCiz() {
         </nav>
         <span class="bosluk"></span>
         <div class="kur-kutu" id="kur" hidden></div>
+        ${ctx.patron ? html`<button class="btn-ikon kar-dugme" id="btn-kar" type="button"></button>` : ''}
         <button class="btn-ikon sekme-dugme" id="btn-sekmeler" title="Açık sayfalar" aria-label="Açık sayfalar"><span>${ikon('sekme')}</span><b id="sekme-sayi">1</b></button>
         ${ctx.muhasebe ? '' : html`<a class="btn ikincil" id="btn-pc" href="#/pc-toplama" title="PC toplama"><span class="uzun">🖥 PC toplama</span><span class="kisa" aria-hidden="true">🖥</span></a>`}
         <button class="btn birincil" id="btn-fis" title="Yeni satış fişi"><span class="uzun">+ Satış fişi</span><span class="kisa" aria-hidden="true">🧾</span></button>
@@ -458,6 +479,8 @@ function kabukCiz() {
     };
   }
   $$('#btn-cikis, [data-cikis]').forEach((b) => { b.onclick = cikis; });
+  karDurumUygula();
+  $$('#btn-kar').forEach((b) => { b.onclick = () => karDegistir(); });
   $$('[data-bildirim]').forEach((b) => { b.onclick = () => { menuKapat(); import('./bildirim.js').then((m) => m.bildirimPenceresi()); }; });
   $$('#btn-sifre, [data-sifre]').forEach((b) => { b.onclick = () => { menuKapat(); sifreDegistir(); }; });
   $$('[data-uygulama]').forEach((b) => { b.onclick = () => { menuKapat(); uygulamaEkle(pencere, html); }; });

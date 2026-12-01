@@ -77,8 +77,10 @@ export default async function (el, [secili], ctx) {
   const yil = new Date().getFullYear();
   // Muhasebe: kârlılık raporu ve maliyet / kâr sütunları gösterilmez
   const KARLI = /maliyet|kâr/i;
-  const liste = Object.fromEntries(Object.entries(RAPORLAR).filter(([k]) => !(ctx.muhasebe && k === 'is-karlilik'))
-    .map(([k, r]) => [k, ctx.muhasebe ? { ...r, sutunlar: r.sutunlar.filter((s) => !KARLI.test(s.ad)) } : r]));
+  // Yönetici: kârlılık gizliyken (üst çubukta 🙈) aynı şekilde gizlenir
+  const karYok = ctx.muhasebe || document.body.classList.contains('kar-gizli');
+  const liste = Object.fromEntries(Object.entries(RAPORLAR).filter(([k]) => !(karYok && k === 'is-karlilik'))
+    .map(([k, r]) => [k, karYok ? { ...r, sutunlar: r.sutunlar.filter((s) => !KARLI.test(s.ad)) } : r]));
   let ad = liste[secili] ? secili : 'cari-bakiye';
   const f = { tip: 'musteri', yil, bas: `${yil}-01-01`, bit: bugunStr() };
   el.innerHTML = String(html`<div class="sekmeler">${Object.entries(liste).map(([k, r]) => html`<button data-r="${k}">${r.ad}</button>`)}</div><div id="r"></div>`);

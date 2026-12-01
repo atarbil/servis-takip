@@ -11,6 +11,7 @@ const kontrol = (ad, kosul, ek) => { if (kosul) console.log('OK  ', ad); else { 
   const b = await chromium.launch(); require('./eski_gorunum')(b);
   const c = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
   const p = await c.newPage();
+  await p.addInitScript(() => sessionStorage.setItem('kar-goster', '1')); // yönetici kârlılığı açmış (49)
   const hatalar = [];
   p.on('pageerror', (e) => hatalar.push(e.message));
   await p.goto(T);

@@ -2007,3 +2007,7 @@ html.foto-gor-acik, html.foto-gor-acik body { overflow: hidden; }
 .widget-sec.var { border-style: solid; border-color: var(--ana); background: color-mix(in srgb, var(--ana) 7%, transparent); }
 .widget-sec.var em { color: var(--soluk, #64748b); }
 .wg-arti { font-weight: 800; font-size: 1.05rem; min-width: 34px; justify-content: center; padding: .15rem .55rem; }
+/* 49: Kârlılık istenince görünür (yönetici: üst çubukta 🙈/👁) */
+body.kar-gizli .kar-bilgi:not(.uyari-kutu):not(.kar-her), body.kar-gizli .fatura-tablo .maliyet, body.kar-gizli .fatura-kar { display: none !important; }
+#btn-kar { font-size: 1.05rem; }
+#btn-kar.acik { background: color-mix(in srgb, #16a34a 18%, transparent); }

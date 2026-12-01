@@ -39,6 +39,7 @@ export async function mobilKabuk(ctx, a) {
   ctx.git = async (yol) => { await gecmisSakin(); location.hash = `#/${String(yol).replace(/^#?\//, '')}`; };
 
   document.body.className = `mobil-kabuk ${ctx.muhasebe ? 'rol-muhasebe' : ''}`;
+  import('../app.js').then((x) => x.karDurumUygula());
   document.body.innerHTML = String(html`
     <header class="mk-ust">
       <button type="button" class="mk-geri" id="mk-geri" aria-label="Geri" hidden>${ikon('geri', 24)}</button>
@@ -67,6 +68,7 @@ export async function mobilKabuk(ctx, a) {
           ${kullanici.map((m) => html`<a href="#/${m.yol}">${ikon(m.ikon)}<span>${menuAdi(m)}</span></a>`)}
           ${uygulamaKurulu() ? '' : html`<button type="button" data-m="uygulama">📱<span>Telefona uygulama olarak ekle</span></button>`}
           <button type="button" data-m="masa">🖥<span>Bilgisayar görünümüne geç</span></button>
+          ${ctx.patron ? html`<button type="button" data-m="kar"></button>` : ''}
           <button type="button" data-m="bildirim">🔔<span>Bildirimler</span></button>
           <button type="button" data-m="sifre">${ikon('anahtar')}<span>Şifre değiştir</span></button>
           <button type="button" data-m="cikis" class="tehlike">${ikon('cikis')}<span>Çıkış</span></button>
@@ -83,11 +85,13 @@ export async function mobilKabuk(ctx, a) {
       if (m === 'masa') { gorunumSec('masa'); return; }
       kapat();
       if (m === 'masa') gorunumSec('masa');
+      else if (m === 'kar') import('../app.js').then((x) => x.karDegistir());
       else if (m === 'bildirim') import('../bildirim.js').then((x) => x.bildirimPenceresi());
       else if (m === 'sifre') sifreDegistir();
       else if (m === 'cikis') cikis();
       else if (m === 'uygulama') uygulamaEkle();
     });
+    import('../app.js').then((x) => x.karDurumUygula());
     d.showModal();
   }
   $('[data-menu]').onclick = menuAc;
