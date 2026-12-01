@@ -1,5 +1,6 @@
 import { api } from '../api.js';
 import { html, ham, $, saat, tarih, bugunStr, durumRozet, pencere, bildir, sureMetni, secici, vurgula } from '../ui.js';
+import { rehberDugmeleri, rehberBagla } from '../rehber.js';
 
 // Teknisyen iş ekler: havuza düşer ya da "bu işi ben yapıyorum" ile bugün kendi ekibine planlanır
 // Teknisyen için cari seçimi: ad / telefonla arama, yoksa "Yeni cari" (ünvan zorunlu, telefon isteğe bağlı)
@@ -29,13 +30,16 @@ export async function teknisyenIsEkle(ctx, { mesaj: ilkMesaj = '' } = {}) {
     baslik: 'İş ekle',
     icerik: html`<label class="alan"><span>Cari (müşteri) *</span><input id="tek-cari" placeholder="Müşteri ara: ad, telefon…" autocomplete="off"></label>
       <label class="alan"><span>Ne istendi? *</span><textarea name="mesaj" rows="4" placeholder="Örn: toner istedi, yazıcı kağıt sıkıştırıyor">${ilkMesaj}</textarea></label>
+      ${rehberDugmeleri()}
       <p class="soluk" style="font-size:.82rem;margin:-.3rem 0 .6rem">Müşteri listede yoksa aramada "Yeni cari" ile açın.</p>
       <label class="alan"><span>Öncelik</span><select name="oncelik"><option value="2">Normal</option><option value="1">Acil</option><option value="3">Düşük</option></select></label>
       <label class="kutu-sec"><input type="checkbox" name="ben"> <span><b>Bu işi ben yapıyorum</b> — bugün ekibime planlansın</span></label>`,
     kaydetMetin: 'Ekle',
     acildi: (d) => {
       const inp = $('#tek-cari', d);
-      teknisyenCariSecici(inp, (c) => { cari = c; inp.value = c.unvan; inp.classList.add('secili'); });
+      const sec = (c) => { cari = c; inp.value = c.unvan; inp.classList.add('secili'); };
+      teknisyenCariSecici(inp, sec);
+      rehberBagla(d, { teknisyen: true, cariVar: () => !!cari, cariAyarla: sec });
       inp.addEventListener('input', () => { if (cari && inp.value !== cari.unvan) { cari = null; inp.classList.remove('secili'); } });
     },
     kaydet: async (v) => {

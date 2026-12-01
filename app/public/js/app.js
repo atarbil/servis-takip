@@ -63,6 +63,7 @@ const kullaniciGrup = (ek) => html`<div class="um-grup um-kullanici ${ek}" data-
     <div class="um-acilir sag" role="menu">${KULLANICI_MENU.filter(menuIzinli).map(menuLink)}
       <hr>${uygulamaKurulu() ? '' : html`<button type="button" role="menuitem" data-uygulama>📱<span>Telefona uygulama olarak ekle</span></button>`}
       ${matchMedia('(max-width: 860px)').matches ? html`<button type="button" role="menuitem" data-mobil-gorunum>📱<span>Mobil görünüme dön</span></button>` : ''}
+      <button type="button" role="menuitem" data-bildirim>🔔<span>Bildirimler</span></button>
       <button type="button" role="menuitem" data-sifre>${ikon('anahtar')}<span>Şifre değiştir</span></button>
       <button type="button" role="menuitem" data-cikis>${ikon('cikis')}<span>Çıkış</span></button></div></div>`;
 const menuHtml = () => html`${YONETICI_MENU.filter(menuIzinli).map((m) => (m.alt ? grupHtml(m) : menuLink(m)))}${kullaniciGrup('yalniz-mobil')}`;
@@ -457,6 +458,7 @@ function kabukCiz() {
     };
   }
   $$('#btn-cikis, [data-cikis]').forEach((b) => { b.onclick = cikis; });
+  $$('[data-bildirim]').forEach((b) => { b.onclick = () => { menuKapat(); import('./bildirim.js').then((m) => m.bildirimPenceresi()); }; });
   $$('#btn-sifre, [data-sifre]').forEach((b) => { b.onclick = () => { menuKapat(); sifreDegistir(); }; });
   $$('[data-uygulama]').forEach((b) => { b.onclick = () => { menuKapat(); uygulamaEkle(pencere, html); }; });
   $$('[data-mobil-gorunum]').forEach((b) => { b.onclick = async () => (await import('./m/kabuk.js')).gorunumSec('mobil'); });

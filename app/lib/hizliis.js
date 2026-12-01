@@ -29,7 +29,9 @@ async function hizliIsEkle(db, kullaniciId, mesaj, { oncelik, kaynak = 'panel', 
     if (kaynak !== 'panel') await q('UPDATE isler SET kaynak = $2 WHERE id = $1', [id, kaynak]);
     return { id, baslik, telefon, oncelik: onc, cari: cari ? { id: cari.id, unvan: cari.unvan } : null };
   };
-  return disQ ? calis(disQ) : db.islem(kullaniciId, calis);
+  const sonuc = await (disQ ? calis(disQ) : db.islem(kullaniciId, calis));
+  require('./bildirim').isOlayi(db, sonuc.id, kullaniciId); // havuza düştüyse herkese, ekibe atandıysa ekibe
+  return sonuc;
 }
 
 module.exports = { hizliIsEkle };

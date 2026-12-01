@@ -1,6 +1,7 @@
 import { api } from '../api.js';
 import { html, $, bildir, pencere, sor, onayla, sureMetni, telLink, ONCELIK, miktar } from '../ui.js';
 import { planlaPenceresi, yeniIsPenceresi, cariSecici, cariYeniYakala, urunSecici } from '../bilesen.js';
+import { rehberDugmeleri, rehberBagla } from '../rehber.js';
 import { bosSatir, satirEditoruHtml, satirEditoruBagla, satirlariHazirla } from '../satirEditoru.js';
 
 // Hızlı iş kutusu: panel ve havuz sayfasında kullanılır
@@ -48,6 +49,7 @@ export function hizliIs(ctx, { mesaj: ilkMesaj = '', sonra: sonraFn = null, ekle
       <div class="hi-sol">
       <label class="alan" style="margin:0"><span>İş / telefondaki konuşma</span>
         <textarea name="mesaj" rows="5" ${ilkMesaj ? '' : 'autofocus'} placeholder="Örn: Ahmet Bey Kadıköy 4 kamera görüntü yok 0532 111 22 33">${ilkMesaj}</textarea></label>
+      ${rehberDugmeleri()}
       <div class="satir2 hi-cari-satir">
         ${cariAlani('(telefonu kayıtlıysa kendiliğinden bulunur)')}
         <label class="alan" style="margin:0"><span>Öncelik</span>
@@ -68,7 +70,9 @@ export function hizliIs(ctx, { mesaj: ilkMesaj = '', sonra: sonraFn = null, ekle
       $('textarea', d).focus();
       const kaydetBtn = $('button[type=submit]', d);
       d.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('form', d).requestSubmit(); } });
-      cariAlaniBagla(d, null, (c) => { cari = c; });
+      let cariAyarla = null;
+      cariAlaniBagla(d, null, (c) => { cari = c; }, (f) => { cariAyarla = f; });
+      rehberBagla(d, { teknisyen: ctx.kullanici.rol === 'teknisyen', cariVar: () => !!cari, cariAyarla: (c) => cariAyarla?.(c) });
       if (ilkMesaj) setTimeout(() => $('#hi-cari', d)?.focus(), 60);
       void sonraFn;
       // Ekibe verilecek malzeme listesi
@@ -130,7 +134,7 @@ export function hizliIs(ctx, { mesaj: ilkMesaj = '', sonra: sonraFn = null, ekle
 // Cari alanı (ara / seç / yeni cari / temizle) — iki pencerede ortak
 const cariAlani = (ipucu) => html`<label class="alan" style="margin:0"><span>Cari * ${ipucu ? html`<small class="soluk">${ipucu}</small>` : ''}</span>
   <div class="hi-cari"><input id="hi-cari" placeholder="Müşteri ara…" autocomplete="off"><button type="button" class="btn-ikon" id="hi-cari-temizle" title="Cariyi kaldır" hidden>✕</button></div></label>`;
-function cariAlaniBagla(d, baslangic, degisti) {
+function cariAlaniBagla(d, baslangic, degisti, ayarlayici) {
   const ci = $('#hi-cari', d); const temizle = $('#hi-cari-temizle', d);
   let secili = null;
   const ayarla = (c) => {
@@ -140,6 +144,7 @@ function cariAlaniBagla(d, baslangic, degisti) {
   };
   cariSecici(ci, ayarla); cariYeniYakala(d, ayarla);
   if (baslangic) ayarla(baslangic);
+  ayarlayici?.(ayarla);
   ci.addEventListener('input', () => { if (secili && ci.value !== secili.unvan) ayarla(null); });
   temizle.onclick = () => { ci.value = ''; ayarla(null); ci.focus(); };
 }

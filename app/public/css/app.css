@@ -1983,3 +1983,7 @@ html.foto-gor-acik, html.foto-gor-acik body { overflow: hidden; }
 }
 .tablo-kap.kup tbody td { flex: none !important; }
 @media (max-width: 400px) { .tablo-kap.kup tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; padding: .4rem; } .tablo-kap.kup tbody tr:not(.bos-satir) { min-height: 5.2rem; } }
+/* 46: İş ekle — rehberden numara */
+.hi-rehber { margin: .15rem 0 0; gap: .4rem; }
+.bildirim-ipucu ol, .bildirim-ipucu ul { margin: .3rem 0 .6rem 1.1rem; padding: 0; line-height: 1.6; }
+.basari-yazi { color: var(--basari, #15803d); }

@@ -19,12 +19,6 @@ Satış fişi 32. derlemede yapıldı; aynı düzen (kalem kartı, tam ekran kal
 ### 3. (Hatırlatma) Güncellemede şifre onayını tekrar aç
 Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut gelince `SIFRE_ONAYI = true` (iki dosya), test/guncelleme_testi.js'te şifre adımları geri.
 
-### 4. İş eklerken telefon rehberinden numara; havuza iş düşünce telefonlara bildirim (01.12.2026)
-- Rehber: Android Chrome'da tarayıcının kişi seçici penceresi (Contact Picker). iPhone Safari bu özelliği desteklemiyor;
-  orada panodan yapıştırma kolaylığı önerildi.
-- Bildirim: Web Push (uygulama kapalıyken de telefona bildirim). iPhone'da uygulamanın ana ekrana eklenmiş olması gerekir
-  (iOS 16.4+). Kim alır, hangi olaylar: kullanıcıya soruldu.
-
 ## İsteğe bağlı fikirler
 - **İptal edildi (kullanıcı 24.11.2026 23:36, "ilk 2 iş iptal, onları istemiyorum"):** ekibe atanan işe "Servis" kalemi eklenmesi;
   cari açarken vergi numarası ile sorgulama.
@@ -37,6 +31,17 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Logonun yüksek çözünürlüklü orijinal dosyası gelirse Ayarlar'dan değiştirilmesi (şu anki logo e-posta imzasından kırpıldı, ~300 px).
 
 ## Tamamlananlar
+
+### 01.12.2026 — 46: Telefona bildirim (havuz, ekibe atanan, acil) ve İş ekle'de rehberden numara
+- Kişisel menü → **🔔 Bildirimler**: bu cihazda aç / kapat, deneme bildirimi. Program kapalıyken de gelir (Web Push).
+- Havuza iş eklenince işi ekleyen hariç herkese; ekibe atanınca (Planla) o ekibin üyelerine; acil işler 🔴 ile ve ekranda kalır.
+  Ofiste tamamlanan iş bildirim göndermez. Bildirime dokununca iş açılır.
+- iPhone: programın ana ekrana eklenmiş olması gerekir (iOS 16.4+); eklenmemişse pencere adımları gösterir.
+- İş ekle (yönetici ve teknisyen): **📇 Rehberden** (Android Chrome, telefonun kişi seçicisi) ve **📋 Numara yapıştır**
+  (iPhone: Kişiler'de numarayı kopyala). Numara 0532 111 22 33 biçimine çevrilir, kayıtlıysa cari kendiliğinden seçilir.
+- Sunucu: bağımlılıksız Web Push (RFC 8291 + VAPID, lib/webpush.js; RFC test vektörüyle doğrulandı). Sunucu gizli anahtarı
+  şifreli olarak `sistem_gizli` tablosunda (db/030); geçersiz abonelikler kendiliğinden silinir.
+- Test: test/webpush_testi.js, test/bildirim_testi.js
 
 ### 30.11.2026 — 45: Not yazarken kamera düğmesi kaldırıldı
 - Ekle'nin yanındaki 📷 kaldırıldı; not yazıyla eklenir, fotoğraf notun altındaki "📷 Fotoğraf çek" ile eklenir.

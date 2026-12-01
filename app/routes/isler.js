@@ -3,6 +3,7 @@ const yazim = require('../lib/yazim');
 const { kurGetir } = require('../lib/kur');
 const { zorunlu, metin, sayi, pozitif, gorselKaydet, sec, setIfadesi } = require('../lib/yardim');
 const { hizliIsEkle } = require('../lib/hizliis');
+const bildirim = require('../lib/bildirim');
 
 // Pencereden girilen hizmet / işçilik / malzeme satırlarını fişin sonuna ekler (malzeme fiş onayında stoktan düşer)
 async function fisSatirlariEkle(q, fisId, satirlar) {
@@ -123,6 +124,7 @@ module.exports = (r, { db, web, AYAR, G, Y, telegram }) => {
       const { id } = await q.bir(`SELECT is_olustur($1, $2, $3, $4, $5, $6, $7::smallint, $8, $9, $10, $11) AS id`, [
         metin(b.baslik), metin(b.ham_mesaj), b.cari_id || null, metin(b.adres), metin(b.iletisim_ad), metin(b.iletisim_tel),
         b.oncelik || 2, b.plan_baslangic || null, b.plan_bitis || null, b.ekip_id || null, metin(b.aciklama)]);
+      bildirim.isOlayi(db, id, req.kullanici.id);
       return { id };
     });
   });
@@ -209,7 +211,10 @@ module.exports = (r, { db, web, AYAR, G, Y, telegram }) => {
 
   r.post('/isler/:id/planla', Y, async (req, res) => {
     zorunlu(req.body, { ekip_id: 'Ekip', baslangic: 'Başlangıç' });
-    return fonk('is_planla', (b) => b.ekip_id, (b) => b.baslangic, (b) => b.bitis || null)(req, res);
+    const once = (await db.query('SELECT ekip_id FROM isler WHERE id = $1', [req.params.id])).rows[0];
+    const sonuc = await fonk('is_planla', (b) => b.ekip_id, (b) => b.baslangic, (b) => b.bitis || null)(req, res);
+    if (String(once?.ekip_id || '') !== String(req.body.ekip_id)) bildirim.isOlayi(db, req.params.id, req.kullanici.id, { olay: 'atandi' });
+    return sonuc;
   });
   // Teknisyen havuzdaki işi kendi ekibine alır: hemen (şimdi) planlanır, İşlerim'e düşer
   r.post('/isler/:id/ben-aliyorum', G, async (req) => {
