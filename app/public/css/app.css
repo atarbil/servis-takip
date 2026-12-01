@@ -1990,3 +1990,26 @@ html.foto-gor-acik, html.foto-gor-acik body { overflow: hidden; }
 .bildirim-ipucu ol, .bildirim-ipucu ul { margin: .3rem 0 .6rem 1.1rem; padding: 0; line-height: 1.6; }
 .rehber-ipucu { font-size: .86rem; margin: 0 0 .6rem; }
 .basari-yazi { color: var(--basari, #15803d); }
+/* 48: Panel — geniş ekranda solda iş havuzu, sağda notlar (uzunlamasına) */
+.panel-yan { display: none; }
+@media (min-width: 1800px) {
+  .kabuk.ust-duzen #sayfa.sayfa-panel { max-width: none; }
+  .panel-yanli { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 1460px) minmax(280px, 1fr); gap: 1.2rem; align-items: start; }
+  .panel-orta { min-width: 0; }
+  .panel-yan { display: block; position: sticky; top: 1rem; min-width: 0; max-width: 460px; width: 100%; }
+  .panel-yan.py-sol { justify-self: end; }
+  .panel-yan.py-sag { justify-self: start; }
+  .py-kart { display: flex; flex-direction: column; max-height: calc(100vh - 7.5rem); margin: 0; }
+  .py-govde { overflow-y: auto; flex: 1; min-height: 0; }
+  .py-liste li { align-items: flex-start; padding: .55rem .8rem; }
+  .py-liste li.acil { box-shadow: inset 3px 0 0 #dc2626; }
+  .py-liste .ana-metin { cursor: pointer; min-width: 0; flex: 1; }
+  .py-liste .ana-metin b { display: block; overflow-wrap: anywhere; }
+  .py-dugme { display: flex; gap: .3rem; flex: none; }
+  .py-dugme .btn { padding: .2rem .45rem; }
+  .py-not-form { padding: .55rem .8rem; border-bottom: 1px solid var(--cizgi2); }
+  .py-not-form input { width: 100%; }
+  .py-not-tik { margin-top: .2rem; width: 18px; height: 18px; flex: none; cursor: pointer; }
+  .py-not-metin { white-space: pre-wrap; overflow-wrap: anywhere; display: block; }
+  .py-liste li.py-bitti .py-not-metin { text-decoration: line-through; opacity: .5; }
+}

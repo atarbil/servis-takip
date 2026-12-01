@@ -94,9 +94,51 @@ export default async function (el, _p, ctx) {
       <button type="button" class="btn-ikon" data-pk="gizle" title="Kaldır" aria-label="Kaldır">✕</button></div>` : ''}
     ${KART[id].html()}</div>`;
 
+  // ---------- Geniş ekranda yan sütunlar: solda iş havuzu, sağda notlar (yönetici / muhasebe, bilgisayar) ----------
+  const genis = matchMedia('(min-width: 1800px)');
+  let havuzTum = null; let notlar = null; let notSayi = 0;
+  const yanHavuzHtml = () => html`<div class="kart py-kart"><div class="kart-ust"><h3>İş havuzu</h3>
+      <span class="sayi-rozet">${havuzTum ? havuzTum.length : o.havuz}</span><a href="#/havuz" class="btn ikincil kucuk">Aç</a></div>
+    <div class="kart-govde sifir py-govde">${!havuzTum ? html`<div class="yukleniyor"><span></span></div>` : havuzTum.length ? html`<ul class="mini-liste py-liste">${havuzTum.map((i) => html`<li class="${i.oncelik === 1 ? 'acil' : ''}">
+        <div class="ana-metin" data-git="is/${i.id}"><b>${i.oncelik === 1 ? '🔴 ' : ''}${i.baslik}</b><small>${i.unvan || 'Cari bağlı değil'} · ${sureMetni(i.bekleme_sn)} önce</small></div>
+        <div class="py-dugme"><button class="btn ikincil kucuk" data-planla="${i.id}" title="Takvime yerleştir">📅</button><button class="btn ikincil kucuk" data-teslim="${i.id}" title="Teslim et / Tamamla">✓</button></div></li>`)}</ul>` : bos('Havuz boş. 👍')}</div></div>`;
+  const yanNotHtml = () => html`<div class="kart py-kart"><div class="kart-ust"><h3>📝 Notlar</h3>
+      <span class="sayi-rozet">${notlar ? notSayi : ''}</span><a href="#/notlar" class="btn ikincil kucuk">Aç</a></div>
+    <form class="py-not-form" id="py-not-form"><input name="metin" placeholder="Not yaz, Enter ile ekle…" autocomplete="off" maxlength="2000"></form>
+    <div class="kart-govde sifir py-govde">${!notlar ? html`<div class="yukleniyor"><span></span></div>` : notlar.length ? html`<ul class="mini-liste py-liste">${notlar.map((n) => html`<li>
+        <input type="checkbox" class="py-not-tik" data-not-tik="${n.id}" title="Yapıldı" aria-label="Yapıldı">
+        <div class="ana-metin" data-git="notlar"><span class="py-not-metin">${n.metin || '(fotoğraf)'}</span>
+          <small>${n.olusturan_ad || ''} · ${sureMetni(Math.max(0, (Date.now() - new Date(n.olusturma)) / 1000))} önce${n.fotograflar?.length ? ` · 📷 ${n.fotograflar.length}` : ''}${n.is_id ? ` · İş #${n.is_id}` : ''}</small></div></li>`)}</ul>` : bos('Açık not yok. 👍')}</div></div>`;
+  const yanCiz = () => {
+    const h = $('#py-havuz', el); if (h) h.innerHTML = String(yanHavuzHtml());
+    const n = $('#py-not', el); if (n) { const f = document.activeElement?.closest?.('#py-not-form'); n.innerHTML = String(yanNotHtml()); if (f) $('#py-not-form input', el)?.focus(); }
+  };
+  async function yanYukle(zorla = false) {
+    if (ctx.mobil || !genis.matches) return;
+    if (havuzTum && notlar && !zorla) return;
+    const [h, nv] = await Promise.all([api.get('/havuz').catch(() => []), api.get('/not-defteri', { durum: 'acik' }).catch(() => ({ satirlar: [], sayi: { acik: 0 } }))]);
+    havuzTum = h; notlar = nv.satirlar; notSayi = nv.sayi?.acik ?? nv.satirlar.length;
+    if (el.isConnected || !el.kapandi) yanCiz();
+  }
+  genis.addEventListener?.('change', () => yanYukle());
+  el.addEventListener('submit', async (e) => {
+    if (e.target.id !== 'py-not-form') return;
+    e.preventDefault();
+    const inp = e.target.metin; const metin = inp.value.trim(); if (!metin) return;
+    inp.disabled = true;
+    try { await api.post('/not-defteri', { metin, fotolar: [] }); inp.value = ''; await yanYukle(true); ctx.sayacYenile?.(); $('#py-not-form input', el)?.focus(); } catch (err) { bildir(err.message, 'hata'); } finally { const i = $('#py-not-form input', el); if (i) i.disabled = false; }
+  });
+  el.addEventListener('change', async (e) => {
+    const t = e.target.closest('[data-not-tik]'); if (!t) return;
+    const li = t.closest('li'); li.classList.add('py-bitti');
+    try { await api.put(`/not-defteri/${t.dataset.notTik}`, { yapildi: true }); bildir('Not yapıldı olarak işaretlendi.', 'basari', 2500); setTimeout(() => yanYukle(true), 500); ctx.sayacYenile?.(); } catch (err) { t.checked = false; li.classList.remove('py-bitti'); bildir(err.message, 'hata'); }
+  });
+
   function ciz() {
     const ustGizli = duzen.gizli.includes('sayilar');
-    el.innerHTML = String(html`
+    el.innerHTML = String(html`<div class="panel-yanli">
+      <aside class="panel-yan py-sol" id="py-havuz" aria-label="İş havuzu">${yanHavuzHtml()}</aside>
+      <div class="panel-orta">
       <div class="sayfa-ust"><h2>${selam()}, ${ctx.kullanici.ad_soyad.split(' ')[0]}</h2><span class="alt">${gun}</span><span class="bosluk"></span>
         ${duzenleme ? html`<button class="btn ikincil" id="pk-varsayilan">Varsayılan düzen</button><button class="btn birincil" id="pk-bitti">✓ Bitti</button>`
           : html`<button class="btn ikincil kucuk" id="pk-duzenle" title="Kartları taşı veya kaldır">⚙ Paneli düzenle</button>`}</div>
@@ -108,7 +150,9 @@ export default async function (el, _p, ctx) {
       ${o.stok_uyari ? html`<div class="uyari-kutu">Kritik seviyede veya eksi stokta <b>${o.stok_uyari}</b> ürün var. <a href="#/raporlar/stok">Stok uyarıları →</a></div>` : ''}
       <div class="izgara uc panel-izgara ${duzenleme ? 'duzenleniyor' : ''}">
         ${duzen.sutunlar.map((l, i) => html`<div class="panel-sutun" data-sutun="${i}">${l.map(kartSar)}${duzenleme && !l.length ? html`<div class="pk-bos">Kartı buraya bırakın</div>` : ''}</div>`)}
-      </div>`);
+      </div></div>
+      <aside class="panel-yan py-sag" id="py-not" aria-label="Notlar">${yanNotHtml()}</aside></div>`);
+    yanYukle();
     if ($('[data-cevirici]', el)) dovizCeviriciBagla(el);
     if (duzenleme) suruklemeBagla();
   }
@@ -175,7 +219,7 @@ export default async function (el, _p, ctx) {
     if (te) { const { teslimEtPenceresi } = await import('./havuz.js'); await teslimEtPenceresi(ctx, { id: Number(te.dataset.teslim) }); return; }
     const p = e.target.closest('[data-planla]');
     if (p) {
-      const is = o.havuz_isler.find((x) => x.id === Number(p.dataset.planla));
+      const is = (havuzTum || []).find((x) => x.id === Number(p.dataset.planla)) || o.havuz_isler.find((x) => x.id === Number(p.dataset.planla));
       if (await planlaPenceresi(ctx, is)) ctx.yenile();
       return;
     }
