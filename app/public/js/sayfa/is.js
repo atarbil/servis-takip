@@ -133,7 +133,7 @@ export function isOlaylari(el, is, ctx) {
       else if (a === 'cari') cariBagla();
       else if (a === 'duzenle') duzenle();
       else if (a === 'teslimet') { const { teslimEtPenceresi } = await import('./havuz.js'); await teslimEtPenceresi(ctx, is); }
-      else if (a === 'sil') { if (await silOnay('is', is.id)) ctx.kapatVeGit('isler'); }
+      else if (a === 'sil') { if (await silOnay('is', is.id)) ctx.kapatVeGit(is.durum === 'havuz' ? havuzYolu() : 'isler'); }
       else if (a === 'cihaz') cihazSec();
     } catch (err) { bildir(err.message, 'hata'); }
   });
@@ -196,6 +196,9 @@ export function isOlaylari(el, is, ctx) {
         <label class="alan"><span>Açıklama</span><textarea name="aciklama" rows="3">${is.aciklama || ''}</textarea></label>`,
       kaydet: async (v) => { if (!v.baslik) throw new Error('Başlık gerekli.'); await api.put(`/isler/${is.id}`, { ...v, oncelik: Number(v.oncelik) }); },
     });
-    if (r) yenile();
+    if (!r) return;
+    // Havuzdaki iş düzenlenince havuza dönülür (tüm işlere değil)
+    if (is.durum === 'havuz') { bildir('İş güncellendi.', 'basari'); ctx.kapatVeGit(havuzYolu()); } else yenile();
   }
+  function havuzYolu() { return ctx.mobil ? 'isler?b=havuz' : 'havuz'; }
 }

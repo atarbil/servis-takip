@@ -146,7 +146,11 @@ const kontrol = (ad, ok, ek) => { console.log(ok ? 'OK  ' : 'HATA', ad, ok ? '' 
   const c = await b.newContext({ viewport: { width: 1366, height: 900 } }); const m = await c.newPage(); m.on('pageerror', (e) => hatalar.push(e.message));
   await m.goto(T); await m.fill('[name=kullanici_adi]', 'Patron'); await m.fill('[name=sifre]', '12345678'); await m.click('#giris-form button');
   await m.waitForSelector('.ust-cubuk');
-  kontrol('Bilgisayarda İşler menüsünde "Notlar"', !!(await m.$('.ust-menu a[data-yol="notlar"]')));
+  kontrol('Bilgisayarda "Notlar" düğmesi İş ekle\'nin hemen sağında', await m.evaluate(() => document.querySelector('#btn-hizli')?.nextElementSibling?.id === 'btn-notlar'));
+  kontrol('İşler menüsünde artık Notlar yok', !(await m.$('.ust-menu a[data-yol="notlar"]')));
+  await m.screenshot({ path: '/tmp/ust_notlar.png', clip: { x: 700, y: 0, width: 666, height: 70 } });
+  await m.click('#btn-notlar'); await m.waitForSelector('#not-liste :is(.not-kart, .bos-durum)');
+  kontrol('Düğme Notlar sayfasını açar', (await m.textContent('.sayfa-ust h2')) === 'Notlar');
   await m.goto(T + '/#/notlar'); await m.waitForSelector('#not-liste :is(.not-kart, .bos-durum)');
   kontrol('Bilgisayarda Notlar sayfası açılıyor', (await m.textContent('.sayfa-ust h2')) === 'Notlar');
 

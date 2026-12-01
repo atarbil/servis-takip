@@ -13,7 +13,6 @@ export const YONETICI_MENU = [
     { yol: 'isler', ad: 'Tüm İşler', ikon: 'liste' },
     { yol: 'dis-servis', ad: 'Dış Servis', ikon: 'anahtar', sayac: 'dis_servis' },
     { yol: 'ekip-konum', ad: 'Ekip konumları', ikon: 'konum' },
-    { yol: 'notlar', ad: 'Notlar', ikon: 'not', sayac: 'notlar' },
   ] },
   { grup: 'satis', ad: 'Satış', ikon: 'fis', alt: [
     { yol: 'fiyatlandirma', ad: 'Fiyatlandırma', ikon: 'etiket', sayac: 'fiyatlandirma' },
@@ -435,6 +434,7 @@ function kabukCiz() {
         ${ctx.muhasebe ? '' : html`<a class="btn ikincil" id="btn-pc" href="#/pc-toplama" title="PC toplama"><span class="uzun">🖥 PC toplama</span><span class="kisa" aria-hidden="true">🖥</span></a>`}
         <button class="btn birincil" id="btn-fis" title="Yeni satış fişi"><span class="uzun">+ Satış fişi</span><span class="kisa" aria-hidden="true">🧾</span></button>
         <button class="btn birincil" id="btn-hizli">+ İş ekle</button>
+        <a class="btn ikincil" id="btn-notlar" href="#/notlar" title="Notlar"><span class="uzun">📝 Notlar</span><span class="kisa" aria-hidden="true">📝</span><b class="menu-sayac" data-sayac="notlar" hidden></b></a>
         ${kullaniciGrup('yalniz-masa')}
       </header>
       <div class="sekme-serit" id="sekme-serit" role="tablist" aria-label="Açık sayfalar"></div>

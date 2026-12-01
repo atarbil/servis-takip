@@ -32,6 +32,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 01.12.2026 — 47: Notlar üst çubukta İş ekle'nin sağında; havuzdaki iş düzenlenince / silinince havuza dönülür
+- Bilgisayarda "📝 Notlar" düğmesi "+ İş ekle"nin hemen sağında (açık not sayısıyla); İşler menüsünden kaldırıldı.
+  Telefonda alt çubukta zaten İş ekle'nin sağında.
+- Havuzdaki işte Düzenle → Kaydet ya da Sil sonrası İş Havuzu açılır (önceden Tüm İşler). Telefonda İşler → Havuz bölümü.
+- Test: test/not_testi.js, test/havuz_don_testi.js
+
 ### 01.12.2026 — 46.1: Rehberden numara kopyalamadan
 - Kullanıcı: "Kopyalama işi hiç pratik değil". "📋 Numara yapıştır" kaldırıldı; tek düğme **📇 Rehberden**.
 - Android Chrome: telefonun kişi seçicisi. iPhone: açılan pencerede Ad / Telefon kutuları tarayıcının kişi otomatik

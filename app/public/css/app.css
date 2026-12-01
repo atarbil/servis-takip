@@ -1298,11 +1298,13 @@ dialog.imza-dialog[open] { display: flex; flex-direction: column; }
 .benzer-urunler { display: flex; flex-wrap: wrap; gap: .35rem; }
 .enter-yeni { font-size: .88rem; white-space: nowrap; }
 /* Üst çubuk: + Satış fişi */
-#btn-fis .kisa, #btn-pc .kisa { display: none; }
+#btn-fis .kisa, #btn-pc .kisa, #btn-notlar .kisa { display: none; }
+#btn-notlar { text-decoration: none; flex: none; position: relative; gap: .35rem; }
+#btn-notlar .menu-sayac { position: static; margin: 0; }
 .ust-cubuk #btn-fis, .ust-cubuk #btn-pc { flex: none; }
 #btn-pc { text-decoration: none; }
-@media (max-width: 1100px) { #btn-fis .uzun, #btn-pc .uzun { display: none; } #btn-fis .kisa, #btn-pc .kisa { display: inline; font-size: 1.05rem; } #btn-fis, #btn-pc { padding: .3rem .6rem; } }
-@media (max-width: 860px) { #btn-fis, #btn-pc { min-height: 34px; } }
+@media (max-width: 1100px) { #btn-fis .uzun, #btn-pc .uzun, #btn-notlar .uzun { display: none; } #btn-fis .kisa, #btn-pc .kisa, #btn-notlar .kisa { display: inline; font-size: 1.05rem; } #btn-fis, #btn-pc, #btn-notlar { padding: .3rem .6rem; } }
+@media (max-width: 860px) { #btn-fis, #btn-pc, #btn-notlar { min-height: 34px; } }
 
 /* 19. derleme: stoksuz işçilik / eğitim / hizmet satırları, fiş düzeninde teklif */
 .stoksuz-dugme { border-style: dashed; }
