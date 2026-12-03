@@ -19,6 +19,11 @@ Satış fişi 32. derlemede yapıldı; aynı düzen (kalem kartı, tam ekran kal
 ### 3. (Hatırlatma) Güncellemede şifre onayını tekrar aç
 Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut gelince `SIFRE_ONAYI = true` (iki dosya), test/guncelleme_testi.js'te şifre adımları geri.
 
+### 4. Stok kartında dövizli alış maliyeti; yarım kalan teklif / fişi kurtarma; telefonda havuz işini sağa çekince Düzenle / Sil (03.12.2026)
+- Maliyet USD (varsayılan) / TL / EUR seçilir, kur TCMB'den kendiliğinden; elle kur girilmez.
+- Teklif yazarken yanlışlıkla kapatılırsa devam edilebilsin.
+- Telefonda iş havuzunda işi sağa kaydırınca Düzenle / Sil düğmeleri (bilgisayarda Düzenle düğmesi zaten var).
+
 ## İsteğe bağlı fikirler
 - **Gider menüsü (askıda — kullanıcı 02.12.2026: "şimdilik askıya alalım"):** kira, personel maaşı, SGK / vergi, yakıt,
   araç bakım / arıza vb. giderler. Önerilen taslak: Finans → "Giderler"; tür listesi (Ayarlar'dan düzenlenir); hangi hesaptan
