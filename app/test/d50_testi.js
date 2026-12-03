@@ -98,6 +98,7 @@ const yak = (a, b) => Math.abs(Number(a) - b) < 0.01;
   await kaydir(0, 150); await tp.waitForTimeout(400);
   kontrol('Sağa çekince Düzenle / Sil açılır', await tp.locator('.mk-kaydir.acik').count() === 1 && await tp.locator('.mk-kaydir.acik [data-kd=duzenle]').isVisible() && await tp.locator('.mk-kaydir.acik [data-kd=sil]').isVisible());
   await tp.screenshot({ path: '/tmp/d50_kaydir.png' });
+  kontrol('Sırası: solda Sil, sağda Düzenle', await tp.evaluate(() => [...document.querySelectorAll('.mk-kaydir.acik [data-kd]')].map((x) => x.dataset.kd).join()) === 'sil,duzenle');
   await kaydir(0, -150); await tp.waitForTimeout(400);
   kontrol('Sola çekince kapanır', await tp.locator('.mk-kaydir.acik').count() === 0);
   await kaydir(0, 150); await tp.waitForTimeout(400);

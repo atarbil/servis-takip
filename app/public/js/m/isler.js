@@ -90,7 +90,7 @@ export default async function (el, _p, ctx) {
       const l = await api.get('/havuz');
       govde = l.length ? html`<p class="mk-not">${l.length} iş takvime yerleştirilmeyi bekliyor. İşe dokunup <b>Takvime yerleştir</b>'i seçin.${kaydirmaIzni ? html` İşi <b>sağa çekince</b> Düzenle / Sil çıkar.` : ''}</p>
         ${l.map((i) => html`<div class="mk-kaydir" data-kaydir="${i.id}">${kaydirmaIzni ? html`<div class="mk-kaydir-arka" aria-hidden="true">
-          <button type="button" class="mk-kd-duzenle" data-kd="duzenle" tabindex="-1">✎<span>Düzenle</span></button>${ctx.yonetici ? html`<button type="button" class="mk-kd-sil" data-kd="sil" tabindex="-1">🗑<span>Sil</span></button>` : ''}</div>` : ''}
+          ${ctx.yonetici ? html`<button type="button" class="mk-kd-sil" data-kd="sil" tabindex="-1">🗑<span>Sil</span></button>` : ''}<button type="button" class="mk-kd-duzenle" data-kd="duzenle" tabindex="-1">✎<span>Düzenle</span></button></div>` : ''}
           <a class="mk-kart" href="#/is/${i.id}" style="--serit:${i.oncelik === 1 ? 'var(--kirmizi)' : 'var(--cizgi)'}">
           <div class="mk-kart-ust"><b class="havuz-cari ${i.unvan ? '' : 'yok'}">${i.oncelik === 1 ? html`<span class="mk-acil">Acil</span> ` : ''}${i.unvan || 'Cari bağlı değil'}</b></div>
           <div class="havuz-aciklama">${i.baslik}</div>

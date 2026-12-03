@@ -37,6 +37,9 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 03.12.2026 — 50.1: Telefonda havuz kaydırmasında Sil ve Düzenle yer değişti
+- Sağa çekince solda 🗑 Sil, sağda (karta yakın) ✎ Düzenle.
+
 ### 03.12.2026 — 50: Dövizli alış maliyeti; yarım kalan belgeyi kurtarma; telefonda havuz işini sağa çekince Düzenle / Sil
 - **Alış maliyeti (stok kartı, yeni ve düzenle):** tutar + **$ Dolar / ₺ TL / € Euro** (yeni kartta Dolar seçili). Kur elle girilmez,
   TCMB satış kuru kendiliğinden; altında "≈ TL karşılığı · 1 USD = … ₺ (TCMB tarih)". Dövizli kartların TL maliyeti saatte bir
