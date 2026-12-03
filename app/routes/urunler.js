@@ -2,10 +2,23 @@
 const yazim = require('../lib/yazim');
 const { zorunlu, metin, sayi, sec, setIfadesi, doviz, gorselKaydet } = require('../lib/yardim');
 const { kurGetir } = require('../lib/kur');
+const web = require('../lib/web');
 
 const ALANLAR = ['kod', 'ad', 'marka', 'model', 'ana_grup', 'alt_grup', 'birim', 'onerilen_satis', 'satis_doviz', 'kdv_orani', 'kritik_stok', 'aktif', 'raf_yeri', 'tur'];
 
-module.exports = (r, { db, web, G, Y, AYAR }) => {
+const DOVIZ3 = ['TRY', 'USD', 'EUR'];
+// Alış maliyeti (dövizli olabilir) → TL. Kur TCMB'den; elle girilmez.
+async function maliyetTl(fiyat, dvz) {
+  if (fiyat === null || fiyat === undefined) return null;
+  if (dvz === 'TRY') return fiyat;
+  const k = await kurGetir().catch(() => null);
+  const kur = dvz === 'USD' ? k?.usd?.satis : k?.eur?.satis;
+  if (!kur) throw web.hata(503, 'Merkez Bankası kuru şu an alınamadı; biraz sonra tekrar deneyin ya da TL seçin.');
+  return Math.round(fiyat * kur * 10000) / 10000;
+}
+const alisDoviz = (d) => (DOVIZ3.includes(d) ? d : 'TRY');
+
+module.exports = (r, { db, G, Y, AYAR }) => {
   const yon = (req) => ['yonetici', 'muhasebe'].includes(req.kullanici.rol);
 
   // Ürün arama. Her kelime ad, kod, marka, model veya gruplardan birinde geçmeli (Türkçe harf farkı yok sayılır).
@@ -104,7 +117,11 @@ module.exports = (r, { db, web, G, Y, AYAR }) => {
     a.ad = await yazim.urunAdi(db, metin(a.ad));
     if (a.marka) a.marka = await yazim.urunAdi(db, metin(a.marka));
     if (a.birim) a.birim = yazim.birim(a.birim);
-    const maliyet = sayi(req.body.ort_maliyet) || 0;
+    const alisFiyat = 'alis_fiyat' in req.body ? sayi(req.body.alis_fiyat) : null;
+    const alisDvz = alisDoviz(req.body.alis_doviz);
+    if (alisFiyat !== null && alisFiyat < 0) throw web.hata(400, 'Alış maliyeti eksi olamaz.');
+    const maliyet = alisFiyat !== null ? await maliyetTl(alisFiyat, alisDvz) : (sayi(req.body.ort_maliyet) || 0);
+    if (alisFiyat !== null) { a.alis_fiyat = alisFiyat; a.alis_doviz = alisDvz; }
     return db.islem(req.kullanici.id, async (q) => {
       const anahtarlar = Object.keys(a);
       const u = await q.bir(`INSERT INTO urunler (${anahtarlar.join(', ')}, ort_maliyet, olusturan_id)
@@ -133,6 +150,12 @@ module.exports = (r, { db, web, G, Y, AYAR }) => {
     if (a.marka) a.marka = await yazim.urunAdi(db, metin(a.marka));
     if (a.birim) a.birim = yazim.birim(a.birim);
     if (a.kdv_orani === null) delete a.kdv_orani;
+    if ('alis_fiyat' in req.body) {
+      const f = sayi(req.body.alis_fiyat); const dv = alisDoviz(req.body.alis_doviz);
+      if (f !== null && f < 0) throw web.hata(400, 'Alış maliyeti eksi olamaz.');
+      a.alis_fiyat = f; a.alis_doviz = dv;
+      if (f !== null) a.ort_maliyet = await maliyetTl(f, dv);
+    }
     await db.islem(req.kullanici.id, async (q) => {
       if (Object.keys(a).length) {
         const { ifade, degerler } = setIfadesi(a, 2);
@@ -145,11 +168,14 @@ module.exports = (r, { db, web, G, Y, AYAR }) => {
 
   // Sahadan gelen ürünü onayla (maliyet girilir)
   r.post('/urunler/:id/onayla', Y, async (req) => {
-    const maliyet = sayi(req.body.birim_maliyet, 'Maliyet');
-    if (maliyet === null || maliyet < 0) throw web.hata(400, 'Birim maliyet girin.');
+    const girilen = sayi(req.body.birim_maliyet, 'Maliyet');
+    if (girilen === null || girilen < 0) throw web.hata(400, 'Birim maliyet girin.');
+    const mDvz = alisDoviz(req.body.maliyet_doviz);
+    const maliyet = await maliyetTl(girilen, mDvz);
     const kur = await kurGetir().catch(() => null);
     await db.islem(req.kullanici.id, async (q) => {
       if (req.body.satis_doviz) await q('UPDATE urunler SET satis_doviz = $2 WHERE id = $1', [req.params.id, doviz(req.body.satis_doviz)]);
+      await q('UPDATE urunler SET alis_fiyat = $2, alis_doviz = $3 WHERE id = $1', [req.params.id, girilen, mDvz]);
       await q('SELECT urun_onayla($1, $2, $3, $4, $5)', [req.params.id, maliyet, await yazim.urunAdi(db, metin(req.body.ad)), metin(req.body.kod), sayi(req.body.onerilen_satis)]);
       if (Array.isArray(req.body.barkodlar)) await barkodlariYaz(q, req.params.id, req.body.barkodlar);
       // Dövizli fiyat girildiyse taslak fişlerdeki satırlar güncel kurla TL'ye çevrilir

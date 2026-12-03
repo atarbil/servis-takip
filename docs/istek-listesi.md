@@ -19,11 +19,6 @@ Satış fişi 32. derlemede yapıldı; aynı düzen (kalem kartı, tam ekran kal
 ### 3. (Hatırlatma) Güncellemede şifre onayını tekrar aç
 Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut gelince `SIFRE_ONAYI = true` (iki dosya), test/guncelleme_testi.js'te şifre adımları geri.
 
-### 4. Stok kartında dövizli alış maliyeti; yarım kalan teklif / fişi kurtarma; telefonda havuz işini sağa çekince Düzenle / Sil (03.12.2026)
-- Maliyet USD (varsayılan) / TL / EUR seçilir, kur TCMB'den kendiliğinden; elle kur girilmez.
-- Teklif yazarken yanlışlıkla kapatılırsa devam edilebilsin.
-- Telefonda iş havuzunda işi sağa kaydırınca Düzenle / Sil düğmeleri (bilgisayarda Düzenle düğmesi zaten var).
-
 ## İsteğe bağlı fikirler
 - **Gider menüsü (askıda — kullanıcı 02.12.2026: "şimdilik askıya alalım"):** kira, personel maaşı, SGK / vergi, yakıt,
   araç bakım / arıza vb. giderler. Önerilen taslak: Finans → "Giderler"; tür listesi (Ayarlar'dan düzenlenir); hangi hesaptan
@@ -41,6 +36,19 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Logonun yüksek çözünürlüklü orijinal dosyası gelirse Ayarlar'dan değiştirilmesi (şu anki logo e-posta imzasından kırpıldı, ~300 px).
 
 ## Tamamlananlar
+
+### 03.12.2026 — 50: Dövizli alış maliyeti; yarım kalan belgeyi kurtarma; telefonda havuz işini sağa çekince Düzenle / Sil
+- **Alış maliyeti (stok kartı, yeni ve düzenle):** tutar + **$ Dolar / ₺ TL / € Euro** (yeni kartta Dolar seçili). Kur elle girilmez,
+  TCMB satış kuru kendiliğinden; altında "≈ TL karşılığı · 1 USD = … ₺ (TCMB tarih)". Dövizli kartların TL maliyeti saatte bir
+  güncel kurla yenilenir (db/031, `urun_doviz_maliyet_uygula`). Sahadan gelen ürünü onaylarken de aynı alan.
+  Alış faturası onaylanınca son alış maliyeti (fatura dövizi ve fiyatıyla) karta yazılır. Muhasebeye alış maliyeti gitmez.
+  Kartta yalnız ad vb. değişince maliyete dokunulmaz (alış faturalarıyla oluşan ortalama bozulmaz).
+- **Yarım kalan belge:** teklif / proforma / satış fişi (bilgisayar ve telefon) yazılırken kaydedilmemiş hali 2,5 sn'de bir bu
+  cihaza yazılır (public/js/taslak.js). Program açılınca "Yarım kalan belgeniz var — Devam et"; belge açılınca "Kaldığınız
+  yerden devam edilsin mi?" (Devam et / sil). Kaydedilince kopya silinir. Kapatılan teklif önceden kurtarılamıyordu.
+- **Telefon, İşler → Havuz:** işi sağa çekince arkasından ✎ Düzenle (doğrudan düzenleme penceresi) ve 🗑 Sil (yalnız yönetici,
+  30 gün geri alınabilir). Sola çekince kapanır. Teknisyende ve bilgisayarda yok.
+- Test: test/d50_testi.js
 
 ### 01.12.2026 — 49: Kârlılık istenince görünür; rol seçiminde "kârlılık görmez" yazısı kaldırıldı
 - Yönetici: kâr / maliyet bilgileri (panelde Bu ay kâr, fiş / teklifte maliyet-kâr, fiş listesi, cari, ürün, iş, raporlarda

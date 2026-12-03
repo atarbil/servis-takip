@@ -111,5 +111,11 @@ export default async function (el, [id], ctx) {
         <div class="soluk">${zaman(g.zaman)} · ${g.ad_soyad || 'sistem'}</div></li>`)}</ul></details>`);
 
   isOlaylari(el, is, ctx);
+  // Havuz listesinde sağa çekip "Düzenle" denince doğrudan düzenleme penceresi açılır
+  if (ctx.sorgu?.duzenle) {
+    history.replaceState(null, '', `#/is/${is.id}`);
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.a = 'duzenle'; b.hidden = true; el.append(b);
+    setTimeout(() => b.click(), 50);
+  }
   malzemeBagla(el, is, ctx, { maliyet: !ctx.muhasebe, tanimsiz: (o) => tanimsizAkisi(is.id, o) });
 }

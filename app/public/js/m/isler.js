@@ -1,6 +1,6 @@
 // Telefon: İşler — Bugün / Havuz / Takvim / Tümü bölümleri, kart listeleri
 import { api } from '../api.js';
-import { html, $, $$, saat, tarih, gunAdi, bugunStr, durumRozet, sureMetni, debounce, DURUM } from '../ui.js';
+import { html, $, $$, saat, tarih, gunAdi, bugunStr, durumRozet, sureMetni, debounce, DURUM, bildir } from '../ui.js';
 
 const BOLUMLER = [['bugun', 'Bugün'], ['havuz', 'Havuz'], ['takvim', 'Takvim'], ['tum', 'Tümü']];
 const gun = (t) => bugunStr(new Date(t));
@@ -25,6 +25,7 @@ export default async function (el, _p, ctx) {
   let bolum = BOLUMLER.some(([k]) => k === ctx.sorgu.b) ? ctx.sorgu.b : 'bugun';
   let ekipId = ctx.sorgu.ekip || '';
   let hafta = haftaBasi(ctx.sorgu.h || bugunStr());
+  const kaydirmaIzni = ctx.kullanici?.rol !== 'teknisyen';
   let aramaQ = ctx.sorgu.q || ''; let durumF = ctx.sorgu.d === 'hepsi' ? '' : (ctx.sorgu.d || 'acik');
   const ekipler = await ctx.ekipler().catch(() => []);
   ctx.baslik('İşler');
@@ -87,11 +88,13 @@ export default async function (el, _p, ctx) {
         : html`<div class="mk-bos">Planlı iş yok.<br><a href="#/isler?b=havuz">Havuzdaki işlere bakın</a></div>`;
     } else if (bolum === 'havuz') {
       const l = await api.get('/havuz');
-      govde = l.length ? html`<p class="mk-not">${l.length} iş takvime yerleştirilmeyi bekliyor. İşe dokunup <b>Takvime yerleştir</b>'i seçin.</p>
-        ${l.map((i) => html`<a class="mk-kart" href="#/is/${i.id}" style="--serit:${i.oncelik === 1 ? 'var(--kirmizi)' : 'var(--cizgi)'}">
+      govde = l.length ? html`<p class="mk-not">${l.length} iş takvime yerleştirilmeyi bekliyor. İşe dokunup <b>Takvime yerleştir</b>'i seçin.${kaydirmaIzni ? html` İşi <b>sağa çekince</b> Düzenle / Sil çıkar.` : ''}</p>
+        ${l.map((i) => html`<div class="mk-kaydir" data-kaydir="${i.id}">${kaydirmaIzni ? html`<div class="mk-kaydir-arka" aria-hidden="true">
+          <button type="button" class="mk-kd-duzenle" data-kd="duzenle" tabindex="-1">✎<span>Düzenle</span></button>${ctx.yonetici ? html`<button type="button" class="mk-kd-sil" data-kd="sil" tabindex="-1">🗑<span>Sil</span></button>` : ''}</div>` : ''}
+          <a class="mk-kart" href="#/is/${i.id}" style="--serit:${i.oncelik === 1 ? 'var(--kirmizi)' : 'var(--cizgi)'}">
           <div class="mk-kart-ust"><b class="havuz-cari ${i.unvan ? '' : 'yok'}">${i.oncelik === 1 ? html`<span class="mk-acil">Acil</span> ` : ''}${i.unvan || 'Cari bağlı değil'}</b></div>
           <div class="havuz-aciklama">${i.baslik}</div>
-          <div class="mk-kart-alt"><span>⏳ ${sureMetni(i.bekleme_sn)} bekliyor</span>${i.havuza_donus_sayisi ? html`<span class="turuncu-yazi">${i.havuza_donus_sayisi}. kez havuzda</span>` : ''}${i.adres ? html`<span class="mk-kisa">📍 ${i.adres}</span>` : ''}<span class="soluk">#${i.id}</span></div></a>`)}`
+          <div class="mk-kart-alt"><span>⏳ ${sureMetni(i.bekleme_sn)} bekliyor</span>${i.havuza_donus_sayisi ? html`<span class="turuncu-yazi">${i.havuza_donus_sayisi}. kez havuzda</span>` : ''}${i.adres ? html`<span class="mk-kisa">📍 ${i.adres}</span>` : ''}<span class="soluk">#${i.id}</span></div></a></div>`)}`
         : html`<div class="mk-bos">Havuz boş 🎉</div>`;
     } else if (bolum === 'takvim') {
       const l = await api.get('/takvim', { bas: `${hafta}T00:00:00`, bit: `${gunEkle(hafta, 7)}T00:00:00` });
@@ -116,6 +119,43 @@ export default async function (el, _p, ctx) {
     if (no !== istek) return;
     liste.innerHTML = String(html`${govde}`);
   }
+
+  // Havuz: kartı sağa çekince arkasından Düzenle / Sil çıkar (yalnız telefon arayüzü)
+  const gen = (k) => (k.parentElement.querySelectorAll('.mk-kaydir-arka button').length || 2) * 84; let surukle = null; let acik = null;
+  const kapat = (k) => { if (!k) return; k.style.transform = ''; k.closest('.mk-kaydir')?.classList.remove('acik'); if (acik === k) acik = null; };
+  el.addEventListener('touchstart', (e) => {
+    const k = kaydirmaIzni && e.target.closest('.mk-kaydir > .mk-kart'); if (!k || e.touches.length !== 1) return;
+    if (acik && acik !== k) kapat(acik);
+    const t = e.touches[0]; surukle = { k, x: t.clientX, y: t.clientY, bas: acik === k ? gen(k) : 0, yon: null, dx: 0, w: gen(k) };
+  }, { passive: true });
+  el.addEventListener('touchmove', (e) => {
+    if (!surukle) return; const t = e.touches[0]; const dx = t.clientX - surukle.x; const dy = t.clientY - surukle.y;
+    if (!surukle.yon) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; surukle.yon = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'yatay' : 'dikey'; }
+    if (surukle.yon !== 'yatay') return;
+    if (e.cancelable) e.preventDefault();
+    surukle.dx = dx; const x = Math.max(0, Math.min(surukle.w + 30, surukle.bas + dx));
+    surukle.k.style.transition = 'none'; surukle.k.style.transform = `translateX(${x}px)`;
+  }, { passive: false });
+  el.addEventListener('touchend', () => {
+    if (!surukle) return; const { k, bas, dx, yon, w } = surukle; surukle = null;
+    k.style.transition = '';
+    if (yon !== 'yatay') return;
+    k.dataset.kaydirildi = '1'; setTimeout(() => { delete k.dataset.kaydirildi; }, 350);
+    if (bas + dx > w / 2) { k.style.transform = `translateX(${w}px)`; k.closest('.mk-kaydir').classList.add('acik'); acik = k; } else kapat(k);
+  });
+  el.addEventListener('click', async (e) => {
+    const kk = e.target.closest('.mk-kaydir > .mk-kart');
+    if (kk && (kk.dataset.kaydirildi || acik === kk)) { e.preventDefault(); if (!kk.dataset.kaydirildi) kapat(kk); return; }
+    const kd = e.target.closest('[data-kd]');
+    if (kd) {
+      const id = kd.closest('[data-kaydir]').dataset.kaydir; kapat(acik);
+      if (kd.dataset.kd === 'duzenle') { location.hash = `#/is/${id}?duzenle=1`; return; }
+      const { silOnay } = await import('../bilesen.js');
+      if (await silOnay('is', id)) { bildir('İş silindi (30 gün içinde geri alınabilir).', 'basari'); ciz(); }
+      return;
+    }
+    if (acik && !e.target.closest('.mk-kaydir')) kapat(acik);
+  });
 
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-bolum]');

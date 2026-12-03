@@ -40,7 +40,7 @@ const yonetici = (req) => {
   throw web.hata(403, 'Bu işlem için yetkiniz yok.');
 };
 // Muhasebe kârlılık bilgisi görmez: maliyet / kâr alanları yanıttan çıkarılır (ekranda gizlemekle kalınmaz)
-const KAR_ALANI = (k) => k.split('_').some((p) => ['maliyet', 'maliyeti', 'maliyetsiz', 'kar', 'marj'].includes(p));
+const KAR_ALANI = (k) => k === 'alis_fiyat' || k.split('_').some((p) => ['maliyet', 'maliyeti', 'maliyetsiz', 'kar', 'marj'].includes(p));
 function karsiz(v) {
   if (Array.isArray(v)) return v.map(karsiz);
   if (v && typeof v === 'object' && !(v instanceof Date) && !Buffer.isBuffer(v)) {
@@ -161,6 +161,7 @@ async function basla() {
   await uygulamaRolu(db);
   // Ürün / cari adlarını ve birimleri bir kez standart yazıma çevir (36. derleme)
   // PC toplama: tedarikçi listeleri her gün 08:00'den sonra bir kez güncellenir
+  require('./lib/kur').maliyetZamanlayici(db); // dövizli alış maliyetleri güncel kurla TL'ye
   if (process.env.PC_ZAMANLAYICI !== '0') require('./lib/b2b').zamanlayiciBaslat(db, (m) => console.log(m));
   await require('./lib/yazim').mevcutDuzelt(db)
     .then((s) => { if (s) console.log(`[yazım] ${s.urun} ürün kartı, ${s.cari} cari standart yazıma çevrildi`); })

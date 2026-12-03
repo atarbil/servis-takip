@@ -2011,3 +2011,23 @@ html.foto-gor-acik, html.foto-gor-acik body { overflow: hidden; }
 body.kar-gizli .kar-bilgi:not(.uyari-kutu):not(.kar-her), body.kar-gizli .fatura-tablo .maliyet, body.kar-gizli .fatura-kar { display: none !important; }
 #btn-kar { font-size: 1.05rem; }
 #btn-kar.acik { background: color-mix(in srgb, #16a34a 18%, transparent); }
+/* 50: Alış maliyeti — Dolar / TL / Euro (kur TCMB'den) */
+.maliyet-alan { grid-column: 1 / -1; }
+.maliyet-giris { display: flex; gap: .5rem; flex-wrap: wrap; align-items: stretch; }
+.maliyet-giris > input { flex: 1 1 140px; min-width: 120px; font-size: 1.05rem; }
+.doviz-sec { display: inline-flex; border: 1px solid var(--cizgi); border-radius: 8px; overflow: hidden; flex: none; }
+.doviz-sec label { display: flex; cursor: pointer; margin: 0; }
+.doviz-sec input { position: absolute; opacity: 0; pointer-events: none; }
+.doviz-sec span { padding: .45rem .75rem; font-weight: 600; white-space: nowrap; border-left: 1px solid var(--cizgi); }
+.doviz-sec label:first-child span { border-left: 0; }
+.doviz-sec input:checked + span { background: var(--ana); color: #fff; }
+.doviz-sec input:focus-visible + span { outline: 2px solid var(--ana); outline-offset: -2px; }
+.maliyet-tl { display: block; margin-top: .25rem; color: var(--soluk, #64748b); }
+/* 50: Telefon havuzu — kartı sağa çekince Düzenle / Sil */
+.mk-kaydir { position: relative; margin-bottom: .6rem; border-radius: 12px; overflow: hidden; }
+.mk-kaydir > .mk-kart { position: relative; z-index: 1; margin: 0; transition: transform .2s ease; touch-action: pan-y; }
+.mk-kaydir-arka { position: absolute; inset: 0; display: flex; align-items: stretch; gap: 0; }
+.mk-kaydir-arka button { width: 84px; border: 0; color: #fff; font: inherit; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; font-size: 1.15rem; }
+.mk-kaydir-arka button span { font-size: .78rem; }
+.mk-kd-duzenle { background: var(--ana, #2563eb); }
+.mk-kd-sil { background: var(--kirmizi, #dc2626); }

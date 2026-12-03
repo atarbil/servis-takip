@@ -1,6 +1,6 @@
 import { api } from '../api.js';
 import { html, $, para, dovizPara, paraSade, miktar, zaman, pencere, bildir, sayiCoz, sayiGiris, gorselKucult } from '../ui.js';
-import { urunFormu, urunSecici, silOnay } from '../bilesen.js';
+import { urunFormu, urunSecici, silOnay, maliyetAlaniHtml, maliyetAlaniBagla } from '../bilesen.js';
 
 const KAYNAK = { alis: 'Alış', is_malzeme: 'Kullanıldı', satis: 'Satış', sayim: 'Sayım', duzeltme: 'Düzeltme' };
 
@@ -17,7 +17,8 @@ export default async function (el, [id], ctx) {
         <button class="btn ikincil" data-a="birlestir">Zaten var olan bir ürün → birleştir</button></div></div>` : ''}
     <div class="istatistik">
       ${u.tur === 'hizmet' ? html`<div class="ist vurgu"><small>Tür</small><b>Hizmet</b><small>stok tutulmaz</small></div>` : html`<div class="ist vurgu"><small>Stok</small><b class="${u.stok_miktari < 0 ? 'negatif' : ''}">${miktar(u.stok_miktari)} ${u.birim}</b></div>`}
-      <div class="ist kar-bilgi"><small>Ortalama maliyet</small><b>${para(u.ort_maliyet)}</b></div>
+      ${u.alis_fiyat != null && u.alis_doviz !== 'TRY' ? html`<div class="ist kar-bilgi kar-her"><small>Alış maliyeti</small><b>${dovizPara(u.alis_fiyat, u.alis_doviz)}</b><small>≈ ${para(u.ort_maliyet)} · güncel kur</small></div>` : ''}
+      <div class="ist kar-bilgi"><small>${u.alis_doviz !== 'TRY' && u.alis_fiyat != null ? 'TL maliyet' : 'Ortalama maliyet'}</small><b>${para(u.ort_maliyet)}</b></div>
       <div class="ist"><small>Satış fiyatı (KDV hariç)</small><b>${u.onerilen_satis != null ? dovizPara(u.onerilen_satis, u.satis_doviz) : '—'}</b></div>
       <div class="ist kar-bilgi"><small>Stok değeri</small><b>${para(Math.max(0, u.stok_miktari) * u.ort_maliyet)}</b></div>
     </div>
@@ -68,11 +69,13 @@ export default async function (el, [id], ctx) {
         const r = await pencere({
           baslik: 'Ürünü onayla',
           icerik: html`<label class="alan"><span>Ürün adı</span><input name="ad" value="${u.ad}" data-yazim="urun"></label>
-            <div class="satir2"><label class="alan"><span>Birim maliyet (KDV hariç) *</span><input name="birim_maliyet" inputmode="decimal" required autofocus></label>
+            ${maliyetAlaniHtml(null, 'USD', { ad: 'birim_maliyet', dvzAd: 'maliyet_doviz', baslik: 'Birim maliyet (KDV hariç)', zorunlu: true })}
+            <div class="satir2">
             <label class="alan"><span>Satış fiyatı (KDV hariç)</span><div class="fiyat-doviz"><input name="onerilen_satis" inputmode="decimal">
               <select name="satis_doviz"><option value="TRY">₺ TL</option><option>USD</option><option>EUR</option></select></div></label>
             <label class="alan"><span>Ürün kodu</span><input name="kod" value="${u.kod || ''}"></label></div>
             <p class="soluk">Bu maliyet, ürünün kullanıldığı ve fişi henüz kesilmemiş işlere de yansıtılır.</p>`,
+          acildi: (d) => { maliyetAlaniBagla(d, { ad: 'birim_maliyet', dvzAd: 'maliyet_doviz' }); d.querySelector('[name=birim_maliyet]').focus(); },
           kaydet: async (v) => {
             const m = sayiCoz(v.birim_maliyet); if (m === null || m < 0) throw new Error('Maliyet girin.');
             await api.post(`/urunler/${u.id}/onayla`, { ...v, birim_maliyet: m, onerilen_satis: sayiCoz(v.onerilen_satis) });

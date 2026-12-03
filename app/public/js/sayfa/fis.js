@@ -4,6 +4,7 @@ import { html, $, $$, para, paraSade, dovizPara, miktar, tarih, zaman, durumRoze
 import { cariSecici, urunSecici, finansPenceresi, kurAl, kurDegeri, urunFiyati, silOnay } from '../bilesen.js';
 import { fisYazdir, tutarYaziyla } from '../belgeler.js';
 import { izgaraBagla, KISAYOL_YARDIM, urunDegistirBasla, urunDegistirGeriAl, urunDegistirKoru, tutardanFiyat } from '../izgara.js';
+import { taslakKoru, taslakSor } from '../taslak.js';
 
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const kdvDahilOku = () => { try { return localStorage.getItem('kdvDahil') === '1'; } catch { return false; } };
@@ -27,6 +28,11 @@ export default async function (el, [id], ctx) {
     cari = { id: f.cari_id, unvan: f.unvan };
   };
   yukle();
+  // Yarım kalan fiş: kaydedilmemiş hali bu cihazda tutulur; açılınca devam sorulur
+  if (f.durum === 'taslak') {
+    const y = await taslakSor(`fis:${f.id}`, f.fis_no);
+    if (y) { f = { ...f, ...y.f, id: f.id, durum: f.durum, fis_no: f.fis_no }; satirlar = y.satirlar || []; cari = y.cari || cari; degisti = true; }
+  }
 
   function hesap(s) {
     const net = r2(Number(s.miktar || 0) * Number(s.birim_fiyat || 0) * (1 - Number(s.iskonto_orani || 0) / 100));
@@ -276,6 +282,7 @@ export default async function (el, [id], ctx) {
     }
     f = await api.put(`/fisler/${f.id}`, govde());
     yukle(); degisti = false;
+    el.dispatchEvent(new Event('taslak-kaydedildi')); // yarım belge kopyası silinir
   }
 
   urunDegistirKoru(el, () => satirlar, () => ciz());
@@ -393,6 +400,8 @@ export default async function (el, [id], ctx) {
   // Kaydedilmemiş değişiklik uyarısı
   // (sayfa başka bir sekmedeyken de geçerli; sekme kapanınca dinleyici kalkar)
   el.kirliMi = () => degisti && f.durum === 'taslak';
+  taslakKoru(el, { anahtar: () => `fis:${f.id}`, baslik: () => `${f.fis_no}${cari?.unvan ? ` — ${cari.unvan}` : ''}`, yol: () => `fis/${f.id}`,
+    al: () => ({ f: { ...f, satirlar: [] }, satirlar, cari }) });
   const ayrilma = (e) => { if (el.kapandi) { window.removeEventListener('beforeunload', ayrilma); return; } if (el.kirliMi()) { e.preventDefault(); e.returnValue = ''; } };
   window.addEventListener('beforeunload', ayrilma);
 

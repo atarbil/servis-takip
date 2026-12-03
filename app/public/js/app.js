@@ -2,6 +2,7 @@
 import { api } from './api.js';
 import { html, ham, $, $$, bildir, pencere, fotoBaglantilariniYakala } from './ui.js';
 import { mobilBaslat, uygulamaEkle, uygulamaKurulu } from './mobil.js';
+import { taslakKullanici, yarimKalanlariBildir } from './taslak.js';
 import { urunAdi, cariUnvan, birim, kisaltmaHaritasi, BIRIM_LISTESI } from './yazim.js';
 
 // Menü: üstte gruplu açılır menü. Adlar Ayarlar → Menü'den değiştirilebilir (ayarlar.menu_adlari).
@@ -131,6 +132,8 @@ async function basla() {
   if (durum.kurulum_gerekli) return kurulumEkrani();
   if (!durum.kullanici) return girisEkrani();
   ctx.kullanici = durum.kullanici;
+  taslakKullanici(ctx.kullanici?.id);
+  setTimeout(() => yarimKalanlariBildir((yol) => { location.hash = `#/${yol}`; }), 2500);
   try { ctx.ayarlar = await api.get('/ayarlar'); } catch { /* */ }
   yazimBaslat();
   menuAdlariYukle();

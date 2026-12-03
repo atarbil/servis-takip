@@ -5,6 +5,7 @@ import { html, ham, $, para, paraSade, dovizPara, miktar, tarih, zaman, durumRoz
 import { cariSecici, finansPenceresi, kurAl, kurDegeri, urunFiyati, silOnay, urunBulunamadi } from '../bilesen.js';
 import { fisYazdir } from '../belgeler.js';
 import { islemListesi, ustDugme } from './ortak.js';
+import { taslakKoru, taslakSor } from '../taslak.js';
 
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const yerel = { al: (k, v) => { try { return localStorage.getItem(k) ?? v; } catch { return v; } }, yaz: (k, v) => { try { localStorage.setItem(k, v); } catch { /* */ } } };
@@ -25,6 +26,11 @@ export default async function (el, [id], ctx) {
     cari = { id: f.cari_id, unvan: f.unvan };
   };
   yukle();
+  // Yarım kalan fiş: kaydedilmemiş hali bu cihazda tutulur; açılınca devam sorulur
+  if (f.durum === 'taslak') {
+    const y = await taslakSor(`fis:${f.id}`, f.fis_no);
+    if (y) { f = { ...f, ...y.f, id: f.id, durum: f.durum, fis_no: f.fis_no }; satirlar = y.satirlar || []; cari = y.cari || cari; degisti = true; }
+  }
 
   const hesap = (s) => {
     const net = r2(Number(s.miktar || 0) * Number(s.birim_fiyat || 0) * (1 - Number(s.iskonto_orani || 0) / 100));
@@ -313,6 +319,7 @@ export default async function (el, [id], ctx) {
     satirlar = satirlar.filter((s) => s.urun_id || stoksuzMu(s));
     f = await api.put(`/fisler/${f.id}`, govde());
     yukle(); degisti = false;
+    el.dispatchEvent(new Event('taslak-kaydedildi')); // yarım belge kopyası silinir
   }
 
   async function islem(a) {
@@ -350,6 +357,8 @@ export default async function (el, [id], ctx) {
 
   // Sayfadan çıkarken kaydedilmemiş taslak kendiliğinden kaydedilir (telefonda "kaydetmeyi unuttum" olmasın)
   el.kirliMi = () => degisti && f.durum === 'taslak';
+  taslakKoru(el, { anahtar: () => `fis:${f.id}`, baslik: () => `${f.fis_no}${cari?.unvan ? ` — ${cari.unvan}` : ''}`, yol: () => `fis/${f.id}`,
+    al: () => ({ f: { ...f, satirlar: [] }, satirlar, cari }) });
   el.ayrilirken = async () => {
     document.body.classList.remove('mf-cubuk-var');
     if (!el.kirliMi()) return;

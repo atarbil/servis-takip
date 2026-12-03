@@ -39,4 +39,16 @@ async function kurGetir() {
   return istek;
 }
 
-module.exports = { kurGetir, coz };
+// Dövizli (USD / EUR) alış maliyeti olan ürünlerin TL maliyetini güncel TCMB kuruyla yeniler
+async function maliyetUygula(db, urunId = null) {
+  const k = await kurGetir();
+  if (!k) return null;
+  return (await db.query('SELECT urun_doviz_maliyet_uygula($1, $2, $3) AS n', [k.usd?.satis || null, k.eur?.satis || null, urunId])).rows[0].n;
+}
+function maliyetZamanlayici(db) {
+  const calis = () => maliyetUygula(db).then((n) => { if (n) console.log(`[kur] ${n} ürünün dövizli maliyeti güncel kurla yenilendi`); }).catch((e) => console.error('[kur] maliyet:', e.message));
+  setTimeout(calis, 20 * 1000).unref?.();
+  setInterval(calis, 60 * 60 * 1000).unref?.();
+}
+
+module.exports = { maliyetUygula, maliyetZamanlayici, kurGetir, coz };

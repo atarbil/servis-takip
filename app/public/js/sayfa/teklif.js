@@ -5,6 +5,7 @@ import { html, $, $$, para, paraSade, dovizPara, pencere, bildir, onayla, sayiCo
 import { cariSecici, urunSecici, kurAl, kurDegeri, urunFiyati, silOnay } from '../bilesen.js';
 import { teklifYazdir, proformaYazdir, tutarYaziyla } from '../belgeler.js';
 import { TEKLIF_DURUM, teklifRozet, TUR_AD } from './teklifler.js';
+import { taslakKoru, taslakSor } from '../taslak.js';
 
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const kdvDahilOku = () => { try { return localStorage.getItem('kdvDahil') === '1'; } catch { return false; } };
@@ -33,6 +34,13 @@ export default async function (el, [id], ctx) {
   let kdvDahil = kdvDahilOku();
   let degisti = id === 'yeni';
   const kilitli = () => t.durum === 'iptal' || !!t.fis_id;
+  // Yarım kalan belge: kaydedilmemiş hali bu cihazda tutulur; açılınca devam sorulur
+  const tkAnahtar = () => `teklif:${t.id || `yeni-${t.tur}`}`;
+  const tkAd = () => (t.id ? `${t.belge_no}${cari?.unvan ? ` — ${cari.unvan}` : ''}` : `Yeni ${TUR_AD[t.tur].toLowerCase()}${cari?.unvan ? ` — ${cari.unvan}` : ''}`);
+  if (!kilitli()) {
+    const y = await taslakSor(tkAnahtar(), t.id ? t.belge_no : `Yeni ${TUR_AD[t.tur].toLowerCase()}`);
+    if (y) { t = { ...t, ...y.t, id: t.id, durum: t.durum, belge_no: t.belge_no, fis_id: t.fis_id }; satirlar = y.satirlar || []; cari = y.cari; degisti = true; }
+  }
   ctx.baslik(t.id ? t.belge_no : `Yeni ${TUR_AD[t.tur].toLowerCase()}`);
 
   const hesap = (s) => { const net = r2(Number(s.miktar || 0) * Number(s.birim_fiyat || 0) * (1 - Number(s.iskonto_orani || 0) / 100)); return { net, kdv: r2(net * Number(s.kdv_orani || 0) / 100) }; };
@@ -293,6 +301,7 @@ export default async function (el, [id], ctx) {
     cari = { id: t.cari_id, unvan: t.unvan };
     degisti = false;
     if (yeni) { history.replaceState(null, '', `#/teklif/${t.id}`); ctx.baslik(t.belge_no); }
+    el.dispatchEvent(new Event('taslak-kaydedildi')); // yarım belge kopyası silinir
   }
 
   urunDegistirKoru(el, () => satirlar, () => ciz());
@@ -400,5 +409,7 @@ export default async function (el, [id], ctx) {
 
   // Program içi sekme: kaydedilmemiş değişiklik var mı
   el.kirliMi = () => degisti && !kilitli() && (!!t.id || satirlar.some((x) => x.urun_id || String(x.aciklama || '').trim()));
+  taslakKoru(el, { anahtar: tkAnahtar, baslik: tkAd, yol: () => (t.id ? `teklif/${t.id}` : `teklif/yeni?tur=${t.tur}`),
+    al: () => ({ t: { ...t, satirlar: [] }, satirlar, cari }) });
   ciz();
 }

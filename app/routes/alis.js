@@ -78,7 +78,11 @@ module.exports = (r, { db, web, Y }) => {
   });
 
   r.post('/alislar/:id/onayla', Y, async (req) => {
-    await db.islem(req.kullanici.id, (q) => q('SELECT alis_faturasi_onayla($1)', [req.params.id]));
+    await db.islem(req.kullanici.id, async (q) => {
+      await q('SELECT alis_faturasi_onayla($1)', [req.params.id]);
+      await q('SELECT alis_maliyet_karta_yaz($1)', [req.params.id]); // son alış maliyeti (dövizli) karta
+    });
+    require('../lib/kur').maliyetUygula(db).catch(() => {});
     return getir(req.params.id);
   });
   r.post('/alislar/:id/iptal', Y, async (req) => {

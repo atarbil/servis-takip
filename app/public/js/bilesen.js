@@ -268,11 +268,40 @@ export async function urunBulunamadi(metin, { barkod = null } = {}) {
 // Eski "yeni ürün" yakalayıcısı: seçenek artık listenin kendisinde (geriye uyum için boş)
 export function urunYeniYakala() {}
 
+// ---------- Alış maliyeti: Dolar / TL / Euro seçilir, kur TCMB'den kendiliğinden gelir (elle kur girilmez) ----------
+const DVZ_AD = { USD: '$ Dolar', TRY: '₺ TL', EUR: '€ Euro' };
+export const maliyetAlaniHtml = (fiyat, dvz, { ad = 'alis_fiyat', dvzAd = 'alis_doviz', baslik = 'Alış maliyeti (KDV hariç)', zorunlu = false } = {}) => html`
+  <div class="alan kar-bilgi kar-her maliyet-alan"><span>${baslik}${zorunlu ? ' *' : ''}</span>
+    <div class="maliyet-giris"><input name="${ad}" inputmode="decimal" value="${fiyat != null ? sayiGiris(fiyat) : ''}" placeholder="0,00" ${zorunlu ? 'required' : ''}>
+      <div class="doviz-sec" role="radiogroup" aria-label="Para birimi">${['USD', 'TRY', 'EUR'].map((d) => html`<label><input type="radio" name="${dvzAd}" value="${d}" ${(dvz || 'USD') === d ? 'checked' : ''}><span>${DVZ_AD[d]}</span></label>`)}</div></div>
+    <small class="maliyet-tl" data-maliyet-tl>&nbsp;</small></div>`;
+let kurSoz = null;
+export function maliyetAlaniBagla(d, { ad = 'alis_fiyat', dvzAd = 'alis_doviz' } = {}) {
+  const inp = d.querySelector(`[name="${ad}"]`); const cikti = d.querySelector('[data-maliyet-tl]');
+  if (!inp || !cikti) return;
+  kurSoz ||= api.get('/kur').catch(() => null);
+  const guncelle = async () => {
+    const dvz = d.querySelector(`[name="${dvzAd}"]:checked`)?.value || 'TRY';
+    const f = sayiCoz(inp.value);
+    if (dvz === 'TRY') { cikti.textContent = 'Türk lirası maliyet'; return; }
+    const k = await kurSoz; const kur = dvz === 'USD' ? k?.usd?.satis : k?.eur?.satis;
+    if (!kur) { cikti.textContent = 'Merkez Bankası kuru şu an alınamadı; kaydederken yeniden denenir.'; return; }
+    const kurMetin = `1 ${dvz} = ${kur.toLocaleString('tr-TR', { minimumFractionDigits: 4 })} ₺ (TCMB${k.tarih ? ` ${k.tarih}` : ''})`;
+    cikti.innerHTML = f != null ? `≈ <b>${esc(para(f * kur))}</b> · ${esc(kurMetin)}` : esc(kurMetin);
+  };
+  inp.addEventListener('input', guncelle);
+  d.querySelectorAll(`[name="${dvzAd}"]`).forEach((r) => r.addEventListener('change', () => { guncelle(); inp.focus(); }));
+  guncelle();
+}
+
 export async function urunFormu(urun, varsayilan = {}) {
   const u = { birim: 'Adet', kdv_orani: 20, ...varsayilan, ...(urun || {}) };
   const barkodlar = [...(u.barkodlar || [])];
   const gruplar = await api.get('/urun-gruplari').catch(() => ({ markalar: [], gruplar: [] }));
   const altlar = [...new Set(gruplar.gruplar.flatMap((g) => g.altlar))];
+  // Alış maliyeti: yeni kartta Dolar seçili gelir; var olan kartta kayıtlı para birimi
+  const ilkFiyat = urun ? (u.alis_fiyat ?? (u.ort_maliyet || null)) : null;
+  const ilkDvz = urun ? (u.alis_fiyat != null ? u.alis_doviz : 'TRY') : 'USD';
   return pencere({
     baslik: urun ? 'Ürünü düzenle' : 'Yeni ürün',
     genis: true,
@@ -294,9 +323,8 @@ export async function urunFormu(urun, varsayilan = {}) {
           <small>Dolar/Euro seçilirse fişte günün kuruyla TL'ye çevrilir</small></label>
         <label class="alan"><span>KDV %</span><input name="kdv_orani" inputmode="decimal" value="${u.kdv_orani ?? 20}"></label>
         <label class="alan stoklu"><span>Kritik stok seviyesi</span><input name="kritik_stok" inputmode="decimal" value="${u.kritik_stok ?? ''}"></label>
-        ${!urun ? html`<label class="alan stoklu"><span>Açılış stoğu</span><input name="acilis_stok" inputmode="decimal" placeholder="0"></label>
-          <label class="alan"><span>Birim maliyet (KDV hariç)</span><input name="ort_maliyet" inputmode="decimal" placeholder="0,00">
-          <small>Alış faturası girdikçe otomatik güncellenir</small></label>` : ''}
+        ${!urun ? html`<label class="alan stoklu"><span>Açılış stoğu</span><input name="acilis_stok" inputmode="decimal" placeholder="0"></label>` : ''}
+        ${maliyetAlaniHtml(ilkFiyat, ilkDvz)}
       </div>
       <div class="alan"><span>Barkodlar</span>
         <div id="barkod-cipler"></div>
@@ -309,6 +337,7 @@ export async function urunFormu(urun, varsayilan = {}) {
       const turGuncelle = () => { const h = $('#urun-tur', d).value === 'hizmet'; d.querySelectorAll('.stoklu').forEach((x) => { x.hidden = h; }); };
       $('#urun-tur', d).addEventListener('change', (e) => { turGuncelle(); });
       turGuncelle();
+      maliyetAlaniBagla(d);
       const ciz = () => { $('#barkod-cipler', d).innerHTML = String(html`${barkodlar.map((b, i) => html`<span class="cip">${b}<button type="button" data-sil="${i}">×</button></span>`)}`); };
       ciz();
       const ekle = (b) => { b = String(b || '').trim(); if (b && !barkodlar.includes(b)) barkodlar.push(b); ciz(); $('#barkod-yeni', d).value = ''; };
@@ -319,7 +348,10 @@ export async function urunFormu(urun, varsayilan = {}) {
     },
     kaydet: async (v) => {
       if (!v.ad) throw new Error('Ürün adı gerekli.');
-      for (const k of ['onerilen_satis', 'kdv_orani', 'kritik_stok', 'acilis_stok', 'ort_maliyet']) if (k in v) v[k] = sayiCoz(v[k]);
+      for (const k of ['onerilen_satis', 'kdv_orani', 'kritik_stok', 'acilis_stok', 'alis_fiyat']) if (k in v) v[k] = sayiCoz(v[k]);
+      // Maliyete dokunulmadıysa gönderme (alış faturalarıyla oluşan ortalama maliyet bozulmasın)
+      if (urun && v.alis_fiyat === (ilkFiyat != null ? Number(ilkFiyat) : null) && v.alis_doviz === ilkDvz) { delete v.alis_fiyat; delete v.alis_doviz; }
+      if (!urun && v.alis_fiyat === null) { delete v.alis_fiyat; delete v.alis_doviz; }
       if (v.tur === 'hizmet') { delete v.acilis_stok; v.kritik_stok = null; }
       v.barkodlar = barkodlar;
       if (urun) { await api.put(`/urunler/${urun.id}`, v); return { ...urun, ...v }; }
