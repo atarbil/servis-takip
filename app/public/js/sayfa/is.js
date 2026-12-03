@@ -13,7 +13,7 @@ export default async function (el, [id], ctx) {
   const aktifFis = (is.fisler || []).find((f) => f.durum !== 'iptal');
 
   const aksiyon = {
-    havuz: html`<button class="btn birincil" data-a="planla">📅 Takvime yerleştir</button><button class="btn basari" data-a="teslimet" title="Sahaya gitmeden kapat">✓ Teslim et / Tamamla</button><button class="btn ikincil" data-a="duzenle">Düzenle</button><button class="btn tehlike-cizgi" data-a="iptal">İptal et</button>`,
+    havuz: html`${ctx.muhasebe ? '' : html`<button class="btn birincil" data-a="benal" title="İş size (ekibinize) şimdi planlanır; malzemeyi sahada / iş bitince girersiniz">🙋 Bu işi ben alıyorum</button>`}<button class="btn ikincil" data-a="planla">📅 Takvime yerleştir</button><button class="btn basari" data-a="teslimet" title="Sahaya gitmeden kapat">✓ Teslim et / Tamamla</button><button class="btn ikincil" data-a="duzenle">Düzenle</button><button class="btn tehlike-cizgi" data-a="iptal">İptal et</button>`,
     planlandi: html`<button class="btn birincil" data-a="planla">Taşı / yeniden planla</button><button class="btn basari" data-a="teslimet">✓ Teslim et / Tamamla</button><button class="btn ikincil" data-a="havuz">↩ Havuza geri al</button>
       <a class="btn ikincil" href="#/saha/${is.id}">Saha ekranı</a><button class="btn ikincil" data-a="duzenle">Düzenle</button><button class="btn tehlike-cizgi" data-a="iptal">İptal</button>`,
     sahada: html`<a class="btn birincil" href="#/saha/${is.id}">Saha ekranı</a><button class="btn basari" data-a="teslimet" title="Ofisten kapat">✓ Teslim et / Tamamla</button><button class="btn ikincil" data-a="havuz">↩ Havuza geri al</button><button class="btn ikincil" data-a="duzenle">Düzenle</button>`,
@@ -115,6 +115,22 @@ export function isOlaylari(el, is, ctx) {
     if (!a) return;
     try {
       if (a === 'planla') { if (await planlaPenceresi(ctx, is)) yenile(); }
+      else if (a === 'benal') {
+        // Yönetici de havuzdaki işi üstlenebilir: kendi ekibine şimdi planlanır, saha ekranı açılır (malzeme sorulmaz)
+        let ekipId = ctx.kullanici.ekip_id;
+        if (!ekipId) {
+          const ekipler = (await ctx.ekipler()).filter((x) => x.aktif);
+          const v = await pencere({ baslik: '🙋 Bu işi ben alıyorum', kaydetMetin: 'Al',
+            icerik: html`<p class="soluk" style="margin-top:0">Hesabınız bir ekibe bağlı değil. İş hangi ekiple yapılacak?</p>
+              <label class="alan"><span>Ekip</span><select name="ekip_id">${ekipler.map((x) => html`<option value="${x.id}">${x.ad}</option>`)}</select></label>`,
+            kaydet: (x) => x });
+          if (!v) return; ekipId = v.ekip_id;
+        }
+        await api.post(`/isler/${is.id}/ben-aliyorum`, { ekip_id: ekipId });
+        bildir('İş size planlandı. Sahada İşe başla, malzemeyi ve teslimi buradan girin.', 'basari', 5000);
+        ctx.sayacYenile?.();
+        ctx.git(`saha/${is.id}`);
+      }
       else if (a === 'havuz') {
         const neden = await sor('Havuza geri al', 'Neden? (ertelendi, müşteri iptal etti…)');
         if (neden === null) return;

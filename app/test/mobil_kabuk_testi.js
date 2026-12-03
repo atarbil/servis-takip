@@ -170,7 +170,8 @@ const kartSay = (await s.$$('#mk-liste .mk-kart')).length;
   const urunlerL = await y('GET', '/urunler?limit=1');
   await t('POST', `/isler/${ikinci.id}/malzeme`, { urun_id: urunlerL[0].id, miktar: 1 });
   kontrol('Teknisyen API: malzeme eklenmiş işi bırakamaz', (await t('POST', `/isler/${ikinci.id}/birak`)) === 409);
-  kontrol('Yönetici "ben alıyorum" kullanamaz', (await (await fetch(T + '/api/isler/1/ben-aliyorum', { method: 'POST', headers: { 'x-istek': '1', cookie: cerez } })).status) === 403);
+  // 50.2: yönetici de alabilir; ekibi yoksa ekip seçmesi gerekir (ekip gönderilmezse 400)
+  kontrol('Ekibi olmayan yönetici ekip seçmeden alamaz', [400, 409].includes((await (await fetch(T + '/api/isler/1/ben-aliyorum', { method: 'POST', headers: { 'x-istek': '1', cookie: cerez } })).status)));
   await tp.goto(`${T}/#/cariler`); await tp.waitForTimeout(600);
   kontrol('Teknisyen: izinsiz sayfa İşlerim\'e döner', await tp.$('#sayfa.sayfa-islerim') !== null);
   await tp.click('#mk-alt [data-menu]'); await tp.waitForSelector('dialog.mk-menu[open]');

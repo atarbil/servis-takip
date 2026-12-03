@@ -1,0 +1,45 @@
+// Yönetici havuzdaki işi "Bu işi ben alıyorum" ile üstlenir: malzeme sorulmadan planlanır, saha ekranı açılır (zincir sonrası)
+const { chromium } = require(process.env.PLAYWRIGHT || '/opt/npm-tools/node_modules/playwright');
+const { execFileSync } = require('child_process');
+const T = process.argv[2] || 'http://127.0.0.1:3100';
+let hata = 0;
+const kontrol = (ad, ok, ek) => { console.log(ok ? 'OK  ' : 'HATA', ad, ok ? '' : JSON.stringify(ek ?? '')); if (!ok) hata++; };
+const psql = (sql) => execFileSync('psql', ['-h', '/tmp', '-p', '5544', '-U', 'postgres', '-d', 'servis', '-Atc', sql]).toString().trim();
+(async () => {
+  const b = await chromium.launch(); const hatalar = [];
+  const oturum = async (ad, sifre, tel = false) => {
+    const c = await b.newContext(tel ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1400, height: 900 } });
+    const p = await c.newPage(); p.on('pageerror', (e) => hatalar.push(e.message));
+    await p.goto(T); await p.fill('[name=kullanici_adi]', ad); await p.fill('[name=sifre]', sifre); await p.click('#giris-form button');
+    await p.waitForSelector(tel ? '.mk-alt' : '.ust-cubuk'); return p;
+  };
+  psql("UPDATE kullanicilar SET ekip_id = NULL WHERE lower(kullanici_adi) = 'patron'");
+  const havuz = () => psql("SELECT id FROM isler WHERE durum = 'havuz' ORDER BY id LIMIT 2").split('\n').map(Number);
+  const [is1, is2] = havuz();
+  const p = await oturum('Patron', '12345678');
+  await p.goto(`${T}/#/is/${is1}`); await p.waitForSelector('[data-a=benal]');
+  kontrol('Bilgisayarda havuz işinde "Bu işi ben alıyorum" ilk düğme', (await p.locator('.detay-ust .btn-grup button, .btn-grup [data-a]').first().getAttribute('data-a')) === 'benal');
+  await p.click('[data-a=benal]');
+  const d = p.locator('dialog[open]').last(); await d.waitFor();
+  kontrol('Ekibi olmayan yöneticiye ekip sorulur (stok listesi sorulmaz)', await d.locator('select[name=ekip_id]').count() === 1 && await d.locator('#hi-satirlar, [data-stok-listesi]').count() === 0);
+  await d.locator('button[type=submit]').click();
+  await p.waitForFunction((id) => location.hash === `#/saha/${id}`, is1, { timeout: 6000 }).catch(() => {});
+  kontrol('Saha ekranı açıldı', (await p.evaluate(() => location.hash)) === `#/saha/${is1}`, await p.evaluate(() => location.hash));
+  kontrol('İş planlandı, havuzdan çıktı, alan kişi kaydedildi', psql(`SELECT durum || ' ' || (havuzdan_alan_id IS NOT NULL) FROM isler WHERE id = ${is1}`) === 'planlandi true');
+  kontrol('Saha ekranında İşe başla', await p.waitForSelector('#basla', { timeout: 5000 }).then(() => true).catch(() => false));
+  psql("UPDATE kullanicilar SET ekip_id = (SELECT min(id) FROM ekipler) WHERE lower(kullanici_adi) = 'patron'");
+  const t = await oturum('Patron', '12345678', true);
+  await t.goto(`${T}/#/is/${is2}`); await t.waitForSelector('[data-a=benal]');
+  await t.click('[data-a=benal]');
+  await t.waitForFunction((id) => location.hash === `#/saha/${id}`, is2, { timeout: 6000 }).catch(() => {});
+  kontrol('Telefonda ekibi olan yönetici tek dokunuşla alır', (await t.evaluate(() => location.hash)) === `#/saha/${is2}` && psql(`SELECT durum FROM isler WHERE id = ${is2}`) === 'planlandi');
+  psql("UPDATE kullanicilar SET ekip_id = NULL WHERE lower(kullanici_adi) = 'patron'");
+  const r = await (await fetch(`${T}/api/giris`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-istek': '1' }, body: JSON.stringify({ kullanici_adi: 'muhasebe', sifre: 'muhasebe1' }) }));
+  const cerez = r.headers.get('set-cookie').split(';')[0];
+  const [is3] = havuz();
+  const m = await fetch(`${T}/api/isler/${is3}/ben-aliyorum`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-istek': '1', cookie: cerez }, body: '{}' });
+  kontrol('Muhasebe iş alamaz', m.status === 403);
+  kontrol('Sayfa hatası yok', !hatalar.length, hatalar);
+  await b.close();
+  console.log(hata ? `\n${hata} KONTROL BAŞARISIZ` : '\nTÜM KONTROLLER BAŞARILI'); process.exit(hata ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

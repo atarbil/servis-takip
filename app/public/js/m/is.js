@@ -19,7 +19,7 @@ export default async function (el, [id], ctx) {
 
   // Ana işlemler (büyük düğmeler) ve ⋯ menüsündekiler
   const ana = {
-    havuz: [['planla', '📅 Takvime yerleştir', 'birincil'], ['teslimet', '✓ Teslim et / Tamamla', 'basari']],
+    havuz: [ctx.muhasebe ? null : ['benal', '🙋 Bu işi ben alıyorum', 'birincil'], ['planla', '📅 Takvime yerleştir', 'ikincil'], ['teslimet', '✓ Teslim et / Tamamla', 'basari']],
     planlandi: [['planla', '📅 Taşı / yeniden planla', 'birincil'], ['teslimet', '✓ Teslim et / Tamamla', 'basari']],
     sahada: [['teslimet', '✓ Teslim et / Tamamla', 'basari']],
     tamamlandi: [aktifFis ? null : ['fis', '🧾 Satış fişi oluştur', 'birincil'], ['form', '🖨 Teslim formu', 'ikincil']],

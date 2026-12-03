@@ -218,14 +218,16 @@ module.exports = (r, { db, web, AYAR, G, Y, telegram }) => {
   });
   // Teknisyen havuzdaki işi kendi ekibine alır: hemen (şimdi) planlanır, İşlerim'e düşer
   r.post('/isler/:id/ben-aliyorum', G, async (req) => {
-    if (req.kullanici.rol !== 'teknisyen') throw web.hata(403, 'Bu işlem teknisyenler içindir.');
-    if (!req.kullanici.ekip_id) throw web.hata(400, 'Hesabınız bir ekibe bağlı değil.');
+    if (req.kullanici.rol === 'muhasebe') throw web.hata(403, 'Bu işlem muhasebe için değildir.');
+    // Teknisyen kendi ekibine; yönetici kendi ekibine ya da (ekibi yoksa) seçtiği ekibe alır
+    const ekipId = req.kullanici.ekip_id || (req.kullanici.rol === 'yonetici' ? Number(req.body?.ekip_id) || null : null);
+    if (!ekipId) throw web.hata(400, 'Hesabınız bir ekibe bağlı değil.');
     const is = await db.islem(req.kullanici.id, async (q) => {
       const x = await q.bir('SELECT id, baslik, durum FROM isler WHERE id = $1 FOR UPDATE', [req.params.id]);
       if (!x) throw web.hata(404, 'İş bulunamadı.');
       if (x.durum !== 'havuz') throw web.hata(409, 'Bu iş artık havuzda değil (başka biri almış ya da planlanmış olabilir).');
       await q("SELECT set_config('app.gecmis_notu', $1, true)", [`${req.kullanici.ad_soyad} havuzdan aldı`]);
-      await q('SELECT is_planla($1, $2, now(), NULL)', [x.id, req.kullanici.ekip_id]);
+      await q('SELECT is_planla($1, $2, now(), NULL)', [x.id, ekipId]);
       await q("SELECT set_config('app.gecmis_notu', '', true)");
       await q('UPDATE isler SET havuzdan_alan_id = $2 WHERE id = $1', [x.id, req.kullanici.id]);
       return x;

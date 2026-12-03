@@ -37,6 +37,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 03.12.2026 — 50.2: Yönetici de havuzdaki işi "Bu işi ben alıyorum" ile üstlenir
+- Kullanıcı: havuzdan iş seçince "bu işi ben alıyorum" gelsin; "Teslim et / Tamamla" arada stok listesi açıp ürün istiyordu.
+- Havuzdaki işte (bilgisayar ve telefon) ilk düğme **🙋 Bu işi ben alıyorum**: iş kendi ekibine şimdi planlanır, saha ekranı
+  açılır (İşe başla → malzeme / foto / teslim). Malzeme sorulmaz. Hesabın ekibi yoksa önce ekip sorulur. Muhasebede yok.
+- Test: test/ben_al_testi.js (mobil_kabuk testindeki "yönetici alamaz" kontrolü güncellendi)
+
 ### 03.12.2026 — 50.1: Telefonda havuz kaydırmasında Sil ve Düzenle yer değişti
 - Sağa çekince solda 🗑 Sil, sağda (karta yakın) ✎ Düzenle.
 
