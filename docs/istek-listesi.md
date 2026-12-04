@@ -37,6 +37,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 05.12.2026 — 51.3: Bilgisayarda da satış fişi listesinde cari adı önde; üst çubuk çakışması giderildi
+- Tablo sütunları: Cari (kalın, altında İş #) · Tarih · Fiş no (soluk) · Durum · tutarlar.
+- Üst çubuk: menü kur kutusunun altına giriyordu (1300–1700 px). Artık sığmazsa önce Satış fişi / PC toplama / Notlar
+  düğmeleri simgeye kısalır, yine sığmazsa kur kutusu gizlenir (ölçerek; pencere boyutu değişince yeniden).
+
 ### 05.12.2026 — 51.2: Telefonda satış fişi listesinde cari adı başlıkta
 - Kartın büyük başlığı cari adı; fiş no altta küçük (önce tersiydi). Bilgisayar tablosu aynı.
 

@@ -2034,3 +2034,11 @@ body.kar-gizli .kar-bilgi:not(.uyari-kutu):not(.kar-her), body.kar-gizli .fatura
 /* 51: uzun listeler parça parça çizilir; görünmez gözcü */
 .parca-gozcu { height: 1px; }
 .panel-uyarilar-alt { margin-top: 1rem; }
+.tablo td.cari-hucre { font-weight: 600; }
+/* Üst çubuk dar ekranda: kur kutusu menünün üstüne binmesin */
+.ust-cubuk .kur-kutu { flex: none; }
+/* app.js ustSigdir: yer yetmezse önce düğmeler kısalır, sonra kur kutusu gizlenir */
+.ust-cubuk.ust-sik #btn-fis .uzun, .ust-cubuk.ust-sik #btn-pc .uzun, .ust-cubuk.ust-sik #btn-notlar .uzun { display: none; }
+.ust-cubuk.ust-sik #btn-fis .kisa, .ust-cubuk.ust-sik #btn-pc .kisa, .ust-cubuk.ust-sik #btn-notlar .kisa { display: inline; font-size: 1.05rem; }
+.ust-cubuk.ust-sik #btn-fis, .ust-cubuk.ust-sik #btn-pc, .ust-cubuk.ust-sik #btn-notlar { padding: .3rem .6rem; }
+.ust-cubuk.kur-yok .kur-kutu { display: none !important; }

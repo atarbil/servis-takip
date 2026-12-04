@@ -1,6 +1,6 @@
 // Uygulama kabuğu: oturum, menü, sayfa yönlendirme
 import { api } from './api.js';
-import { html, ham, $, $$, bildir, pencere, fotoBaglantilariniYakala } from './ui.js';
+import { html, ham, $, $$, bildir, pencere, fotoBaglantilariniYakala, debounce } from './ui.js';
 import { mobilBaslat, uygulamaEkle, uygulamaKurulu } from './mobil.js';
 import { taslakKullanici, yarimKalanlariBildir } from './taslak.js';
 import { urunAdi, cariUnvan, birim, kisaltmaHaritasi, BIRIM_LISTESI } from './yazim.js';
@@ -341,6 +341,19 @@ function kurulumEkrani() {
   });
 }
 
+// Üst çubuk sığmıyorsa (menü kur kutusunun altına giriyorsa): önce düğme yazıları kısalır, yetmezse kur kutusu gizlenir
+export function ustSigdir() {
+  const u = document.querySelector('.ust-cubuk'); const m = u?.querySelector('.ust-menu'); if (!u || !m) return;
+  u.classList.remove('ust-sik', 'kur-yok');
+  const tasiyor = () => {
+    const k = u.querySelector('#kur'); const sagSinir = k && !k.hidden && k.offsetParent ? k.getBoundingClientRect().left : null;
+    const menuSag = Math.max(0, ...[...m.children].map((x) => x.getBoundingClientRect().right));
+    const enSag = Math.max(0, ...[...u.children].map((x) => x.getBoundingClientRect().right));
+    return (sagSinir != null && menuSag > sagSinir - 4) || enSag > innerWidth + 1;
+  };
+  if (tasiyor()) u.classList.add('ust-sik');
+  if (tasiyor()) u.classList.add('kur-yok');
+}
 // Kârlılık bilgileri (kâr, maliyet) varsayılan gizli; yönetici istediğinde gösterir. Program her açılışta gizli başlar.
 export function karGorunur() { try { return sessionStorage.getItem('kar-goster') === '1'; } catch { return false; } }
 export function karDurumUygula() {
@@ -483,6 +496,7 @@ function kabukCiz() {
   }
   $$('#btn-cikis, [data-cikis]').forEach((b) => { b.onclick = cikis; });
   karDurumUygula();
+  ustSigdir(); addEventListener('resize', debounce(ustSigdir, 120));
   $$('#btn-kar').forEach((b) => { b.onclick = () => karDegistir(); });
   $$('[data-bildirim]').forEach((b) => { b.onclick = () => { menuKapat(); import('./bildirim.js').then((m) => m.bildirimPenceresi()); }; });
   $$('#btn-sifre, [data-sifre]').forEach((b) => { b.onclick = () => { menuKapat(); sifreDegistir(); }; });
@@ -502,6 +516,7 @@ async function kurYukle() {
       ${k.eur ? html`<span title="Döviz alış ${kurFmt.format(k.eur.alis || 0)} · satış ${kurFmt.format(k.eur.satis)}"><small>EUR</small><b>${kurFmt.format(k.eur.satis)}</b></span>` : ''}
       <em>TCMB ${k.tarih || ''}</em>`);
     el.hidden = false;
+    ustSigdir();
     el.title = 'Döviz çevirici';
     el.onclick = async () => { const { dovizCeviriciPencere } = await import('./bilesen.js'); dovizCeviriciPencere(ctx); };
     ctx.kur = k;
