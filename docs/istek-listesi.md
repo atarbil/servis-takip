@@ -37,6 +37,9 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 05.12.2026 — 51.2: Telefonda satış fişi listesinde cari adı başlıkta
+- Kartın büyük başlığı cari adı; fiş no altta küçük (önce tersiydi). Bilgisayar tablosu aynı.
+
 ### 05.12.2026 — 51.1: Panelde uyarı kutuları telefonda en altta
 - "Tarihi geçmiş planlı iş", "maliyet onayı bekleyen ürün", "kritik stok" kutuları telefonda kartların altına indi;
   bilgisayarda üstte kalır. Test: test/panel_uyari_testi.js
