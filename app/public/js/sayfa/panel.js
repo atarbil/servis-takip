@@ -144,6 +144,10 @@ export default async function (el, _p, ctx) {
 
   function ciz() {
     const ustGizli = duzen.gizli.includes('sayilar');
+    // Uyarılar: bilgisayarda üstte, telefonda en altta (kartlar önce görünsün)
+    const uyarilar = html`${o.geciken ? html`<div class="uyari-kutu">Tarihi geçmiş ama başlanmamış <b>${o.geciken}</b> planlı iş var. <a href="#/isler?durum=planlandi">İşlere git →</a></div>` : ''}
+      ${o.onay_bekleyen_urun ? html`<div class="uyari-kutu kar-bilgi">Sahada eklenen <b>${o.onay_bekleyen_urun}</b> ürün maliyet onayı bekliyor. <a href="#/urunler?onay=1">Ürünlere git →</a></div>` : ''}
+      ${o.stok_uyari ? html`<div class="uyari-kutu">Kritik seviyede veya eksi stokta <b>${o.stok_uyari}</b> ürün var. <a href="#/raporlar/stok">Stok uyarıları →</a></div>` : ''}`;
     el.innerHTML = String(html`
       <div class="sayfa-ust"><h2>${selam()}, ${ctx.kullanici.ad_soyad.split(' ')[0]}</h2><span class="alt">${gun}</span><span class="bosluk"></span>
         ${duzenleme ? html`<button class="btn ikincil" id="pk-varsayilan">Varsayılan düzen</button><button class="btn birincil" id="pk-bitti">✓ Bitti</button>`
@@ -151,12 +155,11 @@ export default async function (el, _p, ctx) {
       ${duzenleme ? html`<div class="pk-bilgi">Kartları başlığından tutup sürükleyin (telefonda ↑ ↓). ✕ ile kaldırdıklarınız aşağıdan geri eklenir.
         ${duzen.gizli.length ? html`<div class="pk-gizli"><b>Gizlenen kartlar:</b>${duzen.gizli.map((x) => html`<button type="button" class="btn ikincil kucuk" data-goster="${x}">+ ${KART[x].ad}</button>`)}</div>` : ''}</div>` : ''}
       ${!ustGizli ? kartSar('sayilar') : ''}
-      ${o.geciken ? html`<div class="uyari-kutu">Tarihi geçmiş ama başlanmamış <b>${o.geciken}</b> planlı iş var. <a href="#/isler?durum=planlandi">İşlere git →</a></div>` : ''}
-      ${o.onay_bekleyen_urun ? html`<div class="uyari-kutu kar-bilgi">Sahada eklenen <b>${o.onay_bekleyen_urun}</b> ürün maliyet onayı bekliyor. <a href="#/urunler?onay=1">Ürünlere git →</a></div>` : ''}
-      ${o.stok_uyari ? html`<div class="uyari-kutu">Kritik seviyede veya eksi stokta <b>${o.stok_uyari}</b> ürün var. <a href="#/raporlar/stok">Stok uyarıları →</a></div>` : ''}
+      ${ctx.mobil ? '' : uyarilar}
       <div class="izgara uc panel-izgara ${duzenleme ? 'duzenleniyor' : ''}">
         ${duzen.sutunlar.map((l, i) => html`<div class="panel-sutun" data-sutun="${i}">${l.map(kartSar)}${duzenleme && !l.length ? html`<div class="pk-bos">Kartı buraya bırakın</div>` : ''}</div>`)}
-      </div>`);
+      </div>
+      ${ctx.mobil ? html`<div class="panel-uyarilar-alt">${uyarilar}</div>` : ''}`);
     if ($('[data-cevirici]', el)) dovizCeviriciBagla(el);
     if (duzenleme) suruklemeBagla();
   }

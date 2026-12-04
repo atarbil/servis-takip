@@ -37,6 +37,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 05.12.2026 — 51.1: Panelde uyarı kutuları telefonda en altta
+- "Tarihi geçmiş planlı iş", "maliyet onayı bekleyen ürün", "kritik stok" kutuları telefonda kartların altına indi;
+  bilgisayarda üstte kalır. Test: test/panel_uyari_testi.js
+
 ### 05.12.2026 — 51: Telefonda hızlanma
 - Ölçüm (yavaş 4G + 4x yavaş işlemci): programı yeniden açma 4,0 sn → 1,5 sn; bir işi açma 1,9 sn → 0,4 sn;
   1500 ürünlü Ürünler listesinin çizimi ~%40 daha kısa, Cariler ~%40.

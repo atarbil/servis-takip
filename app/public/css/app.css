@@ -2033,3 +2033,4 @@ body.kar-gizli .kar-bilgi:not(.uyari-kutu):not(.kar-her), body.kar-gizli .fatura
 .mk-kd-sil { background: var(--kirmizi, #dc2626); }
 /* 51: uzun listeler parça parça çizilir; görünmez gözcü */
 .parca-gozcu { height: 1px; }
+.panel-uyarilar-alt { margin-top: 1rem; }
