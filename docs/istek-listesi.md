@@ -19,6 +19,13 @@ Satış fişi 32. derlemede yapıldı; aynı düzen (kalem kartı, tam ekran kal
 ### 3. (Hatırlatma) Güncellemede şifre onayını tekrar aç
 Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut gelince `SIFRE_ONAYI = true` (iki dosya), test/guncelleme_testi.js'te şifre adımları geri.
 
+### 4. MySoft bağlantısı: gelen faturaları otomatik çekme, alış faturası ve KDV takibi (05.12.2026)
+- Kullanıcı: "daha çok geleni görme, alış faturası ve KDV durumunu takip etme; satış faturası olayı bende biraz farklı".
+- Bugün: e-Fatura sayfasında XML / ZIP yükleyerek gelen faturalar Resmi faturalar + KDV durumu + alış faturası taslağına
+  giriyor (elle). Hedef: MySoft API'den gelen faturaları kendiliğinden çekip aynı yoldan işlemek; satış tarafı MySoft'tan yok.
+- Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
+  yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
+
 ## İsteğe bağlı fikirler
 - **Gider menüsü (askıda — kullanıcı 02.12.2026: "şimdilik askıya alalım"):** kira, personel maaşı, SGK / vergi, yakıt,
   araç bakım / arıza vb. giderler. Önerilen taslak: Finans → "Giderler"; tür listesi (Ayarlar'dan düzenlenir); hangi hesaptan
