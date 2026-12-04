@@ -536,3 +536,19 @@ export function fotoBaglantilariniYakala() {
     fotoGoster(baglar.map((x) => x.getAttribute('href')), Math.max(0, baglar.indexOf(a)));
   });
 }
+
+// Uzun listeyi parça parça çizer: önce ilk satırlar, aşağı kaydırdıkça devamı (telefonda binlerce satır donmasın).
+// tbody: satırların ekleneceği gövde; gozcuYeri: listenin altına konan görünmez işaretin kabı.
+export function parcaliCiz(tbody, liste, satir, { ilk = 60, parca = 150, gozcuYeri = tbody.closest('table')?.parentElement } = {}) {
+  let i = 0;
+  const ekle = (n) => { const son = Math.min(liste.length, i + n); tbody.insertAdjacentHTML('beforeend', liste.slice(i, son).map((x) => String(satir(x))).join('')); i = son; };
+  ekle(ilk);
+  if (i >= liste.length || !gozcuYeri || !('IntersectionObserver' in window)) { if (i < liste.length) ekle(liste.length); return; }
+  const g = document.createElement('div'); g.className = 'parca-gozcu'; g.setAttribute('aria-hidden', 'true'); gozcuYeri.append(g);
+  const io = new IntersectionObserver((k) => {
+    if (!k.some((x) => x.isIntersecting)) return;
+    ekle(parca);
+    if (i >= liste.length) { io.disconnect(); g.remove(); }
+  }, { rootMargin: '900px 0px' });
+  io.observe(g);
+}

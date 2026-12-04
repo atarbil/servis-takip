@@ -148,6 +148,7 @@ export async function mobilKabuk(ctx, a) {
     // Önceki sayfa çıkarken iş yapabilir (ör. fiş taslağını kaydetmek)
     const eski = $('#sayfa');
     if (eski?.ayrilirken) { try { await eski.ayrilirken(); } catch { /* */ } }
+    if (eski) eski.kapandi = true; // sayfanın zamanlayıcıları dursun (yarım belge koruması vb.)
     if (no !== sayfaNo) return;
     const el = document.createElement('main');
     el.id = 'sayfa';

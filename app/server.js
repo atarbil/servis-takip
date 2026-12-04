@@ -118,7 +118,7 @@ async function isle(req, res) {
     const l = (await db.query("SELECT deger FROM ayarlar WHERE anahtar = 'firma_logo'")).rows[0]?.deger;
     const dosya = l ? web.guvenliYol(AYAR.dosyaKlasor, l) : null;
     if (!dosya || !fs.existsSync(dosya)) { res.writeHead(404); return res.end(); }
-    return web.dosyaGonder(res, dosya, 'public, max-age=300');
+    return web.dosyaGonder(res, dosya, 'public, max-age=300', req);
   }
 
   // Yüklenen dosyalar (imza, fotoğraf) sadece giriş yapmış kullanıcılara
@@ -127,7 +127,7 @@ async function isle(req, res) {
     if (!k) { res.writeHead(401); return res.end('Yetkisiz'); }
     const dosya = web.guvenliYol(AYAR.dosyaKlasor, decodeURIComponent(yol.slice(7)));
     if (!dosya) { res.writeHead(404); return res.end(); }
-    return web.dosyaGonder(res, dosya, 'private, max-age=86400');
+    return web.dosyaGonder(res, dosya, 'private, max-age=86400', req);
   }
 
   // Arayüz dosyaları
@@ -135,12 +135,12 @@ async function isle(req, res) {
   const dosya = web.guvenliYol(AYAR.public, yol === '/' ? '/index.html' : yol);
   if (dosya && fs.existsSync(dosya) && fs.statSync(dosya).isFile()) {
     const uzun = /\.(png|svg|ico|webp)$/.test(dosya) ? 'public, max-age=604800' : 'no-cache';
-    return web.dosyaGonder(res, dosya, uzun);
+    return web.dosyaGonder(res, dosya, uzun, req);
   }
   // Eksik dosya (ör. .js) için 404: tarayıcı yedeğe (CDN) geçebilsin
   if (/\.[a-z0-9]{1,5}$/i.test(yol)) { res.writeHead(404); return res.end(); }
   // Tek sayfa uygulama: bilinmeyen yollar index.html'e
-  return web.dosyaGonder(res, path.join(AYAR.public, 'index.html'));
+  return web.dosyaGonder(res, path.join(AYAR.public, 'index.html'), 'no-cache', req);
 }
 
 const sunucu = http.createServer((req, res) => {

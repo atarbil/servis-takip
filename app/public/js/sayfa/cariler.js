@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { html, $, tarih, bakiyeHucre, debounce, csvIndir, gorunumAnahtari } from '../ui.js';
+import { html, $, tarih, bakiyeHucre, debounce, csvIndir, gorunumAnahtari, parcaliCiz } from '../ui.js';
 import { cariFormu } from '../bilesen.js';
 
 export default async function (el, _p, ctx) {
@@ -23,15 +23,17 @@ export default async function (el, _p, ctx) {
     veri = await api.get('/cariler', f);
     const toplam = veri.reduce((a, c) => a + Number(c.bakiye), 0);
     $('#liste', el).innerHTML = String(html`<table class="tablo mobil-kart"><thead><tr><th>Ünvan</th><th>Telefon</th><th>Bölge</th><th>Son hareket</th><th class="sayi">Bakiye</th></tr></thead><tbody>
-      ${veri.length ? veri.map((c) => html`<tr class="tikla" data-git="cari/${c.id}">
+      ${veri.length ? '' : html`<tr><td colspan="5" class="bos-durum">Cari bulunamadı</td></tr>`}</tbody>
+      ${veri.length ? html`<tfoot><tr><td colspan="4" data-et="">${veri.length} cari · net bakiye</td><td class="sayi" data-et="Toplam">${bakiyeHucre(toplam)}</td></tr></tfoot>` : ''}</table>
+      <p class="soluk" style="padding:.5rem 1rem;margin:0;font-size:.82rem">(B) cari size borçlu · (A) siz cariye borçlusunuz</p>`);
+    parcaliCiz($('#liste tbody', el), veri, satirHtml, { gozcuYeri: $('#liste table', el).parentElement });
+  };
+  const satirHtml = (c) => html`<tr class="tikla" data-git="cari/${c.id}">
         <td class="ana-hucre" data-et="">${c.unvan}${c.tip === 'tedarikci' ? html` <span class="rozet">Tedarikçi</span>` : c.tip === 'her_ikisi' ? html` <span class="rozet">M+T</span>` : ''}${!c.aktif ? html` <span class="rozet kirmizi">Pasif</span>` : ''}
           ${c.yetkili ? html`<div class="alt-satir">${c.yetkili}</div>` : ''}</td>
         <td data-et="Telefon">${c.telefon || ''}</td><td data-et="Bölge">${[c.ilce, c.il].filter(Boolean).join(' / ')}</td>
         <td data-et="Son hareket">${c.son_hareket ? tarih(c.son_hareket) : ''}</td>
-        <td data-et="Bakiye" class="sayi">${bakiyeHucre(c.bakiye)}</td></tr>`) : html`<tr><td colspan="5" class="bos-durum">Cari bulunamadı</td></tr>`}</tbody>
-      ${veri.length ? html`<tfoot><tr><td colspan="4" data-et="">${veri.length} cari · net bakiye</td><td class="sayi" data-et="Toplam">${bakiyeHucre(toplam)}</td></tr></tfoot>` : ''}</table>
-      <p class="soluk" style="padding:.5rem 1rem;margin:0;font-size:.82rem">(B) cari size borçlu · (A) siz cariye borçlusunuz</p>`);
-  };
+        <td data-et="Bakiye" class="sayi">${bakiyeHucre(c.bakiye)}</td></tr>`;
   $('#q', el).addEventListener('input', debounce((e) => { f.q = e.target.value; ciz(); }, 250));
   $('#tip', el).onchange = (e) => { f.tip = e.target.value; ciz(); };
   $('#bakiyeli', el).onchange = (e) => { f.bakiyeli = e.target.checked ? '1' : ''; ciz(); };

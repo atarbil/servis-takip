@@ -1,5 +1,5 @@
 // Basit hizmet çalışanı: uygulama kabuğunu önbelleğe alır, veriler her zaman sunucudan gelir.
-const SURUM = 'st-v82';
+const SURUM = 'st-v83';
 const KABUK = ['/', '/css/app.css', '/js/app.js', '/js/ui.js', '/js/api.js', '/manifest.webmanifest', '/ikon/ikon-192.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SURUM).then((c) => c.addAll(KABUK)).then(() => self.skipWaiting()));
@@ -7,10 +7,20 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== SURUM).map((x) => caches.delete(x)))).then(() => self.clients.claim()));
 });
+// Arayüz dosyaları (js / css / ikon): bu sürümün önbelleğinden anında; yoksa ağdan alınıp saklanır.
+// Her güncellemede SURUM değişir, eski önbellek silinir; bu yüzden eski dosya kalmaz.
+// Sayfanın kendisi ('/' ve diğer yollar): önce ağ (güncelleme hemen görünsün), ağ yoksa önbellek.
+const KALICI = /^\/(js|css|ikon|vendor)\//;
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname.startsWith('/dosya/')) return;
-  // Önce ağ, olmazsa önbellek (güncellemeler hemen gelsin)
+  if (KALICI.test(u.pathname) || u.pathname === '/manifest.webmanifest') {
+    e.respondWith(caches.open(SURUM).then((c) => c.match(e.request, { ignoreSearch: true }).then((v) => v || fetch(e.request).then((r) => {
+      if (r.ok) c.put(e.request, r.clone());
+      return r;
+    }))));
+    return;
+  }
   e.respondWith(fetch(e.request).then((r) => {
     if (r.ok) { const k = r.clone(); caches.open(SURUM).then((c) => c.put(e.request, k)); }
     return r;

@@ -71,14 +71,16 @@ const MIME = {
   '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp', '.pdf': 'application/pdf',
 };
 
-function dosyaGonder(res, dosya, onbellek) {
+// Dosya gönderir. ETag ile: tarayıcıdaki kopya değişmediyse yalnız "304 değişmedi" döner (telefonda hızlı açılış)
+function dosyaGonder(res, dosya, onbellek, req = null) {
   fs.stat(dosya, (e, st) => {
     if (e || !st.isFile()) { res.writeHead(404); return res.end('Bulunamadı'); }
-    res.writeHead(200, {
-      'content-type': MIME[path.extname(dosya).toLowerCase()] || 'application/octet-stream',
-      'content-length': st.size,
-      'cache-control': onbellek || 'no-cache',
-    });
+    const etag = `W/"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
+    const baslik = { etag, 'last-modified': st.mtime.toUTCString(), 'cache-control': onbellek || 'no-cache' };
+    const inm = req?.headers?.['if-none-match'];
+    if (inm && inm.split(/\s*,\s*/).includes(etag)) { res.writeHead(304, baslik); return res.end(); }
+    res.writeHead(200, { ...baslik, 'content-type': MIME[path.extname(dosya).toLowerCase()] || 'application/octet-stream', 'content-length': st.size });
+    if (req?.method === 'HEAD') return res.end();
     fs.createReadStream(dosya).pipe(res);
   });
 }

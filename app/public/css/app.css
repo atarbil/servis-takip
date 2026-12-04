@@ -2031,3 +2031,5 @@ body.kar-gizli .kar-bilgi:not(.uyari-kutu):not(.kar-her), body.kar-gizli .fatura
 .mk-kaydir-arka button span { font-size: .78rem; }
 .mk-kd-duzenle { background: var(--ana, #2563eb); }
 .mk-kd-sil { background: var(--kirmizi, #dc2626); }
+/* 51: uzun listeler parça parça çizilir; görünmez gözcü */
+.parca-gozcu { height: 1px; }

@@ -37,6 +37,16 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 05.12.2026 — 51: Telefonda hızlanma
+- Ölçüm (yavaş 4G + 4x yavaş işlemci): programı yeniden açma 4,0 sn → 1,5 sn; bir işi açma 1,9 sn → 0,4 sn;
+  1500 ürünlü Ürünler listesinin çizimi ~%40 daha kısa, Cariler ~%40.
+- Hizmet çalışanı: js / css / ikon artık bu sürümün telefondaki önbelleğinden anında (önce: her açılışta hepsi ağdan
+  yeniden iniyordu). Sayfanın kendisi hâlâ önce ağdan; her güncellemede sürüm değişip önbellek yenilenir.
+- Sunucu: dosyalara ETag; değişmeyen dosya için yalnız "304 değişmedi" (önce her seferinde tam dosya).
+- Ürünler / Cariler: uzun liste önce 60 satır, aşağı kaydırdıkça devamı çizilir.
+- Telefonda sayfa değişince eski sayfanın zamanlayıcıları durdurulur (yarım belge koruması birikiyordu).
+- Test: test/hiz_testi.js
+
 ### 03.12.2026 — 50.2: Yönetici de havuzdaki işi "Bu işi ben alıyorum" ile üstlenir
 - Kullanıcı: havuzdan iş seçince "bu işi ben alıyorum" gelsin; "Teslim et / Tamamla" arada stok listesi açıp ürün istiyordu.
 - Havuzdaki işte (bilgisayar ve telefon) ilk düğme **🙋 Bu işi ben alıyorum**: iş kendi ekibine şimdi planlanır, saha ekranı
