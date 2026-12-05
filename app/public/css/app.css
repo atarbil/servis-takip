@@ -2054,3 +2054,4 @@ body.kar-gizli .kar-bilgi:not(.uyari-kutu):not(.kar-her), body.kar-gizli .fatura
 /* Telefonda cari: üstte yalnız tahsilat / ödeme; diğerleri ⋯ menüsünde */
 .mk-sayfa .cari-mobil-dugme .btn { flex: 1; }
 .mk-sayfa .dek-kagit { padding: .5rem; overflow-x: hidden; }
+.mk-sekme-sec { width: 100%; justify-content: space-between; font-weight: 700; margin-bottom: .8rem; }
