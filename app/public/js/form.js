@@ -59,6 +59,7 @@ export const TEMALAR = {
   modern: { ad: 'Modern', aciklama: 'Renkli üst şerit, renkli tablo başlığı' },
   sade: { ad: 'Sade', aciklama: 'Çizgisiz, bol boşluk, ince ayraçlar' },
   kurumsal: { ad: 'Kurumsal', aciklama: 'İki sütun firma / müşteri kutusu, gri tablo' },
+  prestij: { ad: 'Prestij', aciklama: 'İki renkli üst bant, sağda firma künyesi, koyu belge bilgi kutusu' },
 };
 export const YAZI_TIPLERI = ['Arial', 'Helvetica', 'Verdana', 'Tahoma', 'Trebuchet MS', 'Georgia', 'Times New Roman', 'Courier New'];
 export const KAGITLAR = { A4: 'A4 dikey', A4Y: 'A4 yatay', A5: 'A5 dikey' };
@@ -127,7 +128,7 @@ export function varsayilanAyar(tur, tema = 'klasik') {
   const a = {
     surum: 1, tema, dil: 'tr', baslik: '', kagit: tur === 'makbuz' || tur === 'dis_servis' ? 'A4' : 'A4',
     nusha: tur === 'dis_servis' ? 2 : 1,
-    renk: { klasik: '#111827', modern: '#1d4ed8', sade: '#334155', kurumsal: '#0f766e' }[tema] || '#111827',
+    renk: { klasik: '#111827', modern: '#1d4ed8', sade: '#334155', kurumsal: '#0f766e', prestij: '#e2571e' }[tema] || '#111827',
     yazi_tipi: 'Arial', yazi_boyu: 12.5, kenar: 12,
     logo: { goster: true, hiza: tema === 'modern' ? 'sol' : 'sol', genislik: 220, dosya: null },
     serit: { kaynak: tur === 'teklif' && tema === 'klasik' ? 'firma' : 'yok', dosya: null }, // firma: Ayarlar'daki teklif şeridi; ozel: şablona yüklenen

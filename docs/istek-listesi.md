@@ -55,6 +55,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 05.12.2026 — 53: Form tasarımında "Prestij" teması (kurumsal teklif başlığı)
+- İki renkli üst bant (vurgu turuncu #e2571e + lacivert), solda logo, sağda büyük harf firma adı ve künye; "TEKLİF FORMU"
+  başlığı solda vurgu çubuğu ve solan çizgiyle; SAYIN kutusu gri zemin + turuncu kenar; Tarih / No / Geçerlilik koyu
+  etiketli kutu; tablo başlığı ve Toplam satırı lacivert. Vurgu rengi tasarımda değiştirilebilir.
+- Seçilince Ayarlar'daki teklif şeridi görseli kapatılır (yoksa başlığın yerine görsel çıkardı).
+
 ### 05.12.2026 — 52.1: Telefonda cari sekmeleri kaydırmalı değil, düğme düğme
 - Detaylı ekstre / Ekstre / İşler / Envanter / Dış servis / Satış fişleri / Resmi faturalar / Yıllık özet / Bilgiler:
   yana kaydırmalı şerit yerine alt alta sarılan düğmeler (eski işlem düğmeleri gibi), açık olan mavi.

@@ -261,7 +261,7 @@ export default async function (el, [id], ctx) {
     if (t.matches('select[data-ayar]')) {
       const k = t.dataset.ayar;
       return degistir(() => {
-        if (k === 'tema') { const v = varsayilanAyar(tur, t.value); ayar.tema = t.value; ayar.renk = v.renk; } else ayar[k] = t.value;
+        if (k === 'tema') { const v = varsayilanAyar(tur, t.value); ayar.tema = t.value; ayar.renk = v.renk; if (t.value === 'prestij' && ayar.serit?.kaynak === 'firma') ayar.serit = { ...ayar.serit, kaynak: 'yok' }; } else ayar[k] = t.value;
       }, { panelYenile: k === 'tema' });
     }
     if (t.matches('select[data-ayar-sayi]')) return degistir(() => { ayar[t.dataset.ayarSayi] = Number(t.value); });

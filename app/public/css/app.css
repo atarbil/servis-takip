@@ -1191,7 +1191,7 @@ dialog.imza-dialog[open] { display: flex; flex-direction: column; }
 @media print {
   #yazdir-alani .fb { width: 100%; }
   #yazdir-alani .fb-tema-modern .fb-ust, #yazdir-alani .fb-tema-modern .fb-tablo th, #yazdir-alani .fb-tema-modern .fb-toplam tr.genel td,
-  #yazdir-alani .fb-tema-kurumsal .fb-tablo th, #yazdir-alani .fb-tablo tbody tr td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #yazdir-alani .fb-tema-kurumsal .fb-tablo th, #yazdir-alani .fb-tablo tbody tr td, #yazdir-alani .fb-tema-prestij .fb-ust, #yazdir-alani .fb-tema-prestij .fb-ust::before, #yazdir-alani .fb-tema-prestij .fb-bilgi th, #yazdir-alani .fb-tema-prestij .fb-musteri-kutu, #yazdir-alani .fb-tema-prestij .fb-baslik::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 .sablon-sec { display: grid; gap: .5rem; }
 .urun-resim-govde { display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
@@ -2056,3 +2056,30 @@ body.kar-gizli .kar-bilgi:not(.uyari-kutu):not(.kar-her), body.kar-gizli .fatura
 .mk-sayfa .dek-kagit { padding: .5rem; overflow-x: hidden; }
 .mk-sekme-dugme { margin-bottom: .9rem; }
 .mk-sekme-dugme .btn.aktif { background: var(--ana); border-color: var(--ana); color: #fff; }
+
+/* 53: Prestij teması — kurumsal teklif başlığı. Vurgu rengi (--fb-renk) form tasarımından değişir; koyu ton sabit lacivert-gri */
+.fb-tema-prestij { --fb-koyu: #1e293b; --fb-acik: #f5f7fa; --fb-cizgi: #cfd6df; }
+.fb-tema-prestij .fb-ust { position: relative; align-items: center; gap: 20px; padding: 16px 0 14px; border-top: 7px solid var(--fb-renk); border-bottom: 1px solid var(--fb-cizgi);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.fb-tema-prestij .fb-ust::before { content: ''; position: absolute; top: -7px; right: 0; width: 34%; height: 7px; background: var(--fb-koyu); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.fb-tema-prestij .fb-ust.fb-hiza-sol .fb-firma { text-align: right; }
+.fb-tema-prestij .fb-firma-ad { font-size: 1.32em; font-weight: 800; color: var(--fb-koyu); letter-spacing: .07em; text-transform: uppercase; margin: 0 0 5px; }
+.fb-tema-prestij .fb-firma-bilgi { font-weight: 400; color: #4b5563; font-size: .86em; line-height: 1.65; }
+.fb-tema-prestij .fb-baslik { display: flex; align-items: center; gap: 14px; text-align: left; font-weight: 800; font-size: 1.38em; letter-spacing: .16em;
+  color: var(--fb-koyu); margin: 16px 0 12px; }
+.fb-tema-prestij .fb-baslik::before { content: ''; width: 5px; align-self: stretch; background: var(--fb-renk); border-radius: 2px; }
+.fb-tema-prestij .fb-baslik::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, var(--fb-renk), rgb(255 255 255 / 0)); }
+.fb-tema-prestij .fb-musteri { align-items: stretch; }
+.fb-tema-prestij .fb-musteri-kutu { background: var(--fb-acik); border-left: 4px solid var(--fb-renk); padding: 10px 14px; border-radius: 0 6px 6px 0; line-height: 1.55; }
+.fb-tema-prestij .fb-musteri-kutu .fb-etiket { color: var(--fb-renk); font-weight: 800; letter-spacing: .16em; font-size: .74em; margin-bottom: 2px; }
+.fb-tema-prestij .fb-unvan { color: var(--fb-koyu); font-weight: 800; }
+.fb-tema-prestij .fb-bilgi { border-collapse: separate; border-spacing: 0; border: 1px solid var(--fb-cizgi); border-radius: 6px; overflow: hidden; min-width: 230px; align-self: flex-start; }
+.fb-tema-prestij .fb-bilgi th { background: var(--fb-koyu); color: #fff; font-weight: 600; text-align: left; padding: 6px 12px; font-size: .84em; letter-spacing: .03em; }
+.fb-tema-prestij .fb-bilgi td { padding: 6px 12px; text-align: right; background: #fff; }
+.fb-tema-prestij .fb-bilgi tr + tr th { border-top: 1px solid rgb(255 255 255 / .14); }
+.fb-tema-prestij .fb-bilgi tr + tr td { border-top: 1px solid #e5e9ef; }
+.fb-tema-prestij .fb-tablo th { background: var(--fb-koyu); color: #fff; border: 0; font-size: .8em; letter-spacing: .05em; text-transform: uppercase; padding: 7px 6px; }
+.fb-tema-prestij .fb-tablo td { border-bottom: 1px solid #e5e9ef; }
+.fb-tema-prestij .fb-tablo tbody tr:nth-child(even) td { background: var(--fb-acik); }
+.fb-tema-prestij .fb-toplam tr.genel td { background: var(--fb-koyu); color: #fff; border: 0; }
+.fb-tema-prestij .fb-toplam tr.genel td:last-child { border-right: 4px solid var(--fb-renk); }
