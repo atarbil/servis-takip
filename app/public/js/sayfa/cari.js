@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { html, $, $$, para, paraSade, tarih, bakiyeHucre, bakiyeAciklama, durumRozet, telLink, csvIndir, pencere, bildir, sayiCoz, bugunStr } from '../ui.js';
+import { html, $, $$, para, paraSade, tarih, bakiyeHucre, bakiyeAciklama, durumRozet, telLink, csvIndir, pencere, bildir, sayiCoz, bugunStr, onayla } from '../ui.js';
 import { cariFormu, finansPenceresi, yeniIsPenceresi, silOnay } from '../bilesen.js';
 import { ekstreYazdir, BELGE, detayliEkstreHtml, detayliEkstreYazdir } from '../belgeler.js';
 import { resmiTablo, resmiDetay, elleKayit } from '../resmi.js';
@@ -7,6 +7,26 @@ import { resmiTablo, resmiDetay, elleKayit } from '../resmi.js';
 export default async function (el, [id], ctx) {
   const c = await api.get(`/cariler/${id}`);
   ctx.baslik(c.unvan);
+  // Telefon: seyrek kullanılan işlemler üst çubuktaki ⋯ menüsünde
+  if (ctx.mobil && ctx.ustEylem) {
+    const { islemListesi, ustDugme, tetikle } = await import('../m/ortak.js');
+    ctx.ustEylem(ustDugme('⋯', async () => {
+      const k = await islemListesi(c.unvan, [
+        { k: 'borcalacak', ad: '± Borç / alacak fişi' },
+        c.tip !== 'tedarikci' && { k: 'is', ad: '+ Yeni iş' },
+        c.tip !== 'tedarikci' && { k: 'fis', ad: '+ Satış fişi' },
+        c.tip !== 'musteri' && { k: 'alis', ad: '+ Alış faturası' },
+        c.tip !== 'tedarikci' && { k: 'teklif', ad: '+ Teklif' },
+        c.tip !== 'tedarikci' && { k: 'proforma', ad: '+ Proforma' },
+        c.tip !== 'musteri' && { k: 'b2b', ad: 'Bayi paneli' },
+        { k: 'devir', ad: 'Devir / düzeltme' },
+        { k: 'duzenle', ad: '✎ Düzenle' },
+        { k: 'sil', ad: '🗑 Sil', tehlike: true },
+      ]);
+      if (k === 'alis') ctx.git(`alis/yeni?cari=${c.id}`);
+      else if (k) tetikle(el, 'data-a', k);
+    }, { etiket: 'Diğer işlemler' }));
+  }
   const yil = new Date().getFullYear();
   let sekme = ctx.sorgu.sekme || 'detayli';
   let resmiYil = '';
@@ -32,16 +52,18 @@ export default async function (el, [id], ctx) {
         ${c.vadesi_gecen ? html`<small style="color:var(--kirmizi)">Vadesi geçen: ${para(c.vadesi_gecen.gecikmis_tutar)} (${c.vadesi_gecen.gecikme_gun} gün)</small>` : ''}
       </div></div>
     </div>
-    <div class="btn-grup" style="margin-bottom:1rem">
+    <div class="btn-grup ${ctx.mobil ? 'cari-mobil-dugme' : ''}" style="margin-bottom:1rem">
       ${c.tip !== 'tedarikci' ? html`<button class="btn birincil" data-a="tahsilat">💰 Tahsilat al</button>` : ''}
       ${c.tip !== 'musteri' ? html`<button class="btn birincil" data-a="odeme">Ödeme yap</button>` : ''}
+      ${ctx.mobil ? '' : html`
       ${c.tip !== 'tedarikci' ? html`<button class="btn ikincil" data-a="is">+ Yeni iş</button><button class="btn ikincil" data-a="fis">+ Satış fişi</button>` : ''}
       ${c.tip !== 'musteri' ? html`<a class="btn ikincil" href="#/alis/yeni?cari=${c.id}">+ Alış faturası</a>` : ''}
       ${c.tip !== 'musteri' ? html`<button class="btn ikincil" data-a="b2b" title="PC toplama için bayi paneli girişi">Bayi paneli</button>` : ''}
       ${c.tip !== 'tedarikci' ? html`<button class="btn ikincil" data-a="teklif">+ Teklif</button><button class="btn ikincil" data-a="proforma">+ Proforma</button>` : ''}
+      <button class="btn ikincil" data-a="borcalacak">± Borç / alacak fişi</button>
       <button class="btn ikincil" data-a="devir">Devir / düzeltme</button>
       <button class="btn ikincil" data-a="duzenle">Düzenle</button>
-      <button class="btn tehlike-cizgi" data-a="sil" title="Cari ve tüm hareketleri silinir (30 gün geri alınabilir)">🗑 Sil</button>
+      <button class="btn tehlike-cizgi" data-a="sil" title="Cari ve tüm hareketleri silinir (30 gün geri alınabilir)">🗑 Sil</button>`}
     </div>
     <div class="sekmeler">${[['detayli', 'Detaylı ekstre'], ['ekstre', 'Ekstre'], ['isler', `İşler (${c.isler.length})`], ['envanter', 'Envanter'], ['disservis', 'Dış servis'], ['fisler', 'Satış fişleri'], ['resmi', 'Resmi faturalar'], ['yillik', 'Yıllık özet'], ['bilgi', 'Bilgiler']]
       .map(([k, a]) => html`<button data-sekme="${k}">${a}</button>`)}</div>
@@ -60,7 +82,7 @@ export default async function (el, [id], ctx) {
         <span class="bosluk"></span><button class="btn ikincil" id="e-yazdir">🖨 Yazdır / PDF</button><button class="btn ikincil" id="e-csv">Excel</button></div>
         <div class="kart"><div class="tablo-kap"><table class="tablo"><thead><tr><th>Tarih</th><th>Belge</th><th>Açıklama</th><th>Vade</th><th class="sayi">Borç</th><th class="sayi">Alacak</th><th class="sayi">Bakiye</th></tr></thead>
         <tbody>${e.satirlar.map((s) => html`<tr class="${s.belge_tip === 'satis_fisi' || s.belge_tip === 'alis_faturasi' ? 'tikla' : ''}" data-belge="${s.belge_tip}" data-no="${s.belge_no || ''}">
-          <td class="nowrap">${tarih(s.tarih)}</td><td class="nowrap">${BELGE[s.belge_tip] || s.belge_tip}<div class="alt-satir">${s.belge_no || ''}</div></td>
+          <td class="nowrap">${tarih(s.tarih)}</td><td class="nowrap">${BELGE[s.belge_tip] || s.belge_tip}<div class="alt-satir">${s.belge_no || ''}${(s.belge_tip === 'borc_fisi' || s.belge_tip === 'alacak_fisi') && s.belge_no ? html` <button type="button" class="btn-ikon kucuk" data-ba-sil="${s.belge_no}" title="Bu fişi sil" aria-label="Bu fişi sil">🗑</button>` : ''}</div></td>
           <td>${s.aciklama || ''}</td><td class="nowrap">${s.vade ? tarih(s.vade) : ''}</td>
           <td class="sayi">${s.borc ? paraSade(s.borc) : ''}</td><td class="sayi">${s.alacak ? paraSade(s.alacak) : ''}</td><td class="sayi">${bakiyeHucre(s.bakiye)}</td></tr>`)}</tbody>
         <tfoot><tr><td colspan="4">Dönem toplamı</td><td class="sayi">${paraSade(tb)}</td><td class="sayi">${paraSade(ta)}</td><td class="sayi">${bakiyeHucre(e.satirlar.at(-1)?.bakiye || 0)}</td></tr></tfoot></table></div></div>`);
@@ -94,6 +116,11 @@ export default async function (el, [id], ctx) {
         <button class="btn ikincil kucuk" data-dar="${yil}-01-01|${yil}-12-31">Bu yıl</button><button class="btn ikincil kucuk" data-dar="2000-01-01|${yil + 1}-12-31">Tümü</button>
         <span class="bosluk"></span><button class="btn ikincil" id="d-yazdir">🖨 Yazdır / PDF</button><button class="btn ikincil wp-dugme mb-kal" id="d-wp" title="Ekstreyi PDF olarak WhatsApp'tan gönder">WhatsApp'tan gönder</button><button class="btn ikincil" id="d-csv">Excel</button></div>
         <div class="dek-kagit">${detayliEkstreHtml(ctx, e)}</div>`);
+      // Telefonda ekstre kâğıdı ekrana sığacak kadar küçültülür (yana kaydırma / kesilme olmasın)
+      if (ctx.mobil) {
+        const kg = $('.dek-kagit', k); const d = $('.dekstre', kg);
+        if (kg && d) { d.style.zoom = ''; const cs = getComputedStyle(kg); const w = kg.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 1; const dw = d.scrollWidth; if (dw > w) d.style.zoom = String(Math.max(0.45, w / dw)); }
+      }
       // Fiş onaylanınca buraya gelindiyse işlenen satır ortaya kaydırılıp vurgulanır (son kontrol)
       const hedefFis = ctx.sorgu.fis;
       if (hedefFis) {
@@ -205,6 +232,13 @@ export default async function (el, [id], ctx) {
     const rs = e.target.closest('[data-resmi]');
     if (rs) { if (await resmiDetay(Number(rs.dataset.resmi))) ciz(); return; }
     if (e.target.closest('[data-resmi-elle]')) { if (await elleKayit({ yon: 'satis', cari: c })) { bildir('Kaydedildi.', 'basari'); ciz(); } return; }
+    const bs = e.target.closest('[data-ba-sil]');
+    if (bs) {
+      e.stopPropagation();
+      if (!(await onayla(html`<b>${bs.dataset.baSil}</b> silinsin mi? Cari bakiyesinden düşülür.`, { evet: 'Sil', tehlike: true }))) return;
+      try { await api.del(`/cariler/${c.id}/borc-alacak/${encodeURIComponent(bs.dataset.baSil)}`); bildir('Fiş silindi.', 'basari'); ctx.yenile(); } catch (err) { bildir(err.message, 'hata'); }
+      return;
+    }
     const g = e.target.closest('[data-git]');
     if (g) return ctx.git(g.dataset.git);
     const a = e.target.closest('[data-a]')?.dataset.a;
@@ -217,6 +251,31 @@ export default async function (el, [id], ctx) {
       else if (a === 'b2b') { const { bayiPaneliPenceresi } = await import('./pctoplama.js'); await bayiPaneliPenceresi(c); }
       else if (a === 'fis') { const r = await api.post('/fisler', { cari_id: c.id }); ctx.git(`fis/${r.id}`); }
       else if (a === 'teklif' || a === 'proforma') { const { yeniBelge } = await import('./teklifler.js'); yeniBelge(ctx, a, c); }
+      else if (a === 'borcalacak') {
+        const r = await pencere({
+          baslik: '± Borç / alacak fişi',
+          kaydetMetin: 'Kaydet',
+          icerik: html`<div class="ba-tur" role="radiogroup" aria-label="Fiş türü">
+              <label><input type="radio" name="tur" value="borc" ${c.tip !== 'tedarikci' ? 'checked' : ''}><span><b>Borç fişi</b><small>Cari size borçlanır</small></span></label>
+              <label><input type="radio" name="tur" value="alacak" ${c.tip === 'tedarikci' ? 'checked' : ''}><span><b>Alacak fişi</b><small>Cari alacaklanır</small></span></label></div>
+            <div class="satir2"><label class="alan"><span>Tutar</span><input name="tutar" inputmode="decimal" placeholder="0,00" required autofocus></label>
+              <label class="alan"><span>Tarih</span><input type="date" name="tarih" value="${bugunStr()}"></label></div>
+            <label class="kutu-sec"><input type="checkbox" name="kdv" value="1"> + KDV (%20)</label>
+            <label class="alan"><span>Açıklama</span><textarea name="aciklama" rows="3" placeholder="Örn: Ekim ayı bakım ücreti"></textarea></label>
+            <div class="ba-toplam soluk" data-ba-toplam></div>`,
+          acildi: (d) => {
+            const g = () => { const t = sayiCoz(d.querySelector('[name=tutar]').value); const k = d.querySelector('[name=kdv]').checked;
+              const tur = d.querySelector('[name=tur]:checked')?.value;
+              d.querySelector('[data-ba-toplam]').innerHTML = t ? `${tur === 'alacak' ? 'Cari alacaklanacak' : 'Cari borçlanacak'}: <b>${para(k ? t * 1.2 : t)}</b>${k ? ` (KDV ${para(t * 0.2)})` : ''}` : ''; };
+            d.addEventListener('input', g); d.addEventListener('change', g);
+          },
+          kaydet: async (v) => {
+            const t = sayiCoz(v.tutar); if (!t || t <= 0) throw new Error('Tutar girin.');
+            return api.post(`/cariler/${c.id}/borc-alacak`, { tur: v.tur, tutar: t, tarih: v.tarih, kdv: !!v.kdv, aciklama: v.aciklama });
+          },
+        });
+        if (r) { bildir(`${r.belge_no} kaydedildi.`, 'basari'); ctx.yenile(); }
+      }
       else if (a === 'devir') {
         const r = await pencere({
           baslik: 'Devir / bakiye düzeltme',

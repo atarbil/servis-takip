@@ -26,6 +26,13 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
   yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
 
+### 4. MySoft bağlantısı: gelen faturaları otomatik çekme, alış faturası ve KDV takibi (05.12.2026)
+- Kullanıcı: "daha çok geleni görme, alış faturası ve KDV durumunu takip etme; satış faturası olayı bende biraz farklı".
+- Bugün: e-Fatura sayfasında XML / ZIP yükleyerek gelen faturalar Resmi faturalar + KDV durumu + alış faturası taslağına
+  giriyor (elle). Hedef: MySoft API'den gelen faturaları kendiliğinden çekip aynı yoldan işlemek; satış tarafı MySoft'tan yok.
+- Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
+  yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
+
 ### 4. Cari borç / alacak fişi (ürünsüz) (05.12.2026)
 - Kullanıcı: "carilere borç alacak fişi menüsü ekleyelim; cariyi ürün kaydı olmadan borç fişi / alacak fişi şeklinde ayarlayalım".
 - Bugün yalnız "Devir / düzeltme" (+/− tutar) var; numaralı belge, liste, yazdırma yok. Ayrıntılar kullanıcıya soruldu.
@@ -47,6 +54,15 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Logonun yüksek çözünürlüklü orijinal dosyası gelirse Ayarlar'dan değiştirilmesi (şu anki logo e-posta imzasından kırpıldı, ~300 px).
 
 ## Tamamlananlar
+
+### 05.12.2026 — 52: Cari borç / alacak fişi; telefonda cari ekranı sadeleşti
+- Cari ekranında **± Borç / alacak fişi**: Borç fişi (cari borçlanır) / Alacak fişi (cari alacaklanır), tutar, tarih,
+  **+ KDV (%20)** kutusu, açıklama. Numara BF-yıl-0001 / AF-yıl-0001. Kasa ve stok etkilenmez; ekstrede "Borç fişi" /
+  "Alacak fişi" yazar, Ekstre sekmesinde 🗑 ile silinir (db/032).
+- Telefon: cari ekranında üstte yalnız Tahsilat al (tedarikçide Ödeme yap); Yeni iş, Satış fişi, Alış faturası, Teklif,
+  Proforma, Bayi paneli, Borç / alacak fişi, Devir, Düzenle, Sil üst çubuktaki ⋯ menüsünde. Sekmeler hemen altında.
+- Telefonda Detaylı ekstre ekrana sığacak kadar küçülür (önce sağı kesiliyordu).
+- Test: test/borc_alacak_testi.js
 
 ### 05.12.2026 — 51.3: Bilgisayarda da satış fişi listesinde cari adı önde; üst çubuk çakışması giderildi
 - Tablo sütunları: Cari (kalın, altında İş #) · Tarih · Fiş no (soluk) · Durum · tutarlar.

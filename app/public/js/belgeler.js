@@ -12,7 +12,7 @@ export function fisYazdir(ctx, f) { return formYazdir(ctx, 'satis_fisi', f); }
 
 export function ekstreYazdir(ctx, e) { return formYazdir(ctx, 'ekstre', e); }
 
-export const BELGE = { devir: 'Devir', satis_fisi: 'Satış fişi', alis_faturasi: 'Alış faturası', tahsilat: 'Tahsilat', odeme: 'Ödeme', duzeltme: 'Düzeltme' };
+export const BELGE = { devir: 'Devir', satis_fisi: 'Satış fişi', alis_faturasi: 'Alış faturası', tahsilat: 'Tahsilat', odeme: 'Ödeme', duzeltme: 'Düzeltme', borc_fisi: 'Borç fişi', alacak_fisi: 'Alacak fişi' };
 
 // ---------- Detaylı cari ekstre (ekranda ve çıktıda aynı kurumsal görünüm; vade yok) ----------
 const HESAP_TIP = { kasa: 'Nakit', banka: 'Banka', pos: 'Kredi kartı', kredi_karti: 'Kredi kartı' };

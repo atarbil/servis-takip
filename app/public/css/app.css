@@ -2042,3 +2042,15 @@ body.kar-gizli .kar-bilgi:not(.uyari-kutu):not(.kar-her), body.kar-gizli .fatura
 .ust-cubuk.ust-sik #btn-fis .kisa, .ust-cubuk.ust-sik #btn-pc .kisa, .ust-cubuk.ust-sik #btn-notlar .kisa { display: inline; font-size: 1.05rem; }
 .ust-cubuk.ust-sik #btn-fis, .ust-cubuk.ust-sik #btn-pc, .ust-cubuk.ust-sik #btn-notlar { padding: .3rem .6rem; }
 .ust-cubuk.kur-yok .kur-kutu { display: none !important; }
+/* 52: Borç / alacak fişi */
+.ba-tur { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .8rem; }
+.ba-tur label { cursor: pointer; margin: 0; }
+.ba-tur input { position: absolute; opacity: 0; pointer-events: none; }
+.ba-tur span { display: flex; flex-direction: column; gap: .1rem; padding: .7rem .8rem; border: 1.5px solid var(--cizgi); border-radius: 10px; }
+.ba-tur small { color: var(--soluk); font-size: .8rem; }
+.ba-tur input:checked + span { border-color: var(--ana); background: color-mix(in srgb, var(--ana) 8%, transparent); }
+.ba-tur input:focus-visible + span { outline: 2px solid var(--ana); }
+.ba-toplam { margin-top: .4rem; }
+/* Telefonda cari: üstte yalnız tahsilat / ödeme; diğerleri ⋯ menüsünde */
+.mk-sayfa .cari-mobil-dugme .btn { flex: 1; }
+.mk-sayfa .dek-kagit { padding: .5rem; overflow-x: hidden; }

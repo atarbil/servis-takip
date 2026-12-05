@@ -139,6 +139,20 @@ module.exports = (r, { db, web, Y, G }) => {
     return { cari, bas, bit, devir: r2(devir), satirlar, toplam: { borc: r2(borc), alacak: r2(alacak), bakiye: r2(bakiye) } };
   });
 
+  // Ürünsüz borç / alacak fişi (KDV isteğe bağlı, %20)
+  r.post('/cariler/:id/borc-alacak', Y, async (req) => {
+    const tur = req.body.tur === 'alacak' ? 'alacak' : 'borc';
+    const tutar = sayi(req.body.tutar, 'Tutar');
+    if (!tutar || tutar <= 0) throw web.hata(400, 'Tutar girin.');
+    const kdv = req.body.kdv ? (Number(req.body.kdv_orani) || 20) : 0;
+    const id = await db.islem(req.kullanici.id, async (q) => (await q.bir('SELECT cari_fisi_ekle($1, $2, $3, $4, $5, $6) AS id',
+      [req.params.id, tur, tarih(req.body.tarih) || bugun(), tutar, kdv, metin(req.body.aciklama)])).id);
+    return (await db.query('SELECT id, belge_no, borc, alacak FROM cari_hareketler WHERE id = $1', [id])).rows[0];
+  });
+  r.delete('/cariler/:id/borc-alacak/:no', Y, async (req) => {
+    await db.islem(req.kullanici.id, (q) => q('SELECT cari_fisi_sil($1, $2)', [req.params.id, decodeURIComponent(req.params.no)]));
+    return { tamam: true };
+  });
   r.post('/cariler/:id/devir', Y, async (req) => {
     const tutar = sayi(req.body.tutar, 'Tutar');
     if (!tutar) throw web.hata(400, 'Tutar sıfır olamaz.');
