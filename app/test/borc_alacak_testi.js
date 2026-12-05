@@ -13,7 +13,7 @@ const bakiye = (id) => Number(psql(`SELECT coalesce(sum(borc - alacak), 0) FROM 
     const c = await b.newContext(tel ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1400, height: 900 } });
     const p = await c.newPage(); p.on('pageerror', (e) => hatalar.push(e.message));
     await p.goto(T); await p.fill('[name=kullanici_adi]', 'patron'); await p.fill('[name=sifre]', '12345678'); await p.click('#giris-form button');
-    await p.waitForSelector(tel ? '.mk-alt' : '.ust-cubuk'); await p.goto(`${T}/#/cari/${cid}`); await p.waitForSelector(tel ? '[data-sekme-sec]' : '#sayfa .sekmeler [data-sekme]'); return p;
+    await p.waitForSelector(tel ? '.mk-alt' : '.ust-cubuk'); await p.goto(`${T}/#/cari/${cid}`); await p.waitForSelector(tel ? '#sayfa .mk-sekme-dugme [data-sekme]' : '#sayfa .sekmeler [data-sekme]'); return p;
   };
   // Bilgisayar: düğme, KDV'li borç fişi
   const m = await ac(false);
@@ -43,19 +43,18 @@ const bakiye = (id) => Number(psql(`SELECT coalesce(sum(borc - alacak), 0) FROM 
   const t = await ac(true);
   const gorunen = await t.$$eval('#sayfa .btn-grup.cari-mobil-dugme .btn', (l) => l.map((x) => x.textContent.trim()));
   kontrol('Telefonda üstte yalnız Tahsilat al', gorunen.length === 1 && /Tahsilat/.test(gorunen[0]), gorunen);
-  kontrol('Telefonda kaydırmalı sekme yok; tahsilatın altında tek seçim düğmesi', await t.evaluate(() => !document.querySelector('#sayfa .sekmeler') && document.querySelector('.cari-mobil-dugme').nextElementSibling?.hasAttribute('data-sekme-sec')));
+  kontrol('Telefonda sekmeler kaydırmasız, sarılan düğmeler; tahsilatın altında', await t.evaluate(() => { const g = document.querySelector('#sayfa .mk-sekme-dugme'); const kap = document.querySelector('#sayfa').getBoundingClientRect();
+    return !document.querySelector('#sayfa .sekmeler') && document.querySelector('.cari-mobil-dugme').nextElementSibling === g && g.scrollWidth <= g.clientWidth + 1 && [...g.children].every((b) => b.getBoundingClientRect().right <= kap.right + 1) && g.children.length >= 9; }));
   await t.click('#mk-eylem button');
   const menu = await t.locator('dialog.mk-sayfacik [data-k]').allTextContents();
   kontrol('⋯ menüsünde Borç / alacak fişi, Yeni iş, Satış fişi, Teklif, Proforma, Devir, Düzenle, Sil', ['Borç / alacak', 'Yeni iş', 'Satış fişi', 'Teklif', 'Proforma', 'Devir', 'Düzenle', 'Sil'].every((x) => menu.some((m2) => m2.includes(x))), menu);
   await t.locator('dialog.mk-sayfacik [data-k=borcalacak]').click();
   kontrol('Telefonda ⋯ → Borç / alacak fişi penceresi açılır', await t.locator('dialog[open] [name=tutar]').count() === 1);
   await t.keyboard.press('Escape'); await t.waitForTimeout(300);
-  await t.click('[data-sekme-sec]'); await t.waitForSelector('dialog.mk-sayfacik [data-k=ekstre]', { timeout: 5000 }).catch(() => {});
-  const sek = await t.locator('dialog.mk-sayfacik [data-k]').allTextContents();
-  kontrol('Sekme listesi alttan açılır (Detaylı ekstre, Ekstre, İşler…)', sek.length >= 9 && sek.some((x) => /✓ Detaylı ekstre/.test(x)), sek);
-  await t.locator('dialog.mk-sayfacik [data-k=ekstre]').click(); await t.waitForSelector('#icerik table');
-  kontrol('Ekstre seçilince açılır, düğme adı değişir', (await t.textContent('[data-sekme-ad]')) === 'Ekstre');
-  await t.click('[data-sekme-sec]'); await t.locator('dialog.mk-sayfacik [data-k=detayli]').click();
+  kontrol('Açık sekme mavi', await t.evaluate(() => document.querySelector('.mk-sekme-dugme .aktif')?.dataset.sekme === 'detayli'));
+  await t.click('#sayfa .mk-sekme-dugme [data-sekme=ekstre]'); await t.waitForSelector('#icerik table');
+  kontrol('Ekstre düğmesi Ekstre\'yi açar', await t.evaluate(() => document.querySelector('.mk-sekme-dugme .aktif')?.dataset.sekme === 'ekstre'));
+  await t.click('#sayfa .mk-sekme-dugme [data-sekme=detayli]');
   await t.waitForSelector('.dek-kagit .dekstre'); await t.waitForTimeout(300);
   const sig = await t.evaluate(() => { const k = document.querySelector('.dek-kagit'); const d2 = document.querySelector('.dekstre'); const r = d2.getBoundingClientRect(); const kr = k.getBoundingClientRect(); return { sag: r.right, kSag: kr.right, zoom: d2.style.zoom }; });
   kontrol('Telefonda detaylı ekstre ekrana sığar', sig.sag <= sig.kSag + 1 && Number(sig.zoom) < 1, sig);

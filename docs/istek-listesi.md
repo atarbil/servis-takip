@@ -55,9 +55,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
-### 05.12.2026 — 52.1: Telefonda cari sekmeleri kaydırmalı değil, alttan liste
-- Detaylı ekstre / Ekstre / İşler / Envanter … yana kaydırmalı şerit yerine tek düğme ("Detaylı ekstre ▾");
-  dokununca ⋯ menüsü gibi alttan liste açılır, seçili olan ✓ ile. Bilgisayarda sekmeler aynı.
+### 05.12.2026 — 52.1: Telefonda cari sekmeleri kaydırmalı değil, düğme düğme
+- Detaylı ekstre / Ekstre / İşler / Envanter / Dış servis / Satış fişleri / Resmi faturalar / Yıllık özet / Bilgiler:
+  yana kaydırmalı şerit yerine alt alta sarılan düğmeler (eski işlem düğmeleri gibi), açık olan mavi.
+  İlk deneme (tek düğme + alttan liste) kullanıcı beğenmedi. Bilgisayarda sekmeler aynı.
 
 ### 05.12.2026 — 52: Cari borç / alacak fişi; telefonda cari ekranı sadeleşti
 - Cari ekranında **± Borç / alacak fişi**: Borç fişi (cari borçlanır) / Alacak fişi (cari alacaklanır), tutar, tarih,

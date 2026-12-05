@@ -67,8 +67,8 @@ export default async function (el, [id], ctx) {
       <button class="btn tehlike-cizgi" data-a="sil" title="Cari ve tüm hareketleri silinir (30 gün geri alınabilir)">🗑 Sil</button>`}
     </div>
     ${ctx.mobil
-      // Telefon: sekmeler yana kaydırmalı değil; tek düğme, dokununca alttan liste (⋯ menüsü gibi)
-      ? html`<button type="button" class="btn ikincil mk-sekme-sec" data-sekme-sec><span data-sekme-ad>${SEKMELER.find((x) => x[0] === sekme)?.[1]}</span><span aria-hidden="true">▾</span></button>`
+      // Telefon: sekmeler yana kaydırmalı şerit değil, alt alta sarılan düğmeler (eski işlem düğmeleri gibi)
+      ? html`<div class="btn-grup mk-sekme-dugme">${SEKMELER.map(([k, a]) => html`<button type="button" class="btn ikincil" data-sekme="${k}">${a}</button>`)}</div>`
       : html`<div class="sekmeler">${SEKMELER.map(([k, a]) => html`<button data-sekme="${k}">${a}</button>`)}</div>`}
     <div id="icerik"></div>`);
 
@@ -232,13 +232,6 @@ export default async function (el, [id], ctx) {
   el.addEventListener('click', async (e) => {
     const s = e.target.closest('[data-sekme]');
     if (s) { sekme = s.dataset.sekme; return ciz(); }
-    if (e.target.closest('[data-sekme-sec]')) {
-      const { islemListesi } = await import('../m/ortak.js');
-      const k = await islemListesi('Göster', SEKMELER.map(([x, ad]) => ({ k: x, ad: x === sekme ? `✓ ${ad}` : ad })));
-      if (!k) return;
-      sekme = k; $('[data-sekme-ad]', el).textContent = SEKMELER.find((x) => x[0] === k)[1];
-      return ciz();
-    }
     const rs = e.target.closest('[data-resmi]');
     if (rs) { if (await resmiDetay(Number(rs.dataset.resmi))) ciz(); return; }
     if (e.target.closest('[data-resmi-elle]')) { if (await elleKayit({ yon: 'satis', cari: c })) { bildir('Kaydedildi.', 'basari'); ciz(); } return; }
