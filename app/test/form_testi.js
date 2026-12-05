@@ -36,7 +36,7 @@ const kontrol = (ad, ok, ek) => { console.log(ok ? 'OK  ' : 'HATA', ad, ok ? '' 
   // Yeni şablon: Modern tema
   await s.click('.fm-kart-yeni');
   await s.waitForSelector('.fm-temalar .fm-tema');
-  kontrol('Tema galerisinde 4 tema', (await s.locator('.fm-tema').count()) === 4);
+  kontrol('Tema galerisinde 5 tema', (await s.locator('.fm-tema').count()) === 5);
   await s.fill('dialog[open] [name=ad]', 'Modern teklif');
   await s.click('.fm-tema:nth-child(2)');
   await s.click('dialog[open] button[type=submit]');
