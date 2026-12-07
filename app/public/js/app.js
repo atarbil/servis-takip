@@ -407,7 +407,7 @@ export function menuAdlariYukle() {
 }
 
 // ---------- Üst menü davranışı ----------
-// Masaüstü: başlığa tıklayınca açılır; biri açıkken diğerinin üzerine gelince ona geçer; dışarı tıklama / Esc kapatır.
+// Masaüstü: fare üzerine gelince (ya da tıklayınca) açılır; biri açıkken diğerinin üzerine gelince ona geçer; dışarı tıklama / Esc kapatır.
 // Telefon (≤1024 px): ☰ ile soldan çekmece; gruplar akordeon.
 const cekmeceMi = () => matchMedia('(max-width: 1024px)').matches;
 function menuKapat(haric) {
@@ -415,7 +415,7 @@ function menuKapat(haric) {
 }
 function cekmece(ac) { $('#ust-menu')?.classList.toggle('acik', ac); $('#yan-ortu')?.classList.toggle('acik', ac); if (!ac) menuKapat(); }
 function grupAc(g, ac, odak = false) {
-  if (!cekmeceMi()) menuKapat(g);
+  if (!cekmeceMi() && ac) menuKapat(g);
   g.classList.toggle('acik', ac);
   $('.um-baslik', g).setAttribute('aria-expanded', ac ? 'true' : 'false');
   if (ac && odak) $('.um-acilir [role=menuitem]', g)?.focus();
@@ -424,8 +424,27 @@ function menuBagla() {
   const basliklar = () => $$('.ust-cubuk .um-baslik').filter((b) => b.offsetParent !== null);
   $$('.um-baslik').forEach((b) => {
     const g = b.closest('.um-grup');
-    b.addEventListener('click', (e) => { e.stopPropagation(); grupAc(g, !g.classList.contains('acik')); });
-    b.addEventListener('mouseenter', () => { if (!cekmeceMi() && $('.ust-cubuk .um-grup.acik') && !g.classList.contains('acik')) grupAc(g, true); });
+    // Fare mi dokunma mı, olayın kendisinden anlaşılır (dokunmatik ekranlı dizüstülerde ekran sorgusu yanılıyordu)
+    let sonDokunma = false;
+    b.addEventListener('pointerdown', (e) => { sonDokunma = e.pointerType !== 'mouse'; });
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      // Fareyle menü üzerine gelince zaten açık: tıklama kapatmasın (çıkınca kapanır)
+      if (!sonDokunma && !cekmeceMi() && e.detail > 0) { grupAc(g, true); return; }
+      grupAc(g, !g.classList.contains('acik'));
+    });
+    // Fare ile: üzerine gelince açılır, menüden çıkınca kısa gecikmeyle kapanır (telefon/dokunmatik etkilenmez)
+    let kapat = null;
+    g.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || cekmeceMi()) return;
+      clearTimeout(kapat);
+      if (!g.classList.contains('acik')) grupAc(g, true);
+    });
+    g.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse' || cekmeceMi()) return;
+      clearTimeout(kapat);
+      kapat = setTimeout(() => grupAc(g, false), 300);
+    });
     b.addEventListener('keydown', (e) => {
       const l = basliklar(); const i = l.indexOf(b);
       if (e.key === 'ArrowDown') { e.preventDefault(); grupAc(g, true, true); }

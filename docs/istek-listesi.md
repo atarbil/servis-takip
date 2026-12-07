@@ -121,6 +121,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 07.12.2026 — 57: Üst menüler fare üzerine gelince açılsın
+
+Üzerine gelince açılma vardı ama ekranın "fare var mı" sorgusuna bağlıydı; dokunmatik ekranlı bilgisayarlarda bu sorgu yanılıp açılmıyordu. Artık fare olup olmadığı hareketin kendisinden anlaşılıyor: fareyle üzerine gelince açılır, çıkınca kapanır; dokunmatikte dokunarak açılır/kapanır.
+
 ### 07.12.2026 — 56: Cariler listesinde sıralama
 
 Cariler listesinde **Bakiye** başlığına basınca bakiye büyükten küçüğe, tekrar basınca küçükten büyüğe; **Ünvan** başlığına basınca A→Z, tekrar basınca Z→A sıralanıyor. Sıralama sunucuda yapılıyor (500+ caride de doğru), Türkçe alfabeye göre (Ç, Ş, İ doğru yerde). Seçim hatırlanıyor. Telefonda Filtre içinde "Sıralama" seçimi var.
