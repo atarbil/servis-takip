@@ -58,6 +58,7 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
   // İnce tek satır: firma · fatura no | VKN | tarih | tutar | durum | ＋
   const satir = (x) => html`<div class="efl-satir ${x.durum}" data-efl-ac="${x.durum === 'yeni' ? '' : x.durum === 'alis' ? `alis/${x.id}` : `resmi-faturalar?id=${x.id}`}">
       <span class="efl-firma"><b>${x.unvan || '—'}</b><small>${x.no || x.ettn?.slice(0, 8) || ''}${x.kaynak === 'mysoft' ? '' : ' · dosyadan'}</small></span>
+      <span class="efl-alt">${[x.vkn, x.no, tarihYaz(x.tarih)].filter((v) => v && v !== '—').join(' · ')}</span>
       <span class="efl-vkn">${x.vkn || '—'}</span>
       <span class="efl-tarih">${tarihYaz(x.tarih)}</span>
       <span class="efl-tutar">${tutarYaz(x)}</span>
@@ -108,10 +109,10 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
     const say = (d) => tum.filter((x) => (d === 'yeni' ? x.durum === 'yeni' : d === 'aktarilan' ? x.durum !== 'yeni' : true)).length;
     const filtreSayi = (f.q ? 1 : 0) + (f.min !== '' || f.max !== '' ? 1 : 0) + (f.aralik !== 'bu_ay' ? 1 : 0) + (['alis', 'kdv'].includes(f.durum) ? 1 : 0);
     el.innerHTML = String(html`<div class="efl">
-      <div class="efl-ust"><h2>Faturalar</h2><span class="bosluk"></span>
+      ${ctx.mobil ? '' : html`<div class="efl-ust"><h2>Faturalar</h2><span class="bosluk"></span>
         <button class="btn ikincil" data-efl-yenile title="Listeyi yenile">⟳</button>
         <button class="btn ikincil" data-efl-dosya title="XML / ZIP dosyası yükle">⬆ Dosya yükle</button>
-        <a class="btn ikincil" href="#/kdv">KDV durumu</a></div>
+        <a class="btn ikincil" href="#/kdv">KDV durumu</a></div>`}
       ${veri && veri.mysoft && !veri.mysoft.tanimli ? html`<div class="bilgi-kutu">Mysoft bağlantısı kurulmamış; liste yalnız programdaki faturaları gösteriyor. <a href="#/ayarlar/mysoft">Mysoft bağlantısını kur</a></div>` : ''}
       <div class="efl-sekme" role="tablist">
         ${[['gelen', '📥 Gelen'], ['giden', '📤 Giden']].map(([k, a]) => html`<button role="tab" class="${f.yon === k ? 'aktif' : ''}" data-efl-yon="${k}">${a}${sayac[k] ? html` <span class="efl-sayi">${sayac[k]} yeni</span>` : ''}</button>`)}
@@ -131,7 +132,7 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
               ${digerleri.length ? html`<div class="efl-grup">İçeri aktarılanlar</div>${digerleri.map(satir)}` : ''}`}
         ${yukleniyor && veri ? html`<div class="efl-yukleniyor">Yenileniyor…</div>` : ''}
       </div>
-      <div class="efl-renk"><span><i class="yeni"></i>Yeni</span><span><i class="alis"></i>Alış olarak aktarıldı</span><span><i class="kdv"></i>${f.yon === 'giden' ? 'KDV\'ye işlendi' : 'Yalnız KDV'}</span></div>
+      <div class="efl-renk"><span><i class="yeni"></i>Yeni</span>${f.yon === 'gelen' ? html`<span><i class="alis"></i>Alış olarak aktarıldı</span>` : ''}<span><i class="kdv"></i>${f.yon === 'giden' ? 'KDV\'ye işlendi' : 'Yalnız KDV'}</span></div>
     </div>`);
   }
 
@@ -173,6 +174,13 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
 
   function bagla(kap) {
     el = kap;
+    // Telefon: seyrek düğmeler üst çubuktaki ⋯ menüsünde
+    if (ctx.mobil && ctx.ustEylem) {
+      import('../m/ortak.js').then(({ islemListesi, ustDugme }) => ctx.ustEylem(ustDugme('⋯', async () => {
+        const k = await islemListesi('Faturalar', [{ k: 'yenile', ad: '⟳ Listeyi yenile' }, { k: 'dosya', ad: '⬆ XML / ZIP dosyası yükle' }, { k: 'kdv', ad: '% KDV durumu' }, { k: 'ayar', ad: '⚙ Mysoft bağlantısı' }]);
+        if (k === 'yenile') yukle(); else if (k === 'dosya') dosyaSec(); else if (k === 'kdv') ctx.git('kdv'); else if (k === 'ayar') ctx.git('ayarlar/mysoft');
+      }, { etiket: 'Diğer işlemler' })));
+    }
     el.addEventListener('click', async (e) => {
       const t = (s) => e.target.closest(s);
       if (t('[data-efl-yon]')) { const y = t('[data-efl-yon]').dataset.eflYon; if (y !== f.yon) { f.yon = y; veri = null; sakla(); yukle(); } return; }

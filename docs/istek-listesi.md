@@ -49,6 +49,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 08.12.2026 — 63: KDV durumu ve Faturalar ekranı telefona uyarlandı
+
+Faturalar (telefon): üstteki başlık ve düğmeler kalktı, ⋯ menüsünde Yenile / Dosya yükle / KDV durumu / Mysoft bağlantısı; satır iki katlı: üstte firma + tutar, altta VKN · fatura no · tarih + durum, sağda ＋; önizleme penceresinde kalemler kart düzeninde. KDV durumu (telefon): ‹ Aralık 2026 › ay geçişi (İngilizce ay kutusu yerine), ⋯ menüsünde Elle KDV kaydı / Faturalar; özet şerit sıkılaştırıldı; Satış − Alış − Devreden = Sonraki aya / Ödenecek 2×2 kutu (taşma düzeltildi); Alış / Satış iki sekme (tutarlarıyla), faturalar tek tek kart satır (cari, no · tarih, KDV, toplam) ve alt toplam. Bilgisayar görünümü değişmedi.
+
 ### 07.12.2026 — 62.3: Giden faturalar vergi no ile carilere kendiliğinden işlenir
 
 Mysoft'taki giden faturalardan alıcının vergi no / TCKN'si programdaki bir cariyle uyuşanlar ＋'ya basmadan resmi satış faturası olarak kaydedilir; carinin "Resmi faturalar" sekmesine ve KDV durumuna düşer. Sunucu bunu 30 dakikada bir yapar, Faturalar → Giden açılınca da hemen yapar (kaç fatura işlendiği bildirilir). Uyuşmayanlar turuncu "yeni" kalır; o vergi no sonradan bir cariye girilirse bir sonraki kontrolde onlar da işlenir. Dövizli olup kuru olmayan fatura elle aktarılır. (resmi fatura kaydı lib/resmiFatura.js'e taşındı)

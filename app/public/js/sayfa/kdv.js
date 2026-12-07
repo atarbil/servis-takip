@@ -17,6 +17,15 @@ export default async function (el, _p, ctx) {
   let veri = null;
   const gorunum = { alis: 'fatura', satis: 'fatura' };
   const filtre = { alis: null, satis: null }; // cariye göre görünümden seçilen cari
+  let mobilYon = 'alis'; // telefonda alış / satış sekmesi
+  if (ctx.mobil && ctx.ustEylem) {
+    const { islemListesi, ustDugme } = await import('../m/ortak.js');
+    ctx.ustEylem(ustDugme('⋯', async () => {
+      const k = await islemListesi('KDV durumu', [{ k: 'elle', ad: '+ Elle KDV kaydı' }, { k: 'fatura', ad: '📄 Faturalar (gelen / giden)' }]);
+      if (k === 'elle') { if (await elleKayit({ yon: 'alis' })) { bildir('Kaydedildi.', 'basari'); await yukle(); ciz(); } } else if (k === 'fatura') ctx.git('efatura');
+    }, { etiket: 'Diğer işlemler' }));
+  }
+  const ayKaydir = (n) => { const d = new Date(Number(ay.slice(0, 4)), Number(ay.slice(5, 7)) - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 
   const devredenAnahtar = () => `kdv-devreden-${ay}`;
   const devredenOku = () => { try { return Number(localStorage.getItem(devredenAnahtar())) || 0; } catch { return 0; } };
@@ -27,6 +36,16 @@ export default async function (el, _p, ctx) {
     const l = f ? liste.filter((x) => cariAnahtar(x) === f.anahtar) : liste;
     const t = topla(l);
     const taslak = yon === 'alis' && !f ? veri.taslaklar : [];
+    if (ctx.mobil) {
+      return html`${f ? html`<div class="kdv-filtre">Yalnız <b>${f.ad}</b> <button class="btn-metin" data-filtre-kaldir="${yon}">✕ tümü</button></div>` : ''}
+        <div class="kdv-mliste">${l.map((x) => html`<div class="kdv-msatir tikla ${yon === 'alis' ? `kdv-${x.tur}` : ''}" data-ac="${yon === 'alis' && x.tur === 'stoklu' ? `alis:${x.id}` : `resmi:${x.id}`}">
+            <span class="kdv-m-cari">${cariAdi(x)}${yon === 'satis' && !x.cari_id ? html` <span class="rozet turuncu">eşleşmedi</span>` : ''}</span><span class="kdv-m-kdv">${para(x.kdv)}</span>
+            <small>${x.belge_no || '—'} · ${tarihYaz(x.tarih)}${x.kaynak === 'elle' ? ' · elle' : ''}${x.gider_turu ? ` · ${x.gider_turu}` : ''}</small><small class="kdv-m-top">${para(x.toplam)}</small></div>`)}
+          ${taslak.map((x) => html`<div class="kdv-msatir tikla kdv-taslak" data-ac="alis:${x.id}"><span class="kdv-m-cari">${x.cari_unvan}</span><span class="kdv-m-kdv">${para(x.kdv_toplam)}</span>
+            <small>${x.belge_no} · taslak, sayılmadı</small><small class="kdv-m-top">${para(x.genel_toplam)}</small></div>`)}
+          ${!l.length && !taslak.length ? html`<div class="mini-bos">${yon === 'alis' ? 'Bu ay alış faturası ya da gider kaydı yok.' : 'Bu ay satış faturası yok.'}</div>` : ''}
+          <div class="kdv-mtoplam"><span>${l.length} fatura</span><span>KDV <b>${para(r2(t.k))}</b></span><span>Toplam <b>${para(r2(t.t))}</b></span></div></div>`;
+    }
     return html`${f ? html`<div class="kdv-filtre">Yalnız <b>${f.ad}</b> <button class="btn-metin" data-filtre-kaldir="${yon}">✕ tümünü göster</button></div>` : ''}
       <div class="tablo-kap"><table class="tablo kdv-tablo ft"><thead><tr><th>Fatura</th><th>Cari</th><th class="sayi">Fatura tutarı</th><th class="sayi">KDV tutarı</th><th class="sayi">Toplam tutar</th></tr></thead>
       <tbody>${l.map((x) => html`<tr class="tikla ${yon === 'alis' ? `kdv-${x.tur}` : ''}" data-ac="${yon === 'alis' && x.tur === 'stoklu' ? `alis:${x.id}` : `resmi:${x.id}`}">
@@ -87,10 +106,11 @@ export default async function (el, _p, ctx) {
     const fark = r2(satisK - alisK - devreden);
     const cikiyor = fark > 0.004;
     el.innerHTML = String(html`
-      <div class="sayfa-ust"><h2>KDV durumu</h2><span class="bosluk"></span>
+      ${ctx.mobil ? html`<div class="kdv-ay-nav"><button class="btn-ikon" data-ay-kay="-1" aria-label="Önceki ay">‹</button><b>${ayAdi(ay)}</b><button class="btn-ikon" data-ay-kay="1" aria-label="Sonraki ay">›</button></div>` : ''}
+      ${ctx.mobil ? '' : html`<div class="sayfa-ust kdv-ust"><h2>KDV durumu</h2><span class="bosluk"></span>
         <label class="kdv-ay"><span>Dönem</span><input type="month" id="kdv-ay" value="${ay}"></label>
         <button class="btn ikincil" data-elle>+ Elle KDV kaydı</button>
-        <a class="btn birincil" href="#/resmi-yukle">📄 Resmi fatura yükle</a></div>
+        <a class="btn birincil" href="#/resmi-yukle">📄 Faturalar</a></div>`}
 
       <div class="kdv-serit ${cikiyor ? 'cikiyor' : 'cikmiyor'}">
         <div class="kdv-serit-hukum"><small>${ayAdi(ay)}</small><b>Bu ay KDV ${cikiyor ? 'ÇIKIYOR' : 'ÇIKMIYOR'}</b></div>
@@ -102,14 +122,15 @@ export default async function (el, _p, ctx) {
         <span><small>Satış KDV</small><b>${para(satisK)}</b></span><i>−</i>
         <span><small>Alış KDV</small><b>${para(alisK)}</b></span><i>−</i>
         <span><small>Devreden</small><b>${para(devreden)}</b></span><i>=</i>
-        <span class="${cikiyor ? 'negatif' : 'pozitif'}"><small>${cikiyor ? 'Ödenecek' : 'Devreden'}</small><b>${para(Math.abs(fark))}</b></span>
+        <span class="${cikiyor ? 'negatif' : 'pozitif'}"><small>${cikiyor ? 'Ödenecek' : 'Sonraki aya'}</small><b>${para(Math.abs(fark))}</b></span>
       </div>
       ${veri.taslaklar.length ? html`<div class="uyari-kutu">⚠ <b>${veri.taslaklar.length}</b> taslak alış faturası onaylanmadığı için sayılmadı (sol sütunda soluk).</div>` : ''}
 
-      <div class="kdv-iki">${sutun('alis')}${sutun('satis')}</div>
+      ${ctx.mobil ? html`<div class="kdv-msekme">${['alis', 'satis'].map((y) => { const tt = topla(y === 'alis' ? veri.alis : veri.satis); return html`<button class="${mobilYon === y ? 'aktif' : ''} ${y}" data-myon="${y}">${y === 'alis' ? 'Alış · indirilecek' : 'Satış · hesaplanan'}<b>${para(y === 'alis' ? r2(tt.k) : r2(tt.k - tt.tv))}</b></button>`; })}</div>
+        <div class="kdv-iki">${sutun(mobilYon)}</div>` : html`<div class="kdv-iki">${sutun('alis')}${sutun('satis')}</div>`}
 
       <p class="soluk kdv-not">Alış: onaylı alış faturaları ve yalnız KDV gider kayıtları · Satış: yüklenen resmi satış faturaları. Müşteriden gelen iade faturaları, ÖTV, istisnalar ve KDV-2 hesaba katılmaz. Sonuç bilgi amaçlıdır; kesin tutar için mali müşavirinize danışın.</p>`);
-    $('#kdv-ay', el).onchange = async (e) => {
+    if (!ctx.mobil) $('#kdv-ay', el).onchange = async (e) => {
       if (!/^\d{4}-\d{2}$/.test(e.target.value)) return;
       ay = e.target.value; filtre.alis = null; filtre.satis = null;
       try { await yukle(); } catch (err) { bildir(err.message, 'hata'); }
@@ -125,6 +146,10 @@ export default async function (el, _p, ctx) {
 
   el.addEventListener('click', async (e) => {
     if (e.target.closest('[data-cari-link]')) return;
+    const ak = e.target.closest('[data-ay-kay]');
+    if (ak) { ay = ayKaydir(Number(ak.dataset.ayKay)); filtre.alis = null; filtre.satis = null; try { await yukle(); } catch (err) { bildir(err.message, 'hata'); } return ciz(); }
+    const my = e.target.closest('[data-myon]');
+    if (my) { mobilYon = my.dataset.myon; return ciz(); }
     const g = e.target.closest('[data-gor]');
     if (g) { const [yon, gr] = g.dataset.gor.split(':'); gorunum[yon] = gr; return ciz(); }
     const cf = e.target.closest('[data-cari-filtre]');

@@ -100,7 +100,7 @@ export default async function (el, _p, ctx) {
         <button class="btn-metin" data-listeye>← Fatura listesi</button>
         <h2>Fatura önizleme ve aktarım</h2>
         <div class="soluk">Kestiğiniz ve size gelen e-Fatura / e-Arşiv XML'lerini (ya da .zip) karışık yükleyin; alış mı satış mı olduğunu program vergi numarasından ayırır. Dosyalar kaydedilmez.</div></div>
-        <div class="btn-grup"><a class="btn ikincil" href="#/resmi-faturalar">Resmi faturalar</a><a class="btn ikincil" href="#/kdv">KDV durumu</a></div></div>
+        <div class="btn-grup"><a class="btn ikincil mb-kal" href="#/resmi-faturalar">Resmi faturalar</a><a class="btn ikincil mb-kal" href="#/kdv">KDV durumu</a></div></div>
       ${vknIste ? html`<div class="uyari-kutu rf-vkn"><b>Firmanızın vergi numarası gerekli.</b> Faturanın alış mı satış mı olduğu buna göre ayırt edilir.
         <div class="btn-grup" style="margin-top:.5rem"><input id="rf-vkn" inputmode="numeric" placeholder="Vergi no (10 hane) / TCKN (11 hane)" maxlength="11"><button class="btn birincil" data-vkn-kaydet>Kaydet ve devam et</button></div></div>` : ''}
       <label class="efatura-birak" id="birak">
