@@ -121,6 +121,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 07.12.2026 — 61.1: İşler sayfasında üç widget yan yana ("Hepsi")
+
+İşler sayfası artık "Hepsi" bölümüyle açılıyor: panel tarzında üç widget yan yana — İş havuzu (Planla, ✓ Teslim, ＋ hızlı iş), Takvim (haftalık, gün gün, ‹ › hafta geçişi), Tüm işler (yazdıkça arama, son 60 iş). Her widget başlığındaki düğme o bölümün tam sayfa görünümüne geçer; İş Havuzu / Takvim / Tüm İşler düğmeleri de duruyor.
+
 ### 07.12.2026 — 61: İş Havuzu, Takvim ve Tüm İşler tek sayfada
 
 Bilgisayar menüsünde İşler altında tek "İş Havuzu · Takvim · Tüm İşler" girişi; açılan "İşler" sekmesinin üstünde üç bölüm düğmesi (İş Havuzu, Takvim, Tüm İşler). Son açılan bölüm hatırlanır; eski #/havuz, #/takvim, #/isler bağlantıları ilgili bölüme açılır, ayrı sekme açmaz. Telefon görünümü değişmedi (orada zaten Bugün/Havuz/Takvim/Tümü bölümleri var).

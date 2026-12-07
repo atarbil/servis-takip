@@ -2121,3 +2121,15 @@ body:not(.mobil-kabuk).serit-var { padding-bottom: 60px; }
 .sf-satir + .sf-satir { border-top: 1px solid var(--cizgi); }
 .sf-satir input[data-sf-miktar] { text-align: right; width: 100%; }
 .alis-fisleri a { margin-left: .5rem; font-weight: 600; }
+
+/* İşler → Hepsi: havuz / takvim / tüm işler widget'ları */
+.it-hafta { display: flex; align-items: center; gap: .4rem; padding: .5rem .8rem; border-bottom: 1px solid var(--cizgi2); font-weight: 600; font-size: .9rem; }
+.it-hafta span { flex: 1; text-align: center; }
+.it-gun-ad { padding: .45rem 1rem; background: #f7f9fd; font-size: .78rem; font-weight: 700; text-transform: uppercase; color: var(--soluk); border-bottom: 1px solid var(--cizgi2); }
+.it-gun-ad small { font-weight: 500; text-transform: none; margin-left: .3rem; }
+.it-gun.bugun .it-gun-ad { background: #eef3ff; color: var(--ana); }
+.it-gun-bos { padding: .35rem 1rem; color: var(--soluk); font-size: .85rem; border-bottom: 1px solid var(--cizgi2); }
+.it-ara { padding: .6rem .8rem; border-bottom: 1px solid var(--cizgi2); }
+.it-ara input { width: 100%; }
+.it-izgara .wg-kaydir { max-height: calc(100vh - 290px); min-height: 260px; }
+.it-izgara .mini-liste .ana-metin small .nokta { display: inline-block; vertical-align: middle; margin-right: .35rem; }

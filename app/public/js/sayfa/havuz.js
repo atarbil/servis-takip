@@ -127,7 +127,7 @@ export function hizliIs(ctx, { mesaj: ilkMesaj = '', sonra: sonraFn = null, ekle
     if (eklendi) { try { await eklendi(r); } catch (e) { bildir(e.message, 'hata'); } }
     ctx.sayacYenile?.();
     if (r.tur === 'ofis') ctx.git(`fis/${r.fis_id}`);
-    else if (/havuz|panel|takvim/.test(location.hash || '#/panel')) ctx.yenile();
+    else if (/havuz|panel|takvim|is-takip/.test(location.hash || '#/panel')) ctx.yenile();
   });
 }
 
