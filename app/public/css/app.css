@@ -2100,3 +2100,9 @@ body.mobil-kabuk #baglanti-serit { bottom: auto; top: calc(var(--mk-ust, 56px) +
 .hata-yazi { color: #b91c1c; }
 body.mobil-kabuk.serit-var #sayfa.mk-sayfa { padding-top: calc(var(--mk-ust) + env(safe-area-inset-top) + 3.6rem); }
 body:not(.mobil-kabuk).serit-var { padding-bottom: 60px; }
+/* 55: masaüstü uygulaması penceresi */
+.masaustu-dl { display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1rem; margin: 0 0 1rem; }
+.masaustu-dl dt { color: var(--soluk); }
+.masaustu-dl dd { margin: 0; }
+.masaustu-adim { padding-left: 1.2rem; line-height: 1.7; }
+.masaustu-adim li { margin-bottom: .35rem; }

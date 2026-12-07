@@ -34,6 +34,7 @@ const pdfMetin = (y) => { try { return execSync(`pdftotext "${y}" -`).toString()
   kontrol('Ekstre: dosya adı', /^Ekstre - WhatsApp Deneme Ltd\. - \d\d\.\d\d\.\d{4}\.pdf$/.test(ind2.suggestedFilename()), ind2.suggestedFilename());
   kontrol('Ekstre PDF açılıyor', fs.statSync('/tmp/wp_ekstre.pdf').size > 2000 && pdfMetin('/tmp/wp_ekstre.pdf').toLocaleUpperCase('tr').includes('WHATSAPP DENEME'));
   kontrol('Sayfa hatası yok', !hatalar.length, hatalar);
+  for (const x of b.contexts()) for (const pg of x.pages()) await pg.unrouteAll({ behavior: "ignoreErrors" }).catch(() => {});
   await b.close();
   console.log(hata ? `\n${hata} KONTROL BAŞARISIZ` : '\nTÜM KONTROLLER BAŞARILI');
   process.exit(hata ? 1 : 0);

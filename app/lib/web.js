@@ -35,6 +35,8 @@ class Yonlendirici {
 }
 
 function govdeOku(req, sinir) {
+  // Masaüstü: ana sunucuya aktarılamayan isteğin gövdesi önceden okunmuş olabilir
+  if (req.hamGovde) { try { return Promise.resolve(req.hamGovde.length ? JSON.parse(req.hamGovde.toString('utf8')) : {}); } catch { return Promise.reject(hata(400, 'Geçersiz JSON')); } }
   return new Promise((coz, reddet) => {
     let boyut = 0; const parcalar = [];
     req.on('data', (d) => {

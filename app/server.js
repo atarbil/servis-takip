@@ -19,6 +19,9 @@ const AYAR = {
 };
 
 const db = new Havuz(AYAR.dbUrl, 10);
+// Masaüstü (Windows) uygulaması içinde mi? (MASAUSTU_UZAK = ana sunucu adresi)
+const MASAUSTU = !!process.env.MASAUSTU_UZAK;
+let masaustu = null;
 const r = new web.Yonlendirici();
 
 // ---------- Yetki ----------
@@ -63,7 +66,7 @@ const telegram = process.env.TELEGRAM_TOKEN
   : null;
 
 const ctx = { db, AYAR, web, oturum, telegram, G: girisGerekli, Y: yonetici };
-for (const modul of ['giris', 'isler', 'takvim', 'cariler', 'urunler', 'fisler', 'alis', 'finans', 'raporlar', 'ayarlar', 'telegram', 'teklifler', 'envanter', 'silme', 'disservis', 'guncelleme', 'sablonlar', 'efatura', 'kdv', 'resmi', 'konum', 'pdf', 'pctoplama', 'notlar', 'bildirim']) {
+for (const modul of ['giris', 'isler', 'takvim', 'cariler', 'urunler', 'fisler', 'alis', 'finans', 'raporlar', 'ayarlar', 'telegram', 'teklifler', 'envanter', 'silme', 'disservis', 'guncelleme', 'sablonlar', 'efatura', 'kdv', 'resmi', 'konum', 'pdf', 'pctoplama', 'notlar', 'bildirim', 'esitleme']) {
   require(`./routes/${modul}`)(r, ctx);
 }
 
@@ -89,6 +92,8 @@ async function isle(req, res) {
   req.ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   const cerez = web.cerezler(req);
   req.token = cerez.oturum;
+  // Masaüstü uygulaması: önce ana sunucu, ulaşılamazsa bilgisayardaki kopya
+  if (masaustu && yol !== '/saglik' && await masaustu.isle(req, res, yol)) return;
 
   if (yol === '/saglik') {
     await db.query('SELECT 1');
@@ -187,6 +192,14 @@ async function basla() {
   }
   await semaGuncelle(db, AYAR.dbKlasor);
   await uygulamaRolu(db);
+  if (MASAUSTU) {
+    // Bilgisayardaki kopya: yalnız ana sunucudan eşitlenir, kendi zamanlayıcıları çalışmaz
+    masaustu = require('./lib/masaustu').masaustuKur({ db, AYAR, web });
+    await masaustu.hazirla();
+    sunucu.listen(AYAR.port, '127.0.0.1', () => console.log(`Servis Takip masaüstü ${AYAR.port} (ana sunucu: ${process.env.MASAUSTU_UZAK})`));
+    masaustu.dongu();
+    return;
+  }
   // Ürün / cari adlarını ve birimleri bir kez standart yazıma çevir (36. derleme)
   // PC toplama: tedarikçi listeleri her gün 08:00'den sonra bir kez güncellenir
   require('./lib/kur').maliyetZamanlayici(db); // dövizli alış maliyetleri güncel kurla TL'ye
@@ -197,6 +210,9 @@ async function basla() {
   // 30 günü dolan silinenler kalıcı olur
   const temizle = () => db.query('SELECT silinenleri_temizle() AS n').then((x) => { if (x.rows[0].n) console.log(`[silinenler] ${x.rows[0].n} kayıt kalıcı oldu`); }).catch((e) => console.error('[silinenler]', e.message));
   temizle(); setInterval(temizle, 6 * 3600 * 1000).unref();
+  // Masaüstü eşitleme günlüğü 45 günden eskiyse silinir (o kadar kapalı kalan bilgisayar baştan kopyalar)
+  const gunlukTemizle = () => db.query("DELETE FROM es_gunluk WHERE zaman < now() - interval '45 days'").catch(() => {});
+  gunlukTemizle(); setInterval(gunlukTemizle, 24 * 3600 * 1000).unref();
   sunucu.listen(AYAR.port, () => console.log(`Servis Takip ${AYAR.port} portunda çalışıyor`));
   if (telegram) telegram.basla();
 }

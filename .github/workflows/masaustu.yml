@@ -1,0 +1,28 @@
+# Masaüstü (Windows) kurulum dosyasını derler ve "masaustu" sürümü olarak yayınlar.
+# İndirme adresi: https://github.com/atarbil/servis-takip/releases/download/masaustu/ServisTakipKurulum.exe
+name: Masaüstü kurulum
+on:
+  push:
+    branches: [main]
+    paths: ['masaustu/**', '.github/workflows/masaustu.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: NSIS
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis
+      - name: Derle
+        working-directory: masaustu
+        run: makensis -V2 -DSURUM="$(cat SURUM)" kurulum.nsi
+      - name: Yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="$(cat masaustu/SURUM)"
+          gh release delete masaustu -y --cleanup-tag || true
+          gh release create masaustu masaustu/ServisTakipKurulum.exe --title "Servis Takip masaüstü $V" \
+            --notes "Windows kurulum dosyası (sürüm $V). Program içinden: Menü → Masaüstü uygulaması. İndirdikten sonra çalıştırın; Windows 'bilinmeyen yayımcı' derse 'Ek bilgi → Yine de çalıştır'." --latest

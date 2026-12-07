@@ -59,6 +59,46 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Kullanıcı Windows exe sordu; amaç "ara sıra internet gitmesi, sunucuda sorun olduğunda düzeltilene kadar iş akışı
   kesilmesin". Exe yerine mevcut programa çevrimdışı mod. Ayrıntılar kullanıcıya soruldu.
 
+### 4. MySoft bağlantısı: gelen faturaları otomatik çekme, alış faturası ve KDV takibi (05.12.2026)
+- Kullanıcı: "daha çok geleni görme, alış faturası ve KDV durumunu takip etme; satış faturası olayı bende biraz farklı".
+- Bugün: e-Fatura sayfasında XML / ZIP yükleyerek gelen faturalar Resmi faturalar + KDV durumu + alış faturası taslağına
+  giriyor (elle). Hedef: MySoft API'den gelen faturaları kendiliğinden çekip aynı yoldan işlemek; satış tarafı MySoft'tan yok.
+- Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
+  yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
+
+### 4. MySoft bağlantısı: gelen faturaları otomatik çekme, alış faturası ve KDV takibi (05.12.2026)
+- Kullanıcı: "daha çok geleni görme, alış faturası ve KDV durumunu takip etme; satış faturası olayı bende biraz farklı".
+- Bugün: e-Fatura sayfasında XML / ZIP yükleyerek gelen faturalar Resmi faturalar + KDV durumu + alış faturası taslağına
+  giriyor (elle). Hedef: MySoft API'den gelen faturaları kendiliğinden çekip aynı yoldan işlemek; satış tarafı MySoft'tan yok.
+- Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
+  yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
+
+### 4. Cari borç / alacak fişi (ürünsüz) (05.12.2026)
+- Kullanıcı: "carilere borç alacak fişi menüsü ekleyelim; cariyi ürün kaydı olmadan borç fişi / alacak fişi şeklinde ayarlayalım".
+- Bugün yalnız "Devir / düzeltme" (+/− tutar) var; numaralı belge, liste, yazdırma yok. Ayrıntılar kullanıcıya soruldu.
+
+### 4. MySoft bağlantısı: gelen faturaları otomatik çekme, alış faturası ve KDV takibi (05.12.2026)
+- Kullanıcı: "daha çok geleni görme, alış faturası ve KDV durumunu takip etme; satış faturası olayı bende biraz farklı".
+- Bugün: e-Fatura sayfasında XML / ZIP yükleyerek gelen faturalar Resmi faturalar + KDV durumu + alış faturası taslağına
+  giriyor (elle). Hedef: MySoft API'den gelen faturaları kendiliğinden çekip aynı yoldan işlemek; satış tarafı MySoft'tan yok.
+- Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
+  yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
+
+### 4. MySoft bağlantısı: gelen faturaları otomatik çekme, alış faturası ve KDV takibi (05.12.2026)
+- Kullanıcı: "daha çok geleni görme, alış faturası ve KDV durumunu takip etme; satış faturası olayı bende biraz farklı".
+- Bugün: e-Fatura sayfasında XML / ZIP yükleyerek gelen faturalar Resmi faturalar + KDV durumu + alış faturası taslağına
+  giriyor (elle). Hedef: MySoft API'den gelen faturaları kendiliğinden çekip aynı yoldan işlemek; satış tarafı MySoft'tan yok.
+- Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
+  yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
+
+### 4. Cari borç / alacak fişi (ürünsüz) (05.12.2026)
+- Kullanıcı: "carilere borç alacak fişi menüsü ekleyelim; cariyi ürün kaydı olmadan borç fişi / alacak fişi şeklinde ayarlayalım".
+- Bugün yalnız "Devir / düzeltme" (+/− tutar) var; numaralı belge, liste, yazdırma yok. Ayrıntılar kullanıcıya soruldu.
+
+### 4. İnternet / sunucu kesintisinde iş akışı durmasın (çevrimdışı çalışma) (07.12.2026)
+- Kullanıcı Windows exe sordu; amaç "ara sıra internet gitmesi, sunucuda sorun olduğunda düzeltilene kadar iş akışı
+  kesilmesin". Exe yerine mevcut programa çevrimdışı mod. Ayrıntılar kullanıcıya soruldu.
+
 ### 4. Windows masaüstü uygulaması (exe): tüm veriler bilgisayarda, sunucuyla eşitlenen (07.12.2026)
 - Kullanıcı (54'ten sonra): "Hayır istediğim bu değil; masaüstü Windows'ta çalışabilen exe, verilerin eşitlendiği,
   tüm verilerimin bilgisayarımda da olduğu." 54 (tarayıcıda çevrimdışı) yerinde kalır; bu ayrı proje. Ayrıntılar soruldu.
@@ -80,6 +120,24 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Logonun yüksek çözünürlüklü orijinal dosyası gelirse Ayarlar'dan değiştirilmesi (şu anki logo e-posta imzasından kırpıldı, ~300 px).
 
 ## Tamamlananlar
+
+### 07.12.2026 — 55: Windows masaüstü uygulaması (tüm veriler bilgisayarda, sunucuyla eşitlenen)
+- **Kurulum:** ServisTakipKurulum.exe (NSIS, `masaustu/kurulum.nsi`), GitHub Actions'ta derlenir ve
+  https://github.com/atarbil/servis-takip/releases/download/masaustu/ServisTakipKurulum.exe adresinde yayınlanır
+  (`.github/workflows/masaustu.yml`, masaustu/ değişince). Kurulum masaüstü / Başlat kısayolu açar; ilk açılışta
+  `baslat.ps1` Node.js 22 (nodejs.org), PostgreSQL 16 ikili dosyaları (EDB) ve uygulama paketini
+  (`/api/masaustu/paket`) indirir, %LOCALAPPDATA%\ServisTakip altında veritabanını hazırlar; program Edge penceresinde
+  (--app) açılır, pencere kapanınca yerel sunucu ve veritabanı durur.
+- **Çalışma:** yerel sunucu (MASAUSTU_UZAK) sunucuya ulaşabiliyorsa her isteği ana sunucuya aktarır (telefonlarla aynı
+  canlı veri, en güncel arayüz). Arka planda tüm tablolar ve dosyalar (fotoğraf, imza, logo) bilgisayardaki
+  PostgreSQL'e eşitlenir: ilk kopya + değişiklik günlüğü (db/034 `es_gunluk`, her tabloda tetikleyici), 4 sn'de bir.
+  Sunucu sırları (sistem_gizli, bayi şifreleri) gitmez. Yalnız yönetici hesabıyla eşitlenir.
+- **Kesintide:** aynı program bilgisayardaki kopyadan çalışır (okumalar, raporlar, ekstreler); "Bağlantı yok" şeridi;
+  iş / not / saha / tahsilat işlemleri 54'teki kuyrukla bekletilir, sunucu dönünce gönderilir ve geri eşitlenir.
+- **Menü → 🖥 Masaüstü uygulaması:** tarayıcıda indirme ve kurulum adımları; masaüstünde bağlantı, son eşitleme,
+  kopya durumu, sürüm, **Şimdi eşitle** ve **Uygulamayı güncelle** (yeni paket iner, uygulama birkaç saniyede yeniden açılır).
+- Linux'ta iki örnekle test edildi (test/masaustu_testi.js); Windows kısmı (baslat.ps1, kurulum) kullanıcının
+  bilgisayarında denenecek.
 
 ### 07.12.2026 — 54: Çevrimdışı çalışma (internet / sunucu kesintisinde iş akışı durmasın)
 - Kullanıcı Windows exe sordu; amaç ara sıra kesinti. Exe yerine mevcut programa çevrimdışı mod.

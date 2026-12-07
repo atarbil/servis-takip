@@ -24,6 +24,11 @@ async function semaGuncelle(havuz, klasor) {
         throw new Error(`Şema dosyası ${f} uygulanamadı: ${e.message}`);
       }
     }
+    // Masaüstü eşitlemesi: yeni eklenen tablolara da değişiklik tetikleyicisi (55. derleme)
+    if ((await b.query("SELECT 1 FROM pg_proc WHERE proname = 'es_tetik_kur'")).rows.length) {
+      const n = (await b.query('SELECT es_tetik_kur() AS n')).rows[0].n;
+      if (n) console.log(`[şema] ${n} tabloya eşitleme tetikleyicisi kuruldu`);
+    }
     await b.query('SELECT pg_advisory_unlock(424242)');
   } finally {
     havuz.birak(b);
