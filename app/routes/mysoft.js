@@ -22,6 +22,56 @@ module.exports = (r, { db, web, Y }) => {
     return { tamam: true };
   });
 
+  // Fatura listesi: Mysoft'taki faturalar + programdakiler; durum: yeni / alis (stoklu aktarıldı) / kdv (yalnız KDV ya da satış KDV'ye işlendi)
+  r.get('/mysoft/liste', Y, async (req) => {
+    const yon = req.query.yon === 'giden' ? 'giden' : 'gelen';
+    const bugun = new Date();
+    const bas = /^\d{4}-\d{2}-\d{2}$/.test(req.query.bas || '') ? req.query.bas : new Date(bugun.getFullYear(), bugun.getMonth(), 1).toISOString().slice(0, 10);
+    const bit = /^\d{4}-\d{2}-\d{2}$/.test(req.query.bit || '') ? req.query.bit : bugun.toISOString().slice(0, 10);
+    const yerel = yon === 'gelen'
+      ? (await db.query(`SELECT 'alis' AS durum, a.id, lower(a.ettn) AS ettn, a.belge_no AS no, a.tarih, c.unvan, c.vergi_no AS vkn, a.genel_toplam AS tutar, a.durum::text AS belge_durum
+            FROM alis_faturalari a JOIN cariler c ON c.id = a.cari_id WHERE a.silindi IS NULL AND a.durum <> 'iptal' AND a.ettn IS NOT NULL AND a.tarih BETWEEN $1 AND $2
+          UNION ALL SELECT 'kdv', r.id, lower(r.ettn), r.belge_no, r.tarih, r.karsi_unvan, r.karsi_vkn, r.toplam, coalesce(r.gider_turu, '')
+            FROM resmi_faturalar r WHERE r.yon = 'alis' AND r.tarih BETWEEN $1 AND $2`, [bas, bit])).rows
+      : (await db.query(`SELECT 'kdv' AS durum, r.id, lower(r.ettn) AS ettn, r.belge_no AS no, r.tarih, coalesce(c.unvan, r.karsi_unvan) AS unvan, r.karsi_vkn AS vkn, r.toplam AS tutar, r.tip::text AS belge_durum
+            FROM resmi_faturalar r LEFT JOIN cariler c ON c.id = r.cari_id WHERE r.yon = 'satis' AND r.tarih BETWEEN $1 AND $2`, [bas, bit])).rows;
+    const satirlar = yerel.map((x) => ({ ...x, tutar: Number(x.tutar), kaynak: 'program' }));
+    const a = await ms.ayarlar(db);
+    let mysoftHata = null;
+    if (a.client_id && a.secret) {
+      try {
+        const l = yon === 'gelen' ? await ms.gelenler(a, bas, bit) : await ms.gidenler(a, bas, bit);
+        // Mysoft'taki fatura programa başka bir tarihle kaydedilmiş olabilir: ETTN ile bul
+        const eksik = l.filter((m) => !satirlar.some((x) => x.ettn === m.ettn)).map((m) => m.ettn);
+        const bulunan = eksik.length ? (yon === 'gelen'
+          ? await db.query(`SELECT 'alis' AS durum, a.id, lower(a.ettn) AS ettn, a.belge_no AS no, a.tarih, c.unvan, c.vergi_no AS vkn, a.genel_toplam AS tutar, a.durum::text AS belge_durum
+                FROM alis_faturalari a JOIN cariler c ON c.id = a.cari_id WHERE a.silindi IS NULL AND a.durum <> 'iptal' AND lower(a.ettn) = ANY(string_to_array($1, ','))
+              UNION ALL SELECT 'kdv', r.id, lower(r.ettn), r.belge_no, r.tarih, r.karsi_unvan, r.karsi_vkn, r.toplam, coalesce(r.gider_turu, '')
+                FROM resmi_faturalar r WHERE r.yon = 'alis' AND lower(r.ettn) = ANY(string_to_array($1, ','))`, [eksik.join(',')])
+          : await db.query(`SELECT 'kdv' AS durum, r.id, lower(r.ettn) AS ettn, r.belge_no AS no, r.tarih, coalesce(c.unvan, r.karsi_unvan) AS unvan, r.karsi_vkn AS vkn, r.toplam AS tutar, r.tip::text AS belge_durum
+                FROM resmi_faturalar r LEFT JOIN cariler c ON c.id = r.cari_id WHERE r.yon = 'satis' AND lower(r.ettn) = ANY(string_to_array($1, ','))`, [eksik.join(',')])).rows : [];
+        for (const b of bulunan) if (!satirlar.some((x) => x.ettn === b.ettn)) satirlar.push({ ...b, tutar: Number(b.tutar), kaynak: 'mysoft' });
+        for (const m of l) {
+          const y = satirlar.find((x) => x.ettn === m.ettn);
+          if (y) { y.kaynak = 'mysoft'; continue; }
+          satirlar.push({ durum: 'yeni', ettn: m.ettn, no: m.no, tarih: m.tarih ? String(m.tarih).slice(0, 10) : null, unvan: m.unvan, vkn: m.vkn, tutar: m.tutar, doviz: m.doviz, kaynak: 'mysoft' });
+        }
+      } catch (e) { mysoftHata = e.message; }
+    }
+    const gunStr = (t) => (t instanceof Date ? t.toISOString() : String(t || ''));
+    satirlar.sort((x, y) => (y.durum === 'yeni') - (x.durum === 'yeni') || gunStr(y.tarih).localeCompare(gunStr(x.tarih)));
+    return { yon, bas, bit, satirlar, mysoft: { tanimli: !!(a.client_id && a.secret_var), hata: mysoftHata } };
+  });
+
+  // Tek faturanın XML'i (önizleme için)
+  r.post('/mysoft/indir', Y, async (req) => {
+    const ettn = String(req.body?.ettn || '').trim().toLowerCase();
+    if (!/^[0-9a-f-]{32,36}$/.test(ettn)) throw web.hata(400, 'ETTN hatalı.');
+    const a = await ms.ayarlar(db);
+    const buf = await (req.body.yon === 'giden' ? ms.gidenXml(a, ettn) : ms.gelenXml(a, ettn)).catch(hataCevir);
+    return { ad: `Mysoft ${req.body.no || ettn}${buf[0] === 0x50 ? '.zip' : '.xml'}`, veri: buf.toString('base64') };
+  });
+
   r.post('/mysoft/dene', Y, async () => ms.dene(db).catch(hataCevir));
 
   // Gelen + giden faturaları indir (programda zaten olanlar atlanır)

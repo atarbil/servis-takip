@@ -49,6 +49,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 07.12.2026 — 62.1: Faturalar ekranı: Gelen / Giden, renkli liste, ＋ ile önizleme, filtre
+
+Resmi fatura ekranı artık listeyle açılıyor (menüde "Faturalar (gelen / giden)"): 📥 Gelen ve 📤 Giden sekmeleri (yeni sayısı rozetiyle). Mysoft'taki faturalar programdakilerle ETTN üzerinden eşleşir: yeni gelenler turuncu ve en üstte, stoklu alış olarak aktarılanlar yeşil, yalnız KDV / KDV'ye işlenenler gri. Yeni faturanın yanındaki **＋** faturayı Mysoft'tan indirip bugünkü önizlemeye açar ("Hepsini önizle" ile topluca); aktarılmış faturaya dokununca alış faturasına / resmi kayda gider. Tümü / Yeni / Aktarılan hızlı süzgeci ve **⚙ Filtrele** penceresi: tarih aralığı (bu ay, geçen ay, son 3 ay, bu yıl, özel), durum, firma / fatura no / vergi no, en az–en çok tutar; seçim hatırlanır. Dosya yükleme düğmesi ve sayfaya sürükle-bırak duruyor.
+
 ### 07.12.2026 — 62: Mysoft e-Fatura bağlantısı
 
 Ayarlar → **Mysoft e-Fatura**: Client Id / Client Secret (ya da Mysoft'tan indirilen CSV dosyası seçilerek), Canlı/Test ortamı, "Bağlantıyı dene" (firma adı, son 7 gün gelen fatura sayısı). Secret şifreli saklanır, geri gösterilmez, masaüstüne eşitlenmez. Resmi fatura yükleme ekranında **☁ Mysoft'tan çek**: son çekişten (ilk seferde son 30 gün) bu yana gelen ve giden e-faturaları indirir, dosya yüklenmiş gibi işler (gelen → alış önizlemesi, giden → KDV durumu); programda olan ETTN atlanır. Sunucu 30 dk'da bir yeni gelen faturaya bakar, yöneticilere bildirim gönderir; düğmede bekleyen sayısı görünür. (lib/mysoft.js, routes/mysoft.js)

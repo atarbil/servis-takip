@@ -130,14 +130,14 @@ const b64 = (s) => Buffer.from(s).toString('base64');
 
   // e-Fatura sayfası
   await p.goto(`${TABAN}/#/alislar`); await p.waitForSelector('#sayfa a.btn[href="#/resmi-yukle"]');
-  await p.click('#sayfa a.btn[href="#/resmi-yukle"]'); await p.waitForSelector('#birak');
+  await p.click('#sayfa a.btn[href="#/resmi-yukle"]'); await p.waitForSelector('.efl');
   const yeniXml = ornekXml({ no: 'XYZ2026000000001', ettn: '99999999-0000-0000-0000-000000000009', vkn: '5555555555', unvan: 'Yeni Güvenlik Ltd. Şti.',
     satirlar: [
       { ad: 'Hikvision DS-2CD1043G2-I 4MP IP Kamera', satici: 'Y-1', miktar: 4, birim: 'C62', fiyat: 1300, isk: 0, kdv: 20 },
       { ad: 'Cat6 kablo makara 305 metre', satici: 'Y-2', miktar: 1, birim: 'C62', fiyat: 3500, isk: 0, kdv: 20 },
       { ad: '12V 2A Adaptör', satici: 'Y-3', barkod: '8690000000017', miktar: 8, birim: 'C62', fiyat: 90, isk: 5, kdv: 20 },
     ] });
-  await p.setInputFiles('#dosya', [{ name: 'yeni.xml', mimeType: 'application/xml', buffer: Buffer.from(yeniXml) },
+  await p.setInputFiles('#ef-gizli', [{ name: 'yeni.xml', mimeType: 'application/xml', buffer: Buffer.from(yeniXml) },
     { name: 'paket.zip', mimeType: 'application/zip', buffer: z }]);
   await p.waitForSelector('.rf-ozet');
   kontrol('e-Fatura: daha önce girilmiş iki fatura listede yok, özette', (await p.$$('.efatura-sekme')).length === 0 && /2 alış faturası daha önce girilmiş/.test(await p.textContent('.rf-ozet')), await p.textContent('.rf-ozet'));

@@ -2165,3 +2165,46 @@ body:not(.mobil-kabuk).serit-var { padding-bottom: 60px; }
 .mysoft-serit { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; padding: .7rem .9rem; margin: .8rem 0; border: 1px solid var(--cizgi); border-radius: 12px; background: #f7f9fd; }
 .mysoft-serit .mysoft-tarih { display: inline-flex; align-items: center; gap: .4rem; margin-left: auto; font-size: .85rem; }
 .mysoft-serit .mysoft-tarih input { padding: .3rem .5rem; }
+
+/* Faturalar listesi (Gelen / Giden) */
+.efl { max-width: 980px; margin: 0 auto; }
+.efl-ust { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .8rem; }
+.efl-ust h2 { margin: 0; }
+.efl-sekme { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--cizgi); margin-bottom: .7rem; }
+.efl-sekme button { background: none; border: 0; border-bottom: 3px solid transparent; padding: .75rem 0; font-size: 1rem; font-weight: 600; color: var(--soluk); cursor: pointer; }
+.efl-sekme button.aktif { color: var(--ana); border-bottom-color: var(--ana); }
+.efl-sayi { background: #fdf0d9; color: #8a4b06; border-radius: 999px; padding: .05rem .55rem; font-size: .75rem; font-weight: 700; margin-left: .3rem; }
+.efl-cubuk { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.efl-cip { border: 1px solid var(--cizgi); background: #fff; border-radius: 999px; padding: .3rem .8rem; font-size: .85rem; cursor: pointer; color: var(--soluk); }
+.efl-cip b { margin-left: .2rem; }
+.efl-cip.aktif { background: #e8f0fe; border-color: #bcd0f7; color: var(--ana); }
+.efl-fsayi { background: var(--ana); color: #fff; border-radius: 999px; padding: 0 .4rem; font-size: .72rem; }
+.efl-filtre-ozet { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; font-size: .8rem; color: var(--soluk); margin: .5rem 0 .7rem; }
+.efl-filtre-ozet span { background: #f1f4f9; border-radius: 6px; padding: .1rem .5rem; }
+.efl-liste { overflow: hidden; position: relative; }
+.efl-grup { display: flex; justify-content: space-between; align-items: center; padding: .4rem 1rem; background: #f7f9fd; font-size: .75rem; font-weight: 700; text-transform: uppercase; color: var(--soluk); border-bottom: 1px solid var(--cizgi2); }
+.efl-grup .btn-metin { text-transform: none; font-size: .8rem; }
+.efl-satir { display: flex; align-items: center; gap: .8rem; padding: .7rem 1rem; border-bottom: 1px solid var(--cizgi2); border-left: 4px solid #a8adb7; cursor: pointer; }
+.efl-satir:hover { filter: brightness(.98); }
+.efl-satir.yeni { background: #fdf3e2; border-left-color: #ef9f27; }
+.efl-satir.yeni .efl-sol b, .efl-satir.yeni .efl-sag b { color: #6b3b05; }
+.efl-satir.alis { border-left-color: #4f9a2a; }
+.efl-satir.kdv { border-left-color: #a8adb7; }
+.efl-satir.kdv .efl-sol b { color: var(--soluk); }
+.efl-sol { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.efl-sol b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.efl-sol small { color: var(--soluk); font-size: .8rem; }
+.efl-sag { display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; white-space: nowrap; }
+.efl-rozet { font-size: .72rem; font-weight: 700; border-radius: 6px; padding: .05rem .45rem; }
+.efl-rozet.yeni { background: #ef9f27; color: #3f2200; }
+.efl-rozet.alis { background: #e6f2dc; color: #2b5a10; }
+.efl-rozet.kdv { background: #eef0f3; color: #4b5260; }
+.efl-arti { width: 36px; height: 36px; padding: 0; font-size: 1.2rem; flex: none; }
+.efl-ok { color: var(--soluk); font-size: 1.3rem; width: 36px; text-align: center; flex: none; }
+.efl-renk { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .8rem; color: var(--soluk); margin-top: .6rem; }
+.efl-renk i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: .3rem; vertical-align: -1px; }
+.efl-renk i.yeni { background: #ef9f27; } .efl-renk i.alis { background: #4f9a2a; } .efl-renk i.kdv { background: #a8adb7; }
+.efl-yukleniyor { position: absolute; top: .4rem; right: .8rem; font-size: .75rem; color: var(--soluk); }
+.efl-secenek { display: flex; flex-wrap: wrap; gap: .4rem .9rem; margin-top: .3rem; }
+.efl-secenek label { display: inline-flex; align-items: center; gap: .3rem; font-weight: 500; }
+#ef-liste.efl-birak { outline: 3px dashed var(--ana); outline-offset: 6px; border-radius: 12px; }

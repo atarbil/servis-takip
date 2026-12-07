@@ -6,6 +6,7 @@
 import { api } from '../api.js';
 import { html, $, $$, para, paraSade, dovizPara, bildir, sayiCoz, sayiGiris } from '../ui.js';
 import { cariSecici, urunSecici, kurAl, kurDegeri } from '../bilesen.js';
+import { eflisteKur } from './efliste.js';
 
 const NEDEN = { barkod: 'Barkod', hafiza: 'Daha önce eşleştirildi', kod: 'Ürün kodu', model: 'Model kodu', ad: 'Ad benzerliği' };
 // %85 ve üstü yeşil; %60–85 turuncu "kontrol edin"
@@ -23,12 +24,18 @@ function dosyaOku(f) {
 }
 
 export default async function (el, _p, ctx) {
-  ctx.baslik('Resmi fatura yükleme');
+  ctx.baslik('Faturalar');
+  // İki görünüm: fatura listesi (Gelen / Giden) ve önizleme (yüklenen / Mysoft'tan alınan faturanın aktarımı)
+  let mod = 'liste';
+  const kok = el;
+  kok.innerHTML = '<div id="ef-liste"></div><div id="ef-on" hidden></div><input type="file" id="ef-gizli" accept=".xml,.zip,application/xml,text/xml,application/zip" multiple hidden>';
+  el = kok.querySelector('#ef-on');
+  const listeEl = kok.querySelector('#ef-liste');
+  const modDegis = (m) => { mod = m; listeEl.hidden = m !== 'liste'; el.hidden = m === 'liste'; window.scrollTo(0, 0); };
   let faturalar = []; let hatalar = []; let secili = 0;
   let satisSonuc = null; let reddedilen = []; let islenenAcik = false; let gorunum = 'alis'; let vknIste = false; let bekleyenDosyalar = null;
   let giderTurleri = ['Akaryakıt', 'Telefon / internet', 'Kira', 'Kargo', 'Yemek', 'Elektrik / su / doğalgaz', 'Kırtasiye', 'Diğer'];
   const piyasa = await kurAl(ctx).catch(() => null);
-  let mysoft = await api.get('/mysoft/durum').catch(() => null); let mysoftCekiliyor = false;
 
   function hazirla(f) {
     f._durum = f.mukerrer ? 'mukerrer' : 'bekliyor';
@@ -90,17 +97,12 @@ export default async function (el, _p, ctx) {
     const f = faturalar[secili];
     el.innerHTML = String(html`
       <div class="detay-ust"><div style="flex:1;min-width:240px">
-        <h2>Resmi fatura yükleme</h2>
+        <button class="btn-metin" data-listeye>← Fatura listesi</button>
+        <h2>Fatura önizleme ve aktarım</h2>
         <div class="soluk">Kestiğiniz ve size gelen e-Fatura / e-Arşiv XML'lerini (ya da .zip) karışık yükleyin; alış mı satış mı olduğunu program vergi numarasından ayırır. Dosyalar kaydedilmez.</div></div>
         <div class="btn-grup"><a class="btn ikincil" href="#/resmi-faturalar">Resmi faturalar</a><a class="btn ikincil" href="#/kdv">KDV durumu</a></div></div>
       ${vknIste ? html`<div class="uyari-kutu rf-vkn"><b>Firmanızın vergi numarası gerekli.</b> Faturanın alış mı satış mı olduğu buna göre ayırt edilir.
         <div class="btn-grup" style="margin-top:.5rem"><input id="rf-vkn" inputmode="numeric" placeholder="Vergi no (10 hane) / TCKN (11 hane)" maxlength="11"><button class="btn birincil" data-vkn-kaydet>Kaydet ve devam et</button></div></div>` : ''}
-      ${mysoft ? html`<div class="mysoft-serit">
-        ${mysoft.tanimli ? html`<button class="btn birincil" data-mysoft-cek ${mysoftCekiliyor ? 'disabled' : ''}>${mysoftCekiliyor ? '⏳ Mysoft\'tan alınıyor…' : '☁ Mysoft\'tan çek'}${mysoft.yeni_sayi ? html` <b class="menu-sayac">${mysoft.yeni_sayi}</b>` : ''}</button>
-          <span class="soluk">${mysoft.son_cekim ? `Son çekiş: ${new Date(mysoft.son_cekim).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}` : 'İlk çekişte son 30 günün faturaları alınır.'}${mysoft.ortam === 'test' ? ' · TEST ortamı' : ''}</span>
-          <label class="soluk mysoft-tarih">Başlangıç <input type="date" id="mysoft-bas"></label>`
-        : html`<span class="soluk">Mysoft'taki gelen ve kestiğiniz e-faturaları dosya yüklemeden almak için</span> <a class="btn ikincil kucuk" href="#/ayarlar/mysoft">Mysoft bağlantısını kur</a>`}
-      </div>` : ''}
       <label class="efatura-birak" id="birak">
         <input type="file" id="dosya" accept=".xml,.zip,application/xml,text/xml,application/zip" multiple hidden>
         <div class="efatura-birak-ic"><div class="efatura-ikon">📄</div>
@@ -233,6 +235,7 @@ export default async function (el, _p, ctx) {
       faturalar = c.alis.map(hazirla); hatalar = c.hatalar; satisSonuc = c.satis; reddedilen = c.reddedilen;
       if (c.gider_turleri) giderTurleri = c.gider_turleri;
       secili = Math.max(0, faturalar.findIndex((x) => x._durum === 'bekliyor'));
+      modDegis('onizleme');
       gorunum = faturalar.some((x) => x._durum === 'bekliyor') || !c.satis.eklenen.length ? 'alis' : 'satis';
       if (!faturalar.length && !c.satis.eklenen.length && !c.satis.tekrar.length && !hatalar.length && !reddedilen.length) bildir('Dosyada fatura bulunamadı.', 'hata');
       ciz();
@@ -305,28 +308,8 @@ export default async function (el, _p, ctx) {
     ciz();
   }
 
-  async function mysoftCek() {
-    if (mysoftCekiliyor) return;
-    mysoftCekiliyor = true; ciz();
-    try {
-      const bas = $('#mysoft-bas', el)?.value;
-      const c = await api.post('/mysoft/cek', bas ? { bas } : {});
-      mysoft = await api.get('/mysoft/durum').catch(() => mysoft);
-      mysoftCekiliyor = false;
-      const s = c.sayilar;
-      if (!c.dosyalar.length) {
-        ciz();
-        bildir(c.hatalar.length ? `Mysoft: ${c.hatalar.length} fatura indirilemedi — ${c.hatalar[0].hata}` : `Yeni fatura yok (Mysoft'ta ${s.gelen} gelen, ${s.giden} giden; hepsi programda).`, c.hatalar.length ? 'hata' : 'basari', 7000);
-        return;
-      }
-      bildir(`Mysoft: ${s.indirilen} yeni fatura alındı${s.zaten_var ? `, ${s.zaten_var} tanesi zaten programdaydı` : ''}.`, 'basari', 5000);
-      await yukleVeri(c.dosyalar);
-      if (c.hatalar.length) { hatalar = [...hatalar, ...c.hatalar]; ciz(); }
-    } catch (e) { mysoftCekiliyor = false; ciz(); bildir(e.message, 'hata', 8000); }
-  }
-
   el.addEventListener('click', async (e) => {
-    if (e.target.closest('[data-mysoft-cek]')) return mysoftCek();
+    if (e.target.closest('[data-listeye]')) { modDegis('liste'); return liste.yukle(); }
     const sek = e.target.closest('[data-sekme]');
     if (sek) { secili = Number(sek.dataset.sekme); return ciz(); }
     if (e.target.closest('[data-islenen-ac]')) { islenenAcik = !islenenAcik; return ciz(); }
@@ -377,7 +360,7 @@ export default async function (el, _p, ctx) {
       try {
         const id = await olustur(f);
         const kalan = faturalar.filter((x) => x._durum === 'bekliyor').length;
-        if (!kalan && faturalar.filter((x) => x._durum === 'aktarildi').length === 1) { bildir('Taslak alış faturası açıldı. Kontrol edip onaylayın.', 'basari', 5000); ctx.git(`alis/${id}`); return; }
+        if (!kalan && faturalar.filter((x) => x._durum === 'aktarildi').length === 1) { bildir('Taslak alış faturası açıldı. Kontrol edip onaylayın.', 'basari', 5000); modDegis('liste'); liste.yukle(); ctx.git(`alis/${id}`); return; }
         bildir(`Taslak alış faturası açıldı (${f.no}).${kalan ? ` Sıradaki fatura: ${kalan} kaldı.` : ''}`, 'basari', 5000);
         sonraki();
       } catch (err) { b.disabled = false; bildir(err.message, 'hata', 7000); }
@@ -385,7 +368,16 @@ export default async function (el, _p, ctx) {
   });
 
   // Program içi sekme: aktarılmayı bekleyen fatura varsa kapatırken sorulur
-  el.kirliMi = () => faturalar.some((x) => x._durum === 'bekliyor');
+  kok.kirliMi = () => faturalar.some((x) => x._durum === 'bekliyor');
   ciz();
-  if (ctx.sorgu?.mysoft && mysoft?.tanimli) mysoftCek();
+  // Fatura listesi
+  const gizli = kok.querySelector('#ef-gizli');
+  gizli.onchange = () => { yukle(gizli.files); gizli.value = ''; };
+  const liste = eflisteKur(ctx, { onizle: (dosyalar) => yukleVeri(dosyalar), dosyaSec: () => gizli.click() });
+  liste.bagla(listeEl);
+  listeEl.addEventListener('dragover', (e) => { if (e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); listeEl.classList.add('efl-birak'); } });
+  listeEl.addEventListener('dragleave', (e) => { if (!listeEl.contains(e.relatedTarget)) listeEl.classList.remove('efl-birak'); });
+  listeEl.addEventListener('drop', (e) => { if (e.dataTransfer?.files?.length) { e.preventDefault(); listeEl.classList.remove('efl-birak'); yukle(e.dataTransfer.files); } });
+  modDegis('liste');
+  liste.yukle();
 }

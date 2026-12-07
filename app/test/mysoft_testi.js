@@ -15,8 +15,8 @@ const mock = http.createServer((req, res) => {
     if (req.url === '/oauth/token') return new URLSearchParams(g).get('client_secret') === 'gizli-secret' ? j({ access_token: 'TOK', token_type: 'bearer', expires_in: 300 }) : j({ error: 'invalid_client' }, 400);
     if (req.headers.authorization !== 'Bearer TOK') return j({ message: 'yetkisiz' }, 401);
     if (req.url.startsWith('/api/GeneralCard/getUserCompanyInfo')) return j({ succeed: true, data: { title: 'ATAR BİLİŞİM', vknTckn: FIRMA } });
-    if (req.url.startsWith('/api/InvoiceInbox/getInvoiceInboxWithHeaderInfoListForPeriod')) return j({ succeed: true, data: GELEN.map((e, i) => ({ invoiceETTN: e, docNo: `GLN202600000000${i + 1}`, senderTitle: 'Teknoloji Dağıtım A.Ş.' })) });
-    if (req.url.startsWith('/api/InvoiceOutbox/getInvoiceOutboxWithHeaderInfoList')) return j({ succeed: true, data: [{ invoiceETTN: GIDEN, docNo: 'ATR2026000000001' }] });
+    if (req.url.startsWith('/api/InvoiceInbox/getInvoiceInboxWithHeaderInfoListForPeriod')) return j({ succeed: true, data: GELEN.map((e, i) => ({ invoiceETTN: e, docNo: `GLN202600000000${i + 1}`, senderTitle: i ? 'Opet Akaryakıt' : 'Teknoloji Dağıtım A.Ş.', senderVknTckn: '1234567890', docDate: new Date().toISOString().slice(0, 10) + 'T10:00:00', payableAmount: i ? 2150 : 23460 })) });
+    if (req.url.startsWith('/api/InvoiceOutbox/getInvoiceOutboxWithHeaderInfoList')) return j({ succeed: true, data: [{ invoiceETTN: GIDEN, docNo: 'ATR2026000000001', receiverTitle: 'Müşteri Ltd', docDate: new Date().toISOString().slice(0, 10), payableAmount: 1200 }] });
     const ettn = new URL(req.url, 'http://x').searchParams.get('invoiceETTN');
     if (req.url.startsWith('/api/InvoiceInbox/getInvoiceInboxUBLXMLAsZip')) {
       const i = GELEN.indexOf(ettn);
@@ -49,12 +49,32 @@ const mock = http.createServer((req, res) => {
   kontrol('doğru secret: bağlantı başarılı + firma adı + 7 gün sayısı', /başarılı/.test(sonuc) && /ATAR BİLİŞİM/.test(sonuc) && /: 2/.test(sonuc));
   const d = await y('GET', '/mysoft/durum');
   kontrol('durum: secret geri verilmez', d.j.tanimli && !JSON.stringify(d.j).includes('gizli-secret'));
-  await p.goto(TABAN + '/#/efatura'); await p.waitForTimeout(1200);
-  await p.click('[data-mysoft-cek]'); await p.waitForTimeout(3500);
-  const metin = await p.textContent('#sayfa');
-  kontrol('gelen 2 alış önizlemeye düştü', (await p.$$('.efatura-sekme')).length === 2 || /GLN2026000000001/.test(metin));
+  await p.goto(TABAN + '/#/efatura'); await p.waitForTimeout(2500);
+  const satirlar = await p.$$eval('.efl-satir', (x) => x.map((l) => l.className + ' | ' + l.textContent.replace(/\s+/g, ' ').trim()));
+  console.log(satirlar.join('\n'));
+  kontrol('gelen: 2 yeni turuncu satır, tutar ve firma görünüyor', satirlar.filter((x) => x.includes('yeni') && /Opet|Teknoloji/.test(x) && /₺/.test(x)).length === 2);
+  kontrol('gelen sekmesinde yeni sayısı', /2 yeni/.test(await p.textContent('.efl-sekme')));
+  await p.screenshot({ path: '/tmp/efl1.png' });
+  // Filtre: firma
+  await p.click('[data-efl-filtre]'); await p.waitForTimeout(400);
+  await p.fill('dialog[open] [name=q]', 'opet'); await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(500);
+  kontrol('filtre: yalnız Opet', (await p.$$('.efl-satir')).length === 1 && /Opet/.test(await p.textContent('.efl-liste')));
+  await p.click('[data-efl-temizle]'); await p.waitForTimeout(1500);
+  // ＋ ile önizleme → alış olarak aktar
+  await p.click('.efl-satir:has-text("Teknoloji") [data-efl-onizle]'); await p.waitForTimeout(2500);
+  kontrol('＋ önizlemeyi açtı', !(await p.$eval('#ef-on', (x) => x.hidden)) && /GLN2026000000001/.test(await p.textContent('#ef-on')));
+  await p.click('[data-olustur]'); await p.waitForTimeout(2000);
+  kontrol('tek fatura: taslak alışa gitti', /#\/alis\/\d+/.test(p.url()));
+  await p.goto(TABAN + '/#/efatura'); await p.waitForTimeout(2500);
+  const sonra = await p.$$eval('.efl-satir', (x) => x.map((l) => l.className + ' | ' + l.textContent.replace(/\s+/g, ' ').trim()));
+  kontrol('aktarılan yeşil (alış) satıra döndü', sonra.some((x) => x.includes('alis') && x.includes('Teknoloji')) && sonra.filter((x) => x.includes('yeni')).length === 1);
+  // Giden
+  await p.click('[data-efl-yon=giden]'); await p.waitForTimeout(2000);
+  await p.click('[data-efl-onizle]'); await p.waitForTimeout(2500);
   const rf = await y('GET', '/resmi');
-  kontrol('giden fatura resmi satışa yazıldı', JSON.stringify(rf.j).includes('ATR2026000000001'));
+  kontrol('giden ＋ ile KDV\'ye (resmi satış) yazıldı', JSON.stringify(rf.j).includes('ATR2026000000001'));
+  await p.click('[data-listeye]'); await p.waitForTimeout(2000);
+  kontrol('giden satırı gri (KDV) oldu', /KDV'ye işlendi/.test(await p.textContent('.efl-liste')) && !(await p.$('.efl-satir.yeni')));
   const ikinci = await y('POST', '/mysoft/cek', {});
   kontrol('ikinci çekişte giden tekrar gelmez', !ikinci.j.dosyalar.some((x) => x.ad.includes('ATR2026')));
   const ms = await y('POST', '/mysoft/dene', {});

@@ -90,11 +90,11 @@ const FIRMA = '9876543210';
     !!(await p.$('[data-yol="resmi-yukle"]')) && !!(await p.$('[data-yol="resmi-faturalar"]')) && !!(await p.$('[data-yol="kdv"]')) && !(await p.$('[data-yol="efatura"]')));
 
   // Resmi fatura yükleme ekranı
-  await p.evaluate(() => { location.hash = '#/resmi-yukle'; }); await p.waitForSelector('#birak');
+  await p.evaluate(() => { location.hash = '#/resmi-yukle'; }); await p.waitForSelector('.efl');
   const G2 = ornekXml({ no: 'AKR2026000000078', ettn: 'c0000000-0000-0000-0000-000000000078', tarih: '2026-10-15', vkn: '4445556667', unvan: 'Akaryakıt A.Ş.', aliciVkn: FIRMA,
     satirlar: [{ ad: 'Benzin', miktar: 10, birim: 'LTR', fiyat: 50, isk: 0, kdv: 20 }] }); // KDV 100
   const S3 = satis({ no: 'ATR2026000000003', ettn: 'a0000000-0000-0000-0000-000000000003', tarih: '2026-10-25', aliciVkn: '7778889990', aliciUnvan: 'Üçüncü Müşteri' }); // KDV 3910
-  await p.setInputFiles('#dosya', [{ name: 'g2.xml', mimeType: 'application/xml', buffer: Buffer.from(G2) }, { name: 's3.xml', mimeType: 'application/xml', buffer: Buffer.from(S3) },
+  await p.setInputFiles('#ef-gizli', [{ name: 'g2.xml', mimeType: 'application/xml', buffer: Buffer.from(G2) }, { name: 's3.xml', mimeType: 'application/xml', buffer: Buffer.from(S3) },
     { name: 'yabanci.xml', mimeType: 'application/xml', buffer: Buffer.from(YABANCI) }]);
   await p.waitForSelector('.rf-ozet');
   const oz = (await p.textContent('.rf-ozet')).replace(/\s+/g, ' ');

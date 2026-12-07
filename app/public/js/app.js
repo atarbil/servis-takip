@@ -32,7 +32,7 @@ export const YONETICI_MENU = [
   ] },
   { grup: 'finans', ad: 'Finans', ikon: 'kasa', alt: [
     { yol: 'kasa', ad: 'Kasa / Banka', ikon: 'kasa' },
-    { yol: 'resmi-yukle', ad: 'Resmi fatura yükleme', ikon: 'belge' },
+    { yol: 'resmi-yukle', ad: 'Faturalar (gelen / giden)', ikon: 'belge' },
     { yol: 'resmi-faturalar', ad: 'Resmi faturalar', ikon: 'belge' },
     { yol: 'kdv', ad: 'KDV durumu', ikon: 'rapor' },
     { yol: 'raporlar', ad: 'Raporlar', ikon: 'rapor' },

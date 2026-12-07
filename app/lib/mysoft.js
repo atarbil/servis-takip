@@ -99,13 +99,24 @@ function ettnBul(o) {
   for (const v of Object.values(o || {})) if (typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)) return v.toLowerCase();
   return null;
 }
-const ozet = (o) => ({
-  ettn: ettnBul(o),
-  no: alan(o, 'docno', 'invoiceno', 'documentno', 'invoicenumber', 'no', 'id_no') || null,
-  unvan: alan(o, 'sendertitle', 'suppliername', 'senderName'.toLowerCase(), 'receivertitle', 'customername', 'title', 'partytitle') || null,
-  tarih: alan(o, 'docdate', 'invoicedate', 'issuedate', 'documentdate', 'createdate') || null,
-  tutar: alan(o, 'payableamount', 'totalamount', 'amount') ?? null,
-});
+// Liste satırındaki alanları adından tahmin et (Mysoft alan adları belgelenmemiş)
+function sec(o, desen, tercih) {
+  const ad = Object.keys(o || {}).filter((k) => desen.test(k) && o[k] !== null && o[k] !== '' && typeof o[k] !== 'object');
+  if (tercih) { const t = ad.find((k) => tercih.test(k)); if (t) return o[t]; }
+  return ad.length ? o[ad[0]] : null;
+}
+const ozet = (o, yon = 'gelen') => {
+  const tutar = sec(o, /payable|total|amount|tutar/i, /payable/i);
+  return {
+    ettn: ettnBul(o),
+    no: sec(o, /^(doc|invoice|document)?(no|number|id)$|docno|invoiceno|documentno|invoicenumber|belgeno|faturano/i, /docno|invoiceno|documentno|invoicenumber/i),
+    unvan: yon === 'gelen' ? sec(o, /title|name|unvan/i, /sender|supplier|from|party/i) : sec(o, /title|name|unvan/i, /receiver|customer|buyer|to/i),
+    vkn: yon === 'gelen' ? sec(o, /vkn|tckn|identifier|taxnumber/i, /sender|supplier/i) : sec(o, /vkn|tckn|identifier|taxnumber/i, /receiver|customer/i),
+    tarih: sec(o, /date|tarih/i, /doc|issue|invoice|belge/i),
+    tutar: tutar === null || tutar === undefined ? null : Number(String(tutar).replace(',', '.')) || null,
+    doviz: sec(o, /currency|doviz/i) || null,
+  };
+};
 
 // Zip (Base64 metin, bayt dizisi ya da doğrudan dosya) → Buffer
 function zipBuf(sonuc) {
@@ -126,12 +137,12 @@ const gun = (d) => new Date(d).toISOString().slice(0, 10);
 async function gelenler(a, bas, bit) {
   const s = await istek(a, '/api/InvoiceInbox/getInvoiceInboxWithHeaderInfoListForPeriod', { method: 'POST',
     govde: { startDate: `${gun(bas)} 00:00:00`, endDate: `${gun(bit)} 23:59:59`, afterValue: 0, limit: 0, tenantIdentifierNumber: null } });
-  return liste(s.veri).map(ozet).filter((x) => x.ettn);
+  return liste(s.veri).map((x) => ozet(x, 'gelen')).filter((x) => x.ettn);
 }
 async function gidenler(a, bas, bit) {
   const s = await istek(a, '/api/InvoiceOutbox/getInvoiceOutboxWithHeaderInfoList', { method: 'POST',
     govde: { startDate: gun(bas), endDate: gun(bit), eDocumentType: null, afterValue: 0, limit: 0, tenantIdentifierNumber: null } });
-  return liste(s.veri).map(ozet).filter((x) => x.ettn);
+  return liste(s.veri).map((x) => ozet(x, 'giden')).filter((x) => x.ettn);
 }
 const gelenXml = async (a, ettn) => zipBuf(await istek(a, `/api/InvoiceInbox/getInvoiceInboxUBLXMLAsZip?invoiceETTN=${encodeURIComponent(ettn)}`, { ham: true }));
 const gidenXml = async (a, ettn) => zipBuf(await istek(a, `/api/InvoiceOutbox/getInvoiceOutboxXMLAsZip?invoiceETTN=${encodeURIComponent(ettn)}`, { ham: true }));
@@ -142,14 +153,21 @@ async function dene(db) {
   await token(a);
   const f = await istek(a, '/api/GeneralCard/getUserCompanyInfo');
   const v = f.veri || {};
-  let gelen = null; let hata = null;
-  try { gelen = await gelenler(a, Date.now() - 7 * 864e5, Date.now()); } catch (e) { hata = e.message; }
+  let gelen = null; let hata = null; let ornek = [];
+  try {
+    const h = await istek(a, '/api/InvoiceInbox/getInvoiceInboxWithHeaderInfoListForPeriod', { method: 'POST',
+      govde: { startDate: `${gun(Date.now() - 30 * 864e5)} 00:00:00`, endDate: `${gun(Date.now())} 23:59:59`, afterValue: 0, limit: 0, tenantIdentifierNumber: null } });
+    const l = liste(h.veri);
+    ornek = l[0] ? Object.keys(l[0]).slice(0, 40) : [];
+    gelen = l.map((x) => ozet(x, 'gelen')).filter((x) => x.ettn && new Date(x.tarih || Date.now()) > Date.now() - 7 * 864e5);
+  } catch (e) { hata = e.message; }
   return {
     firma: alan(v, 'title', 'companyname', 'name', 'unvan') || null,
     vkn: alan(v, 'vkntckn', 'identifiernumber', 'vkn', 'taxnumber') || null,
     gelen_7gun: gelen ? gelen.length : null,
     liste_hatasi: hata,
     yanit_alanlari: Object.keys(v).slice(0, 25),
+    liste_alanlari: ornek,
   };
 }
 
