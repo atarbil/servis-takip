@@ -59,6 +59,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Kullanıcı Windows exe sordu; amaç "ara sıra internet gitmesi, sunucuda sorun olduğunda düzeltilene kadar iş akışı
   kesilmesin". Exe yerine mevcut programa çevrimdışı mod. Ayrıntılar kullanıcıya soruldu.
 
+### 4. Windows masaüstü uygulaması (exe): tüm veriler bilgisayarda, sunucuyla eşitlenen (07.12.2026)
+- Kullanıcı (54'ten sonra): "Hayır istediğim bu değil; masaüstü Windows'ta çalışabilen exe, verilerin eşitlendiği,
+  tüm verilerimin bilgisayarımda da olduğu." 54 (tarayıcıda çevrimdışı) yerinde kalır; bu ayrı proje. Ayrıntılar soruldu.
+
 ## İsteğe bağlı fikirler
 - **Gider menüsü (askıda — kullanıcı 02.12.2026: "şimdilik askıya alalım"):** kira, personel maaşı, SGK / vergi, yakıt,
   araç bakım / arıza vb. giderler. Önerilen taslak: Finans → "Giderler"; tür listesi (Ayarlar'dan düzenlenir); hangi hesaptan
