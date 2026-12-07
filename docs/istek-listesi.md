@@ -121,6 +121,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 07.12.2026 — 58: Alış faturasından cariye satış fişi
+
+Alış faturası onaylandıktan sonra (ürünler stoğa girdikten sonra) fatura ekranında **🧾 Cariye satış fişi aç** düğmesi çıkıyor. Açılan pencerede müşteri seçilir, faturadaki ürünler işaretli gelir; istenmeyenin işareti kaldırılır, adet değiştirilebilir. Fiyat stok kartındaki satış fiyatından gelir (yoksa alış fiyatı). Taslak satış fişi açılır, açıklamasına "Alış faturası … ile" yazılır; alış faturasında "Bu faturadan açılan satış fişleri" bağlantısı görünür. (db/035)
+
 ### 07.12.2026 — 57: Üst menüler fare üzerine gelince açılsın
 
 Üzerine gelince açılma vardı ama ekranın "fare var mı" sorgusuna bağlıydı; dokunmatik ekranlı bilgisayarlarda bu sorgu yanılıp açılmıyordu. Artık fare olup olmadığı hareketin kendisinden anlaşılıyor: fareyle üzerine gelince açılır, çıkınca kapanır; dokunmatikte dokunarak açılır/kapanır.

@@ -25,6 +25,8 @@ module.exports = (r, { db, web, Y }) => {
     a.satirlar = (await db.query(`
       SELECT s.*, u.ad, u.kod, u.birim, round(s.miktar * s.birim_fiyat, 2) AS tutar
       FROM alis_faturasi_satirlari s JOIN urunler u ON u.id = s.urun_id WHERE s.fatura_id = $1 ORDER BY s.id`, [id])).rows;
+    a.satis_fisleri = (await db.query(`SELECT f.id, f.fis_no, f.durum, f.genel_toplam, c.unvan FROM satis_fisleri f JOIN cariler c ON c.id = f.cari_id
+      WHERE f.alis_id = $1 AND f.durum <> 'iptal' ORDER BY f.id`, [id])).rows;
     return a;
   }
 
@@ -47,6 +49,34 @@ module.exports = (r, { db, web, Y }) => {
   }
 
   r.get('/alislar/:id', Y, async (req) => getir(req.params.id));
+
+  // Onaylı alış faturasındaki ürünlerden seçilen cariye taslak satış fişi aç
+  r.post('/alislar/:id/satis-fisi', Y, async (req) => {
+    zorunlu(req.body, { cari_id: 'Cari' });
+    const secim = Array.isArray(req.body.satirlar) ? req.body.satirlar : [];
+    return db.islem(req.kullanici.id, async (q) => {
+      const a = await q.bir('SELECT id, belge_no, durum FROM alis_faturalari WHERE id = $1', [req.params.id]);
+      if (!a) throw web.hata(404, 'Fatura bulunamadı.');
+      if (a.durum !== 'onaylandi') throw web.hata(400, 'Önce alış faturasını onaylayın (ürünler stoğa girsin).');
+      const satirlar = new Map((await q.hepsi(`SELECT s.id, s.urun_id, s.birim_fiyat, s.kdv_orani, u.ad, u.birim, u.onerilen_satis
+        FROM alis_faturasi_satirlari s JOIN urunler u ON u.id = s.urun_id WHERE s.fatura_id = $1`, [a.id])).map((s) => [Number(s.id), s]));
+      const f = await q.bir(`INSERT INTO satis_fisleri (cari_id, aciklama, olusturan_id, alis_id) VALUES ($1, $2, $3, $4) RETURNING id`,
+        [req.body.cari_id, `Alış faturası ${a.belge_no || '#' + a.id} ile`, req.kullanici.id, a.id]);
+      let sira = 0;
+      for (const x of secim) {
+        const s = satirlar.get(Number(x.satir_id));
+        const miktar = sayi(x.miktar, 'Miktar');
+        if (!s || !(miktar > 0)) continue;
+        // Satış fiyatı: stok kartındaki satış fiyatı, yoksa alış fiyatı (fişte düzeltilir)
+        const fiyat = Number(s.onerilen_satis) > 0 ? Number(s.onerilen_satis) : Math.round(Number(s.birim_fiyat) * 100) / 100;
+        await q(`INSERT INTO satis_fisi_satirlari (fis_id, sira, tip, urun_id, aciklama, miktar, birim, birim_fiyat, kdv_orani, stoktan_dus)
+                 VALUES ($1, $2, 'urun', $3, $4, $5, $6, $7, $8, true)`, [f.id, sira++, s.urun_id, s.ad, miktar, s.birim, fiyat, s.kdv_orani]);
+      }
+      if (!sira) throw web.hata(400, 'Fişe geçecek en az bir ürün seçin.');
+      await q('SELECT satis_fisi_toplam($1)', [f.id]);
+      return { id: f.id };
+    });
+  });
 
   r.post('/alislar', Y, async (req) => {
     zorunlu(req.body, { cari_id: 'Tedarikçi', belge_no: 'Fatura numarası' });

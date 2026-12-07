@@ -1,7 +1,7 @@
 // Alış faturası girişi
 import { api } from '../api.js';
 import { izgaraBagla, KISAYOL_YARDIM, urunDegistirBasla, urunDegistirGeriAl, urunDegistirKoru, tutardanFiyat } from '../izgara.js';
-import { html, $, $$, para, paraSade, dovizPara, durumRozet, bildir, onayla, sayiCoz, sayiGiris, bugunStr, zaman, esc } from '../ui.js';
+import { html, $, $$, para, paraSade, dovizPara, durumRozet, bildir, onayla, sayiCoz, sayiGiris, bugunStr, zaman, esc, pencere } from '../ui.js';
 import { cariSecici, cariYeniYakala, urunSecici, urunYeniYakala, finansPenceresi, kurAl, kurDegeri, silOnay } from '../bilesen.js';
 import { tutarYaziyla } from '../belgeler.js';
 
@@ -93,9 +93,11 @@ export default async function (el, [id], ctx) {
         <div class="btn-grup"><h2>${a.id ? `Alış faturası ${a.belge_no}` : 'Yeni alış faturası'}</h2>${durumRozet(a.durum)}${a.ettn ? html`<span class="rozet mavi" title="ETTN ${a.ettn}">e-Fatura</span>` : ''}</div>
         ${a.onay_zamani ? html`<div class="soluk">Onay: ${zaman(a.onay_zamani)}</div>` : ''}</div>
         <div class="btn-grup">${taslak ? html`<button class="btn ikincil" data-a="kaydet" title="Ctrl+S">Kaydet</button><button class="btn basari" data-a="onayla">✓ Onayla (stoğa ve cariye işle)</button>` : ''}
+          ${a.durum === 'onaylandi' ? html`<button class="btn birincil" data-a="satis-fisi" title="Bu faturadaki ürünlerden bir müşteriye satış fişi aç">🧾 Cariye satış fişi aç</button>` : ''}
           ${a.durum === 'onaylandi' ? html`<button class="btn ikincil" data-a="odeme">Ödeme yap</button><button class="btn tehlike-cizgi" data-a="iptal">Faturayı iptal et</button>` : ''}
           ${a.id ? html`<button class="btn tehlike-cizgi" data-a="sil" title="Sil (30 gün geri alınabilir)">🗑 Sil</button>` : ''}</div></div>
       ${a.durum === 'iptal' ? html`<div class="uyari-kutu">Bu fatura iptal edildi; stok ve cari etkileri geri alındı.</div>` : ''}
+      ${a.satis_fisleri?.length ? html`<div class="bilgi-kutu alis-fisleri">🧾 Bu faturadan açılan satış fişleri: ${a.satis_fisleri.map((f) => html`<a href="#/fis/${f.id}">${f.fis_no} · ${f.unvan}${f.durum === 'taslak' ? ' (taslak)' : ''}</a>`)}</div>` : ''}
 
       <div class="fatura">
         <div class="fatura-ust">
@@ -273,6 +275,7 @@ export default async function (el, [id], ctx) {
     if (!act) return;
     try {
       if (act === 'kaydet') { await kaydet(); bildir('Kaydedildi.', 'basari'); ciz(); }
+      else if (act === 'satis-fisi') { const r = await satisFisiPenceresi(a); if (r) ctx.git(`fis/${r.id}`); }
       else if (act === 'sil') { if (await silOnay('alis_faturasi', a.id)) ctx.kapatVeGit('alislar'); }
       else if (act === 'onayla') {
         await kaydet(); ciz();
@@ -305,4 +308,31 @@ export default async function (el, [id], ctx) {
   el.kirliMi = () => degisti && a.durum === 'taslak' && (!!a.id || satirlar.some((x) => x.urun_id));
   kaydedildi = () => { degisti = false; };
   ciz();
+}
+
+// Onaylı alış faturasından: müşteri seç, ürün/adet seç → taslak satış fişi
+async function satisFisiPenceresi(a) {
+  let cari = null;
+  return pencere({
+    baslik: '🧾 Cariye satış fişi aç',
+    genis: true,
+    kaydetMetin: 'Fişi oluştur',
+    icerik: html`<label class="alan"><span>Müşteri (cari)</span><input data-sf-cari placeholder="Müşteri ara…" autofocus></label>
+      <div class="sf-urunler"><div class="sf-baslik"><label class="kutu-sec"><input type="checkbox" data-sf-hepsi checked> Ürün</label><span>Adet</span></div>
+        ${a.satirlar.map((s) => html`<div class="sf-satir"><label class="kutu-sec"><input type="checkbox" data-sf-sec="${s.id}" checked> <span>${s.ad}${s.kod ? html` <small class="soluk">${s.kod}</small>` : ''}</span></label>
+          <input data-sf-miktar="${s.id}" inputmode="decimal" value="${sayiGiris(Number(s.miktar))}" aria-label="Adet"></div>`)}</div>
+      <p class="soluk" style="font-size:.85rem;margin:.6rem 0 0">Fiyat stok kartındaki satış fiyatından gelir (yoksa alış fiyatı yazılır). Fiş taslak açılır; kontrol edip onaylarsınız.</p>`,
+    acildi: (d) => {
+      cariSecici(d.querySelector('[data-sf-cari]'), (c) => { cari = c; d.querySelector('[data-sf-cari]').value = c.unvan; }, { tip: 'musteri' });
+      d.querySelector('[data-sf-hepsi]').onchange = (e) => d.querySelectorAll('[data-sf-sec]').forEach((k) => { k.checked = e.target.checked; });
+    },
+    kaydet: async (_v, d) => {
+      if (!cari) throw new Error('Müşteriyi listeden seçin.');
+      const satirlar = [...d.querySelectorAll('[data-sf-sec]:checked')].map((k) => ({
+        satir_id: Number(k.dataset.sfSec), miktar: sayiCoz(d.querySelector(`[data-sf-miktar="${k.dataset.sfSec}"]`).value) }));
+      if (!satirlar.length) throw new Error('En az bir ürün seçin.');
+      if (satirlar.some((x) => !(x.miktar > 0))) throw new Error('Adetler sıfırdan büyük olmalı.');
+      return api.post(`/alislar/${a.id}/satis-fisi`, { cari_id: cari.id, satirlar });
+    },
+  });
 }
