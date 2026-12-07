@@ -37,6 +37,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Kullanıcı: "carilere borç alacak fişi menüsü ekleyelim; cariyi ürün kaydı olmadan borç fişi / alacak fişi şeklinde ayarlayalım".
 - Bugün yalnız "Devir / düzeltme" (+/− tutar) var; numaralı belge, liste, yazdırma yok. Ayrıntılar kullanıcıya soruldu.
 
+### 4. İnternet / sunucu kesintisinde iş akışı durmasın (çevrimdışı çalışma) (07.12.2026)
+- Kullanıcı Windows exe sordu; amaç "ara sıra internet gitmesi, sunucuda sorun olduğunda düzeltilene kadar iş akışı
+  kesilmesin". Exe yerine mevcut programa çevrimdışı mod. Ayrıntılar kullanıcıya soruldu.
+
 ## İsteğe bağlı fikirler
 - **Gider menüsü (askıda — kullanıcı 02.12.2026: "şimdilik askıya alalım"):** kira, personel maaşı, SGK / vergi, yakıt,
   araç bakım / arıza vb. giderler. Önerilen taslak: Finans → "Giderler"; tür listesi (Ayarlar'dan düzenlenir); hangi hesaptan
