@@ -33,8 +33,13 @@ module.exports = (r, { db, web, Y, G }) => {
   r.get('/cariler', Y, async (req) => {
     const p = []; const k = [];
     if (req.query.q) {
-      p.push(req.query.q);
-      k.push(`(c.unvan ILIKE '%' || $1 || '%' OR c.kod ILIKE $1 || '%' OR c.yetkili ILIKE '%' || $1 || '%'
+      // Büyük/küçük harf ve Türkçe karakter farkı gözetmez; kelimeler ayrı ayrı aranır ("gure okul" → "Güre Ortaokulu")
+      const q = String(req.query.q).trim();
+      p.push(q);
+      const kelimeler = q.split(/\s+/).filter(Boolean).slice(0, 6);
+      const metin = `arama_metni(concat_ws(' ', c.unvan, c.kod, c.yetkili, c.il, c.ilce))`;
+      const ad = kelimeler.map((w) => { p.push(w); return `${metin} LIKE '%' || arama_metni($${p.length}) || '%'`; }).join(' AND ') || 'false';
+      k.push(`((${ad}) OR c.kod ILIKE $1 || '%'
                OR (telefon_sade($1) IS NOT NULL AND (telefon_sade(c.telefon) LIKE '%' || telefon_sade($1) || '%'
                    OR telefon_sade(c.telefon2) LIKE '%' || telefon_sade($1) || '%')))`);
     }

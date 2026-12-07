@@ -121,6 +121,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 07.12.2026 — 59: Cari aramada büyük/küçük harf ve Türkçe karakter farkı yok
+
+Cari ararken "gure", "GÜRE", "güre" aynı sonucu verir; ı/i, ş/s, ğ/g, ü/u, ö/o, ç/c, â/a farkı gözetilmez. Kelimeler ayrı ayrı aranır ("okul güre" → Güre Ortaokulu); il/ilçe ile de bulunur. Öneri listesinde eşleşen kısım Türkçe karakterli de olsa vurgulanır. Satış fişi, alış, teklif, iş ve resmi fatura listelerindeki cari aramaları da aynı kuralla çalışır. (db/036)
+
 ### 07.12.2026 — 58: Alış faturasından cariye satış fişi
 
 Alış faturası onaylandıktan sonra (ürünler stoğa girdikten sonra) fatura ekranında **🧾 Cariye satış fişi aç** düğmesi çıkıyor. Açılan pencerede müşteri seçilir, faturadaki ürünler işaretli gelir; istenmeyenin işareti kaldırılır, adet değiştirilebilir. Fiyat stok kartındaki satış fiyatından gelir (yoksa alış fiyatı). Taslak satış fişi açılır, açıklamasına "Alış faturası … ile" yazılır; alış faturasında "Bu faturadan açılan satış fişleri" bağlantısı görünür. (db/035)

@@ -140,7 +140,7 @@ module.exports = (r, { db, web, Y }) => {
     if (req.query.cari_id) ekle('r.cari_id = ?', Number(req.query.cari_id));
     if (req.query.ay && /^\d{4}-\d{2}$/.test(req.query.ay)) ekle("r.tarih >= (? || '-01')::date AND r.tarih < ((? || '-01')::date + interval '1 month')", req.query.ay);
     if (req.query.yil && /^\d{4}$/.test(req.query.yil)) ekle("extract(year FROM r.tarih) = ?::int", req.query.yil);
-    if (req.query.q) ekle("(r.belge_no ILIKE '%' || ? || '%' OR r.karsi_unvan ILIKE '%' || ? || '%' OR c.unvan ILIKE '%' || ? || '%')", req.query.q);
+    if (req.query.q) ekle("(r.belge_no ILIKE '%' || ? || '%' OR arama_metni(r.karsi_unvan) LIKE '%' || arama_metni(?) || '%' OR arama_metni(c.unvan) LIKE '%' || arama_metni(?) || '%')", req.query.q);
     if (req.query.eslesmeyen === '1') k.push('r.cari_id IS NULL');
     return (await db.query(`SELECT r.id, r.yon, r.kaynak, r.belge_no, r.tarih, r.tip, r.karsi_unvan, r.karsi_vkn, r.cari_id, c.unvan AS cari_unvan,
         r.doviz, r.matrah, r.kdv, r.tevkifat, r.toplam, r.gider_turu

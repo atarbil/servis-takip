@@ -14,7 +14,7 @@ module.exports = (r, { db, web, Y }) => {
     if (req.query.cari_id) ekle('t.cari_id = ?', req.query.cari_id);
     if (req.query.bas) ekle('t.tarih >= ?::date', req.query.bas);
     if (req.query.bit) ekle('t.tarih <= ?::date', req.query.bit);
-    if (req.query.q) ekle(`(t.belge_no ILIKE '%' || ? || '%' OR c.unvan ILIKE '%' || ? || '%')`, req.query.q);
+    if (req.query.q) ekle(`(t.belge_no ILIKE '%' || ? || '%' OR arama_metni(c.unvan) LIKE '%' || arama_metni(?) || '%')`, req.query.q);
     return (await db.query(`
       SELECT t.id, t.tur, t.belge_no, t.tarih, t.gecerlilik, t.durum, t.ara_toplam, t.kdv_toplam, t.genel_toplam, t.cari_id, c.unvan, t.fis_id,
              f.fis_no

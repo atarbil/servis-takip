@@ -57,7 +57,7 @@ module.exports = (r, { db, web, AYAR, G, Y, telegram }) => {
     if (req.query.bit) ekle('coalesce(i.plan_baslangic, i.olusturma) < ?::date + 1', req.query.bit);
     if (req.query.q) {
       p.push(req.query.q); const n = '$' + p.length;
-      k.push(`(i.baslik ILIKE '%' || ${n} || '%' OR c.unvan ILIKE '%' || ${n} || '%' OR i.adres ILIKE '%' || ${n} || '%' OR i.id::text = ${n})`);
+      k.push(`(i.baslik ILIKE '%' || ${n} || '%' OR arama_metni(c.unvan) LIKE '%' || arama_metni(${n}) || '%' OR i.adres ILIKE '%' || ${n} || '%' OR i.id::text = ${n})`);
     }
     const sql = `${LISTE_SQL} ${k.length ? 'WHERE ' + k.join(' AND ') : ''}
       ORDER BY coalesce(i.plan_baslangic, i.olusturma) DESC LIMIT ${Math.min(Number(req.query.limit) || 200, 1000)}`;

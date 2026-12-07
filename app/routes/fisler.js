@@ -19,7 +19,7 @@ module.exports = (r, { db, web, Y }) => {
     if (req.query.cari_id) ekle('f.cari_id = ?', req.query.cari_id);
     if (req.query.bas) ekle('f.tarih >= ?::date', req.query.bas);
     if (req.query.bit) ekle('f.tarih <= ?::date', req.query.bit);
-    if (req.query.q) ekle(`(f.fis_no ILIKE '%' || ? || '%' OR c.unvan ILIKE '%' || ? || '%')`, req.query.q);
+    if (req.query.q) ekle(`(f.fis_no ILIKE '%' || ? || '%' OR arama_metni(c.unvan) LIKE '%' || arama_metni(?) || '%')`, req.query.q);
     return (await db.query(`
       SELECT f.id, f.fis_no, f.tarih, f.vade, f.durum, f.ara_toplam, f.kdv_toplam, f.genel_toplam, f.maliyet_toplam,
              f.ara_toplam - f.maliyet_toplam AS kar, f.is_id, f.cari_id, c.unvan, f.aciklama

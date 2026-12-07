@@ -170,10 +170,12 @@ export function vurgula(metin, q) {
   const m = String(metin ?? '');
   const kelimeler = String(q || '').trim().split(/\s+/).filter((k) => k.length >= 1).slice(0, 5);
   if (!kelimeler.length) return esc(m);
-  const kucuk = m.toLocaleLowerCase('tr');
+  // Türkçe karakter farkı gözetmeden (uzunluk korunur: "gure" → "Güre" vurgulanır)
+  const sade = (x) => x.toLocaleLowerCase('tr').replace(/[ıİşğüöçâîû]/g, (c) => ({ ı: 'i', 'İ': 'i', ş: 's', ğ: 'g', ü: 'u', ö: 'o', ç: 'c', â: 'a', î: 'i', û: 'u' })[c] || c);
+  const kucuk = sade(m);
   const isaret = new Array(m.length).fill(false);
   for (const k of kelimeler) {
-    const kk = k.toLocaleLowerCase('tr');
+    const kk = sade(k);
     for (let i = kucuk.indexOf(kk); i >= 0; i = kucuk.indexOf(kk, i + kk.length)) for (let j = i; j < i + kk.length && j < m.length; j++) isaret[j] = true;
   }
   let o = ''; let acik = false;

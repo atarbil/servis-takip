@@ -10,7 +10,7 @@ module.exports = (r, { db, web, Y }) => {
     if (req.query.cari_id) ekle('a.cari_id = ?', req.query.cari_id);
     if (req.query.bas) ekle('a.tarih >= ?::date', req.query.bas);
     if (req.query.bit) ekle('a.tarih <= ?::date', req.query.bit);
-    if (req.query.q) ekle(`(a.belge_no ILIKE '%' || ? || '%' OR c.unvan ILIKE '%' || ? || '%')`, req.query.q);
+    if (req.query.q) ekle(`(a.belge_no ILIKE '%' || ? || '%' OR arama_metni(c.unvan) LIKE '%' || arama_metni(?) || '%')`, req.query.q);
     return (await db.query(`
       SELECT a.id, a.belge_no, a.tarih, a.vade, a.durum, a.ara_toplam, a.kdv_toplam, a.genel_toplam, a.cari_id, c.unvan
       FROM alis_faturalari a JOIN cariler c ON c.id = a.cari_id
