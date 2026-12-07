@@ -121,6 +121,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 07.12.2026 — 61.2: İşler "Hepsi": kare takvim, tamamlananlar, sürükle bırak
+
+Solda iş havuzu; ortada (geniş) iki hafta alt alta, gün gün kare takvim (bugün çerçeveli, geçmiş günler soluk, ‹ › ile hafta kaydırma); sağda tamamlanan işler (arama ile). Havuzdaki iş takvimde bir güne sürüklenip bırakılınca o gün 09:00 ile "Takvime yerleştir" penceresi açılır (ekip/saat/süre seçilip kaydedilir); takvimdeki planlı iş başka güne sürüklenince aynı saatle taşıma penceresi açılır.
+
 ### 07.12.2026 — 61.1: İşler sayfasında üç widget yan yana ("Hepsi")
 
 İşler sayfası artık "Hepsi" bölümüyle açılıyor: panel tarzında üç widget yan yana — İş havuzu (Planla, ✓ Teslim, ＋ hızlı iş), Takvim (haftalık, gün gün, ‹ › hafta geçişi), Tüm işler (yazdıkça arama, son 60 iş). Her widget başlığındaki düğme o bölümün tam sayfa görünümüne geçer; İş Havuzu / Takvim / Tüm İşler düğmeleri de duruyor.

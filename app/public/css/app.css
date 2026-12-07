@@ -2133,3 +2133,30 @@ body:not(.mobil-kabuk).serit-var { padding-bottom: 60px; }
 .it-ara input { width: 100%; }
 .it-izgara .wg-kaydir { max-height: calc(100vh - 290px); min-height: 260px; }
 .it-izgara .mini-liste .ana-metin small .nokta { display: inline-block; vertical-align: middle; margin-right: .35rem; }
+
+/* İşler → Hepsi: orta sütun geniş, iki haftalık kare takvim */
+.izgara.uc.it-izgara { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); }
+.it-takvim { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--cizgi2); border-top: 1px solid var(--cizgi2); }
+.it-gb { background: #f7f9fd; text-align: center; font-size: .72rem; font-weight: 700; text-transform: uppercase; color: var(--soluk); padding: .35rem 0; }
+.it-kare { background: #fff; aspect-ratio: 1 / 1; min-height: 92px; padding: .3rem; overflow: hidden; display: flex; flex-direction: column; gap: 2px; }
+.it-kare.haftasonu { background: #fbfcfe; }
+.it-kare.gecmis { background: #f8f9fb; }
+.it-kare.gecmis .it-kare-no { color: #a0a8b6; }
+.it-kare-no { font-weight: 700; font-size: .85rem; line-height: 1.4; }
+.it-kare-no small { font-weight: 500; color: var(--soluk); font-size: .7rem; }
+.it-kare.bugun { box-shadow: inset 0 0 0 2px var(--ana); }
+.it-kare.bugun .it-kare-no { color: var(--ana); }
+.it-olay { font-size: .72rem; line-height: 1.25; padding: 2px 4px; border-left: 3px solid #64748b; background: #f1f5fb; border-radius: 3px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.it-olay:hover { background: #e4ecfb; }
+.it-olay.not { background: #fff7e6; }
+.it-olay.bitti { opacity: .55; text-decoration: line-through; }
+@media (max-width: 1100px) { .izgara.uc.it-izgara { grid-template-columns: 1fr; } }
+
+.it-surukle { cursor: grab; }
+.it-tasiniyor { opacity: .45; }
+.it-olay[draggable="true"] { cursor: grab; }
+.it-surukleniyor .it-kare { transition: background .1s; }
+.it-surukleniyor .it-kare:not(.it-hedef) { background: #fafcff; }
+.it-kare.it-hedef { background: #e4ecfb !important; box-shadow: inset 0 0 0 2px var(--ana); }
+.it-ipucu { font-size: .75rem; color: var(--soluk); padding: .3rem .8rem; border-bottom: 1px solid var(--cizgi2); }
+.it-olay { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
