@@ -2106,3 +2106,10 @@ body:not(.mobil-kabuk).serit-var { padding-bottom: 60px; }
 .masaustu-dl dd { margin: 0; }
 .masaustu-adim { padding-left: 1.2rem; line-height: 1.7; }
 .masaustu-adim li { margin-bottom: .35rem; }
+
+/* Sıralanabilir tablo başlığı (Cariler) */
+.tablo th.sirali { cursor: pointer; user-select: none; white-space: nowrap; }
+.tablo th.sirali:hover { color: var(--metin, #0f172a); }
+.tablo th.sirali.acik { color: var(--ana, #1d4ed8); }
+.tablo th.sirali .sira-ok { font-size: .8em; opacity: .55; }
+.tablo th.sirali.acik .sira-ok { opacity: 1; }

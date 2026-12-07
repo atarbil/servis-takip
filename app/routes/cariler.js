@@ -20,6 +20,16 @@ module.exports = (r, { db, web, Y, G }) => {
     return db.islem(req.kullanici.id, (q) => q.bir(`INSERT INTO cariler (unvan, telefon, adres, tip) VALUES ($1, $2, $3, 'musteri') RETURNING id, unvan, telefon, adres`,
       [unvan, metin(req.body.telefon), metin(req.body.adres)]));
   });
+  // Liste sırası (başlığa basınca): yalnız bu değerler kabul edilir
+  // Türkçe alfabe (Ç, Ş, İ… doğru yerde); ICU yoksa varsayılan sıra
+  let trSira = null;
+  const unvanSira = async () => {
+    if (trSira === null) {
+      try { trSira = (await db.query(`SELECT 1 FROM pg_collation WHERE collname = 'tr-x-icu'`)).rows.length ? 'c.unvan COLLATE "tr-x-icu"' : 'c.unvan'; } catch { trSira = 'c.unvan'; }
+    }
+    return trSira;
+  };
+  const CARI_SIRA = { unvan: (u) => u, unvan_ters: (u) => `${u} DESC`, bakiye: (u) => `b.bakiye DESC, ${u}`, bakiye_ters: (u) => `b.bakiye, ${u}` };
   r.get('/cariler', Y, async (req) => {
     const p = []; const k = [];
     if (req.query.q) {
@@ -36,7 +46,7 @@ module.exports = (r, { db, web, Y, G }) => {
              b.bakiye, b.son_hareket, b.son_tahsilat
       FROM cariler c JOIN v_cari_bakiye b ON b.id = c.id
       ${k.length ? 'WHERE ' + k.join(' AND ') : ''}
-      ORDER BY c.unvan LIMIT ${Math.min(Number(req.query.limit) || 500, 2000)}`, p)).rows;
+      ORDER BY ${(CARI_SIRA[req.query.sira] || CARI_SIRA.unvan)(await unvanSira())} LIMIT ${Math.min(Number(req.query.limit) || 500, 2000)}`, p)).rows;
   });
 
   r.get('/cariler/:id', Y, async (req) => {

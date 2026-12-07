@@ -121,6 +121,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 07.12.2026 — 56: Cariler listesinde sıralama
+
+Cariler listesinde **Bakiye** başlığına basınca bakiye büyükten küçüğe, tekrar basınca küçükten büyüğe; **Ünvan** başlığına basınca A→Z, tekrar basınca Z→A sıralanıyor. Sıralama sunucuda yapılıyor (500+ caride de doğru), Türkçe alfabeye göre (Ç, Ş, İ doğru yerde). Seçim hatırlanıyor. Telefonda Filtre içinde "Sıralama" seçimi var.
+
 ### 07.12.2026 — 55.2: Masaüstü uygulaması her zaman bilgisayar görünümünde
 
 Windows uygulaması dar açıldığında telefon arayüzüne geçiyordu. Artık uygulama (yerel sunucu 127.0.0.1:3199) her zaman bilgisayar görünümünü kullanıyor, "Mobil görünüm" düğmesi ve dar ekran düzenlemeleri orada kapalı; pencere tam ekran açılıyor. Telefon ve web etkilenmez. Kurulum sürümü 1.0.2.
