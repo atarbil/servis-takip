@@ -37,6 +37,24 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Kullanıcı: "carilere borç alacak fişi menüsü ekleyelim; cariyi ürün kaydı olmadan borç fişi / alacak fişi şeklinde ayarlayalım".
 - Bugün yalnız "Devir / düzeltme" (+/− tutar) var; numaralı belge, liste, yazdırma yok. Ayrıntılar kullanıcıya soruldu.
 
+### 4. MySoft bağlantısı: gelen faturaları otomatik çekme, alış faturası ve KDV takibi (05.12.2026)
+- Kullanıcı: "daha çok geleni görme, alış faturası ve KDV durumunu takip etme; satış faturası olayı bende biraz farklı".
+- Bugün: e-Fatura sayfasında XML / ZIP yükleyerek gelen faturalar Resmi faturalar + KDV durumu + alış faturası taslağına
+  giriyor (elle). Hedef: MySoft API'den gelen faturaları kendiliğinden çekip aynı yoldan işlemek; satış tarafı MySoft'tan yok.
+- Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
+  yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
+
+### 4. MySoft bağlantısı: gelen faturaları otomatik çekme, alış faturası ve KDV takibi (05.12.2026)
+- Kullanıcı: "daha çok geleni görme, alış faturası ve KDV durumunu takip etme; satış faturası olayı bende biraz farklı".
+- Bugün: e-Fatura sayfasında XML / ZIP yükleyerek gelen faturalar Resmi faturalar + KDV durumu + alış faturası taslağına
+  giriyor (elle). Hedef: MySoft API'den gelen faturaları kendiliğinden çekip aynı yoldan işlemek; satış tarafı MySoft'tan yok.
+- Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
+  yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
+
+### 4. Cari borç / alacak fişi (ürünsüz) (05.12.2026)
+- Kullanıcı: "carilere borç alacak fişi menüsü ekleyelim; cariyi ürün kaydı olmadan borç fişi / alacak fişi şeklinde ayarlayalım".
+- Bugün yalnız "Devir / düzeltme" (+/− tutar) var; numaralı belge, liste, yazdırma yok. Ayrıntılar kullanıcıya soruldu.
+
 ### 4. İnternet / sunucu kesintisinde iş akışı durmasın (çevrimdışı çalışma) (07.12.2026)
 - Kullanıcı Windows exe sordu; amaç "ara sıra internet gitmesi, sunucuda sorun olduğunda düzeltilene kadar iş akışı
   kesilmesin". Exe yerine mevcut programa çevrimdışı mod. Ayrıntılar kullanıcıya soruldu.
@@ -58,6 +76,22 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Logonun yüksek çözünürlüklü orijinal dosyası gelirse Ayarlar'dan değiştirilmesi (şu anki logo e-posta imzasından kırpıldı, ~300 px).
 
 ## Tamamlananlar
+
+### 07.12.2026 — 54: Çevrimdışı çalışma (internet / sunucu kesintisinde iş akışı durmasın)
+- Kullanıcı Windows exe sordu; amaç ara sıra kesinti. Exe yerine mevcut programa çevrimdışı mod.
+- **Okuma:** her cihaz açtığı verileri (cariler, cari, ürünler, işler, havuz, fişler, teklifler, panel, notlar…) saklar
+  (hizmet çalışanı, `api-veri` önbelleği). Sunucuya ulaşılamazsa (bağlantı yok, 502/503/504, 15 sn yanıt yok) son hali
+  gelir; şerit: "⚠ Bağlantı yok — 14:32'deki veriler gösteriliyor". Cari / ürün seçicide arama son tam listeden süzülür.
+  Tüm arayüz dosyaları kurulumda önceden alınır (`/varlik-listesi`), hiç açılmamış sayfa da açılır.
+- **Yazma (kuyruk):** İş ekle (havuz / teknisyen), Not ekle / yapıldı, saha adımları (İşe başla, malzeme, müşteri
+  onayı, tamamla, ben alıyorum, bırak), Tahsilat / ödeme. Bağlantı yoksa bu cihazda bekler ("Gönderilmeyi bekleyen N
+  işlem · Göster"); bağlantı gelince sırayla gönderilir. Her işlemin kimliği var (x-istek-kimligi, db/033): aynı işlem
+  iki kez işlenmez. Sunucunun reddettiği kırmızı kalır (Yeniden dene / Sil). Fiş onayı, alış faturası vb. kesintide yok;
+  teklif / fiş yazımı yarım belge olarak cihazda durur.
+- Çıkışta bu cihazdaki veriler silinir; başka kullanıcı girerse önceki kullanıcının verisi silinir. Bekleyen işlem
+  varken çıkışta uyarı.
+- Sonraki adım (ayrı): sunucu yedeğinin kopyası bilgisayara / Drive'a.
+- Test: test/cevrimdisi_testi.js
 
 ### 05.12.2026 — 53: Form tasarımında "Prestij" teması (kurumsal teklif başlığı)
 - İki renkli üst bant (vurgu turuncu #e2571e + lacivert), solda logo, sağda büyük harf firma adı ve künye; "TEKLİF FORMU"

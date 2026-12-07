@@ -58,9 +58,9 @@ export default async function (el, _p, ctx) {
     if (!metin) { alan.focus(); return; }
     ekleBtn.disabled = true; ekleBtn.textContent = 'Kaydediliyor…';
     try {
-      const { id } = await api.post('/not-defteri', { metin, fotolar: [] });
+      const { id, _kuyrukta } = await api.post('/not-defteri', { metin, fotolar: [] });
       alan.value = ''; boyutla();
-      bildir('Not eklendi ✓ Fotoğraf için notun altındaki 📷 Fotoğraf çek\'e basın.', 'basari', 3500);
+      if (!_kuyrukta) bildir('Not eklendi ✓ Fotoğraf için notun altındaki 📷 Fotoğraf çek\'e basın.', 'basari', 3500);
       if (bolum === 'yapildi') bolum = 'acik';
       await ciz(id);
       ctx.sayacYenile?.();

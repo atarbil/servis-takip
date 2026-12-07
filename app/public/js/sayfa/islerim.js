@@ -49,6 +49,7 @@ export async function teknisyenIsEkle(ctx, { mesaj: ilkMesaj = '' } = {}) {
     },
   });
   if (!r) return false;
+  if (r._kuyrukta) return r;
   bildir(r.ben ? 'İş eklendi ve size planlandı.' : 'İş havuza eklendi.', 'basari', 4500);
   if (r.ben) ctx.git(`saha/${r.id}`);
   return r;

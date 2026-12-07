@@ -124,7 +124,7 @@ export default async function (el, _p, ctx) {
               bildir('Program güncellendi, sayfa yenileniyor…', 'basari');
               await bekle(1500);
               // Yeni dosyalar gelsin: hizmet çalışanının önbelleğini de tazele
-              try { const k = await caches.keys(); await Promise.all(k.map((x) => caches.delete(x))); } catch { /* */ }
+              try { const k = await caches.keys(); await Promise.all(k.filter((x) => x !== 'api-veri').map((x) => caches.delete(x))); } catch { /* */ }
               location.reload();
             } else bildir('Güncelleme başarısız oldu. Kayda bakın.', 'hata', 8000);
           }

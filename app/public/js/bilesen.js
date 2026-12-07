@@ -492,7 +492,7 @@ export async function finansPenceresi(tur, { cari, tutar } = {}) {
       if (!t || t <= 0) throw new Error('Geçerli bir tutar girin.');
       if ((tur === 'tahsilat' || tur === 'odeme') && !secilen) throw new Error('Cari seçin.');
       const r = await api.post(`/finans/${tur}`, { ...v, tutar: t, cari_id: secilen?.id });
-      bildir(`${AD.split(' ')[0]} kaydedildi: ${para(t)}`, 'basari');
+      if (!r._kuyrukta) bildir(`${AD.split(' ')[0]} kaydedildi: ${para(t)}`, 'basari');
       if (tur === 'tahsilat') {
         makbuzTercih(v.makbuz);
         if (v.makbuz && r?.id) setTimeout(() => makbuzAc(r.id), 300);

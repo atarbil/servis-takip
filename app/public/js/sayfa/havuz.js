@@ -19,7 +19,7 @@ export function hizliKutu(kap, ctx, sonra) {
     const btn = $('button', f); btn.disabled = true;
     try {
       const r = await api.post('/isler/hizli', { mesaj: f.mesaj.value, oncelik: Number(f.oncelik.value) });
-      bildir(`Havuza eklendi · ${r.cari?.unvan || ''} ile eşleşti`, 'basari', 4500);
+      if (!r._kuyrukta) bildir(`Havuza eklendi · ${r.cari?.unvan || ''} ile eşleşti`, 'basari', 4500);
       f.reset();
       sonra?.(r);
     } catch (err) {
@@ -111,7 +111,7 @@ export function hizliIs(ctx, { mesaj: ilkMesaj = '', sonra: sonraFn = null, ekle
       if (!benYaptim) {
         const mz = malzemeler.filter((m) => m.urun).map((m) => ({ urun_id: m.urun.id, miktar: m.miktar }));
         const r = await api.post('/isler/hizli', { mesaj: v.mesaj, oncelik: Number(v.oncelik), cari_id: cari?.id || null, malzemeler: mz });
-        bildir(`${r.cari ? `Havuza eklendi · ${r.cari.unvan}` : 'Havuza eklendi (müşteri eşleşmedi, sonra bağlayabilirsiniz)'}${mz.length ? ` · ${mz.length} malzeme verildi` : ''}`, 'basari', 4500);
+        if (!r._kuyrukta) bildir(`${r.cari ? `Havuza eklendi · ${r.cari.unvan}` : 'Havuza eklendi (müşteri eşleşmedi, sonra bağlayabilirsiniz)'}${mz.length ? ` · ${mz.length} malzeme verildi` : ''}`, 'basari', 4500);
         return { tur: 'havuz', ...r };
       }
       if (!cari) throw new Error('"İşi ben yaptım" için cari seçin.');

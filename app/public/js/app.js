@@ -1,8 +1,9 @@
 // Uygulama kabuğu: oturum, menü, sayfa yönlendirme
-import { api } from './api.js';
-import { html, ham, $, $$, bildir, pencere, fotoBaglantilariniYakala, debounce } from './ui.js';
+import { api, apiKullanici, cevrimdisiVeriSil, kuyruk } from './api.js';
+import { html, ham, $, $$, bildir, pencere, fotoBaglantilariniYakala, debounce, onayla } from './ui.js';
 import { mobilBaslat, uygulamaEkle, uygulamaKurulu } from './mobil.js';
 import { taslakKullanici, yarimKalanlariBildir } from './taslak.js';
+import { cevrimdisiBaslat } from './cevrimdisi.js';
 import { urunAdi, cariUnvan, birim, kisaltmaHaritasi, BIRIM_LISTESI } from './yazim.js';
 
 // Menü: üstte gruplu açılır menü. Adlar Ayarlar → Menü'den değiştirilebilir (ayarlar.menu_adlari).
@@ -133,6 +134,9 @@ async function basla() {
   if (!durum.kullanici) return girisEkrani();
   ctx.kullanici = durum.kullanici;
   taslakKullanici(ctx.kullanici?.id);
+  // Çevrimdışı: bu cihazdaki son veriler bu kullanıcıya ait olsun; başka kullanıcı girdiyse sil
+  apiKullanici(ctx.kullanici?.id);
+  try { if (localStorage.getItem('son-kullanici') !== String(ctx.kullanici.id)) { await cevrimdisiVeriSil(); localStorage.setItem('son-kullanici', String(ctx.kullanici.id)); } } catch { /* */ }
   setTimeout(() => yarimKalanlariBildir((yol) => { location.hash = `#/${yol}`; }), 2500);
   try { ctx.ayarlar = await api.get('/ayarlar'); } catch { /* */ }
   yazimBaslat();
@@ -142,10 +146,13 @@ async function basla() {
   if (mk.mobilGorunumMu()) {
     konumBaslat();
     karDurumUygula();
-    return mk.mobilKabuk(ctx, { SAYFALAR, MUHASEBE_SAYFA, YONETICI_MENU, KULLANICI_MENU, menuAdi, ikon, cikis, sifreDegistir,
+    const sonuc = await mk.mobilKabuk(ctx, { SAYFALAR, MUHASEBE_SAYFA, YONETICI_MENU, KULLANICI_MENU, menuAdi, ikon, cikis, sifreDegistir,
       uygulamaEkle: () => uygulamaEkle(pencere, html), uygulamaKurulu, mobilBaslat });
+    cevrimdisiBaslat({ yenile: () => ctx.yenile?.() });
+    return sonuc;
   }
   kabukCiz();
+  cevrimdisiBaslat({ yenile: () => ctx.yenile?.() });
   mobilBaslat();
   seritBagla();
   sekmeleriGeriYukle();
@@ -374,7 +381,10 @@ export function karDegistir() {
   if (/^#\/raporlar/.test(location.hash)) ctx.yenile();
 }
 async function cikis() {
+  const bekleyen = kuyruk().length;
+  if (bekleyen && !(await onayla(`Gönderilmeyi bekleyen ${bekleyen} işlem var. Çıkış yaparsanız bu cihazda kalır ve aynı kullanıcı tekrar girince gönderilir. Çıkılsın mı?`, { evet: 'Çık' }))) return;
   await api.post('/cikis').catch(() => {});
+  await cevrimdisiVeriSil(); try { localStorage.removeItem('son-kullanici'); } catch { /* */ }
   location.hash = '';
   location.reload();
 }

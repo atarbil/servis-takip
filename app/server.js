@@ -106,11 +106,39 @@ async function isle(req, res) {
     req.params = bulunan.params;
     req.query = Object.fromEntries(url.searchParams);
     req.body = req.method === 'GET' ? {} : await web.govdeOku(req, AYAR.govdeSiniri);
+    // Çevrimdışı kuyruk: aynı işlem kimliği ikinci kez gelirse yeniden işlenmez, ilk yanıt döner
+    const kimlik = req.method !== 'GET' && req.kullanici ? String(req.headers['x-istek-kimligi'] || '').slice(0, 80) : '';
+    if (kimlik) {
+      if (Math.random() < 0.02) db.query("DELETE FROM istek_kimlik WHERE zaman < now() - interval '21 days'").catch(() => {});
+      const yeni = await db.query('INSERT INTO istek_kimlik (kimlik, kullanici_id) VALUES ($1, $2) ON CONFLICT (kimlik) DO NOTHING RETURNING kimlik', [kimlik, req.kullanici.id]);
+      if (!yeni.rows.length) {
+        const o = (await db.query('SELECT durum, yanit FROM istek_kimlik WHERE kimlik = $1 AND kullanici_id = $2', [kimlik, req.kullanici.id])).rows[0];
+        if (o?.durum === 'tamam') return web.json(res, 200, o.yanit ?? { tamam: true });
+        throw web.hata(409, 'Bu işlem şu an işleniyor; birazdan yeniden denenecek.');
+      }
+    }
     let sonuc;
-    for (const f of bulunan.y.isleyiciler) sonuc = await f(req, res);
+    try {
+      for (const f of bulunan.y.isleyiciler) sonuc = await f(req, res);
+    } catch (e) {
+      if (kimlik) await db.query('DELETE FROM istek_kimlik WHERE kimlik = $1', [kimlik]).catch(() => {});
+      throw e;
+    }
     if (req.kullanici?.rol === 'muhasebe') sonuc = karsiz(sonuc);
+    if (kimlik) await db.query("UPDATE istek_kimlik SET durum = 'tamam', yanit = $2 WHERE kimlik = $1", [kimlik, JSON.stringify(sonuc === undefined ? { tamam: true } : sonuc)]).catch(() => {});
     if (!res.headersSent) web.json(res, 200, sonuc === undefined ? { tamam: true } : sonuc);
     return;
+  }
+
+  // Hizmet çalışanı kurulurken tüm arayüz dosyalarını önceden alır (kesintide hiç açılmamış sayfa da açılsın)
+  if (yol === '/varlik-listesi') {
+    const liste = [];
+    const gez = (kok, onek) => { for (const d of fs.readdirSync(kok, { withFileTypes: true })) {
+      if (d.isDirectory()) gez(path.join(kok, d.name), `${onek}${d.name}/`);
+      else if (/\.(js|css|png|svg|webmanifest|woff2?)$/.test(d.name)) liste.push(`${onek}${d.name}`);
+    } };
+    for (const k of ['js', 'css', 'ikon']) { const yolK = path.join(AYAR.public, k); if (fs.existsSync(yolK)) gez(yolK, `/${k}/`); }
+    return web.json(res, 200, liste);
   }
 
   // Firma logosu herkese açık (giriş ekranında görünür)
