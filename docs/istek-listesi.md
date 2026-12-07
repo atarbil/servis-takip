@@ -121,6 +121,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 07.12.2026 — 61: İş Havuzu, Takvim ve Tüm İşler tek sayfada
+
+Bilgisayar menüsünde İşler altında tek "İş Havuzu · Takvim · Tüm İşler" girişi; açılan "İşler" sekmesinin üstünde üç bölüm düğmesi (İş Havuzu, Takvim, Tüm İşler). Son açılan bölüm hatırlanır; eski #/havuz, #/takvim, #/isler bağlantıları ilgili bölüme açılır, ayrı sekme açmaz. Telefon görünümü değişmedi (orada zaten Bugün/Havuz/Takvim/Tümü bölümleri var).
+
 ### 07.12.2026 — 60: Deneme verileri temizlendi (gerçek veri girişine geçiş)
 
 Tek seferlik geçiş (db/037): stok kartları ve stok hareketleri, cari hareketleri, satış fişleri, alış faturaları, teklifler, kasa/banka hareketleri, resmi faturalar, envanter, dış servis, havuz/planlandı dışındaki tüm işler, çöp kutusu, denetim kaydı ve konum geçmişi silindi; fiş/teklif numaraları 1'den başlıyor. Kalanlar: kullanıcılar, ekipler, ayarlar, şablonlar, kasa/banka hesap tanımları (bakiye 0), cari kartları (tüm bilgileriyle, bakiye 0), notlar, havuzdaki ve planlanmış işler. Masaüstü uygulaması kopyasını sunucudan baştan alır.

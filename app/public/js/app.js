@@ -50,10 +50,14 @@ if (MASAUSTU_UYG) document.documentElement.classList.add('masaustu-uyg');
 const MOBIL_ALT_YONETICI = ['panel', 'havuz', 'takvim', 'cariler'];
 const MOBIL_ALT_MUHASEBE = ['panel', 'havuz', 'takvim', 'cariler'];
 // Muhasebe rolünün açabildiği sayfalar
-const MUHASEBE_SAYFA = new Set(['panel', 'notlar', 'isler', 'is', 'havuz', 'takvim', 'dis-servis', 'cariler', 'cari', 'envanter', 'fisler', 'fis', 'teklifler', 'teklif', 'urunler', 'urun',
+const MUHASEBE_SAYFA = new Set(['panel', 'notlar', 'isler', 'is-takip', 'is', 'havuz', 'takvim', 'dis-servis', 'cariler', 'cari', 'envanter', 'fisler', 'fis', 'teklifler', 'teklif', 'urunler', 'urun',
   'alislar', 'alis', 'kasa', 'raporlar', 'resmi-yukle', 'efatura', 'resmi-faturalar', 'kdv']);
 const menuIzinli = (m) => !ctx.muhasebe || (m.yol ? MUHASEBE_SAYFA.has(m.yol) : m.alt.some(menuIzinli));
-const DUZ_MENU = [...YONETICI_MENU.flatMap((m) => m.alt || [m]), ...KULLANICI_MENU];
+// Bilgisayar menüsü: İş Havuzu, Takvim ve Tüm İşler tek "İşler" sayfasında üç bölüm (telefon menüsü ayrı kalır)
+const IS_TAKIP = { yol: 'is-takip', ad: 'İş Havuzu · Takvim · Tüm İşler', ikon: 'havuz', sayac: 'havuz' };
+const MASAUSTU_MENU = YONETICI_MENU.map((g) => (g.grup === 'isler'
+  ? { ...g, alt: [IS_TAKIP, ...g.alt.filter((m) => !['havuz', 'takvim', 'isler'].includes(m.yol))] } : g));
+const DUZ_MENU = [IS_TAKIP, ...YONETICI_MENU.flatMap((m) => m.alt || [m]), ...KULLANICI_MENU];
 const menuAdi = (m) => ctx.menuAdlari?.[m.yol || 'grup:' + m.grup] || m.ad;
 const sayacHtml = (anahtarlar) => (anahtarlar.length ? html`<b class="menu-sayac" data-sayac="${anahtarlar.join(',')}" hidden></b>` : '');
 const menuLink = (m) => html`<a href="#/${m.yol}" data-yol="${m.yol}" role="menuitem">${ikon(m.ikon)}<span>${menuAdi(m)}</span>${m.sayac ? sayacHtml([m.sayac]) : ''}</a>`;
@@ -71,7 +75,7 @@ const kullaniciGrup = (ek) => html`<div class="um-grup um-kullanici ${ek}" data-
       <button type="button" role="menuitem" data-bildirim>🔔<span>Bildirimler</span></button>
       <button type="button" role="menuitem" data-sifre>${ikon('anahtar')}<span>Şifre değiştir</span></button>
       <button type="button" role="menuitem" data-cikis>${ikon('cikis')}<span>Çıkış</span></button></div></div>`;
-const menuHtml = () => html`${YONETICI_MENU.filter(menuIzinli).map((m) => (m.alt ? grupHtml(m) : menuLink(m)))}${kullaniciGrup('yalniz-mobil')}`;
+const menuHtml = () => html`${MASAUSTU_MENU.filter(menuIzinli).map((m) => (m.alt ? grupHtml(m) : menuLink(m)))}${kullaniciGrup('yalniz-mobil')}`;
 
 const IKON = {
   yenile: 'M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5',
@@ -572,7 +576,7 @@ ctx.sayacYenile = () => sayacYukle(true);
 
 // ---------- Yönlendirme ----------
 const SAYFALAR = {
-  panel: 'panel', havuz: 'havuz', takvim: 'takvim', isler: 'isler', is: 'is', saha: 'saha', islerim: 'islerim',
+  panel: 'panel', 'is-takip': 'istakip', havuz: 'havuz', takvim: 'takvim', isler: 'isler', is: 'is', saha: 'saha', islerim: 'islerim',
   cariler: 'cariler', cari: 'cari', fisler: 'fisler', fis: 'fis', alislar: 'alislar', alis: 'alis',
   fiyatlandirma: 'fiyatlandirma', teklifler: 'teklifler', teklif: 'teklif', envanter: 'envanter',
   urunler: 'urunler', urun: 'urun', kasa: 'kasa', raporlar: 'raporlar', ayarlar: 'ayarlar', silinenler: 'silinenler', 'dis-servis': 'disservis', guncelleme: 'guncelleme', formlar: 'formlar', form: 'form', efatura: 'efatura', 'resmi-yukle': 'efatura', 'resmi-faturalar': 'resmifaturalar', kdv: 'kdv', 'ekip-konum': 'konum', 'pc-toplama': 'pctoplama', notlar: 'notlar',
@@ -580,7 +584,7 @@ const SAYFALAR = {
 const TEKNISYEN_IZINLI = new Set(['islerim', 'saha', 'notlar']);
 // Her girişte yeniden yüklenen sayfalar (canlı döngüsü olanlar)
 const HEP_YENILE = new Set(['guncelleme']);
-const MENU_ESLES = { is: 'isler', saha: 'isler', cari: 'cariler', fis: 'fisler', alis: 'alislar', efatura: 'resmi-yukle', urun: 'urunler', teklif: 'teklifler', form: 'formlar' };
+const MENU_ESLES = { is: 'is-takip', saha: 'is-takip', havuz: 'is-takip', takvim: 'is-takip', isler: 'is-takip', cari: 'cariler', fis: 'fisler', alis: 'alislar', efatura: 'resmi-yukle', urun: 'urunler', teklif: 'teklifler', form: 'formlar' };
 
 // ---------- Saha ekibi konumu ----------
 // Teknisyen programı açtığında ve açık tuttuğu sürece birkaç dakikada bir son konum gönderilir (yalnız son konum tutulur).
@@ -820,8 +824,16 @@ async function sekmeListesi() {
   });
 }
 
+// Bilgisayar görünümünde İş Havuzu / Takvim / Tüm İşler tek sayfanın bölümleri
+const IS_BOLUMU = new Set(['havuz', 'takvim', 'isler']);
 async function yonlendir() {
-  const hashYol = location.hash.replace(/^#\/?/, '');
+  let hashYol = location.hash.replace(/^#\/?/, '');
+  const [ilk, sorguK] = hashYol.split('?');
+  if (!ctx.mobil && IS_BOLUMU.has(ilk.replace(/\/$/, ''))) {
+    const q = new URLSearchParams(sorguK || ''); q.set('b', ilk.replace(/\/$/, ''));
+    hashYol = `is-takip?${q}`;
+    History.prototype.replaceState.call(history, null, '', `#/${hashYol}`); // sarmalayıcı açık sekmeyi değiştirmesin
+  }
   const y = yolCoz(hashYol);
   if (!$('#sayfa')) return;
   // Sayfa değişince açık pencereler kapanır (geri tuşu, menü, panel bağlantısı)
