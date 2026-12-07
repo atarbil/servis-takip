@@ -5,7 +5,7 @@
 const { sifrele, coz } = require('./sifre');
 
 const ADRES = { test: process.env.MYSOFT_TEST_ADRES || 'https://edocumentapi.mytest.tr', canli: process.env.MYSOFT_CANLI_ADRES || 'https://edocumentapi.mysoft.com.tr' };
-const ANAHTARLAR = ['mysoft_ortam', 'mysoft_client_id', 'mysoft_client_secret', 'mysoft_son_cekim', 'mysoft_bildirilen', 'mysoft_son_kontrol', 'mysoft_yeni_sayi'];
+const ANAHTARLAR = ['mysoft_ortam', 'mysoft_client_id', 'mysoft_client_secret', 'mysoft_son_cekim', 'mysoft_bildirilen', 'mysoft_son_kontrol', 'mysoft_yeni_sayi', 'mysoft_giden_bakildi'];
 
 async function ayarlar(db) {
   const r = (await db.query('SELECT anahtar, deger FROM sistem_gizli WHERE anahtar = ANY(string_to_array($1, \',\'))', [ANAHTARLAR.join(',')])).rows;
@@ -19,6 +19,7 @@ async function ayarlar(db) {
     son_kontrol: a.mysoft_son_kontrol || null,
     yeni_sayi: Number(a.mysoft_yeni_sayi) || 0,
     bildirilen: (() => { try { return JSON.parse(a.mysoft_bildirilen || '[]'); } catch { return []; } })(),
+    gidenBakildi: (() => { try { return JSON.parse(a.mysoft_giden_bakildi || '{}'); } catch { return {}; } })(),
   };
 }
 async function yaz(db, anahtar, deger) {
@@ -171,6 +172,54 @@ async function dene(db) {
   };
 }
 
+// Giden faturalar: alıcının vergi numarası bir cariyle uyuşuyorsa resmi satış faturası olarak kendiliğinden kaydedilir
+// (carinin "Resmi faturalar" sekmesine düşer). Uyuşmayanın vergi no'su hatırlanır; o VKN sonradan bir cariye girilirse yine alınır.
+let gidenCalisiyor = null;
+function gidenOtomatikAktar(db, secenek = {}) {
+  if (!gidenCalisiyor) gidenCalisiyor = gidenAktar(db, secenek).finally(() => { gidenCalisiyor = null; });
+  return gidenCalisiyor;
+}
+async function gidenAktar(db, { bas = Date.now() - 35 * 864e5, bit = Date.now(), sinir = 60 } = {}) {
+  const a = await ayarlar(db);
+  if (!a.client_id || !a.secret) return { eklenen: 0 };
+  const { efaturaOku } = require('./efatura');
+  const { zipAc } = require('./zip');
+  const { dosyaMetni } = require('./efaturaEslestir');
+  const { resmiEkle, cariBul, vknSade } = require('./resmiFatura');
+  const fv = vknSade((await db.query("SELECT deger FROM ayarlar WHERE anahtar = 'firma_vergi_no'")).rows[0]?.deger);
+  const l = await gidenler(a, bas, bit);
+  const kayitli = new Set((await db.query('SELECT lower(ettn) AS e FROM resmi_faturalar WHERE ettn IS NOT NULL')).rows.map((x) => x.e));
+  const cariVkn = new Set((await db.query("SELECT regexp_replace(coalesce(vergi_no, ''), '\\D', '', 'g') AS v FROM cariler WHERE vergi_no IS NOT NULL AND silindi IS NULL")).rows.map((x) => x.v).filter(Boolean));
+  const bakildi = a.gidenBakildi;
+  // Hiç bakılmamış ya da bakılmış ama VKN'si artık bir caride olan faturalar
+  const aday = l.filter((x) => !kayitli.has(x.ettn) && (!(x.ettn in bakildi) || (bakildi[x.ettn] && cariVkn.has(bakildi[x.ettn])))).slice(0, sinir);
+  if (!aday.length) return { eklenen: 0 };
+  const yonetici = (await db.query("SELECT id FROM kullanicilar WHERE rol = 'yonetici' AND aktif ORDER BY id LIMIT 1")).rows[0]?.id;
+  let eklenen = 0;
+  for (const x of aday) {
+    try {
+      const buf = await gidenXml(a, x.ettn);
+      const xml = buf[0] === 0x50 && buf[1] === 0x4b ? zipAc(buf).find((z) => /\.xml$/i.test(z.ad))?.icerik : buf;
+      const f = efaturaOku(dosyaMetni(xml));
+      const satici = vknSade(f.tedarikci?.vkn || f.tedarikci?.tckn);
+      const alici = vknSade(f.alici?.vkn || f.alici?.tckn);
+      if (fv && satici && satici !== fv) { bakildi[x.ettn] = ''; continue; }
+      if (f.doviz !== 'TRY' && !f.kur) { bakildi[x.ettn] = alici; continue; } // kur yoksa elle aktarılsın
+      const eklendi = await db.islem(yonetici, async (q) => {
+        if (await q.bir('SELECT 1 AS v FROM resmi_faturalar WHERE ettn IS NOT NULL AND lower(ettn) = $1', [f.ettn || x.ettn])) return false;
+        const c = alici ? await cariBul(q, alici, null) : null;
+        if (!c) return null;
+        await resmiEkle(q, { yon: 'satis', f, kullanici: yonetici, cari_id: c.id });
+        return true;
+      });
+      if (eklendi) { eklenen++; delete bakildi[x.ettn]; } else bakildi[x.ettn] = eklendi === false ? '' : alici;
+    } catch { /* indirilemeyen sonra yeniden denenir */ }
+  }
+  const sakla = Object.entries(bakildi).slice(-3000);
+  await yaz(db, 'mysoft_giden_bakildi', JSON.stringify(Object.fromEntries(sakla)));
+  return { eklenen };
+}
+
 // Arka plan: 30 dk'da bir yeni gelen faturaları say, yöneticilere bildirim gönder
 function zamanlayiciBaslat(db, log = () => {}) {
   const kontrol = async () => {
@@ -197,9 +246,10 @@ function zamanlayiciBaslat(db, log = () => {}) {
         log(`[mysoft] ${haber.length} yeni gelen fatura`);
       }
     } catch (e) { log(`[mysoft] kontrol: ${e.message}`); }
+    try { const g = await gidenOtomatikAktar(db); if (g.eklenen) log(`[mysoft] ${g.eklenen} giden fatura carilere işlendi`); } catch (e) { log(`[mysoft] giden: ${e.message}`); }
   };
   setTimeout(kontrol, 60 * 1000).unref();
   setInterval(kontrol, 30 * 60 * 1000).unref();
 }
 
-module.exports = { ayarlar, ayarKaydet, ayarSil, dene, gelenler, gidenler, gelenXml, gidenXml, MysoftHata, zamanlayiciBaslat, yaz };
+module.exports = { gidenOtomatikAktar, ayarlar, ayarKaydet, ayarSil, dene, gelenler, gidenler, gelenXml, gidenXml, MysoftHata, zamanlayiciBaslat, yaz };

@@ -32,6 +32,7 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
       veri = await api.get('/mysoft/liste', { yon: f.yon, bas, bit });
       sayac[f.yon] = veri.satirlar.filter((x) => x.durum === 'yeni').length;
       if (veri.mysoft?.hata) bildir(`Mysoft: ${veri.mysoft.hata}`, 'hata', 7000);
+      else if (veri.otomatik) bildir(`${veri.otomatik} giden fatura vergi numarasıyla eşleşen carilerin "Resmi faturalar" sekmesine işlendi.`, 'basari', 6000);
     } catch (e) { veri = { satirlar: [], mysoft: {} }; bildir(e.message, 'hata'); }
     yukleniyor = false; ciz();
     // Diğer sekmenin yeni sayısı (rozet için)

@@ -74,14 +74,15 @@ const mock = http.createServer((req, res) => {
   await p.goto(TABAN + '/#/efatura'); await p.waitForTimeout(2500);
   const sonra = await p.$$eval('.efl-satir', (x) => x.map((l) => l.className + ' | ' + l.textContent.replace(/\s+/g, ' ').trim()));
   kontrol('aktarılan yeşil (alış) satıra döndü', sonra.some((x) => x.includes('alis') && x.includes('Teknoloji')) && sonra.filter((x) => x.includes('yeni')).length === 1);
-  // Giden
-  await p.click('[data-efl-yon=giden]'); await p.waitForTimeout(2000);
-  await p.click('[data-efl-onizle]'); await p.waitForTimeout(1500);
-  await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(2500);
+  // Giden: alıcının vergi no'su cariyle uyuşan fatura kendiliğinden carinin resmi faturalarına düşer
+  const mus = await y('POST', '/cariler', { unvan: 'Müşteri Ltd', tip: 'musteri', vergi_no: '1112223334' });
+  await p.click('[data-efl-yon=giden]'); await p.waitForTimeout(3000);
+  const gid = await p.textContent('.efl-liste');
+  kontrol('giden: VKN uyuşan fatura ＋\'ya basmadan KDV\'ye işlendi (gri)', /KDV'ye işlendi/.test(gid) && !(await p.$('.efl-satir.yeni')));
+  const cr = await y('GET', `/resmi/cari/${mus.j.id}`);
+  kontrol('carinin Resmi faturalar sekmesinde', JSON.stringify(cr.j).includes('ATR2026000000001'));
   const rf = await y('GET', '/resmi');
-  kontrol('giden ＋ ile KDV\'ye (resmi satış) yazıldı', JSON.stringify(rf.j).includes('ATR2026000000001'));
-  await p.click('[data-listeye]'); await p.waitForTimeout(2000);
-  kontrol('giden satırı gri (KDV) oldu', /KDV'ye işlendi/.test(await p.textContent('.efl-liste')) && !(await p.$('.efl-satir.yeni')));
+  kontrol('resmi satış kaydı tek (mükerrer yok)', (JSON.stringify(rf.j).match(/ATR2026000000001/g) || []).length === 1);
   const ikinci = await y('POST', '/mysoft/cek', {});
   kontrol('ikinci çekişte giden tekrar gelmez', !ikinci.j.dosyalar.some((x) => x.ad.includes('ATR2026')));
   const ms = await y('POST', '/mysoft/dene', {});

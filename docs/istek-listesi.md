@@ -49,6 +49,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 07.12.2026 — 62.3: Giden faturalar vergi no ile carilere kendiliğinden işlenir
+
+Mysoft'taki giden faturalardan alıcının vergi no / TCKN'si programdaki bir cariyle uyuşanlar ＋'ya basmadan resmi satış faturası olarak kaydedilir; carinin "Resmi faturalar" sekmesine ve KDV durumuna düşer. Sunucu bunu 30 dakikada bir yapar, Faturalar → Giden açılınca da hemen yapar (kaç fatura işlendiği bildirilir). Uyuşmayanlar turuncu "yeni" kalır; o vergi no sonradan bir cariye girilirse bir sonraki kontrolde onlar da işlenir. Dövizli olup kuru olmayan fatura elle aktarılır. (resmi fatura kaydı lib/resmiFatura.js'e taşındı)
+
 ### 07.12.2026 — 62.2: Faturalar: ince satırlar, VKN ve tutar sütunu, ＋ ile basit önizleme
 
 Liste tek satırlık ince düzende (firma · fatura no | VKN/TCKN | tarih | tutar | durum | ＋), başlık satırıyla; telefonda iki satıra iner. ＋ artık aktarım ekranını açmıyor: faturayı Mysoft'tan alıp basit önizleme penceresi açar (firma, VKN, vergi dairesi, adres, tarih/vade/tür, kalemler, ara toplam/KDV/ödenecek, uyarılar). Pencerede "Aktar (alış / yalnız KDV) →" (giden faturada "KDV durumuna işle") denirse aktarım ekranı açılır; "Kapat" ile listede kalınır. (POST /mysoft/onizle)
