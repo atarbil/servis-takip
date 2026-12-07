@@ -49,6 +49,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 07.12.2026 — 62.2: Faturalar: ince satırlar, VKN ve tutar sütunu, ＋ ile basit önizleme
+
+Liste tek satırlık ince düzende (firma · fatura no | VKN/TCKN | tarih | tutar | durum | ＋), başlık satırıyla; telefonda iki satıra iner. ＋ artık aktarım ekranını açmıyor: faturayı Mysoft'tan alıp basit önizleme penceresi açar (firma, VKN, vergi dairesi, adres, tarih/vade/tür, kalemler, ara toplam/KDV/ödenecek, uyarılar). Pencerede "Aktar (alış / yalnız KDV) →" (giden faturada "KDV durumuna işle") denirse aktarım ekranı açılır; "Kapat" ile listede kalınır. (POST /mysoft/onizle)
+
 ### 07.12.2026 — 62.1: Faturalar ekranı: Gelen / Giden, renkli liste, ＋ ile önizleme, filtre
 
 Resmi fatura ekranı artık listeyle açılıyor (menüde "Faturalar (gelen / giden)"): 📥 Gelen ve 📤 Giden sekmeleri (yeni sayısı rozetiyle). Mysoft'taki faturalar programdakilerle ETTN üzerinden eşleşir: yeni gelenler turuncu ve en üstte, stoklu alış olarak aktarılanlar yeşil, yalnız KDV / KDV'ye işlenenler gri. Yeni faturanın yanındaki **＋** faturayı Mysoft'tan indirip bugünkü önizlemeye açar ("Hepsini önizle" ile topluca); aktarılmış faturaya dokununca alış faturasına / resmi kayda gider. Tümü / Yeni / Aktarılan hızlı süzgeci ve **⚙ Filtrele** penceresi: tarih aralığı (bu ay, geçen ay, son 3 ay, bu yıl, özel), durum, firma / fatura no / vergi no, en az–en çok tutar; seçim hatırlanır. Dosya yükleme düğmesi ve sayfaya sürükle-bırak duruyor.

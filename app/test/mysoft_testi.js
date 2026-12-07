@@ -52,7 +52,8 @@ const mock = http.createServer((req, res) => {
   await p.goto(TABAN + '/#/efatura'); await p.waitForTimeout(2500);
   const satirlar = await p.$$eval('.efl-satir', (x) => x.map((l) => l.className + ' | ' + l.textContent.replace(/\s+/g, ' ').trim()));
   console.log(satirlar.join('\n'));
-  kontrol('gelen: 2 yeni turuncu satır, tutar ve firma görünüyor', satirlar.filter((x) => x.includes('yeni') && /Opet|Teknoloji/.test(x) && /₺/.test(x)).length === 2);
+  kontrol('gelen: 2 yeni turuncu satır, tutar, firma ve VKN görünüyor', satirlar.filter((x) => x.includes('yeni') && /Opet|Teknoloji/.test(x) && /₺/.test(x) && /1234567890/.test(x)).length === 2);
+  kontrol('satırlar ince (≤ 48px)', (await p.$$eval('.efl-satir', (x) => x.map((l) => l.getBoundingClientRect().height))).every((h) => h <= 48));
   kontrol('gelen sekmesinde yeni sayısı', /2 yeni/.test(await p.textContent('.efl-sekme')));
   await p.screenshot({ path: '/tmp/efl1.png' });
   // Filtre: firma
@@ -61,8 +62,13 @@ const mock = http.createServer((req, res) => {
   kontrol('filtre: yalnız Opet', (await p.$$('.efl-satir')).length === 1 && /Opet/.test(await p.textContent('.efl-liste')));
   await p.click('[data-efl-temizle]'); await p.waitForTimeout(1500);
   // ＋ ile önizleme → alış olarak aktar
-  await p.click('.efl-satir:has-text("Teknoloji") [data-efl-onizle]'); await p.waitForTimeout(2500);
-  kontrol('＋ önizlemeyi açtı', !(await p.$eval('#ef-on', (x) => x.hidden)) && /GLN2026000000001/.test(await p.textContent('#ef-on')));
+  await p.click('.efl-satir:has-text("Teknoloji") [data-efl-onizle]'); await p.waitForTimeout(1500);
+  const pen = await p.textContent('dialog[open]');
+  kontrol('＋ basit önizleme: firma, VKN, kalem, toplam', /Teknoloji/.test(pen) && /1234567890/.test(pen) && /Ödenecek/.test(pen) && (await p.$$('dialog[open] .efo-tablo tbody tr')).length > 0);
+  await p.screenshot({ path: '/tmp/efo.png' });
+  kontrol('önizlemede aktarım ekranı açılmadı', await p.$eval('#ef-on', (x) => x.hidden));
+  await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(2500);
+  kontrol('"Aktar" aktarım ekranını açtı', !(await p.$eval('#ef-on', (x) => x.hidden)) && /GLN2026000000001/.test(await p.textContent('#ef-on')));
   await p.click('[data-olustur]'); await p.waitForTimeout(2000);
   kontrol('tek fatura: taslak alışa gitti', /#\/alis\/\d+/.test(p.url()));
   await p.goto(TABAN + '/#/efatura'); await p.waitForTimeout(2500);
@@ -70,7 +76,8 @@ const mock = http.createServer((req, res) => {
   kontrol('aktarılan yeşil (alış) satıra döndü', sonra.some((x) => x.includes('alis') && x.includes('Teknoloji')) && sonra.filter((x) => x.includes('yeni')).length === 1);
   // Giden
   await p.click('[data-efl-yon=giden]'); await p.waitForTimeout(2000);
-  await p.click('[data-efl-onizle]'); await p.waitForTimeout(2500);
+  await p.click('[data-efl-onizle]'); await p.waitForTimeout(1500);
+  await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(2500);
   const rf = await y('GET', '/resmi');
   kontrol('giden ＋ ile KDV\'ye (resmi satış) yazıldı', JSON.stringify(rf.j).includes('ATR2026000000001'));
   await p.click('[data-listeye]'); await p.waitForTimeout(2000);

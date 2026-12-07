@@ -2,6 +2,9 @@
 // Mysoft e-Belge bağlantısı: ayar (yalnız yönetici), bağlantı denemesi, gelen/giden faturaları çekme.
 // Çekilen UBL XML dosyaları istemciye verilir; istemci bunları bugünkü "resmi fatura yükleme" akışına (/resmi/yukle) gönderir.
 const ms = require('../lib/mysoft');
+const { efaturaOku } = require('../lib/efatura');
+const { zipAc } = require('../lib/zip');
+const { dosyaMetni } = require('../lib/efaturaEslestir');
 
 module.exports = (r, { db, web, Y }) => {
   const hataCevir = (e) => { if (e instanceof ms.MysoftHata) throw web.hata(400, e.message, 'MYSOFT'); throw e; };
@@ -70,6 +73,27 @@ module.exports = (r, { db, web, Y }) => {
     const a = await ms.ayarlar(db);
     const buf = await (req.body.yon === 'giden' ? ms.gidenXml(a, ettn) : ms.gelenXml(a, ettn)).catch(hataCevir);
     return { ad: `Mysoft ${req.body.no || ettn}${buf[0] === 0x50 ? '.zip' : '.xml'}`, veri: buf.toString('base64') };
+  });
+
+  // Basit önizleme: faturayı indirip özetini döndürür (dosya da gelir; "aktar" denirse yeniden indirmeye gerek kalmaz)
+  r.post('/mysoft/onizle', Y, async (req) => {
+    const ettn = String(req.body?.ettn || '').trim().toLowerCase();
+    if (!/^[0-9a-f-]{32,36}$/.test(ettn)) throw web.hata(400, 'ETTN hatalı.');
+    const a = await ms.ayarlar(db);
+    const yon = req.body.yon === 'giden' ? 'giden' : 'gelen';
+    const buf = await (yon === 'giden' ? ms.gidenXml(a, ettn) : ms.gelenXml(a, ettn)).catch(hataCevir);
+    const xml = buf[0] === 0x50 && buf[1] === 0x4b ? zipAc(buf).find((x) => /\.xml$/i.test(x.ad))?.icerik : buf;
+    if (!xml) throw web.hata(400, 'Mysoft dosyasında fatura XML\'i yok.');
+    let f;
+    try { f = efaturaOku(dosyaMetni(xml)); } catch (e) { throw web.hata(400, `Fatura okunamadı: ${e.message}`); }
+    const karsi = (yon === 'gelen' ? f.tedarikci : f.alici) || {};
+    return {
+      fatura: { no: f.no, ettn: f.ettn, tarih: f.tarih, vade: f.vade, tip: f.tip, profil: f.profil, doviz: f.doviz, kur: f.kur,
+        firma: karsi.unvan, vkn: karsi.vkn || karsi.tckn, vergi_dairesi: karsi.vergi_dairesi, adres: [karsi.adres, karsi.ilce, karsi.il].filter(Boolean).join(', '),
+        satirlar: f.satirlar.map((x) => ({ ad: x.ad, miktar: x.miktar, birim: x.birim, birim_fiyat: x.birim_fiyat, iskonto_orani: x.iskonto_orani, kdv_orani: x.kdv_orani, tutar: x.tutar })),
+        toplam: f.toplam, notlar: f.notlar, uyarilar: f.uyarilar },
+      dosya: { ad: `Mysoft ${f.no || ettn}${buf[0] === 0x50 ? '.zip' : '.xml'}`, veri: buf.toString('base64') },
+    };
   });
 
   r.post('/mysoft/dene', Y, async () => ms.dene(db).catch(hataCevir));
