@@ -121,6 +121,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 07.12.2026 — 55.1: Masaüstü uygulaması "açılıyor…" ekranında takılıyordu
+
+Başlatıcı, veritabanını başlatan komutun çıktısını beklerken arka planda çalışan veritabanı süreci çıktıyı açık tuttuğu için sonsuza dek bekliyordu. Komut artık çıktıya bağlanmadan çalıştırılıyor, zaten çalışan veritabanı algılanıyor, 90 sn zaman aşımı var. Kurulum sürümü 1.0.1.
+
 ### 07.12.2026 — 55: Windows masaüstü uygulaması (tüm veriler bilgisayarda, sunucuyla eşitlenen)
 - **Kurulum:** ServisTakipKurulum.exe (NSIS, `masaustu/kurulum.nsi`), GitHub Actions'ta derlenir ve
   https://github.com/atarbil/servis-takip/releases/download/masaustu/ServisTakipKurulum.exe adresinde yayınlanır

@@ -41,6 +41,15 @@ function Durum($metin) {
 }
 function Kapat { if ($script:Form) { $Form.Close(); $script:Form = $null } }
 function Hata($m) { Kapat; Yaz "HATA: $m"; [Windows.Forms.MessageBox]::Show("$m`n`nAyrıntı: $Gunluk\baslatici.log", 'Servis Takip', 'OK', 'Error') | Out-Null; exit 1 }
+# pg_ctl çıktısı PowerShell'e bağlanmadan çalıştırılır: "*>>" ile bağlanınca arka planda kalan
+# postgres süreci çıktıyı açık tuttuğu için PowerShell sonsuza dek bekliyordu ("açılıyor…" takılması).
+function PgCtl([string]$arg) {
+  $si = New-Object Diagnostics.ProcessStartInfo (Join-Path $PgBin 'pg_ctl.exe'), $arg
+  $si.UseShellExecute = $false; $si.CreateNoWindow = $true
+  $p = [Diagnostics.Process]::Start($si)
+  if (-not $p.WaitForExit(120000)) { Yaz "pg_ctl zaman aşımı: $arg"; return -1 }
+  return $p.ExitCode
+}
 function Indir($url, $hedef) { Yaz "indir $url"; Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $hedef -TimeoutSec 900 }
 
 try {
@@ -87,7 +96,10 @@ try {
       if ($LASTEXITCODE) { throw 'Veritabanı hazırlanamadı' }
     }
     Durum 'Servis Takip açılıyor…'
-    & (Join-Path $PgBin 'pg_ctl.exe') -D $PgVeri -l (Join-Path $Gunluk 'postgres.log') -o "-p $PgPort -c listen_addresses=127.0.0.1" -w start *>> (Join-Path $Gunluk 'pg_ctl.log')
+    if ((PgCtl "status -D `"$PgVeri`"") -ne 0) {
+      $k = PgCtl "start -D `"$PgVeri`" -l `"$(Join-Path $Gunluk 'postgres.log')`" -o `"-p $PgPort -c listen_addresses=127.0.0.1`" -w -t 90"
+      Yaz "veritabanı başlatıldı ($k)"; if ($k -ne 0) { throw 'Veritabanı başlatılamadı (postgres.log dosyasına bakın).' }
+    } else { Yaz 'veritabanı zaten çalışıyor' }
     $var = & (Join-Path $PgBin 'psql.exe') -h 127.0.0.1 -p $PgPort -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname='servis'"
     if ($var -ne '1') { & (Join-Path $PgBin 'createdb.exe') -h 127.0.0.1 -p $PgPort -U postgres servis; if ($LASTEXITCODE) { throw 'Veritabanı oluşturulamadı' } }
   }
@@ -132,5 +144,5 @@ try {
   }
   # Pencere kapandı: hepsini durdur
   if ($Sunucu_ -and -not $Sunucu_.HasExited) { Stop-Process -Id $Sunucu_.Id -Force -ErrorAction SilentlyContinue }
-  & (Join-Path $PgBin 'pg_ctl.exe') -D $PgVeri -m fast stop *>> (Join-Path $Gunluk 'pg_ctl.log')
+  PgCtl "stop -D `"$PgVeri`" -m fast" | Out-Null
 } catch { Hata $_.Exception.Message }
