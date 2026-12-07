@@ -28,6 +28,7 @@ export default async function (el, _p, ctx) {
   let satisSonuc = null; let reddedilen = []; let islenenAcik = false; let gorunum = 'alis'; let vknIste = false; let bekleyenDosyalar = null;
   let giderTurleri = ['Akaryakıt', 'Telefon / internet', 'Kira', 'Kargo', 'Yemek', 'Elektrik / su / doğalgaz', 'Kırtasiye', 'Diğer'];
   const piyasa = await kurAl(ctx).catch(() => null);
+  let mysoft = await api.get('/mysoft/durum').catch(() => null); let mysoftCekiliyor = false;
 
   function hazirla(f) {
     f._durum = f.mukerrer ? 'mukerrer' : 'bekliyor';
@@ -94,6 +95,12 @@ export default async function (el, _p, ctx) {
         <div class="btn-grup"><a class="btn ikincil" href="#/resmi-faturalar">Resmi faturalar</a><a class="btn ikincil" href="#/kdv">KDV durumu</a></div></div>
       ${vknIste ? html`<div class="uyari-kutu rf-vkn"><b>Firmanızın vergi numarası gerekli.</b> Faturanın alış mı satış mı olduğu buna göre ayırt edilir.
         <div class="btn-grup" style="margin-top:.5rem"><input id="rf-vkn" inputmode="numeric" placeholder="Vergi no (10 hane) / TCKN (11 hane)" maxlength="11"><button class="btn birincil" data-vkn-kaydet>Kaydet ve devam et</button></div></div>` : ''}
+      ${mysoft ? html`<div class="mysoft-serit">
+        ${mysoft.tanimli ? html`<button class="btn birincil" data-mysoft-cek ${mysoftCekiliyor ? 'disabled' : ''}>${mysoftCekiliyor ? '⏳ Mysoft\'tan alınıyor…' : '☁ Mysoft\'tan çek'}${mysoft.yeni_sayi ? html` <b class="menu-sayac">${mysoft.yeni_sayi}</b>` : ''}</button>
+          <span class="soluk">${mysoft.son_cekim ? `Son çekiş: ${new Date(mysoft.son_cekim).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}` : 'İlk çekişte son 30 günün faturaları alınır.'}${mysoft.ortam === 'test' ? ' · TEST ortamı' : ''}</span>
+          <label class="soluk mysoft-tarih">Başlangıç <input type="date" id="mysoft-bas"></label>`
+        : html`<span class="soluk">Mysoft'taki gelen ve kestiğiniz e-faturaları dosya yüklemeden almak için</span> <a class="btn ikincil kucuk" href="#/ayarlar/mysoft">Mysoft bağlantısını kur</a>`}
+      </div>` : ''}
       <label class="efatura-birak" id="birak">
         <input type="file" id="dosya" accept=".xml,.zip,application/xml,text/xml,application/zip" multiple hidden>
         <div class="efatura-birak-ic"><div class="efatura-ikon">📄</div>
@@ -298,7 +305,28 @@ export default async function (el, _p, ctx) {
     ciz();
   }
 
+  async function mysoftCek() {
+    if (mysoftCekiliyor) return;
+    mysoftCekiliyor = true; ciz();
+    try {
+      const bas = $('#mysoft-bas', el)?.value;
+      const c = await api.post('/mysoft/cek', bas ? { bas } : {});
+      mysoft = await api.get('/mysoft/durum').catch(() => mysoft);
+      mysoftCekiliyor = false;
+      const s = c.sayilar;
+      if (!c.dosyalar.length) {
+        ciz();
+        bildir(c.hatalar.length ? `Mysoft: ${c.hatalar.length} fatura indirilemedi — ${c.hatalar[0].hata}` : `Yeni fatura yok (Mysoft'ta ${s.gelen} gelen, ${s.giden} giden; hepsi programda).`, c.hatalar.length ? 'hata' : 'basari', 7000);
+        return;
+      }
+      bildir(`Mysoft: ${s.indirilen} yeni fatura alındı${s.zaten_var ? `, ${s.zaten_var} tanesi zaten programdaydı` : ''}.`, 'basari', 5000);
+      await yukleVeri(c.dosyalar);
+      if (c.hatalar.length) { hatalar = [...hatalar, ...c.hatalar]; ciz(); }
+    } catch (e) { mysoftCekiliyor = false; ciz(); bildir(e.message, 'hata', 8000); }
+  }
+
   el.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-mysoft-cek]')) return mysoftCek();
     const sek = e.target.closest('[data-sekme]');
     if (sek) { secili = Number(sek.dataset.sekme); return ciz(); }
     if (e.target.closest('[data-islenen-ac]')) { islenenAcik = !islenenAcik; return ciz(); }
@@ -359,4 +387,5 @@ export default async function (el, _p, ctx) {
   // Program içi sekme: aktarılmayı bekleyen fatura varsa kapatırken sorulur
   el.kirliMi = () => faturalar.some((x) => x._durum === 'bekliyor');
   ciz();
+  if (ctx.sorgu?.mysoft && mysoft?.tanimli) mysoftCek();
 }

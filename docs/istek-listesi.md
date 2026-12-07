@@ -19,81 +19,9 @@ Satış fişi 32. derlemede yapıldı; aynı düzen (kalem kartı, tam ekran kal
 ### 3. (Hatırlatma) Güncellemede şifre onayını tekrar aç
 Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut gelince `SIFRE_ONAYI = true` (iki dosya), test/guncelleme_testi.js'te şifre adımları geri.
 
-### 4. MySoft bağlantısı: gelen faturaları otomatik çekme, alış faturası ve KDV takibi (05.12.2026)
-- Kullanıcı: "daha çok geleni görme, alış faturası ve KDV durumunu takip etme; satış faturası olayı bende biraz farklı".
-- Bugün: e-Fatura sayfasında XML / ZIP yükleyerek gelen faturalar Resmi faturalar + KDV durumu + alış faturası taslağına
-  giriyor (elle). Hedef: MySoft API'den gelen faturaları kendiliğinden çekip aynı yoldan işlemek; satış tarafı MySoft'tan yok.
-- Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
-  yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
-
-### 4. MySoft bağlantısı: gelen faturaları otomatik çekme, alış faturası ve KDV takibi (05.12.2026)
-- Kullanıcı: "daha çok geleni görme, alış faturası ve KDV durumunu takip etme; satış faturası olayı bende biraz farklı".
-- Bugün: e-Fatura sayfasında XML / ZIP yükleyerek gelen faturalar Resmi faturalar + KDV durumu + alış faturası taslağına
-  giriyor (elle). Hedef: MySoft API'den gelen faturaları kendiliğinden çekip aynı yoldan işlemek; satış tarafı MySoft'tan yok.
-- Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
-  yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
-
-### 4. Cari borç / alacak fişi (ürünsüz) (05.12.2026)
-- Kullanıcı: "carilere borç alacak fişi menüsü ekleyelim; cariyi ürün kaydı olmadan borç fişi / alacak fişi şeklinde ayarlayalım".
-- Bugün yalnız "Devir / düzeltme" (+/− tutar) var; numaralı belge, liste, yazdırma yok. Ayrıntılar kullanıcıya soruldu.
-
-### 4. MySoft bağlantısı: gelen faturaları otomatik çekme, alış faturası ve KDV takibi (05.12.2026)
-- Kullanıcı: "daha çok geleni görme, alış faturası ve KDV durumunu takip etme; satış faturası olayı bende biraz farklı".
-- Bugün: e-Fatura sayfasında XML / ZIP yükleyerek gelen faturalar Resmi faturalar + KDV durumu + alış faturası taslağına
-  giriyor (elle). Hedef: MySoft API'den gelen faturaları kendiliğinden çekip aynı yoldan işlemek; satış tarafı MySoft'tan yok.
-- Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
-  yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
-
-### 4. MySoft bağlantısı: gelen faturaları otomatik çekme, alış faturası ve KDV takibi (05.12.2026)
-- Kullanıcı: "daha çok geleni görme, alış faturası ve KDV durumunu takip etme; satış faturası olayı bende biraz farklı".
-- Bugün: e-Fatura sayfasında XML / ZIP yükleyerek gelen faturalar Resmi faturalar + KDV durumu + alış faturası taslağına
-  giriyor (elle). Hedef: MySoft API'den gelen faturaları kendiliğinden çekip aynı yoldan işlemek; satış tarafı MySoft'tan yok.
-- Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
-  yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
-
-### 4. Cari borç / alacak fişi (ürünsüz) (05.12.2026)
-- Kullanıcı: "carilere borç alacak fişi menüsü ekleyelim; cariyi ürün kaydı olmadan borç fişi / alacak fişi şeklinde ayarlayalım".
-- Bugün yalnız "Devir / düzeltme" (+/− tutar) var; numaralı belge, liste, yazdırma yok. Ayrıntılar kullanıcıya soruldu.
-
 ### 4. İnternet / sunucu kesintisinde iş akışı durmasın (çevrimdışı çalışma) (07.12.2026)
 - Kullanıcı Windows exe sordu; amaç "ara sıra internet gitmesi, sunucuda sorun olduğunda düzeltilene kadar iş akışı
   kesilmesin". Exe yerine mevcut programa çevrimdışı mod. Ayrıntılar kullanıcıya soruldu.
-
-### 4. MySoft bağlantısı: gelen faturaları otomatik çekme, alış faturası ve KDV takibi (05.12.2026)
-- Kullanıcı: "daha çok geleni görme, alış faturası ve KDV durumunu takip etme; satış faturası olayı bende biraz farklı".
-- Bugün: e-Fatura sayfasında XML / ZIP yükleyerek gelen faturalar Resmi faturalar + KDV durumu + alış faturası taslağına
-  giriyor (elle). Hedef: MySoft API'den gelen faturaları kendiliğinden çekip aynı yoldan işlemek; satış tarafı MySoft'tan yok.
-- Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
-  yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
-
-### 4. MySoft bağlantısı: gelen faturaları otomatik çekme, alış faturası ve KDV takibi (05.12.2026)
-- Kullanıcı: "daha çok geleni görme, alış faturası ve KDV durumunu takip etme; satış faturası olayı bende biraz farklı".
-- Bugün: e-Fatura sayfasında XML / ZIP yükleyerek gelen faturalar Resmi faturalar + KDV durumu + alış faturası taslağına
-  giriyor (elle). Hedef: MySoft API'den gelen faturaları kendiliğinden çekip aynı yoldan işlemek; satış tarafı MySoft'tan yok.
-- Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
-  yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
-
-### 4. Cari borç / alacak fişi (ürünsüz) (05.12.2026)
-- Kullanıcı: "carilere borç alacak fişi menüsü ekleyelim; cariyi ürün kaydı olmadan borç fişi / alacak fişi şeklinde ayarlayalım".
-- Bugün yalnız "Devir / düzeltme" (+/− tutar) var; numaralı belge, liste, yazdırma yok. Ayrıntılar kullanıcıya soruldu.
-
-### 4. MySoft bağlantısı: gelen faturaları otomatik çekme, alış faturası ve KDV takibi (05.12.2026)
-- Kullanıcı: "daha çok geleni görme, alış faturası ve KDV durumunu takip etme; satış faturası olayı bende biraz farklı".
-- Bugün: e-Fatura sayfasında XML / ZIP yükleyerek gelen faturalar Resmi faturalar + KDV durumu + alış faturası taslağına
-  giriyor (elle). Hedef: MySoft API'den gelen faturaları kendiliğinden çekip aynı yoldan işlemek; satış tarafı MySoft'tan yok.
-- Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
-  yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
-
-### 4. MySoft bağlantısı: gelen faturaları otomatik çekme, alış faturası ve KDV takibi (05.12.2026)
-- Kullanıcı: "daha çok geleni görme, alış faturası ve KDV durumunu takip etme; satış faturası olayı bende biraz farklı".
-- Bugün: e-Fatura sayfasında XML / ZIP yükleyerek gelen faturalar Resmi faturalar + KDV durumu + alış faturası taslağına
-  giriyor (elle). Hedef: MySoft API'den gelen faturaları kendiliğinden çekip aynı yoldan işlemek; satış tarafı MySoft'tan yok.
-- Bekleyen: kullanıcının MySoft'tan API entegrasyon kullanıcısı (test + canlı) ve teknik doküman alması. Şifre sohbete
-  yazılmayacak; Bayi panelindeki gibi şifreli "MySoft bağlantısı" ekranından girilecek.
-
-### 4. Cari borç / alacak fişi (ürünsüz) (05.12.2026)
-- Kullanıcı: "carilere borç alacak fişi menüsü ekleyelim; cariyi ürün kaydı olmadan borç fişi / alacak fişi şeklinde ayarlayalım".
-- Bugün yalnız "Devir / düzeltme" (+/− tutar) var; numaralı belge, liste, yazdırma yok. Ayrıntılar kullanıcıya soruldu.
 
 ### 4. İnternet / sunucu kesintisinde iş akışı durmasın (çevrimdışı çalışma) (07.12.2026)
 - Kullanıcı Windows exe sordu; amaç "ara sıra internet gitmesi, sunucuda sorun olduğunda düzeltilene kadar iş akışı
@@ -120,6 +48,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Logonun yüksek çözünürlüklü orijinal dosyası gelirse Ayarlar'dan değiştirilmesi (şu anki logo e-posta imzasından kırpıldı, ~300 px).
 
 ## Tamamlananlar
+
+### 07.12.2026 — 62: Mysoft e-Fatura bağlantısı
+
+Ayarlar → **Mysoft e-Fatura**: Client Id / Client Secret (ya da Mysoft'tan indirilen CSV dosyası seçilerek), Canlı/Test ortamı, "Bağlantıyı dene" (firma adı, son 7 gün gelen fatura sayısı). Secret şifreli saklanır, geri gösterilmez, masaüstüne eşitlenmez. Resmi fatura yükleme ekranında **☁ Mysoft'tan çek**: son çekişten (ilk seferde son 30 gün) bu yana gelen ve giden e-faturaları indirir, dosya yüklenmiş gibi işler (gelen → alış önizlemesi, giden → KDV durumu); programda olan ETTN atlanır. Sunucu 30 dk'da bir yeni gelen faturaya bakar, yöneticilere bildirim gönderir; düğmede bekleyen sayısı görünür. (lib/mysoft.js, routes/mysoft.js)
 
 ### 07.12.2026 — 61.2: İşler "Hepsi": kare takvim, tamamlananlar, sürükle bırak
 

@@ -66,7 +66,7 @@ const telegram = process.env.TELEGRAM_TOKEN
   : null;
 
 const ctx = { db, AYAR, web, oturum, telegram, G: girisGerekli, Y: yonetici };
-for (const modul of ['giris', 'isler', 'takvim', 'cariler', 'urunler', 'fisler', 'alis', 'finans', 'raporlar', 'ayarlar', 'telegram', 'teklifler', 'envanter', 'silme', 'disservis', 'guncelleme', 'sablonlar', 'efatura', 'kdv', 'resmi', 'konum', 'pdf', 'pctoplama', 'notlar', 'bildirim', 'esitleme']) {
+for (const modul of ['giris', 'isler', 'takvim', 'cariler', 'urunler', 'fisler', 'alis', 'finans', 'raporlar', 'ayarlar', 'telegram', 'teklifler', 'envanter', 'silme', 'disservis', 'guncelleme', 'sablonlar', 'efatura', 'kdv', 'resmi', 'konum', 'pdf', 'pctoplama', 'notlar', 'bildirim', 'esitleme', 'mysoft']) {
   require(`./routes/${modul}`)(r, ctx);
 }
 
@@ -204,6 +204,7 @@ async function basla() {
   // PC toplama: tedarikçi listeleri her gün 08:00'den sonra bir kez güncellenir
   require('./lib/kur').maliyetZamanlayici(db); // dövizli alış maliyetleri güncel kurla TL'ye
   if (process.env.PC_ZAMANLAYICI !== '0') require('./lib/b2b').zamanlayiciBaslat(db, (m) => console.log(m));
+  if (process.env.MYSOFT_ZAMANLAYICI !== '0') require('./lib/mysoft').zamanlayiciBaslat(db, (m) => console.log(m)); // yeni gelen e-fatura bildirimi
   await require('./lib/yazim').mevcutDuzelt(db)
     .then((s) => { if (s) console.log(`[yazım] ${s.urun} ürün kartı, ${s.cari} cari standart yazıma çevrildi`); })
     .catch((e) => console.error('[yazım]', e.message));

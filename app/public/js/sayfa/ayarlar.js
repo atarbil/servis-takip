@@ -23,7 +23,7 @@ import { html, $, $$, zaman, pencere, bildir, para, onayla } from '../ui.js';
 export default async function (el, [secili], ctx) {
   ctx.baslik('Ayarlar');
   let sekme = secili || 'firma';
-  el.innerHTML = String(html`<div class="sekmeler">${[['firma', 'Firma bilgileri'], ['kullanicilar', 'Kullanıcılar'], ['ekipler', 'Ekipler'], ['hesaplar', 'Kasa / banka hesapları'], ['telegram', 'Telegram'], ['menu', 'Menü'], ['formlar', 'Form tasarımı'], ['denetim', 'İşlem kayıtları']]
+  el.innerHTML = String(html`<div class="sekmeler">${[['firma', 'Firma bilgileri'], ['kullanicilar', 'Kullanıcılar'], ['ekipler', 'Ekipler'], ['hesaplar', 'Kasa / banka hesapları'], ['telegram', 'Telegram'], ['mysoft', 'Mysoft e-Fatura'], ['menu', 'Menü'], ['formlar', 'Form tasarımı'], ['denetim', 'İşlem kayıtları']]
     .map(([k, a]) => html`<button data-s="${k}">${a}</button>`)}</div><div id="s"></div>`);
 
   async function ciz() {
@@ -180,6 +180,72 @@ export default async function (el, [secili], ctx) {
       }).then((r) => { if (r) ciz(); });
       $('#h-yeni', k).onclick = () => form(null);
       k.onclick = (ev) => { const b = ev.target.closest('[data-h]'); if (b) form(h.find((x) => x.id === Number(b.dataset.h))); };
+    } else if (sekme === 'mysoft') {
+      const m = await api.get('/mysoft/durum');
+      k.innerHTML = String(html`<div class="izgara esit">
+        <div class="kart"><div class="kart-ust"><h3>Mysoft e-Fatura bağlantısı</h3></div><div class="kart-govde">
+          ${m.tanimli ? html`<div class="basari-kutu">Anahtar kayıtlı · ${m.ortam === 'test' ? 'TEST ortamı' : 'Canlı ortam'}</div>` : ''}
+          <p class="soluk">Mysoft Portal → Firma Bilgileri → Entegrasyon → <b>Erişim Anahtarı</b> ekranından indirdiğiniz CSV dosyasındaki
+            <b>ClientId</b> ve <b>ClientSecret</b> değerlerini girin. Secret şifreli saklanır ve bir daha gösterilmez.</p>
+          <form id="ms-form">
+            <label class="alan"><span>Client Id</span><input name="client_id" value="${m.client_id || ''}" autocomplete="off" spellcheck="false" required></label>
+            <label class="alan"><span>Client Secret</span><input name="client_secret" type="password" autocomplete="new-password" spellcheck="false"
+              placeholder="${m.secret_var ? '•••••••• kayıtlı — değiştirmek için yenisini yazın' : 'CSV dosyasındaki ClientSecret'}"></label>
+            <label class="alan"><span>Ortam</span><select name="ortam"><option value="canli" ${m.ortam !== 'test' ? 'selected' : ''}>Canlı (edocumentapi.mysoft.com.tr)</option>
+              <option value="test" ${m.ortam === 'test' ? 'selected' : ''}>Test (edocumentapi.mytest.tr)</option></select></label>
+            <label class="alan"><span>…ya da CSV dosyasını seçin</span><input type="file" id="ms-csv" accept=".csv,text/csv,text/plain"></label>
+            <div class="btn-grup"><button class="btn birincil">Kaydet</button>
+              ${m.tanimli ? html`<button type="button" class="btn ikincil" id="ms-dene">Bağlantıyı dene</button>
+              <button type="button" class="btn tehlike-cizgi" id="ms-sil">Anahtarı kaldır</button>` : ''}</div>
+          </form>
+          <div id="ms-sonuc"></div>
+        </div></div>
+        <div class="kart"><div class="kart-ust"><h3>Nasıl çalışır?</h3></div><div class="kart-govde">
+          <p><b>Resmi fatura yükleme</b> ekranındaki <b>☁ Mysoft'tan çek</b> düğmesi, Mysoft'taki size gelen ve kestiğiniz e-faturaları indirir;
+            dosya yüklemişsiniz gibi işler. Gelen faturaları stoklu alış ya da "yalnız KDV" olarak siz seçersiniz; kestiğiniz faturalar KDV durumuna yazılır.
+            Programda zaten olan fatura (aynı ETTN) tekrar gelmez.</p>
+          <p>Sunucu 30 dakikada bir Mysoft'a bakar; yeni gelen fatura varsa yöneticilerin telefonuna bildirim gider.</p>
+          ${m.son_kontrol ? html`<p class="soluk">Son kontrol: ${zaman(m.son_kontrol)}${m.yeni_sayi ? ` · ${m.yeni_sayi} yeni gelen fatura bekliyor` : ''}</p>` : ''}
+          <p class="soluk">Mysoft'ta "İzinli IP Listesi" kullandıysanız sunucunuzun IP adresini eklemeyi unutmayın.</p>
+        </div></div></div>`);
+      $('#ms-csv', k).onchange = async (e) => {
+        const d = e.target.files[0]; if (!d) return;
+        const satirlar = (await d.text()).replace(/^\uFEFF/, '').split(/\r?\n/).map((x) => x.split(/[;,\t]/).map((y) => y.trim().replace(/^"|"$/g, ''))).filter((x) => x.length >= 2 && x[0]);
+        const bas = satirlar[0].map((x) => x.toLowerCase());
+        const iI = bas.findIndex((x) => x.includes('clientid')); const iS = bas.findIndex((x) => x.includes('clientsecret'));
+        const v = iI >= 0 && iS >= 0 ? satirlar[1] : satirlar[0];
+        const id = v?.[iI >= 0 ? iI : 0]; const sec = v?.[iS >= 0 ? iS : 1];
+        if (!id || !sec) { bildir('CSV dosyasında ClientId / ClientSecret bulunamadı.', 'hata'); return; }
+        $('[name=client_id]', k).value = id; $('[name=client_secret]', k).value = sec;
+        e.target.value = '';
+        bildir('Dosyadaki anahtar forma yazıldı; Kaydet\'e basın.', 'basari');
+      };
+      $('#ms-form', k).onsubmit = async (e) => {
+        e.preventDefault();
+        const v = Object.fromEntries(new FormData(e.target));
+        try {
+          await api.post('/mysoft/ayar', { client_id: v.client_id, ortam: v.ortam, ...(v.client_secret ? { client_secret: v.client_secret } : {}) });
+          bildir('Mysoft anahtarı kaydedildi.', 'basari');
+          await ciz(); $('#ms-dene', el)?.click();
+        } catch (er) { bildir(er.message, 'hata', 6000); }
+      };
+      const dene = $('#ms-dene', k);
+      if (dene) dene.onclick = async () => {
+        const s = $('#ms-sonuc', k);
+        s.innerHTML = '<p class="soluk">Mysoft\'a bağlanılıyor…</p>';
+        try {
+          const r = await api.post('/mysoft/dene', {});
+          s.innerHTML = String(html`<div class="basari-kutu" style="margin-top:.8rem"><b>✓ Bağlantı başarılı.</b>
+            ${r.firma ? html`<div>Firma: <b>${r.firma}</b>${r.vkn ? ` · VKN ${r.vkn}` : ''}</div>` : ''}
+            ${r.gelen_7gun !== null ? html`<div>Son 7 günde gelen e-fatura: <b>${r.gelen_7gun}</b></div>` : html`<div style="color:var(--turuncu)">Gelen fatura listesi alınamadı: ${r.liste_hatasi}</div>`}
+            ${!r.firma ? html`<div class="soluk" style="font-size:.8rem">Yanıt alanları: ${r.yanit_alanlari.join(', ') || '—'}</div>` : ''}</div>`);
+        } catch (er) { s.innerHTML = String(html`<div class="uyari-kutu" style="margin-top:.8rem"><b>Bağlanamadı.</b> ${er.message}</div>`); }
+      };
+      const sil = $('#ms-sil', k);
+      if (sil) sil.onclick = async () => {
+        if (!(await onayla('Mysoft anahtarı programdan silinsin mi? (Mysoft Portal\'daki anahtar etkilenmez.)'))) return;
+        await api.post('/mysoft/ayar', { sil: true }); bildir('Anahtar kaldırıldı.', 'basari'); ciz();
+      };
     } else if (sekme === 'telegram') {
       const t = await api.get('/telegram');
       const bot = t.bot?.kullanici_adi;
