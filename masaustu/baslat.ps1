@@ -120,7 +120,7 @@ try {
 
   # ---------- Pencere ----------
   if (-not $Edge) { Start-Process $Adres; exit 0 }
-  $Pencere = Start-Process -FilePath $Edge -ArgumentList "--app=$Adres", "--user-data-dir=`"$(Join-Path $Kok 'pencere')`"", '--no-first-run', '--disable-features=Translate' -PassThru
+  $Pencere = Start-Process -FilePath $Edge -ArgumentList "--app=$Adres", "--user-data-dir=`"$(Join-Path $Kok 'pencere')`"", '--start-maximized', '--no-first-run', '--disable-features=Translate' -PassThru
   if ($zatenAcik) { exit 0 }
   while (-not $Pencere.HasExited) {
     Start-Sleep -Seconds 1

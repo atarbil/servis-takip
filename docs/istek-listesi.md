@@ -121,6 +121,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 07.12.2026 — 55.2: Masaüstü uygulaması her zaman bilgisayar görünümünde
+
+Windows uygulaması dar açıldığında telefon arayüzüne geçiyordu. Artık uygulama (yerel sunucu 127.0.0.1:3199) her zaman bilgisayar görünümünü kullanıyor, "Mobil görünüm" düğmesi ve dar ekran düzenlemeleri orada kapalı; pencere tam ekran açılıyor. Telefon ve web etkilenmez. Kurulum sürümü 1.0.2.
+
 ### 07.12.2026 — 55.1: Masaüstü uygulaması "açılıyor…" ekranında takılıyordu
 
 Başlatıcı, veritabanını başlatan komutun çıktısını beklerken arka planda çalışan veritabanı süreci çıktıyı açık tuttuğu için sonsuza dek bekliyordu. Komut artık çıktıya bağlanmadan çalıştırılıyor, zaten çalışan veritabanı algılanıyor, 90 sn zaman aşımı var. Kurulum sürümü 1.0.1.

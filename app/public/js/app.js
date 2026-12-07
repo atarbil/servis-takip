@@ -44,6 +44,9 @@ export const KULLANICI_MENU = [
   { yol: 'silinenler', ad: 'Silinenler', ikon: 'cop' },
   { yol: 'guncelleme', ad: 'Programı güncelle', ikon: 'yenile' },
 ];
+// Windows masaüstü uygulaması: her zaman bilgisayar görünümü (telefon/web etkilenmez)
+const MASAUSTU_UYG = location.hostname === '127.0.0.1' && location.port === '3199';
+if (MASAUSTU_UYG) document.documentElement.classList.add('masaustu-uyg');
 const MOBIL_ALT_YONETICI = ['panel', 'havuz', 'takvim', 'cariler'];
 const MOBIL_ALT_MUHASEBE = ['panel', 'havuz', 'takvim', 'cariler'];
 // Muhasebe rolünün açabildiği sayfalar
@@ -63,7 +66,7 @@ const kullaniciGrup = (ek) => html`<div class="um-grup um-kullanici ${ek}" data-
       <span class="um-ad">${ctx.kullanici.ad_soyad}</span><span class="um-ok">${ikon('asagi', 16)}</span></button>
     <div class="um-acilir sag" role="menu">${KULLANICI_MENU.filter(menuIzinli).map(menuLink)}
       <hr>${uygulamaKurulu() ? '' : html`<button type="button" role="menuitem" data-uygulama>📱<span>Telefona uygulama olarak ekle</span></button>`}
-      ${matchMedia('(max-width: 860px)').matches ? html`<button type="button" role="menuitem" data-mobil-gorunum>📱<span>Mobil görünüme dön</span></button>` : ''}
+      ${matchMedia('(max-width: 860px)').matches && !MASAUSTU_UYG ? html`<button type="button" role="menuitem" data-mobil-gorunum>📱<span>Mobil görünüme dön</span></button>` : ''}
       <button type="button" role="menuitem" data-masaustu hidden>🖥<span>Masaüstü uygulaması</span></button>
       <button type="button" role="menuitem" data-bildirim>🔔<span>Bildirimler</span></button>
       <button type="button" role="menuitem" data-sifre>${ikon('anahtar')}<span>Şifre değiştir</span></button>
@@ -154,7 +157,7 @@ async function basla() {
   }
   kabukCiz();
   cevrimdisiBaslat({ yenile: () => ctx.yenile?.() });
-  mobilBaslat();
+  if (!MASAUSTU_UYG) mobilBaslat();
   seritBagla();
   sekmeleriGeriYukle();
   konumBaslat();
@@ -459,7 +462,7 @@ function kabukCiz() {
         <span class="bosluk"></span>
         <a class="btn-ikon" href="#/notlar" title="Notlar" aria-label="Notlar">📝</a>
         ${uygulamaKurulu() ? '' : html`<button class="btn-ikon" data-uygulama title="Telefona uygulama olarak ekle">📱</button>`}
-        ${matchMedia('(max-width: 860px)').matches ? html`<button class="btn-ikon" data-mobil-gorunum title="Mobil görünüm">📱</button>` : ''}
+        ${matchMedia('(max-width: 860px)').matches && !MASAUSTU_UYG ? html`<button class="btn-ikon" data-mobil-gorunum title="Mobil görünüm">📱</button>` : ''}
         <button class="btn-ikon" id="btn-sifre" title="Şifre">🔑</button>
         <button class="btn-ikon" id="btn-cikis" title="Çıkış">${ikon('cikis')}</button></header>
       <main id="sayfa"></main></div>`);

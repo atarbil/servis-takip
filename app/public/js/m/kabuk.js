@@ -11,7 +11,12 @@ const MOBIL = { isler: 'isler', havuz: 'isler', takvim: 'isler', is: 'is', fis: 
 const BOLUM = { havuz: 'havuz', takvim: 'takvim' };
 
 export const GORUNUM_ANAHTAR = 'gorunum';
+// Windows masaüstü uygulaması (yerel sunucu 127.0.0.1:3199): her zaman bilgisayar görünümü
+export function masaustuUygulamasi() {
+  return location.hostname === '127.0.0.1' && location.port === '3199';
+}
 export function mobilGorunumMu() {
+  if (masaustuUygulamasi()) return false;
   let tercih = null;
   try { tercih = localStorage.getItem(GORUNUM_ANAHTAR); } catch { /* */ }
   if (tercih === 'masa') return false;
