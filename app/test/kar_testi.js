@@ -29,7 +29,7 @@ const kontrol = (ad, ok, ek) => { console.log(ok ? 'OK  ' : 'HATA', ad, ok ? '' 
   kontrol('Muhasebede düğme yok, kâr gizli', !(await m.$('#btn-kar')) && !(await m.isVisible('.ist.kar-bilgi')));
   const t = await gir('Patron', '12345678', true);
   kontrol('Telefonda da açılışta gizli', !(await t.isVisible('.ist.kar-bilgi')));
-  await t.click('[data-menu]'); await t.waitForSelector('dialog.mk-menu [data-m=kar]');
+  await t.click('[data-menu]'); await t.waitForSelector('dialog.mk-menu[open]'); await (async (s) => { const g = await s.$('dialog.mk-menu .mk-grup[data-grup=hesap]:not(.acik) .mk-grup-bas'); if (g) await g.click(); })(t);
   kontrol('Telefon menüsünde "Kârlılığı göster"', /Kârlılığı göster/.test(await t.textContent('dialog.mk-menu [data-m=kar]')));
   await t.click('dialog.mk-menu [data-m=kar]'); await t.waitForTimeout(400);
   kontrol('Telefonda göster deyince görünür', await t.isVisible('.ist.kar-bilgi'));

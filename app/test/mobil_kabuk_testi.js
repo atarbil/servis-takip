@@ -87,6 +87,7 @@ const kartSay = (await s.$$('#mk-liste .mk-kart')).length;
   await s.waitForSelector('dialog.mk-menu[open]');
   if (process.env.EKRAN) await s.screenshot({ path: '/tmp/mk_menu.png' });
   kontrol('Menüde Kasa / Banka ve Ayarlar', (await s.textContent('dialog.mk-menu')).includes('Kasa / Banka') && (await s.textContent('dialog.mk-menu')).includes('Ayarlar'));
+  await (async (s) => { const g = await s.$('dialog.mk-menu .mk-grup[data-grup=hesap]:not(.acik) .mk-grup-bas'); if (g) await g.click(); })(s);
   await s.click('dialog.mk-menu [data-m="masa"]');
   await s.waitForSelector('.ust-cubuk');
   kontrol('Bilgisayar görünümüne geçildi', !(await s.$('.mk-alt')));

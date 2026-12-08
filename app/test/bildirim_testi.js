@@ -107,6 +107,7 @@ const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
   await sy.keyboard.press('Escape'); await bekle(300); await sy.keyboard.press('Escape');
   await sy.goto(T + '/#/panel'); await bekle(800);
   await sy.click('[data-menu]'); await bekle(300);
+  await (async (s) => { const g = await s.$('dialog.mk-menu .mk-grup[data-grup=hesap]:not(.acik) .mk-grup-bas'); if (g) await g.click(); })(sy);
   kontrol('Kişisel menüde 🔔 Bildirimler', await sy.locator('dialog.mk-menu [data-m=bildirim]').isVisible());
   await sy.click('dialog.mk-menu [data-m=bildirim]'); await bekle(500);
   kontrol('Bildirim penceresi açıldı', /Bildirimler/.test(await sy.locator('dialog[open]').last().innerText()));

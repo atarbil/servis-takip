@@ -2316,3 +2316,22 @@ td.fy-kilitli { position: relative; }
 .logo img, .logo-buyuk img { height: 100%; width: auto; display: block; }
 /* Üst çubuk: firma amblemi çerçevesiz, şeffaf zeminde */
 .ust-logo img.ust-amblem { height: 40px; width: auto; max-width: none; background: none; border-radius: 0; padding: 0; }
+
+/* Telefon menüsü: gruplar kapalı başlar (＋ ile açılır), içerik kare kare */
+.mk-menu-govde section.mk-grup { margin: .5rem 0; }
+.mk-grup-bas { display: flex !important; align-items: center; justify-content: space-between; width: 100%; min-height: 52px !important; padding: 0 1rem !important; border: 0 !important; background: #fff; font-size: 1rem; font-weight: 700; color: var(--metin, #0f172a); cursor: pointer; }
+.mk-arti { width: 30px; height: 30px; border-radius: 9px; background: #eef3ff; position: relative; flex: none; }
+.mk-arti::before, .mk-arti::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 2.5px; background: var(--ana); border-radius: 2px; transform: translate(-50%, -50%); transition: transform .18s; }
+.mk-arti::after { transform: translate(-50%, -50%) rotate(90deg); }
+.mk-grup.acik .mk-arti::after { transform: translate(-50%, -50%) rotate(0deg); }
+.mk-grup .mk-kareler { display: none; }
+.mk-grup.acik .mk-kareler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; padding: .2rem .7rem .8rem; }
+.mk-menu-govde .mk-kareler > a, .mk-menu-govde .mk-kareler > button { flex-direction: column; justify-content: center; gap: .35rem; min-height: 86px; padding: .5rem .3rem; border: 1px solid var(--cizgi2) !important; border-radius: 12px; background: #f8fafd; text-align: center; font-size: .78rem; font-weight: 600; line-height: 1.2; color: var(--metin, #0f172a); }
+.mk-menu-govde .mk-kareler > a:active, .mk-menu-govde .mk-kareler > button:active { background: #e8f0fe; }
+.mk-menu-govde .mk-kareler .ikon { color: var(--ana); }
+.mk-kareler .mk-emo { font-style: normal; font-size: 1.35rem; line-height: 1; }
+.mk-menu-govde .mk-kareler > button[data-m=kar] { font-size: .78rem; }
+.mk-menu-govde .mk-kareler > .tehlike { color: var(--kirmizi); } .mk-menu-govde .mk-kareler > .tehlike .ikon { color: var(--kirmizi); }
+dialog.mk-menu section.mk-grup { display: block; }
+.mk-menu-govde .mk-kareler > a span, .mk-menu-govde .mk-kareler > button span { text-transform: none; letter-spacing: 0; white-space: normal; overflow-wrap: anywhere; }
+.mk-menu-govde > a.mk-tek { background: #fff; border-radius: 12px; margin: .5rem 0; box-shadow: var(--golge); border-top: 0; font-weight: 700; min-height: 52px; }

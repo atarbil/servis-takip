@@ -49,6 +49,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 08.12.2026 — 69: Telefon menüsü kare kare, gruplar ＋ ile açılır
+
+Telefondaki Menü'de gruplar (İşler, Satış, Cariler, Stok, Finans, Hesap) kapalı başlar; başlığın yanındaki ＋ ile açılır (− ile kapanır), içindeki sayfalar üçlü kare düğmeler (simge + ad). Açık bırakılan gruplar hatırlanır. Tek sayfalık Panel doğrudan bağlantı; teknisyende Hesap grubu açık gelir.
+
 ### 08.12.2026 — 68: Program simgesi ve üst çubuk logosu Atar Bilişim amblemi
 
 Ana ekran simgesi (iPhone / Android), tarayıcı sekme simgesi ve üst çubuktaki logo Atar Bilişim amblemi oldu (logo PDF'inden, kenar boşluğu kırpılarak; simgede amblem tam boy). Üst çubukta amblem beyaz kutu olmadan, koyu zemine uygun açık gri tonuyla ve firma adıyla görünüyor. Ayarlar'a yüklenen firma logosu belgelerde (teklif, fiş) kullanılmaya devam ediyor. Telefonda yeni simge için uygulamayı ana ekrandan silip yeniden eklemek gerekir.

@@ -60,6 +60,13 @@ export async function mobilKabuk(ctx, a) {
     </nav>`);
 
   // ---------- Menü (tam ekran) ----------
+  // Menü grupları kare kare; başlığın yanındaki ＋ ile açılır (açık gruplar hatırlanır)
+  let acikGruplar = new Set();
+  try { acikGruplar = new Set(JSON.parse(localStorage.getItem('mk-menu-acik') || '[]')); } catch { /* */ }
+  const acikMi = (k) => acikGruplar.has(k) || (teknisyen && k === 'hesap'); // teknisyende tek grup: açık
+  const grup = (k, ad, icerik) => html`<section class="mk-grup ${acikMi(k) ? 'acik' : ''}" data-grup="${k}">
+      <button type="button" class="mk-grup-bas" aria-expanded="${acikMi(k)}"><span>${ad}</span><b class="mk-arti" aria-hidden="true"></b></button>
+      <div class="mk-kareler">${icerik}</div></section>`;
   function menuAc() {
     const gruplar = teknisyen ? [] : YONETICI_MENU.map((g) => ({ ...g, alt: (g.alt || [g]).filter((m) => izinli(m.yol)) })).filter((g) => g.alt.length);
     const kullanici = teknisyen ? [] : KULLANICI_MENU.filter((m) => izinli(m.yol) || (!ctx.muhasebe));
@@ -68,21 +75,29 @@ export async function mobilKabuk(ctx, a) {
     d.innerHTML = String(html`<div class="mk-menu-ust"><div><b>${ctx.kullanici.ad_soyad}</b><small>${firma}</small></div>
         <button type="button" class="mk-kapat" aria-label="Kapat">✕</button></div>
       <div class="mk-menu-govde">
-        ${gruplar.map((g) => html`<section><h4>${menuAdi(g)}</h4>${g.alt.map((m) => html`<a href="#/${m.yol}">${ikon(m.ikon)}<span>${menuAdi(m)}</span></a>`)}</section>`)}
-        <section><h4>Hesap</h4>
-          ${kullanici.map((m) => html`<a href="#/${m.yol}">${ikon(m.ikon)}<span>${menuAdi(m)}</span></a>`)}
-          ${uygulamaKurulu() ? '' : html`<button type="button" data-m="uygulama">📱<span>Telefona uygulama olarak ekle</span></button>`}
-          <button type="button" data-m="masa">🖥<span>Bilgisayar görünümüne geç</span></button>
+        ${gruplar.map((g) => (!g.grup && g.alt.length === 1
+    ? html`<a class="mk-tek" href="#/${g.alt[0].yol}">${ikon(g.alt[0].ikon)}<span>${menuAdi(g.alt[0])}</span></a>`
+    : grup(g.grup || g.yol, menuAdi(g), g.alt.map((m) => html`<a href="#/${m.yol}">${ikon(m.ikon, 24)}<span>${menuAdi(m)}</span></a>`))))}
+        ${grup('hesap', 'Hesap', html`${kullanici.map((m) => html`<a href="#/${m.yol}">${ikon(m.ikon, 24)}<span>${menuAdi(m)}</span></a>`)}
+          ${uygulamaKurulu() ? '' : html`<button type="button" data-m="uygulama"><i class="mk-emo">📱</i><span>Uygulama olarak ekle</span></button>`}
+          <button type="button" data-m="masa"><i class="mk-emo">🖥</i><span>Bilgisayar görünümü</span></button>
           ${ctx.patron ? html`<button type="button" data-m="kar"></button>` : ''}
-          <button type="button" data-m="bildirim">🔔<span>Bildirimler</span></button>
-          <button type="button" data-m="sifre">${ikon('anahtar')}<span>Şifre değiştir</span></button>
-          <button type="button" data-m="cikis" class="tehlike">${ikon('cikis')}<span>Çıkış</span></button>
-        </section>
+          <button type="button" data-m="bildirim"><i class="mk-emo">🔔</i><span>Bildirimler</span></button>
+          <button type="button" data-m="sifre">${ikon('anahtar', 24)}<span>Şifre değiştir</span></button>
+          <button type="button" data-m="cikis" class="tehlike">${ikon('cikis', 24)}<span>Çıkış</span></button>`)}
       </div>`);
     document.body.append(d);
     const kapat = () => { if (d.open) d.close(); d.remove(); };
     d.addEventListener('close', () => d.remove());
     d.addEventListener('click', (e) => {
+      const gb = e.target.closest('.mk-grup-bas');
+      if (gb) {
+        const sec = gb.closest('.mk-grup'); const acik = sec.classList.toggle('acik');
+        gb.setAttribute('aria-expanded', acik);
+        if (acik) acikGruplar.add(sec.dataset.grup); else acikGruplar.delete(sec.dataset.grup);
+        try { localStorage.setItem('mk-menu-acik', JSON.stringify([...acikGruplar])); } catch { /* */ }
+        return;
+      }
       if (e.target.closest('.mk-kapat') || e.target.closest('a')) return kapat();
       const m = e.target.closest('[data-m]')?.dataset.m;
       if (!m) return;
