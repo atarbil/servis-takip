@@ -7,8 +7,10 @@
 const BUYUK = 'ABCÇDEFGĞHIİJKLMNOÖPQRSŞTUÜVWXYZ';
 const KUCUK = 'abcçdefgğhıijklmnoöpqrsştuüvwxyz';
 // Türkçe harfleri doğru çevirir (I → ı, i → İ); yerel ayara bağlı değildir
-export const kucuk = (s) => Array.from(String(s ?? ''), (c) => { const i = BUYUK.indexOf(c); return i >= 0 ? KUCUK[i] : c.toLowerCase(); }).join('');
-export const buyuk = (s) => Array.from(String(s ?? ''), (c) => { const i = KUCUK.indexOf(c); return i >= 0 ? BUYUK[i] : c.toUpperCase(); }).join('');
+// Girdi önce NFC'ye çevrilir: iPhone / yapıştırma "İ"yi I + birleşik nokta, "Ş"yi S + çengel olarak verebiliyor
+const nfc = (s) => String(s ?? '').normalize('NFC');
+export const kucuk = (s) => Array.from(nfc(s), (c) => { const i = BUYUK.indexOf(c); return i >= 0 ? KUCUK[i] : c.toLowerCase(); }).join('');
+export const buyuk = (s) => Array.from(nfc(s), (c) => { const i = KUCUK.indexOf(c); return i >= 0 ? BUYUK[i] : c.toUpperCase(); }).join('');
 
 // Hep aynı biçimde kalan kısaltma / marka yazımları (Ayarlar → Yazım'dan eklenebilir)
 export const VARSAYILAN_KISALTMALAR = [
@@ -59,7 +61,7 @@ const bosluk = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 
 export function urunAdi(s, kisaltmalar) {
   const h = kisaltmalar instanceof Map ? kisaltmalar : kisaltmaHaritasi(kisaltmalar);
-  const t = bosluk(s); const tr = /[İı]/.test(t);
+  const t = bosluk(nfc(s)); const tr = /[İı]/.test(t);
   const ks = t.split(' ');
   // "500 ml", "12 V": sayıdan sonra gelen ölçü birimi kendi yazımıyla
   return ks.map((w, i) => (i > 0 && /^\d+(?:[.,]\d+)?$/.test(ks[i - 1]) && OLCU[kucuk(w)] ? OLCU[kucuk(w)] : kelime(w, h, i === 0, tr))).join(' ');
@@ -73,7 +75,7 @@ const NOKTASIZ_EK = new Set(['ltd', 'şti', 'aş', 'ltdşti']);
 export function cariUnvan(s, kisaltmalar) {
   const h = kisaltmalar instanceof Map ? kisaltmalar : kisaltmaHaritasi(kisaltmalar);
   // "LTD.ŞTİ" → "LTD. ŞTİ", "TİC.A.Ş" → "TİC. A.Ş" (iki+ harfli kelimeden sonraki nokta ayırır; "A.Ş" bozulmaz)
-  const t = bosluk(String(s ?? '').replace(/(?<=\p{L}{2})\.(?=\p{L})/gu, '. ')); const tr = /[İı]/.test(t);
+  const t = bosluk(nfc(s).replace(/(?<=\p{L}{2})\.(?=\p{L})/gu, '. ')); const tr = /[İı]/.test(t);
   return t.split(' ').map((w, i) => {
     const k = anahtar(w);
     if (SIRKET[k] && (NOKTASIZ_EK.has(k) || /\.$/.test(w)) && i > 0) return SIRKET[k];

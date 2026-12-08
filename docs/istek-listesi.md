@@ -49,6 +49,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 08.12.2026 — 65: "Şebin fen" yazınca Şebinkarahisar Fen Lisesi bulunmuyordu
+
+Neden: iPhone / yapıştırılan metinde "İ" ve "Ş" harfleri ayrışık (I + nokta, S + çengel) gelebiliyor; standart yazım bunu "Şebi̇nkarahi̇sar" (i + fazladan nokta) diye kaydediyordu, arama da eşleştiremiyordu. Düzeltme: yazım girdiyi önce birleşik biçime çeviriyor; arama_metni() tüm aksan/çengel işaretlerini atıyor (NFKD), nokta/tire boşluk sayılıyor ("Ş.Karahisar"); mevcut bozuk cari ünvanları ve ürün adları güncellemeyle bir kez düzeltiliyor. (db/038)
+
 ### 08.12.2026 — 64: Satış fişinde Fiyatlandır (ortalama kâr % / fiş tutarı, kuruş yuvarlama)
 
 Taslak satış fişinde kalem tablosunun üstünde "Fiyatlandır" şeridi: **Ortalama kâr %** (fiyat = maliyet × (1+%), iskontolu satırda net bu olur) ya da **Fiş tutarı (KDV dahil)** (fiyatlar maliyetleri oranında tek kâr oranıyla dağıtılır, toplam kuruşu kuruşuna tutturulur). Yazdıkça fiyatlar ve toplamlar anında değişir. **Yuvarla** yok / 0,10 / 0,50 / 1 / 5 / 10 ₺ ve **yukarı / en yakın / aşağı**; KDV dahil birim fiyata uygulanır. Yalnız maliyeti bilinen stok kartlı ürünler değişir; işçilik/hizmet ve fiyatı elle yazılan satırlar (🔒, tıklayınca kilit açılır) dokunulmaz. "↶ Geri al" önceki fiyatlara döner. Seçimler cihazda hatırlanır. Telefonda ⋯ → "Fiyatlandır" penceresi (yazdıkça listeye yansır, Vazgeç geri alır). Muhasebe rolünde görünmez. (public/js/fiyatlandir.js)
