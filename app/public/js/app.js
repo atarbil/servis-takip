@@ -334,7 +334,7 @@ function girisEkrani() {
 
 function kurulumEkrani() {
   document.body.innerHTML = String(html`<div class="giris-kap">${girisZemini()}<form class="giris-kutu" id="kurulum-form">
-    <div class="logo-buyuk">ST</div>
+    <div class="logo-buyuk"><img src="/ikon/amblem.png" alt=""></div>
     <h1>Hoş geldiniz</h1>
     <p class="soluk">İlk kurulum: firma bilgisi ve yönetici hesabınızı oluşturun.</p>
     <label class="alan"><span>Firma adı</span><input name="firma_adi" required></label>
@@ -481,7 +481,7 @@ function kabukCiz() {
   const firma = ctx.ayarlar.firma_adi || 'Servis Takip';
   if (!ctx.yonetici) {
     document.body.innerHTML = String(html`<div class="kabuk teknisyen">
-      <header class="ust"><div class="ust-firma"><div class="logo">ST</div><div><b>${firma}</b><small>${k.ad_soyad}${k.ekip_ad ? ' · ' + k.ekip_ad : ''}</small></div></div>
+      <header class="ust"><div class="ust-firma"><div class="logo"><img src="/ikon/amblem.png" alt=""></div><div><b>${firma}</b><small>${k.ad_soyad}${k.ekip_ad ? ' · ' + k.ekip_ad : ''}</small></div></div>
         <span class="bosluk"></span>
         <a class="btn-ikon" href="#/notlar" title="Notlar" aria-label="Notlar">📝</a>
         ${uygulamaKurulu() ? '' : html`<button class="btn-ikon" data-uygulama title="Telefona uygulama olarak ekle">📱</button>`}
@@ -493,9 +493,7 @@ function kabukCiz() {
     document.body.innerHTML = String(html`<div class="kabuk ust-duzen ${ctx.muhasebe ? 'rol-muhasebe' : ''}">
       <header class="ust-cubuk">
         <button class="btn-ikon mobil-menu" id="btn-menu" aria-label="Menü">${ikon('menu')}</button>
-        <a href="#/panel" class="ust-logo" title="${firma}">${ctx.ayarlar.firma_logo
-          ? html`<img src="/logo?v=${encodeURIComponent(ctx.ayarlar.firma_logo)}" alt="${firma}">`
-          : html`<span class="logo">ST</span><b>${firma}</b>`}</a>
+        <a href="#/panel" class="ust-logo" title="${firma}"><img class="ust-amblem" src="/ikon/amblem-koyu.png" alt=""><b>${firma}</b></a>
         <h1 id="ust-baslik" class="mobil-baslik"></h1>
         <nav class="ust-menu" id="ust-menu" aria-label="Ana menü">
           <div class="um-cekmece-ust"><b>${firma}</b><button type="button" class="btn-ikon" id="btn-menu-kapat" aria-label="Kapat">✕</button></div>

@@ -49,6 +49,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 08.12.2026 — 68: Program simgesi ve üst çubuk logosu Atar Bilişim amblemi
+
+Ana ekran simgesi (iPhone / Android), tarayıcı sekme simgesi ve üst çubuktaki logo Atar Bilişim amblemi oldu (logo PDF'inden, kenar boşluğu kırpılarak; simgede amblem tam boy). Üst çubukta amblem beyaz kutu olmadan, koyu zemine uygun açık gri tonuyla ve firma adıyla görünüyor. Ayarlar'a yüklenen firma logosu belgelerde (teklif, fiş) kullanılmaya devam ediyor. Telefonda yeni simge için uygulamayı ana ekrandan silip yeniden eklemek gerekir.
+
 ### 08.12.2026 — 67: İş ekle: "İş tanımı" etiketi, iPhone rehber açma tarifi
 
 "İş / telefondaki konuşma" alanının adı "İş tanımı" oldu. iPhone'da rehber (kişi seçici) Safari'de varsayılan kapalı olduğu için "📇 Rehberden" çalışmıyordu; pencere artık bir kerelik ayarı gösteriyor: Ayarlar → Uygulamalar → Safari → Gelişmiş → Özellik Bayrakları → Contact Picker API (iOS 17 ve öncesi: Safari → Gelişmiş → Deneysel Özellikler). Açıldıktan sonra düğme telefonun kişi listesini açar, seçilen kişinin adı ve numarası gelir, numarası kayıtlı cari kendiliğinden seçilir. Ayar açılmadıysa numara yine elle yazılabilir.
