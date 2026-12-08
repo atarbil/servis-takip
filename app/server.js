@@ -204,6 +204,7 @@ async function basla() {
   // PC toplama: tedarikçi listeleri her gün 08:00'den sonra bir kez güncellenir
   require('./lib/kur').maliyetZamanlayici(db); // dövizli alış maliyetleri güncel kurla TL'ye
   if (process.env.PC_ZAMANLAYICI !== '0') require('./lib/b2b').zamanlayiciBaslat(db, (m) => console.log(m));
+  require('./lib/bildirim').kuyrukZamanlayici(db, (m) => console.log(m)); // mesai dışı bildirimler sabah gönderilir
   if (process.env.MYSOFT_ZAMANLAYICI !== '0') require('./lib/mysoft').zamanlayiciBaslat(db, (m) => console.log(m)); // yeni gelen e-fatura bildirimi
   await require('./lib/yazim').mevcutDuzelt(db)
     .then((s) => { if (s) console.log(`[yazım] ${s.urun} ürün kartı, ${s.cari} cari standart yazıma çevrildi`); })

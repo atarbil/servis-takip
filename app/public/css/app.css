@@ -2305,3 +2305,6 @@ td.fy-kilitli { position: relative; }
 .fy-serit select, .fy-serit input { width: auto; flex: none; }
 .mfy .mz-secim input[type=radio] { width: 20px; height: 20px; flex: none; margin: 0; }
 .mfy .mz-secim label { justify-content: flex-start; text-align: left; }
+.bd-saat { display: flex; flex-direction: column; gap: .3rem; background: #f7f9fd; border: 1px solid var(--cizgi); border-radius: 10px; padding: .6rem .8rem; margin: .6rem 0; }
+.bd-saat-form { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.bd-saat-form input { width: auto; }

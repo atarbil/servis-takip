@@ -19,8 +19,71 @@ async function vapidAl(db) {
   return vapid;
 }
 
-// Belirli kullanıcılara (ya da kosul: SQL) gönderir; geçersiz abonelikleri siler
-async function gonder(db, kullaniciIdler, yuk) {
+// ---------- Bildirim saatleri (Ayarlar: bildirim_saat_bas / bildirim_saat_bit, varsayılan 08:30–18:00, İstanbul saati) ----------
+// Bu aralığın dışında oluşan bildirimler kuyrukta bekler; aralık başlayınca (sabah 08:30) gönderilir.
+const SAAT = /^([01]?\d|2[0-3])[:.]([0-5]\d)$/;
+const dakika = (s, v) => { const m = SAAT.exec(String(s || '').trim()); return m ? Number(m[1]) * 60 + Number(m[2]) : v; };
+function istanbulDakika(t = new Date()) {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(t);
+  return Number(p.find((x) => x.type === 'hour').value) * 60 + Number(p.find((x) => x.type === 'minute').value);
+}
+async function saatAraligi(db) {
+  const r = Object.fromEntries((await db.query("SELECT anahtar, deger FROM ayarlar WHERE anahtar IN ('bildirim_saat_bas', 'bildirim_saat_bit')")).rows.map((x) => [x.anahtar, x.deger]));
+  return { bas: dakika(r.bildirim_saat_bas, 8 * 60 + 30), bit: dakika(r.bildirim_saat_bit, 18 * 60) };
+}
+async function mesaideMi(db, t = new Date()) {
+  const { bas, bit } = await saatAraligi(db);
+  const d = istanbulDakika(t);
+  return bas <= bit ? d >= bas && d <= bit : d >= bas || d <= bit;
+}
+
+// Mesai içindeyse hemen gönderir, değilse kuyruğa alır. secenek.hemen: saat kısıtına bakmadan gönder (deneme bildirimi)
+async function gonder(db, kullaniciIdler, yuk, secenek = {}) {
+  if (!kullaniciIdler.length) return 0;
+  if (!secenek.hemen && !(await mesaideMi(db))) {
+    const isId = /^is-(\d+)-/.exec(yuk.etiket || '')?.[1] || null;
+    for (const k of kullaniciIdler) await db.query('INSERT INTO bildirim_kuyruk (kullanici_id, yuk, is_id) VALUES ($1, $2, $3)', [k, JSON.stringify(yuk), isId]);
+    return 0;
+  }
+  return hemenGonder(db, kullaniciIdler, yuk);
+}
+
+// Kuyruktakiler: mesai başlayınca. Sabaha kadar biten / iptal edilen işlerin bildirimi gönderilmez.
+// Bir kişiye 3'ten fazla birikmişse tek özet bildirim gider.
+async function kuyruguGonder(db) {
+  const bekleyen = (await db.query(`SELECT k.id, k.kullanici_id, k.yuk FROM bildirim_kuyruk k
+      LEFT JOIN isler i ON i.id = k.is_id
+      WHERE k.is_id IS NULL OR (i.id IS NOT NULL AND i.silindi IS NULL AND i.durum NOT IN ('tamamlandi', 'fis_kesildi', 'iptal'))
+      ORDER BY k.id`)).rows;
+  const enSon = (await db.query('SELECT max(id) AS m FROM bildirim_kuyruk')).rows[0]?.m;
+  if (!enSon) return 0;
+  const kisi = new Map();
+  for (const b of bekleyen) { const y = typeof b.yuk === 'string' ? JSON.parse(b.yuk) : b.yuk; if (!kisi.has(b.kullanici_id)) kisi.set(b.kullanici_id, []); kisi.get(b.kullanici_id).push(y); }
+  let n = 0;
+  for (const [k, l] of kisi) {
+    // Aynı iş için birden fazla bildirim (eklendi + planlandı) varsa sonuncusu yeter
+    const tekil = [...new Map(l.map((y) => [y.etiket || Math.random(), y])).values()];
+    if (tekil.length <= 3) { for (const y of tekil) n += await hemenGonder(db, [k], y); continue; }
+    const acil = tekil.some((y) => y.acil);
+    n += await hemenGonder(db, [k], {
+      baslik: `${acil ? '🔴 ' : '🌅 '}Mesai dışında ${tekil.length} bildirim birikti`,
+      govde: tekil.slice(0, 4).map((y) => String(y.baslik || '').replace(/^\S+\s/, '')).join(' · '),
+      url: '/#/is-takip?b=havuz', etiket: 'sabah-ozet', acil,
+    });
+  }
+  await db.query('DELETE FROM bildirim_kuyruk WHERE id <= $1', [enSon]);
+  return n;
+}
+function kuyrukZamanlayici(db, log = () => {}) {
+  const dongu = async () => {
+    try { if (await mesaideMi(db)) { const n = await kuyruguGonder(db); if (n) log(`[bildirim] mesai başı: ${n} bekleyen bildirim gönderildi`); } } catch (e) { log(`[bildirim] kuyruk: ${e.message}`); }
+  };
+  setTimeout(dongu, 20 * 1000).unref?.();
+  setInterval(dongu, 60 * 1000).unref?.();
+}
+
+// Belirli kullanıcılara hemen gönderir; geçersiz abonelikleri siler
+async function hemenGonder(db, kullaniciIdler, yuk) {
   if (!kullaniciIdler.length) return 0;
   const v = await vapidAl(db);
   const aboneler = (await db.query('SELECT * FROM push_abonelik WHERE kullanici_id = ANY(string_to_array($1, \',\')::bigint[])', [kullaniciIdler.join(',')])).rows;
@@ -61,4 +124,4 @@ function isOlayi(db, isId, ekleyenId, { olay = 'yeni' } = {}) {
   }, 1200).unref?.();
 }
 
-module.exports = { vapidAl, gonder, isOlayi };
+module.exports = { vapidAl, gonder, hemenGonder, isOlayi, mesaideMi, saatAraligi, kuyruguGonder, kuyrukZamanlayici, istanbulDakika };

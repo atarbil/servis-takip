@@ -49,6 +49,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 08.12.2026 — 66: Bildirim saatleri (08:30–18:00), mesai dışı bildirimler sabah gider
+
+Telefon bildirimleri (havuza iş, ekibe iş, acil iş, Mysoft yeni fatura) yalnız 08:30–18:00 arasında (İstanbul saati, 18:00 dahil) anında gider. 18:01'den sonra oluşanlar kuyrukta bekler, ertesi sabah 08:30'da gönderilir; bu arada tamamlanan / iptal edilen / silinen işin bildirimi atılır; bir kişiye 3'ten fazla birikmişse tek özet bildirim ("Mesai dışında 5 bildirim birikti") gider. Saatleri yönetici 🔔 Bildirimler penceresinden değiştirir; pencere sabahı bekleyen bildirim sayısını da gösterir. Deneme bildirimi saatten bağımsız. (db/039 bildirim_kuyruk, masaüstüne eşitlenmez)
+
 ### 08.12.2026 — 65: "Şebin fen" yazınca Şebinkarahisar Fen Lisesi bulunmuyordu
 
 Neden: iPhone / yapıştırılan metinde "İ" ve "Ş" harfleri ayrışık (I + nokta, S + çengel) gelebiliyor; standart yazım bunu "Şebi̇nkarahi̇sar" (i + fazladan nokta) diye kaydediyordu, arama da eşleştiremiyordu. Düzeltme: yazım girdiyi önce birleşik biçime çeviriyor; arama_metni() tüm aksan/çengel işaretlerini atıyor (NFKD), nokta/tire boşluk sayılıyor ("Ş.Karahisar"); mevcut bozuk cari ünvanları ve ürün adları güncellemeyle bir kez düzeltiliyor. (db/038)

@@ -1,5 +1,5 @@
 // Hizmet çalışanı: arayüz dosyaları önbellekte; veriler sunucudan, sunucuya ulaşılamazsa son kayıtlı hali (çevrimdışı).
-const SURUM = 'st-v107';
+const SURUM = 'st-v108';
 const KABUK = ['/', '/css/app.css', '/js/app.js', '/js/ui.js', '/js/api.js', '/manifest.webmanifest', '/ikon/ikon-192.png'];
 const VERI = 'api-veri'; // son görülen veriler (sürümden bağımsız; çıkışta / kullanıcı değişince silinir)
 self.addEventListener('install', (e) => {

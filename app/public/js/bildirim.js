@@ -41,6 +41,7 @@ export async function bildirimPenceresi() {
   }
   if (!destek()) return pencere({ baslik: '🔔 Bildirimler', kaydetMetin: 'Tamam', icerik: html`<p>Bu tarayıcı bildirim desteklemiyor. Telefonda Chrome (Android) ya da ana ekrana eklenmiş uygulama (iPhone) ile açın.</p>`, kaydet: async () => {} });
   const acik = await buCihazAcikMi();
+  const saat = await api.get('/bildirim/saat').catch(() => null);
   return pencere({
     baslik: '🔔 Bildirimler',
     kaydetMetin: acik ? 'Bu cihazda kapat' : 'Bu cihazda aç',
@@ -49,8 +50,15 @@ export async function bildirimPenceresi() {
       <p>Durum: ${acik ? html`<b class="basari-yazi">Bu cihazda açık</b>` : html`<b>Bu cihazda kapalı</b>`}</p>
       <p class="soluk">Açıkken şunlar telefonunuza gelir (program kapalı olsa bile):</p>
       <ul><li>Havuza yeni iş eklendiğinde (işi siz eklediyseniz gelmez)</li><li>Ekibinize iş atandığında</li><li>Acil işler 🔴 işaretiyle</li></ul>
+      ${saat ? html`<div class="bd-saat"><b>🕗 Bildirim saatleri: ${saat.bas} – ${saat.bit}</b>
+        <small class="soluk">Bu saatler dışında oluşan bildirimler herkese ertesi sabah ${saat.bas}'da gider.${saat.bekleyen ? ` Şu an ${saat.bekleyen} bildirim sabahı bekliyor.` : ''}</small>
+        ${saat.duzenleyebilir ? html`<div class="bd-saat-form"><input type="time" id="bd-bas" value="${saat.bas}" aria-label="Başlangıç"> – <input type="time" id="bd-bit" value="${saat.bit}" aria-label="Bitiş">
+          <button type="button" class="btn ikincil kucuk" data-bd-saat>Saatleri kaydet</button></div>` : ''}</div>` : ''}
       ${acik ? html`<button type="button" class="btn ikincil kucuk" data-bd-dene>Deneme bildirimi gönder</button>` : ''}</div>`,
     acildi: (d) => {
+      d.querySelector('[data-bd-saat]')?.addEventListener('click', async () => {
+        try { await api.put('/bildirim/saat', { bas: d.querySelector('#bd-bas').value, bit: d.querySelector('#bd-bit').value }); bildir('Bildirim saatleri kaydedildi.', 'basari'); } catch (e) { bildir(e.message, 'hata', 6000); }
+      });
       d.querySelector('[data-bd-dene]')?.addEventListener('click', async () => {
         try { await api.post('/bildirim/dene'); bildir('Deneme bildirimi gönderildi.', 'basari'); } catch (e) { bildir(e.message, 'hata', 6000); }
       });

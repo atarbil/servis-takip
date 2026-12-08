@@ -30,6 +30,8 @@ const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
   let cerez = '';
   const y = async (m, yol, g) => { const r = await fetch(T + '/api' + yol, { method: m, headers: { 'content-type': 'application/json', 'x-istek': '1', cookie: cerez }, body: g ? JSON.stringify(g) : undefined }); const sc = r.headers.get('set-cookie'); if (sc) cerez = sc.split(';')[0]; const j = await r.json().catch(() => null); return r.ok ? j : { _hata: j?.hata || r.status }; };
   await y('POST', '/giris', { kullanici_adi: 'Patron', sifre: '12345678' });
+  // Testler günün her saatinde çalışsın: bildirim saati tüm gün
+  psql("INSERT INTO ayarlar (anahtar, deger) VALUES ('bildirim_saat_bas', '00:00'), ('bildirim_saat_bit', '23:59') ON CONFLICT (anahtar) DO UPDATE SET deger = EXCLUDED.deger; DELETE FROM bildirim_kuyruk");
   await bekle(2500); gelen.length = 0;
   const cid = (await y('GET', '/cariler?limit=1'))[0].id;
   const k = await y('GET', '/bildirim/anahtar');
@@ -58,6 +60,25 @@ const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
   await y('POST', '/isler/ofis', { mesaj: 'Ofiste toner verildi', cari_id: c[0]?.id, satirlar: [{ aciklama: 'Toner', miktar: 1, birim_fiyat: 10 }] });
   await bekle(2500);
   kontrol('Ofiste kapanan iş bildirim göndermez', gelen.length === 0, gelen);
+  // Mesai dışı: bildirim gitmez, kuyrukta bekler; mesai başlayınca (zamanlayıcı ≤ 1 dk) gider; bu arada biten işin bildirimi atılır
+  const ist = new Date(Date.now() + 3 * 3600e3); const dk = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  const hh = (d) => `${String(Math.floor(((d % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(((d % 60) + 60) % 60).padStart(2, '0')}`;
+  const sr = await y('PUT', '/bildirim/saat', { bas: hh(dk + 120), bit: hh(dk + 180) });
+  kontrol('Yönetici bildirim saatini değiştirir', sr.tamam, sr);
+  gelen.length = 0;
+  const gece1 = await y('POST', '/isler/hizli', { mesaj: 'Gece gelen iş bir', cari_id: cid });
+  const gece2 = await y('POST', '/isler/hizli', { mesaj: 'Gece gelen iş iki (sabaha kadar iptal)', cari_id: cid });
+  await bekle(2500);
+  kontrol('Mesai dışı: bildirim hemen gitmez', gelen.length === 0, gelen);
+  kontrol('Mesai dışı: kuyruğa alındı (kişi başı)', Number(psql('SELECT count(*) FROM bildirim_kuyruk')) >= 4, psql('SELECT count(*) FROM bildirim_kuyruk'));
+  const durum = await y('GET', '/bildirim/saat');
+  kontrol('Bildirim penceresi bekleyen sayısını görür', durum.bekleyen >= 4 && durum.mesai === false, durum);
+  psql(`UPDATE isler SET durum = 'iptal' WHERE id = ${gece2.id}`);
+  await y('PUT', '/bildirim/saat', { bas: hh(dk - 60), bit: hh(dk + 60) });
+  for (let i = 0; i < 40 && Number(psql('SELECT count(*) FROM bildirim_kuyruk')); i++) await bekle(2000);
+  await bekle(1500);
+  kontrol('Mesai başlayınca kuyruk gönderildi ve boşaldı', Number(psql('SELECT count(*) FROM bildirim_kuyruk')) === 0 && gelen.some((x) => x.url === `/#/is/${gece1.id}`), gelen);
+  kontrol('Sabaha kadar iptal edilen işin bildirimi gitmedi', !gelen.some((x) => x.url === `/#/is/${gece2.id}`), gelen);
   // 5) Geçersiz abonelik silinir
   psql("UPDATE push_abonelik SET endpoint = 'http://127.0.0.1:3198/gitti/mehmet' WHERE kullanici_id = 2");
   srv.removeAllListeners('request'); srv.on('request', (q, s) => { q.resume(); q.on('end', () => { s.writeHead(q.url.includes('gitti') ? 410 : 201); s.end(); }); });
