@@ -6,6 +6,7 @@ import { cariSecici, finansPenceresi, kurAl, kurDegeri, urunFiyati, silOnay, uru
 import { fisYazdir } from '../belgeler.js';
 import { islemListesi, ustDugme } from './ortak.js';
 import { taslakKoru, taslakSor } from '../taslak.js';
+import * as FY from '../fiyatlandir.js';
 
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const yerel = { al: (k, v) => { try { return localStorage.getItem(k) ?? v; } catch { return v; } }, yaz: (k, v) => { try { localStorage.setItem(k, v); } catch { /* */ } } };
@@ -138,6 +139,7 @@ export default async function (el, [id], ctx) {
     const k = await islemListesi(f.fis_no, [
       taslak && { k: 'kdvdahil', ad: `${kdvDahil ? '☑' : '☐'} Fiyatları KDV dahil gir` },
       !ctx.muhasebe && { k: 'maliyet', ad: `${maliyetGoster() ? '☑' : '☐'} Maliyet / kâr göster` },
+      taslak && !ctx.muhasebe && satirlar.some((s) => s.urun_id) && { k: 'fiyatlandir', ad: '％ Fiyatlandır (kâr % / fiş tutarı, yuvarlama)' },
       taslak && satirlar.some((s) => s.doviz) && { k: 'kurguncelle', ad: '💱 Dövizli kalemleri bugünkü kurla hesapla' },
       { k: 'yazdir', ad: '🖨 Yazdır / PDF' },
       f.durum === 'onaylandi' && { k: 'duzenle', ad: '✎ Düzenle (taslağa al)' },
@@ -150,9 +152,50 @@ export default async function (el, [id], ctx) {
     if (!k) return;
     if (k === 'kdvdahil') { kdvDahil = !kdvDahil; yerel.yaz('kdvDahil', kdvDahil ? '1' : '0'); return ciz(); }
     if (k === 'maliyet') { yerel.yaz('fisMaliyet', maliyetGoster() ? '0' : '1'); return ciz(); }
+    if (k === 'fiyatlandir') return fiyatlandir();
     if (k === 'is') return ctx.git(`is/${f.is_id}`);
     if (k === 'cari') return ctx.git(`cari/${f.cari_id}`);
     islem(k);
+  }
+
+  // ---------- Fiyatlandır: kâr % ya da hedef fiş tutarı + kuruş yuvarlama (yazdıkça listeye yansır) ----------
+  async function fiyatlandir() {
+    const a = FY.ayarOku();
+    satirlar.forEach((x) => delete x._fyOnceki); // önceki uygulama kalıcı sayılır; "Vazgeç" yalnız bu pencereyi geri alır
+    const ozetYaz = (d) => {
+      const t = toplamlar(); const o = FY.ozet(satirlar);
+      $('.mfy-ozet', d).innerHTML = String(html`Fiş tutarı <b>${para(t.genel)}</b>${t.maliyet > 0 ? html` · maliyete göre kâr <b>%${((t.ara - t.maliyet) * 100 / t.maliyet).toFixed(1).replace('.', ',')}</b>` : ''}<br><small>${o.uygun} ürün${o.maliyetsiz ? ` · ${o.maliyetsiz} maliyetsiz (değişmez)` : ''}${o.kilitli ? ` · 🔒 ${o.kilitli} elle fiyatlı (değişmez)` : ''}</small>`);
+    };
+    const uygula = (d) => {
+      const v = sayiCoz($('[name=deger]', d).value);
+      a.mod = $('[name=mod]:checked', d).value; a.adim = Number($('[name=adim]', d).value); a.yon = $('[name=yon]', d).value;
+      $('[name=yon]', d).disabled = !a.adim;
+      FY.geriAl(satirlar);
+      if (v !== null && v !== undefined && $('[name=deger]', d).value.trim() !== '') { if (a.mod === 'tutar') FY.tutarUygula(satirlar, v, a); else FY.karUygula(satirlar, v, a); }
+      ciz(); ozetYaz(d);
+    };
+    const tamam = await pencere({
+      baslik: 'Fiyatlandır',
+      kaydetMetin: 'Uygula',
+      iptalMetin: 'Vazgeç',
+      icerik: html`<div class="mfy">
+        <div class="mz-secim"><label><input type="radio" name="mod" value="kar" ${a.mod !== 'tutar' ? 'checked' : ''}> Ortalama kâr %</label><label><input type="radio" name="mod" value="tutar" ${a.mod === 'tutar' ? 'checked' : ''}> Fiş tutarı (KDV dahil)</label></div>
+        <label class="alan"><span>Değer</span><input name="deger" inputmode="decimal" autocomplete="off" placeholder="${a.mod === 'tutar' ? 'ör. 15.000' : 'ör. 25'}" style="font-size:1.3rem;font-weight:700;text-align:right"></label>
+        <div class="satir2"><label class="alan"><span>Kuruş yuvarla</span><select name="adim">${FY.ADIMLAR.map(([x, ad]) => html`<option value="${x}" ${Number(a.adim) === x ? 'selected' : ''}>${ad}</option>`)}</select></label>
+          <label class="alan"><span>Yön</span><select name="yon" ${a.adim ? '' : 'disabled'}>${FY.YONLER.map(([x, ad]) => html`<option value="${x}" ${a.yon === x ? 'selected' : ''}>${ad}</option>`)}</select></label></div>
+        <div class="mfy-ozet bilgi-kutu"></div></div>`,
+      acildi: (d) => {
+        ozetYaz(d);
+        d.addEventListener('input', (e) => { if (e.target.name === 'deger' && !/[,.]$/.test(e.target.value)) uygula(d); });
+        d.addEventListener('change', (e) => { if (e.target.name === 'mod') { $('[name=deger]', d).value = ''; $('[name=deger]', d).placeholder = e.target.value === 'tutar' ? 'ör. 15.000' : 'ör. 25'; } uygula(d); });
+        setTimeout(() => $('[name=deger]', d)?.focus(), 200);
+      },
+      kaydet: async () => true,
+    });
+    FY.ayarYaz(a);
+    if (!tamam) { FY.geriAl(satirlar); ciz(); return; }
+    satirlar.forEach((x) => delete x._fyOnceki);
+    isaretle(); ciz();
   }
 
   // ---------- Kalem düzenleme (tam ekran) ----------
@@ -217,6 +260,7 @@ export default async function (el, [id], ctx) {
     const fiyat = sayiCoz(r.birim_fiyat) ?? 0;
     const yeniFiyat = kdvDahil ? r2(fiyat / (1 + kdv / 100)) : fiyat;
     if (Math.abs(yeniFiyat - Number(s.birim_fiyat)) > 0.004 && s.doviz) { s.doviz = null; s.doviz_fiyat = null; s.kur = null; }
+    if (Math.abs(yeniFiyat - Number(s.birim_fiyat)) > 0.004 && s.urun_id) s._kilit = true; // elle fiyat: Fiyatlandır dokunmaz
     Object.assign(s, { miktar: sayiCoz(r.miktar), birim_fiyat: yeniFiyat, kdv_orani: kdv, iskonto_orani: sayiCoz(r.iskonto_orani) ?? 0, birim: r.birim || s.birim, notu: r.notu || null });
     if (stoksuz) s.aciklama = r.aciklama.trim();
     isaretle(); ciz();

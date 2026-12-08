@@ -2287,3 +2287,21 @@ body:not(.mobil-kabuk).serit-var { padding-bottom: 60px; }
   .kdv-sutun-arac .rf-renk { display: none; }
   .kdv-not { font-size: .72rem; }
 }
+
+/* Satış fişi: Fiyatlandır şeridi (kâr % / fiş tutarı + kuruş yuvarlama) */
+.fy-serit { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .4rem .7rem; margin: .4rem 0; border: 1px dashed #bcd0f7; background: #f5f8ff; border-radius: 10px; font-size: .85rem; }
+.fy-serit .fy-ad { color: var(--ana); }
+.fy-serit select, .fy-serit input { padding: .25rem .45rem; min-height: 30px; font-size: .85rem; }
+.fy-serit #fy-deger { width: 110px; text-align: right; font-weight: 700; }
+.fy-serit label { display: inline-flex; align-items: center; gap: .3rem; color: var(--soluk); }
+.fy-ayrac { width: 1px; height: 20px; background: var(--cizgi); }
+.fy-ozet { margin-left: auto; font-size: .78rem; }
+td.fy-kilitli { position: relative; }
+.fy-kilit { position: absolute; left: 2px; top: 50%; transform: translateY(-50%); border: 0; background: none; cursor: pointer; font-size: .7rem; padding: 0; opacity: .75; }
+@media (max-width: 760px) { .fy-ayrac { display: none; } .fy-ozet { margin-left: 0; width: 100%; } }
+.mfy .mz-secim { display: flex; flex-direction: column; gap: .4rem; margin-bottom: .6rem; }
+.mfy .mz-secim label { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+.mfy-ozet { margin-top: .6rem; }
+.fy-serit select, .fy-serit input { width: auto; flex: none; }
+.mfy .mz-secim input[type=radio] { width: 20px; height: 20px; flex: none; margin: 0; }
+.mfy .mz-secim label { justify-content: flex-start; text-align: left; }

@@ -49,6 +49,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 08.12.2026 — 64: Satış fişinde Fiyatlandır (ortalama kâr % / fiş tutarı, kuruş yuvarlama)
+
+Taslak satış fişinde kalem tablosunun üstünde "Fiyatlandır" şeridi: **Ortalama kâr %** (fiyat = maliyet × (1+%), iskontolu satırda net bu olur) ya da **Fiş tutarı (KDV dahil)** (fiyatlar maliyetleri oranında tek kâr oranıyla dağıtılır, toplam kuruşu kuruşuna tutturulur). Yazdıkça fiyatlar ve toplamlar anında değişir. **Yuvarla** yok / 0,10 / 0,50 / 1 / 5 / 10 ₺ ve **yukarı / en yakın / aşağı**; KDV dahil birim fiyata uygulanır. Yalnız maliyeti bilinen stok kartlı ürünler değişir; işçilik/hizmet ve fiyatı elle yazılan satırlar (🔒, tıklayınca kilit açılır) dokunulmaz. "↶ Geri al" önceki fiyatlara döner. Seçimler cihazda hatırlanır. Telefonda ⋯ → "Fiyatlandır" penceresi (yazdıkça listeye yansır, Vazgeç geri alır). Muhasebe rolünde görünmez. (public/js/fiyatlandir.js)
+
 ### 08.12.2026 — 63: KDV durumu ve Faturalar ekranı telefona uyarlandı
 
 Faturalar (telefon): üstteki başlık ve düğmeler kalktı, ⋯ menüsünde Yenile / Dosya yükle / KDV durumu / Mysoft bağlantısı; satır iki katlı: üstte firma + tutar, altta VKN · fatura no · tarih + durum, sağda ＋; önizleme penceresinde kalemler kart düzeninde. KDV durumu (telefon): ‹ Aralık 2026 › ay geçişi (İngilizce ay kutusu yerine), ⋯ menüsünde Elle KDV kaydı / Faturalar; özet şerit sıkılaştırıldı; Satış − Alış − Devreden = Sonraki aya / Ödenecek 2×2 kutu (taşma düzeltildi); Alış / Satış iki sekme (tutarlarıyla), faturalar tek tek kart satır (cari, no · tarih, KDV, toplam) ve alt toplam. Bilgisayar görünümü değişmedi.

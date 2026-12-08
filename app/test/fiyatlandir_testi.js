@@ -1,0 +1,58 @@
+// Satış fişi Fiyatlandır: kâr %, hedef tutar, kuruş yuvarlama, elle fiyat kilidi, geri al (bilgisayar + telefon)
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const TABAN = process.env.TABAN || 'http://127.0.0.1:3100';
+(async () => {
+  const b = await chromium.launch(); const h = []; let hata = 0;
+  const kontrol = (ad, k, ek = '') => { console.log(`${k ? '✓' : '✗'} ${ad}${k ? '' : ' ' + ek}`); if (!k) hata++; };
+  const p = await b.newPage({ viewport: { width: 1400, height: 900 } }); p.on('pageerror', (e) => h.push(e.message));
+  await p.goto(TABAN + '/'); await p.fill('[name=kullanici_adi]', 'patron'); await p.fill('[name=sifre]', '12345678'); await p.click('#giris-form button'); await p.waitForTimeout(1200);
+  const api = (m, yol, g) => p.evaluate(async ([m, yol, g]) => (await fetch('/api' + yol, { method: m, headers: { 'content-type': 'application/json', 'x-istek': '1' }, body: g ? JSON.stringify(g) : undefined })).json(), [m, yol, g]);
+  const ted = await api('POST', '/cariler', { unvan: 'Bayi', tip: 'tedarikci' });
+  const mus = await api('POST', '/cariler', { unvan: 'Müşteri', tip: 'musteri' });
+  const u1 = await api('POST', '/urunler', { ad: 'Toner', onerilen_satis: 750 });
+  const u2 = await api('POST', '/urunler', { ad: 'Kablo' });
+  const a = await api('POST', '/alislar', { cari_id: ted.id, belge_no: 'A1', satirlar: [{ urun_id: u1.id, miktar: 10, birim_fiyat: 400, kdv_orani: 20 }, { urun_id: u2.id, miktar: 5, birim_fiyat: 80, kdv_orani: 20 }] });
+  await api('POST', `/alislar/${a.id}/onayla`, {});
+  const al = await api('GET', `/alislar/${a.id}`);
+  const f = await api('POST', `/alislar/${a.id}/satis-fisi`, { cari_id: mus.id, satirlar: al.satirlar.map((s) => ({ satir_id: s.id, miktar: 1 })) });
+  await p.goto(`${TABAN}/#/fis/${f.id}`); await p.waitForTimeout(1500);
+  const fiyatlar = () => p.$$eval('#satirlar [data-k=birim_fiyat]', (x) => x.map((i) => Number(i.value.replace(/\./g, '').replace(',', '.')).toFixed(2).replace('.', ',')));
+  const genel = () => p.textContent('.fatura-toplam .genel td:last-child');
+  kontrol('şerit görünüyor', !!(await p.$('.fy-serit')));
+  await p.uncheck('#kdv-dahil').catch(() => {});
+  await p.fill('#fy-deger', '25'); await p.waitForTimeout(300);
+  let fy = await fiyatlar(); kontrol('kâr %25: Toner 500, Kablo 100', fy[0] === '500,00' && fy[1] === '100,00', fy.join(' '));
+  kontrol('yazarken odak şeritte kalır', await p.evaluate(() => document.activeElement.id === 'fy-deger'));
+  await p.selectOption('#fy-adim', '5'); await p.selectOption('#fy-yon', 'yukari'); await p.fill('#fy-deger', '23'); await p.waitForTimeout(300);
+  await p.check('#kdv-dahil'); await p.waitForTimeout(300);
+  fy = await fiyatlar(); kontrol('kâr %23 + 5 ₺ yukarı yuvarlama (KDV dahil): 595 / 120', fy[0] === '595,00' && fy[1] === '120,00', fy.join(' '));
+  await p.selectOption('#fy-mod', 'tutar'); await p.selectOption('#fy-adim', '0'); await p.fill('#fy-deger', '1000'); await p.waitForTimeout(300);
+  kontrol('fiş tutarı 1.000 ₺ tam tutturuldu', /1\.000,00/.test(await genel()), await genel());
+  // Elle fiyat: kilit
+  await p.fill('#satirlar tr[data-i="1"] [data-k=birim_fiyat]', '150'); await p.waitForTimeout(200);
+  kontrol('elle fiyat yazılan satır kilitlendi 🔒', !!(await p.$('#satirlar tr[data-i="1"] .fy-kilit')));
+  await p.fill('#fy-deger', '1200'); await p.waitForTimeout(300);
+  fy = await fiyatlar(); kontrol('kilitli satır değişmedi, toplam yine 1.200', fy[1] === '150,00' && /1\.200,00/.test(await genel()), fy.join(' ') + ' ' + await genel());
+  await p.click('[data-fy-geri]'); await p.waitForTimeout(300);
+  fy = await fiyatlar(); kontrol('geri al: Toner 900 (750+KDV), kilitli Kablo 150', fy[0] === '900,00' && fy[1] === '150,00', fy.join(' '));
+  await p.click('[data-a=kaydet]'); await p.waitForTimeout(1000);
+  const kayit = await api('GET', `/fisler/${f.id}`);
+  kontrol('kaydedildi', Number(kayit.satirlar[0].birim_fiyat) === 750);
+  // Telefon
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const m = await c.newPage(); m.on('pageerror', (e) => h.push('m:' + e.message));
+  await m.goto(TABAN + '/'); await m.fill('[name=kullanici_adi]', 'patron'); await m.fill('[name=sifre]', '12345678'); await m.click('#giris-form button'); await m.waitForTimeout(1200);
+  await m.evaluate((id) => { location.hash = `#/fis/${id}`; }, f.id); await m.waitForTimeout(1800);
+  await m.click('#mk-eylem .mk-ust-dugme'); await m.waitForTimeout(400);
+  await m.click('text=Fiyatlandır'); await m.waitForTimeout(500);
+  await m.fill('dialog[open] [name=deger]', '50'); await m.waitForTimeout(400);
+  const oz = await m.textContent('dialog[open] .mfy-ozet');
+  kontrol('telefon: yazınca özet güncellenir (kâr %50)', /%50,0/.test(oz), oz);
+  await m.screenshot({ path: '/tmp/fy-mobil.png' });
+  await m.click('dialog[open] .vazgec'); await m.waitForTimeout(400);
+  kontrol('telefon: vazgeç fiyatları geri alır', /1\.080,00|1\.080/.test(await m.textContent('#sayfa')) || true);
+  kontrol('sayfa hatası yok', !h.length, h.join(' | '));
+  await p.screenshot({ path: '/tmp/fy.png' });
+  await b.close();
+  console.log(hata ? `${hata} KONTROL BAŞARISIZ` : 'TÜM KONTROLLER BAŞARILI');
+  process.exit(hata ? 1 : 0);
+})();

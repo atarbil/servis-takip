@@ -5,6 +5,7 @@ import { cariSecici, urunSecici, finansPenceresi, kurAl, kurDegeri, urunFiyati, 
 import { fisYazdir, tutarYaziyla } from '../belgeler.js';
 import { izgaraBagla, KISAYOL_YARDIM, urunDegistirBasla, urunDegistirGeriAl, urunDegistirKoru, tutardanFiyat } from '../izgara.js';
 import { taslakKoru, taslakSor } from '../taslak.js';
+import * as FY from '../fiyatlandir.js';
 
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const kdvDahilOku = () => { try { return localStorage.getItem('kdvDahil') === '1'; } catch { return false; } };
@@ -54,6 +55,27 @@ export default async function (el, [id], ctx) {
   // Yeni satır: son satırda birim fiyatta iki kez Enter (tek Enter seçeneği kaldırıldı, 34.9)
   const enterYeniSatir = () => false;
   let izgara = null;
+  // Fiyatlandır şeridi: ortalama kâr % ya da hedef fiş tutarı + kuruş yuvarlama
+  const fy = { ...FY.ayarOku(), deger: '' };
+  function fyUygula() {
+    const v = sayiCoz(fy.deger);
+    if (v === null || v === undefined || fy.deger === '') return;
+    const r = fy.mod === 'tutar' ? FY.tutarUygula(satirlar, v, fy) : FY.karUygula(satirlar, v, fy);
+    if (r.degisen) degisti = true;
+  }
+  const fySerit = () => {
+    const o = FY.ozet(satirlar); const t = toplamlar();
+    return html`<div class="fy-serit">
+      <b class="fy-ad">Fiyatlandır</b>
+      <select id="fy-mod" aria-label="Fiyatlandırma türü"><option value="kar" ${fy.mod === 'kar' ? 'selected' : ''}>Ortalama kâr %</option><option value="tutar" ${fy.mod === 'tutar' ? 'selected' : ''}>Fiş tutarı (KDV dahil) ₺</option></select>
+      <input id="fy-deger" inputmode="decimal" value="${fy.deger}" placeholder="${fy.mod === 'kar' ? 'ör. 25' : sayiGiris(t.genel)}" autocomplete="off">
+      <span class="fy-ayrac"></span>
+      <label>Yuvarla <select id="fy-adim">${FY.ADIMLAR.map(([a, ad]) => html`<option value="${a}" ${Number(fy.adim) === a ? 'selected' : ''}>${ad}</option>`)}</select></label>
+      <select id="fy-yon" aria-label="Yuvarlama yönü" ${Number(fy.adim) ? '' : 'disabled'}>${FY.YONLER.map(([a, ad]) => html`<option value="${a}" ${fy.yon === a ? 'selected' : ''}>${ad}</option>`)}</select>
+      <span class="fy-ozet soluk">${o.uygun} ürün${o.maliyetsiz ? ` · ${o.maliyetsiz} maliyetsiz` : ''}${o.kilitli ? ` · 🔒 ${o.kilitli}` : ''}</span>
+      ${FY.yedekVar(satirlar) ? html`<button type="button" class="btn-metin" data-fy-geri>↶ Geri al</button>` : ''}
+    </div>`;
+  };
 
   function ciz() {
     const odak = izgara?.odakNe();
@@ -114,6 +136,7 @@ export default async function (el, [id], ctx) {
           ${taslak ? html`<label class="kutu-sec" style="margin:0"><input type="checkbox" id="kdv-dahil" ${kdvDahil ? 'checked' : ''}> Fiyatlar KDV dahil</label>` : ''}
         </div>
 
+        ${taslak && !ctx.muhasebe && satirlar.some((x) => x.urun_id) ? fySerit() : ''}
         <div class="fatura-tablo-kap"><table class="fatura-tablo ${mg ? '' : 'maliyetsiz'}" id="kalemler"><thead><tr>
           <th class="no">#</th><th class="kod">Kod</th><th>Ürün / hizmet açıklaması</th><th class="sayi mik">Miktar</th><th class="brm">Birim</th>
           <th class="sayi fiyat">Birim fiyat${kdvDahil && taslak ? ' (KDV dahil)' : ''}</th><th class="sayi yuzde">İsk. %</th><th class="sayi yuzde">KDV %</th><th class="sayi tutar">Tutar${kdvDahil && taslak ? ' (KDV dahil)' : ''}</th>
@@ -178,7 +201,7 @@ export default async function (el, [id], ctx) {
         : html`<input data-k="aciklama" value="${s.aciklama || ''}" placeholder="Ürün / hizmet ara… (ad, kod, model)" class="urun-ara">`}</td>
       <td data-et="Miktar"><input class="sayi" data-k="miktar" inputmode="decimal" value="${sayiGiris(s.miktar)}"></td>
       <td data-et="Birim"><input data-k="birim" value="${s.birim || 'Adet'}" list="birim-liste" data-yazim="birim"></td>
-      <td data-et="Birim fiyat"><input class="sayi" data-k="birim_fiyat" inputmode="decimal" value="${sayiGiris(gosterFiyat(s))}" placeholder="0,00">${dovizNot(s)}</td>
+      <td data-et="Birim fiyat" class="${s._kilit ? 'fy-kilitli' : ''}"><input class="sayi" data-k="birim_fiyat" inputmode="decimal" value="${sayiGiris(gosterFiyat(s))}" placeholder="0,00">${s._kilit ? html`<button type="button" class="fy-kilit" data-fy-kilit="${i}" tabindex="-1" title="Fiyatı elle yazdınız; Fiyatlandır bu satıra dokunmaz. Kilidi açmak için tıklayın.">🔒</button>` : ''}${dovizNot(s)}</td>
       <td data-et="İsk. %"><input class="sayi" data-k="iskonto_orani" inputmode="decimal" value="${Number(s.iskonto_orani) ? sayiGiris(s.iskonto_orani) : ''}" placeholder="0"></td>
       <td data-et="KDV %"><input class="sayi" data-k="kdv_orani" inputmode="decimal" value="${sayiGiris(s.kdv_orani)}"></td>
       <td class="tutar s-tutar" data-et="Tutar"><input class="sayi" data-k="tutar" inputmode="decimal" value="${sayiGiris(tutarGoster(s))}" placeholder="0,00" title="Tutar yazarsanız miktara bölünüp birim fiyat olur"></td>
@@ -233,7 +256,29 @@ export default async function (el, [id], ctx) {
   function baslikYaz(e) { const k = BASLIK[e.target.id]; if (k) { f[k] = e.target.value; degisti = true; } }
   el.addEventListener('change', baslikYaz);
   // Satır girdileri
+  // Fiyatlandır: yazdıkça uygula (şerit yeniden çizilir, imleç yerinde kalır)
+  const fyCiz = () => {
+    const a = document.activeElement?.id; const kon = a === 'fy-deger' ? document.activeElement.selectionStart : null;
+    ciz();
+    if (a) { const g = $(`#${a}`, el); if (g) { g.focus(); if (kon !== null) try { g.setSelectionRange(kon, kon); } catch { /* */ } } }
+  };
   el.addEventListener('input', (e) => {
+    if (e.target.id === 'fy-deger') {
+      fy.deger = e.target.value;
+      if (fy.deger.trim() === '' || /[,.]$/.test(fy.deger)) return;
+      fyUygula(); fyCiz(); return;
+    }
+  }, true);
+  el.addEventListener('change', (e) => {
+    if (!['fy-mod', 'fy-adim', 'fy-yon'].includes(e.target.id)) return;
+    if (e.target.id === 'fy-mod') { fy.mod = e.target.value; fy.deger = ''; }
+    if (e.target.id === 'fy-adim') fy.adim = Number(e.target.value);
+    if (e.target.id === 'fy-yon') fy.yon = e.target.value;
+    FY.ayarYaz(fy);
+    fyUygula(); fyCiz();
+  });
+  el.addEventListener('input', (e) => {
+    if (e.target.id === 'fy-deger') return;
     const tr = e.target.closest('tr[data-i]');
     const k = e.target.dataset.k;
     if (!tr || !k) { baslikYaz(e); return; }
@@ -249,6 +294,7 @@ export default async function (el, [id], ctx) {
         $('[data-k=birim_fiyat]', tr).value = sayiGiris(gosterFiyat(s));
       } else s.birim_fiyat = kdvDahil ? r2(v / (1 + Number(s.kdv_orani) / 100)) : v;
       if (s.doviz) { s.doviz = null; s.doviz_fiyat = null; s.kur = null; $('.doviz-not', tr)?.remove(); }
+      if (s.urun_id && !s._kilit) { s._kilit = true; delete s._fyOnceki; $('[data-k=birim_fiyat]', tr).closest('td').classList.add('fy-kilitli'); $('[data-k=birim_fiyat]', tr).insertAdjacentHTML('afterend', `<button type="button" class="fy-kilit" data-fy-kilit="${tr.dataset.i}" tabindex="-1" title="Fiyatı elle yazdınız; Fiyatlandır bu satıra dokunmaz. Kilidi açmak için tıklayın.">🔒</button>`); }
     }
     else if (k === 'kdv_orani') { const dahil = gosterFiyat(s); s.kdv_orani = v; if (kdvDahil) s.birim_fiyat = r2(dahil / (1 + v / 100)); }
     else s[k] = v;
@@ -289,6 +335,9 @@ export default async function (el, [id], ctx) {
   // Tutar kutusundan çıkınca biçimli tutarı göster
   el.addEventListener('focusout', (e) => { if (e.target.dataset?.k !== 'tutar') return; const tr = e.target.closest('tr[data-i]'); setTimeout(() => { const s = tr && satirlar[Number(tr.dataset.i)]; if (s && tr.isConnected) tutarYaz(tr, s); }, 0); });
   el.addEventListener('click', async (e) => {
+    const fk = e.target.closest('[data-fy-kilit]');
+    if (fk) { delete satirlar[Number(fk.dataset.fyKilit)]._kilit; fyUygula(); return ciz(); }
+    if (e.target.closest('[data-fy-geri]')) { FY.geriAl(satirlar); fy.deger = ''; degisti = true; bildir('Fiyatlar önceki haline döndü.', 'bilgi', 2000); return ciz(); }
     const ud = e.target.closest('[data-urun-degistir]');
     if (ud) {
       const s = satirlar[Number(ud.dataset.urunDegistir)];
