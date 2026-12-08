@@ -49,6 +49,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 08.12.2026 — 67: İş ekle: "İş tanımı" etiketi, iPhone rehber açma tarifi
+
+"İş / telefondaki konuşma" alanının adı "İş tanımı" oldu. iPhone'da rehber (kişi seçici) Safari'de varsayılan kapalı olduğu için "📇 Rehberden" çalışmıyordu; pencere artık bir kerelik ayarı gösteriyor: Ayarlar → Uygulamalar → Safari → Gelişmiş → Özellik Bayrakları → Contact Picker API (iOS 17 ve öncesi: Safari → Gelişmiş → Deneysel Özellikler). Açıldıktan sonra düğme telefonun kişi listesini açar, seçilen kişinin adı ve numarası gelir, numarası kayıtlı cari kendiliğinden seçilir. Ayar açılmadıysa numara yine elle yazılabilir.
+
 ### 08.12.2026 — 66: Bildirim saatleri (08:30–18:00), mesai dışı bildirimler sabah gider
 
 Telefon bildirimleri (havuza iş, ekibe iş, acil iş, Mysoft yeni fatura) yalnız 08:30–18:00 arasında (İstanbul saati, 18:00 dahil) anında gider. 18:01'den sonra oluşanlar kuyrukta bekler, ertesi sabah 08:30'da gönderilir; bu arada tamamlanan / iptal edilen / silinen işin bildirimi atılır; bir kişiye 3'ten fazla birikmişse tek özet bildirim ("Mesai dışında 5 bildirim birikti") gider. Saatleri yönetici 🔔 Bildirimler penceresinden değiştirir; pencere sabahı bekleyen bildirim sayısını da gösterir. Deneme bildirimi saatten bağımsız. (db/039 bildirim_kuyruk, masaüstüne eşitlenmez)

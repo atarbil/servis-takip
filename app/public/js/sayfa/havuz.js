@@ -47,7 +47,7 @@ export function hizliIs(ctx, { mesaj: ilkMesaj = '', sonra: sonraFn = null, ekle
     sinif: 'hizli-pencere',
     icerik: html`<div class="hizli-kutu hi-izgara">
       <div class="hi-sol">
-      <label class="alan" style="margin:0"><span>İş / telefondaki konuşma</span>
+      <label class="alan" style="margin:0"><span>İş tanımı</span>
         <textarea name="mesaj" rows="5" ${ilkMesaj ? '' : 'autofocus'} placeholder="Örn: Ahmet Bey Kadıköy 4 kamera görüntü yok 0532 111 22 33">${ilkMesaj}</textarea></label>
       ${rehberDugmeleri()}
       <div class="satir2 hi-cari-satir">

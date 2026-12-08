@@ -1,4 +1,5 @@
-// İş eklerken telefon rehberinden numara: Android Chrome'da kişi seçici, iPhone'da kopyalanan numarayı yapıştırma
+// İş eklerken telefon rehberinden numara: telefonun kendi kişi seçicisi (Android Chrome; iPhone'da Safari
+// "Contact Picker API" özellik bayrağı açıksa). Yoksa ad + numara penceresi (iPhone'da bayrağı açma tarifiyle).
 import { api } from './api.js';
 import { html, $, bildir, pencere } from './ui.js';
 
@@ -23,9 +24,15 @@ async function kisiPenceresi() {
   return pencere({
     baslik: '📇 Rehberden kişi',
     kaydetMetin: 'Ekle',
-    icerik: html`<p class="soluk rehber-ipucu">${ios()
-      ? html`Telefon kutusuna dokunun; klavyenin üstündeki <b>🔑/👤 Otomatik Doldur</b> → <b>Kişiyi Otomatik Doldur</b> ile rehberden kişiyi seçin.`
-      : html`Telefon kutusuna dokunun; klavyenin önerdiği kişiyi seçin ya da numarayı yazın.`}</p>
+    icerik: html`${ios() ? html`<div class="rehber-kurulum">
+        <b>📇 iPhone'da rehberi açmak için bir kerelik ayar</b>
+        <ol><li><b>Ayarlar</b> → <b>Uygulamalar</b> → <b>Safari</b> → en altta <b>Gelişmiş</b></li>
+          <li><b>Özellik Bayrakları</b> (Feature Flags) → <b>Contact Picker API</b>'yi açın</li>
+          <li>Servis Takip'i tamamen kapatıp yeniden açın</li></ol>
+        <small class="soluk">Bundan sonra "📇 Rehberden" doğrudan telefonun kişi listesini açar, kişiye dokununca ad ve numara gelir.
+          iOS 17 ve öncesinde yol: Ayarlar → Safari → Gelişmiş → Deneysel Özellikler.</small></div>
+        <p class="soluk rehber-ipucu">Şimdilik numarayı aşağıya yazabilir ya da yapıştırabilirsiniz.</p>`
+      : html`<p class="soluk rehber-ipucu">Telefon kutusuna dokunun; klavyenin önerdiği kişiyi seçin ya da numarayı yazın.</p>`}
       <label class="alan"><span>Ad</span><input name="ad" autocomplete="name" placeholder="Kişinin adı"></label>
       <label class="alan"><span>Telefon *</span><input name="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="05xx xxx xx xx" value="${pano}"></label>`,
     acildi: (d) => { const t = $('[name=tel]', d); t.focus(); },

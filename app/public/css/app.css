@@ -2308,3 +2308,6 @@ td.fy-kilitli { position: relative; }
 .bd-saat { display: flex; flex-direction: column; gap: .3rem; background: #f7f9fd; border: 1px solid var(--cizgi); border-radius: 10px; padding: .6rem .8rem; margin: .6rem 0; }
 .bd-saat-form { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
 .bd-saat-form input { width: auto; }
+.rehber-kurulum { background: #f5f8ff; border: 1px solid #bcd0f7; border-radius: 10px; padding: .6rem .8rem; margin-bottom: .6rem; font-size: .88rem; }
+.rehber-kurulum ol { margin: .4rem 0 .3rem 1.1rem; padding: 0; }
+.rehber-kurulum li { margin: .15rem 0; }
