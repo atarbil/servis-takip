@@ -13,7 +13,7 @@ const { chromium } = require('/opt/npm-tools/node_modules/playwright');
   console.log('alis', a.id || a);
   await p.goto(`http://127.0.0.1:3100/#/alis/${a.id}`); await p.waitForTimeout(1200);
   console.log('taslakta düğme:', await p.$('[data-a=satis-fisi]') ? 'VAR' : 'yok');
-  await p.click('[data-a=onayla]'); await p.waitForTimeout(600); await p.click('dialog .btn.birincil, dialog button[type=submit]'); await p.waitForTimeout(1500);
+  await p.click('[data-a=onayla]'); await p.waitForTimeout(1500);
   console.log('onay sonrası adres:', p.url().split('#')[1], 'düğme:', await p.$('[data-a=satis-fisi]') ? 'var' : 'YOK');
   await p.click('[data-a=satis-fisi]'); await p.waitForTimeout(500);
   await p.fill('[data-sf-cari]', 'Güre'); await p.waitForTimeout(900);

@@ -26,7 +26,8 @@ const kontrol = (ad, ok, ek) => { console.log(ok ? 'OK  ' : 'HATA', ad, ok ? '' 
   kontrol('Düzenle: fiş taslak, borç 0, stok 10', f1.durum === 'taslak' && await bakiye() === 0 && await stok() === 10, [f1.durum, await bakiye(), await stok()]);
   kontrol('Satırlar korunur, düzenlenebilir', f1.satirlar.length === 1 && !!(await p.$('tr[data-i="0"] [data-k=miktar]')));
   await p.fill('tr[data-i="0"] [data-k=miktar]', '3'); await p.waitForTimeout(200);
-  await p.click('[data-a=onayla]'); await p.waitForSelector('dialog[open]'); await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(1200);
+  await p.click('[data-a=onayla]'); await p.waitForTimeout(1200);
+  kontrol('Onayda ikinci soru sorulmadı', !(await p.$('dialog[open]')));
   const f2 = await y('GET', `/fisler/${fis.id}`);
   kontrol('Yeniden onay: borç 360, stok 7', f2.durum === 'onaylandi' && await bakiye() === 360 && await stok() === 7, [f2.durum, await bakiye(), await stok()]);
   const ek = await y('GET', `/cariler/${cari.id}/ekstre`, undefined);

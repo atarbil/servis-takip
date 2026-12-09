@@ -389,8 +389,7 @@ export default async function (el, [id], ctx) {
           });
           if (!v) return;
           kurGir = v.kur;
-        } else if (!await onayla(html`<b>${esc(t.belge_no)}</b> taslak satış fişine dönüştürülecek ve belge "Kabul edildi" olarak işaretlenecek.
-          Fiş onaylanınca cariye borç yazılır ve stok düşer.`, { evet: 'Dönüştür' })) return;
+        }
         const r = await api.post(`/teklifler/${t.id}/fise-donustur`, { kur: kurGir });
         bildir('Satış fişi oluşturuldu.', 'basari');
         ctx.git(`fis/${r.id}`);

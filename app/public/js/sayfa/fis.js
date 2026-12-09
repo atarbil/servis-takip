@@ -419,11 +419,10 @@ export default async function (el, [id], ctx) {
       }
       else if (a === 'onayla') {
         await kaydet(); ciz();
-        const t = toplamlar();
         if (!satirlar.length) throw new Error('Fişte satır yok.');
         const sifirFiyat = satirlar.filter((s) => !Number(s.birim_fiyat));
-        if (!await onayla(html`${sifirFiyat.length ? html`<span style="color:var(--turuncu)"><b>${sifirFiyat.length} satırın fiyatı 0.</b></span><br>` : ''}
-          <b>${esc(f.unvan)}</b> carisine <b>${para(t.genel)}</b> borç yazılacak. Sonradan değiştirmek gerekirse fişte <b>✎ Düzenle</b> ile taslağa alabilirsiniz.`, { evet: 'Onayla' })) return;
+        // Onay tek tıkla; yalnız fiyatı 0 olan satır varsa uyarıp sorar
+        if (sifirFiyat.length && !await onayla(html`<span style="color:var(--turuncu)"><b>${sifirFiyat.length} satırın fiyatı 0.</b></span> Yine de onaylanıp cariye işlensin mi?`, { evet: 'Onayla' })) return;
         f = await api.post(`/fisler/${f.id}/onayla`);
         yukle(); bildir('Fiş onaylandı ve cariye işlendi. Son kontrol için detaylı ekstre açılıyor.', 'basari'); ciz();
         // Son kontrol: cari kartı → Detaylı ekstre, işlenen fiş satırı vurgulu

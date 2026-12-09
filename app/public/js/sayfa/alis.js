@@ -280,8 +280,6 @@ export default async function (el, [id], ctx) {
       else if (act === 'onayla') {
         await kaydet(); ciz();
         if (!satirlar.length) throw new Error('Faturada ürün yok.');
-        const t = toplam();
-        if (!await onayla(html`Ürünler stoğa eklenecek, ortalama maliyetler güncellenecek ve <b>${esc(cari.unvan)}</b> carisine <b>${para(t.ara + t.kdv)}</b> alacak yazılacak.`, { evet: 'Onayla' })) return;
         a = await api.post(`/alislar/${a.id}/onayla`); satirlar = a.satirlar.map((s) => ({ ...s }));
         bildir('Fatura onaylandı, stok ve maliyetler güncellendi.', 'basari'); ciz();
       } else if (act === 'iptal') {

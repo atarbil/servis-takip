@@ -107,9 +107,7 @@ async function sec(p, inputSec, metin, secim) {
   await y.waitForSelector('#toplam >> text=13.200,00 ₺');
   ok('Alış: tutara yazılan fiyat adede bölündü');
   await foto(y, '10_alis_faturasi');
-  await y.click('[data-a=onayla]');
-  await y.waitForSelector(pen);
-  await penKaydet(y);
+  await y.click('[data-a=onayla]'); // onay sorusu yok (tek tıkla)
   await y.waitForSelector('.rozet >> text=Onaylandı');
   ok('Alış faturası 13.200 ₺ onaylandı (stok + maliyet)');
 
@@ -294,9 +292,7 @@ async function sec(p, inputSec, metin, secim) {
   await y.waitForTimeout(200);
   const toplam = await y.locator('#toplam .genel').innerText();
   await foto(y, '14_fis_taslak');
-  await y.click('[data-a=onayla]');
-  await y.waitForSelector(pen);
-  await penKaydet(y);
+  await y.click('[data-a=onayla]'); // onay sorusu yok (tek tıkla)
   // Onaydan sonra son kontrol: cari kartı → Detaylı ekstre, işlenen fiş satırı vurgulu (34.6)
   await y.waitForURL(/#\/cari\/\d+\?sekme=detayli&fis=\d+/);
   await y.waitForSelector('tr.dek-satir.dek-vurgu');

@@ -49,6 +49,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 10.12.2026 — 70: Onaylarda ikinci "emin misiniz" sorusu kaldırıldı
+
+Satış fişi (bilgisayar ve telefon) **Onayla ve cariye işle**, alış faturası **Onayla** ve teklif **Satış fişine dönüştür** artık tek tıkla işliyor. Satış fişinde yalnız fiyatı 0 olan satır varsa uyarı sorusu çıkar. Silme, iptal, kaydetmeden kapatma, taslağa alma gibi geri dönüşü zor işlemlerin soruları duruyor.
+
 ### 08.12.2026 — 69: Telefon menüsü kare kare, gruplar ＋ ile açılır
 
 Telefondaki Menü'de gruplar (İşler, Satış, Cariler, Stok, Finans, Hesap) kapalı başlar; başlığın yanındaki ＋ ile açılır (− ile kapanır), içindeki sayfalar üçlü kare düğmeler (simge + ad). Açık bırakılan gruplar hatırlanır. Tek sayfalık Panel doğrudan bağlantı; teknisyende Hesap grubu açık gelir.
