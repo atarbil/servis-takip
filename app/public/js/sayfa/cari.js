@@ -82,7 +82,7 @@ export default async function (el, [id], ctx) {
       k.innerHTML = String(html`<div class="filtre">
         <label>Başlangıç <input type="date" id="e-bas" value="${aralik.bas}"></label><label>Bitiş <input type="date" id="e-bit" value="${aralik.bit}"></label>
         <button class="btn ikincil kucuk" data-ar="bu-yil">Bu yıl</button><button class="btn ikincil kucuk" data-ar="gecen-yil">Geçen yıl</button><button class="btn ikincil kucuk" data-ar="tumu">Tümü</button>
-        <span class="bosluk"></span><button class="btn ikincil" id="e-yazdir">🖨 Yazdır / PDF</button><button class="btn ikincil" id="e-csv">Excel</button></div>
+        <span class="bosluk"></span><button class="btn ikincil mb-kal" id="e-yazdir">🖨 Yazdır / PDF</button><button class="btn ikincil" id="e-csv">Excel</button></div>
         <div class="kart"><div class="tablo-kap"><table class="tablo"><thead><tr><th>Tarih</th><th>Belge</th><th>Açıklama</th><th>Vade</th><th class="sayi">Borç</th><th class="sayi">Alacak</th><th class="sayi">Bakiye</th></tr></thead>
         <tbody>${e.satirlar.map((s) => html`<tr class="${s.belge_tip === 'satis_fisi' || s.belge_tip === 'alis_faturasi' ? 'tikla' : ''}" data-belge="${s.belge_tip}" data-no="${s.belge_no || ''}">
           <td class="nowrap">${tarih(s.tarih)}</td><td class="nowrap">${BELGE[s.belge_tip] || s.belge_tip}<div class="alt-satir">${s.belge_no || ''}${(s.belge_tip === 'borc_fisi' || s.belge_tip === 'alacak_fisi') && s.belge_no ? html` <button type="button" class="btn-ikon kucuk" data-ba-sil="${s.belge_no}" title="Bu fişi sil" aria-label="Bu fişi sil">🗑</button>` : ''}</div></td>
@@ -117,7 +117,7 @@ export default async function (el, [id], ctx) {
         <label>Başlangıç <input type="date" id="d-bas" value="${aralikD.bas}"></label><label>Bitiş <input type="date" id="d-bit" value="${aralikD.bit}"></label>
         <button class="btn ikincil kucuk" data-dar="${ay}-01|${ayBitis(ay)}">Bu ay</button><button class="btn ikincil kucuk" data-dar="${oncekiAy}-01|${ayBitis(oncekiAy)}">Geçen ay</button>
         <button class="btn ikincil kucuk" data-dar="${yil}-01-01|${yil}-12-31">Bu yıl</button><button class="btn ikincil kucuk" data-dar="2000-01-01|${yil + 1}-12-31">Tümü</button>
-        <span class="bosluk"></span><button class="btn ikincil" id="d-yazdir">🖨 Yazdır / PDF</button><button class="btn ikincil wp-dugme mb-kal" id="d-wp" title="Ekstreyi PDF olarak WhatsApp'tan gönder">WhatsApp'tan gönder</button><button class="btn ikincil" id="d-csv">Excel</button></div>
+        <span class="bosluk"></span><button class="btn ikincil mb-kal" id="d-yazdir">🖨 Yazdır / PDF</button><button class="btn ikincil wp-dugme mb-kal" id="d-wp" title="Ekstreyi PDF olarak WhatsApp'tan gönder">WhatsApp'tan gönder</button><button class="btn ikincil" id="d-csv">Excel</button></div>
         <div class="dek-kagit">${detayliEkstreHtml(ctx, e)}</div>`);
       // Telefonda ekstre kâğıdı ekrana sığacak kadar küçültülür (yana kaydırma / kesilme olmasın)
       if (ctx.mobil) {

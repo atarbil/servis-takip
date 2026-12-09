@@ -384,7 +384,12 @@ export function csvIndir(dosyaAdi, basliklar, satirlar) {
 }
 
 // ---------- Yazdırma ----------
-export function yazdir(icerik) {
+// iPhone'da ana ekrana eklenmiş uygulamada tarayıcının yazdır penceresi açılmıyor (iOS kısıtı):
+// orada belge sunucuda PDF'e çevrilip paylaşım menüsü açılır (Yazdır / Dosyalara Kaydet / WhatsApp…).
+export const iosUygulama = () => (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+  && (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches);
+export function yazdir(icerik, ad = 'Belge') {
+  if (iosUygulama()) return pdfPaylas(icerik, { ad, yazdirma: true });
   let el = $('#yazdir-alani');
   if (!el) { el = document.createElement('div'); el.id = 'yazdir-alani'; document.body.append(el); }
   // Belge kendi kâğıt ayarını getirmiyorsa A4 dikey (tarayıcının / yazıcının varsayılanı A5 olabiliyor)
@@ -415,7 +420,8 @@ async function gorselleriGom(kap) {
   }));
 }
 // icerik: yazdir()'a verilen belge HTML'i. ad: dosya adı (uzantısız). mesaj: dosyanın yanındaki metin. tel: carinin telefonu
-export async function pdfPaylas(icerik, { ad = 'Belge', mesaj = '', tel = '' } = {}) {
+// yazdirma: true → WhatsApp'a yönlendirmeden yalnız paylaşım menüsü (iPhone'da yazdırma yolu)
+export async function pdfPaylas(icerik, { ad = 'Belge', mesaj = '', tel = '', yazdirma = false } = {}) {
   const metin = String(icerik);
   const kap = document.createElement('div');
   kap.innerHTML = /@page/.test(metin) ? metin : `<style>@page { size: A4 portrait; margin: 12mm; }</style>${metin}`;
@@ -434,11 +440,14 @@ export async function pdfPaylas(icerik, { ad = 'Belge', mesaj = '', tel = '' } =
     try { await paylas(); return; } catch (e) {
       if (e?.name === 'AbortError') return; // kullanıcı vazgeçti
       // Hazırlık uzun sürdüyse tarayıcı paylaşımı yeni bir dokunuş ister
-      const ok = await pencere({ baslik: 'PDF hazır', icerik: html`<p><b>${dosya.name}</b> hazır. Paylaş'a basıp WhatsApp'ı ve kişiyi seçin.</p>`, kaydetMetin: '📤 Paylaş', iptalMetin: 'İndir' });
+      const ok = await pencere({ baslik: 'PDF hazır', icerik: yazdirma
+        ? html`<p><b>${dosya.name}</b> hazır. Paylaş'a basın; açılan menüden <b>Yazdır</b>, <b>Dosyalara Kaydet</b> ya da göndermek istediğiniz uygulamayı seçin.</p>`
+        : html`<p><b>${dosya.name}</b> hazır. Paylaş'a basıp WhatsApp'ı ve kişiyi seçin.</p>`, kaydetMetin: yazdirma ? '📤 Paylaş / Yazdır' : '📤 Paylaş', iptalMetin: yazdirma ? 'Kapat' : 'İndir' });
       if (ok) { try { await paylas(); } catch (e2) { if (e2?.name !== 'AbortError') bildir(e2.message, 'hata'); } return; }
     }
   }
-  // Paylaşım menüsü yoksa: dosyayı indir, WhatsApp'ı carinin numarasıyla aç
+  // Paylaşım menüsü yoksa: yazdırmada PDF'i aç; WhatsApp'ta dosyayı indir, WhatsApp'ı carinin numarasıyla aç
+  if (yazdirma) { const u = URL.createObjectURL(dosya); window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 120000); return; }
   const u = URL.createObjectURL(dosya);
   const a = document.createElement('a'); a.href = u; a.download = dosya.name; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 60000);

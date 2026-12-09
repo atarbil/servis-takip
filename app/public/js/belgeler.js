@@ -63,7 +63,7 @@ export function detayliEkstreHtml(ctx, e) {
 // gonder: { ad, mesaj, tel } verilirse yazdırmak yerine PDF olarak paylaşılır (WhatsApp)
 export function detayliEkstreYazdir(ctx, e, gonder = null) {
   // A4 dikey, sayfa numaralı
-  (gonder ? (h) => pdfPaylas(h, gonder) : yazdir)(`<style>@page { size: A4 portrait; margin: 12mm 11mm 14mm; @bottom-right { content: "Sayfa " counter(page) " / " counter(pages); font: 9px Arial, sans-serif; color: #555; } }</style>${detayliEkstreHtml(ctx, e)}`);
+  (gonder ? (h) => pdfPaylas(h, gonder) : (h) => yazdir(h, `${e.cari?.unvan || 'Cari'} ekstre`))(`<style>@page { size: A4 portrait; margin: 12mm 11mm 14mm; @bottom-right { content: "Sayfa " counter(page) " / " counter(pages); font: 9px Arial, sans-serif; color: #555; } }</style>${detayliEkstreHtml(ctx, e)}`);
 }
 
 export function tabloYazdir(ctx, baslik, altBaslik, basliklar, satirlar, toplam) {
@@ -108,5 +108,5 @@ export async function formYazdir(ctx, tur, ham, secenek = {}) {
   const veri = veriHazirla(tur, ham);
   const belge = yazdirmaHtml(tur, sablon.ayar, belgeHtml(ctx, tur, sablon.ayar, veri, secenek));
   if (secenek.gonder) return pdfPaylas(belge, secenek.gonder);
-  yazdir(belge);
+  yazdir(belge, [TUR_AD[tur], ham?.unvan || ham?.cari?.unvan || ham?.belge_no || ham?.fis_no].filter(Boolean).join(' ') || 'Belge');
 }

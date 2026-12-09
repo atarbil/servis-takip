@@ -49,6 +49,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 10.12.2026 — 71: Cari ekstresinde "Yazdır / PDF" telefonda çalışmıyordu
+
+İki neden: telefonda düğme "Filtre" panelinin içinde gizli kalıyordu; açılsa da iPhone'da ana ekrana eklenmiş uygulamada tarayıcının yazdır penceresi açılmıyor (iOS kısıtı). Düzeltme: Ekstre ve Detaylı ekstre sekmelerinde düğme telefonda da her zaman görünüyor; iPhone uygulamasında yazdırma belgeyi sunucuda PDF'e çevirip paylaşım menüsünü açıyor (Yazdır / Dosyalara Kaydet / WhatsApp…). Bu, programdaki tüm yazdır düğmeleri (fiş, teklif, makbuz…) için geçerli; bilgisayarda ve Safari'de eskisi gibi yazdır penceresi açılır.
+
 ### 10.12.2026 — 70: Onaylarda ikinci "emin misiniz" sorusu kaldırıldı
 
 Satış fişi (bilgisayar ve telefon) **Onayla ve cariye işle**, alış faturası **Onayla** ve teklif **Satış fişine dönüştür** artık tek tıkla işliyor. Satış fişinde yalnız fiyatı 0 olan satır varsa uyarı sorusu çıkar. Silme, iptal, kaydetmeden kapatma, taslağa alma gibi geri dönüşü zor işlemlerin soruları duruyor.
