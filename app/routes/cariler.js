@@ -122,9 +122,9 @@ module.exports = (r, { db, web, Y, G }) => {
     const fisK = idler('satis_fisi').length ? grupla((await db.query(`SELECT s.fis_id, s.aciklama AS ad, s.miktar, s.birim, s.birim_fiyat, s.iskonto_orani, s.kdv_orani,
         round(s.miktar * s.birim_fiyat * (1 - s.iskonto_orani / 100), 2) AS tutar
       FROM satis_fisi_satirlari s WHERE s.fis_id = ANY(string_to_array($1, ',')::bigint[]) ORDER BY s.fis_id, s.sira, s.id`, [idler('satis_fisi').join(',')])).rows, 'fis_id') : {};
-    const alisK = idler('alis_faturasi').length ? grupla((await db.query(`SELECT s.fatura_id, u.ad, s.miktar, u.birim, s.birim_fiyat, 0 AS iskonto_orani, s.kdv_orani,
+    const alisK = idler('alis_faturasi').length ? grupla((await db.query(`SELECT s.fatura_id, coalesce(u.ad, s.aciklama) AS ad, s.miktar, coalesce(u.birim, '') AS birim, s.birim_fiyat, 0 AS iskonto_orani, s.kdv_orani,
         round(s.miktar * s.birim_fiyat, 2) AS tutar
-      FROM alis_faturasi_satirlari s JOIN urunler u ON u.id = s.urun_id WHERE s.fatura_id = ANY(string_to_array($1, ',')::bigint[]) ORDER BY s.fatura_id, s.id`, [idler('alis_faturasi').join(',')])).rows, 'fatura_id') : {};
+      FROM alis_faturasi_satirlari s LEFT JOIN urunler u ON u.id = s.urun_id WHERE s.fatura_id = ANY(string_to_array($1, ',')::bigint[]) ORDER BY s.fatura_id, s.id`, [idler('alis_faturasi').join(',')])).rows, 'fatura_id') : {};
     // İşten kesilen fişte açıklama işin başlığıdır; detaylı ekstrede gösterilmez (kalemler zaten yazılı)
     const isBasliklari = idler('satis_fisi').length ? Object.fromEntries((await db.query(`SELECT f.id, i.baslik FROM satis_fisleri f JOIN isler i ON i.id = f.is_id
       WHERE f.id = ANY(string_to_array($1, ',')::bigint[])`, [idler('satis_fisi').join(',')])).rows.map((x) => [x.id, x.baslik])) : {};

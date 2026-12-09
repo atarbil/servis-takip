@@ -23,8 +23,8 @@ module.exports = (r, { db, web, Y }) => {
       FROM alis_faturalari a JOIN cariler c ON c.id = a.cari_id WHERE a.id = $1`, [id])).rows[0];
     if (!a) throw web.hata(404, 'Fatura bulunamadı.');
     a.satirlar = (await db.query(`
-      SELECT s.*, u.ad, u.kod, u.birim, round(s.miktar * s.birim_fiyat, 2) AS tutar
-      FROM alis_faturasi_satirlari s JOIN urunler u ON u.id = s.urun_id WHERE s.fatura_id = $1 ORDER BY s.id`, [id])).rows;
+      SELECT s.*, coalesce(u.ad, s.aciklama) AS ad, u.kod, coalesce(u.birim, 'Hizmet') AS birim, round(s.miktar * s.birim_fiyat, 2) AS tutar
+      FROM alis_faturasi_satirlari s LEFT JOIN urunler u ON u.id = s.urun_id WHERE s.fatura_id = $1 ORDER BY s.id`, [id])).rows;
     a.satis_fisleri = (await db.query(`SELECT f.id, f.fis_no, f.durum, f.genel_toplam, c.unvan FROM satis_fisleri f JOIN cariler c ON c.id = f.cari_id
       WHERE f.alis_id = $1 AND f.durum <> 'iptal' ORDER BY f.id`, [id])).rows;
     return a;
@@ -38,13 +38,17 @@ module.exports = (r, { db, web, Y }) => {
     if (dovizli && !(Number(fat.kur) > 0)) throw web.hata(400, 'Dövizli fatura için kur girin.', 'KUR_YOK');
     await q('DELETE FROM alis_faturasi_satirlari WHERE fatura_id = $1', [id]);
     for (const s of satirlar) {
-      if (!s.urun_id) throw web.hata(400, 'Her satırda ürün seçilmeli.');
+      // Hizmet / masraf (kargo, nakliye…): stoksuz; cariye ve KDV'ye işlenir
+      const hizmet = s.tip === 'hizmet';
+      if (hizmet && !metin(s.aciklama)) throw web.hata(400, 'Hizmet / masraf satırına açıklama yazın (ör. Kargo).');
+      if (!hizmet && !s.urun_id) throw web.hata(400, 'Her satırda ürün seçilmeli.');
       const miktar = sayi(s.miktar, 'Miktar');
       if (!miktar || miktar <= 0) throw web.hata(400, 'Miktar sıfırdan büyük olmalı.');
       const dFiyat = dovizli ? (sayi(s.doviz_fiyat, 'Döviz fiyatı') || 0) : null;
       const tlFiyat = dovizli ? Math.round(dFiyat * Number(fat.kur) * 10000) / 10000 : (sayi(s.birim_fiyat, 'Fiyat') || 0);
-      await q(`INSERT INTO alis_faturasi_satirlari (fatura_id, urun_id, miktar, birim_fiyat, kdv_orani, doviz_fiyat) VALUES ($1, $2, $3, $4, $5, $6)`,
-        [id, s.urun_id, miktar, tlFiyat, sayi(s.kdv_orani, 'KDV') ?? 20, dFiyat]);
+      await q(`INSERT INTO alis_faturasi_satirlari (fatura_id, urun_id, miktar, birim_fiyat, kdv_orani, doviz_fiyat, tip, aciklama, maliyete_dagit)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        [id, hizmet ? null : s.urun_id, miktar, tlFiyat, sayi(s.kdv_orani, 'KDV') ?? 20, dFiyat, hizmet ? 'hizmet' : 'urun', hizmet ? metin(s.aciklama) : null, hizmet && !!s.maliyete_dagit]);
     }
   }
 

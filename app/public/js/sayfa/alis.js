@@ -65,19 +65,24 @@ export default async function (el, [id], ctx) {
   function satirHtml(s, i, taslak) {
     const h = hesap(s);
     if (!taslak) {
-      return html`<tr><td class="no">${i + 1}</td><td class="kod">${s.kod || ''}</td><td class="aciklama-hucre">${s.ad}</td>
+      return html`<tr class="${s.tip === 'hizmet' ? 'hizmet-satir' : ''}"><td class="no">${i + 1}</td><td class="kod">${s.kod || ''}</td><td class="aciklama-hucre">${s.tip === 'hizmet' ? html`<span class="rozet satir-tur hizmet">Hizmet / masraf</span> ` : ''}${s.ad}${s.tip === 'hizmet' && s.maliyete_dagit ? html` <small class="soluk">· ürün maliyetlerine dağıtıldı</small>` : ''}</td>
         <td class="sayi" data-et="Miktar">${sayiGiris(s.miktar)}</td><td class="brm" data-et="Birim">${s.birim || ''}</td>
         <td class="sayi" data-et="Birim fiyat">${s.doviz_fiyat != null && dovizli() ? html`${dovizPara(s.doviz_fiyat, a.doviz)}<small class="doviz-not">${para(s.birim_fiyat)}</small>` : paraSade(s.birim_fiyat)}</td>
         <td class="sayi" data-et="KDV %">${Number(s.kdv_orani)}</td><td class="sayi tutar" data-et="Tutar"><b>${paraSade(s.tutar ?? h.net)}</b></td></tr>`;
     }
-    return html`<tr data-i="${i}" class="${s.urun_id ? '' : 'eksik'}">
+    const hz = s.tip === 'hizmet';
+    return html`<tr data-i="${i}" class="${hz ? 'hizmet-satir' : s.urun_id ? '' : 'eksik'}">
       <td class="no">${i + 1}</td>
       <td class="kod">${s.kod || ''}</td>
-      <td class="aciklama-hucre">${s.urun_id
+      <td class="aciklama-hucre">${hz
+        ? html`<div class="hizmet-ad"><span class="rozet satir-tur hizmet" title="Stoğa girmez; cariye ve KDV'ye işlenir">Hizmet / masraf</span>
+            <input data-k="aciklama" value="${s.aciklama || ''}" placeholder="Kargo, nakliye, montaj…">
+            <label class="kutu-sec dagit" title="Bedel faturadaki ürünlere tutarları oranında paylaştırılıp maliyetlerine eklenir"><input type="checkbox" data-k="maliyete_dagit" ${s.maliyete_dagit ? 'checked' : ''}> Ürün maliyetlerine dağıt</label></div>`
+        : s.urun_id
         ? html`<div class="urun-adi" title="Ürün adı stok kartından gelir"><b>${s.ad}</b> <button type="button" class="btn-metin degistir" data-urun-degistir="${i}" tabindex="-1">değiştir</button></div>`
         : html`<input class="urun-ara" data-k="ad" value="${s.ad || ''}" placeholder="Ürün ara… (ad, kod, model, barkod)">`}</td>
       <td data-et="Miktar"><input class="s-mik sayi" data-k="miktar" inputmode="decimal" value="${sayiGiris(s.miktar)}"></td>
-      <td class="brm" data-et="Birim"><span class="brm-yazi">${s.birim || 'Adet'}</span></td>
+      <td class="brm" data-et="Birim"><span class="brm-yazi">${hz ? '—' : s.birim || 'Adet'}</span></td>
       <td data-et="Birim fiyat"><input class="s-fiyat sayi" data-k="birim_fiyat" inputmode="decimal" value="${sayiGiris(kdvDahil ? r2(girisFiyat(s) * (1 + s.kdv_orani / 100)) : girisFiyat(s))}" placeholder="0,00">${dovizli() ? html`<div class="doviz-not s-tl">${para(s.birim_fiyat)}</div>` : ''}</td>
       <td data-et="KDV %"><input class="s-kdv sayi" data-k="kdv_orani" inputmode="decimal" value="${sayiGiris(s.kdv_orani)}"></td>
       <td class="tutar s-tutar" data-et="Tutar"><input class="sayi" data-k="tutar" inputmode="decimal" value="${sayiGiris(tutarGoster(s))}" placeholder="0,00" title="Tutar yazarsanız miktara bölünüp birim fiyat olur"></td>
@@ -123,6 +128,7 @@ export default async function (el, [id], ctx) {
         <div class="fatura-arac">
           ${taslak ? html`<div class="btn-grup">
             <button class="btn ikincil kucuk" data-ekle>+ Satır</button>
+            <button class="btn ikincil kucuk" data-hizmet-ekle title="Kargo, nakliye, montaj gibi stoksuz bedel: cariye ve KDV'ye işlenir, stoğa girmez">＋ Hizmet / masraf</button>
             <button class="btn ikincil kucuk" data-stok-listesi title="F4">📦 Stok listesi</button>
             <button class="btn ikincil kucuk" data-barkod title="Ctrl+B">📷 Barkod</button>
             ${!a.id ? html`<a class="btn ikincil kucuk" href="#/resmi-yukle">📄 XML'den aktar</a>` : ''}</div>` : html`<span></span>`}
@@ -202,6 +208,8 @@ export default async function (el, [id], ctx) {
     const tr = e.target.closest('tr[data-i]'); const k = e.target.dataset.k;
     if (!tr || !k || k === 'ad') return;
     const s = satirlar[Number(tr.dataset.i)];
+    if (k === 'aciklama') { s.aciklama = e.target.value; s.ad = e.target.value; return; }
+    if (k === 'maliyete_dagit') { s.maliyete_dagit = e.target.checked; return; }
     const v = sayiCoz(e.target.value) ?? 0;
     if (k === 'birim_fiyat') fiyatYaz(s, kdvDahil ? r4(v / (1 + s.kdv_orani / 100)) : v);
     else if (k === 'tutar') {
@@ -221,12 +229,14 @@ export default async function (el, [id], ctx) {
     if (!cari) throw new Error('Tedarikçi seçin.');
     const no = $('#a-no', el).value.trim();
     if (!no) throw new Error('Fatura numarası girin.');
-    satirlar = satirlar.filter((s) => s.urun_id || String(s.ad || '').trim());
-    const kartsiz = satirlar.find((s) => !s.urun_id);
+    satirlar = satirlar.filter((s) => s.urun_id || String(s.ad || '').trim() || (s.tip === 'hizmet' && Number(s.birim_fiyat)));
+    const aciksiz = satirlar.find((s) => s.tip === 'hizmet' && !String(s.aciklama || '').trim());
+    if (aciksiz) throw new Error('Hizmet / masraf satırına açıklama yazın (ör. Kargo).');
+    const kartsiz = satirlar.find((s) => !s.urun_id && s.tip !== 'hizmet');
     if (kartsiz) throw new Error(`"${kartsiz.ad}" bir stok kartına bağlı değil. Listeden seçin ya da yeni stok kartı açın.`);
     if (dovizli() && !(Number(a.kur) > 0)) throw new Error(`${a.doviz} kurunu girin.`);
     const govde = { doviz: a.doviz, kur: a.kur, cari_id: cari.id, belge_no: no, tarih: $('#a-tarih', el).value, vade: $('#a-vade', el).value || null, aciklama: $('#a-aciklama', el).value,
-      satirlar: satirlar.map((s) => ({ urun_id: s.urun_id, miktar: s.miktar, birim_fiyat: s.birim_fiyat, doviz_fiyat: s.doviz_fiyat, kdv_orani: s.kdv_orani })) };
+      satirlar: satirlar.map((s) => ({ urun_id: s.urun_id, miktar: s.miktar, birim_fiyat: s.birim_fiyat, doviz_fiyat: s.doviz_fiyat, kdv_orani: s.kdv_orani, tip: s.tip || 'urun', aciklama: s.aciklama, maliyete_dagit: !!s.maliyete_dagit })) };
     a = a.id ? await api.put(`/alislar/${a.id}`, govde) : await api.post('/alislar', govde);
     satirlar = a.satirlar.map((s) => ({ ...s }));
     if (id === 'yeni') history.replaceState(null, '', `#/alis/${a.id}`);
@@ -234,6 +244,17 @@ export default async function (el, [id], ctx) {
   }
 
   urunDegistirKoru(el, () => satirlar, () => ciz());
+  // Telefon: satırı sola çekince Düzenle / Sil (silinen satır "Geri al" ile döner)
+  if (ctx.mobil) {
+    import('../m/ortak.js').then(({ satirKaydir }) => satirKaydir(el, {
+      secici: 'tr[data-i]',
+      duzenle: (tr) => { tr.scrollIntoView({ block: 'center', behavior: 'smooth' }); const g = $('.urun-ara, [data-k=aciklama], [data-k=miktar]', tr); setTimeout(() => { g?.focus(); g?.select?.(); }, 250); },
+      sil: (tr) => {
+        const i = Number(tr.dataset.i); const [x] = satirlar.splice(i, 1); ciz();
+        bildir(`"${x.ad || x.aciklama || 'Satır'}" silindi.`, 'bilgi', 5000, { eylem: { metin: 'Geri al', fn: () => { satirlar.splice(i, 0, x); ciz(); } } });
+      },
+    }));
+  }
   // Tutar kutusundan çıkınca biçimli tutarı göster
   el.addEventListener('focusout', (e) => { if (e.target.dataset?.k !== 'tutar') return; const tr = e.target.closest('tr[data-i]'); setTimeout(() => { const s = tr && satirlar[Number(tr.dataset.i)]; if (s && tr.isConnected) tutarYaz(tr, s); }, 0); });
   el.addEventListener('click', async (e) => {
@@ -252,6 +273,11 @@ export default async function (el, [id], ctx) {
         const b = satirlar.findIndex((x) => !x.urun_id); if (b >= 0) satirlar[b] = yeni; else satirlar.push(yeni);
       }
       bildir(`${sec.length} ürün eklendi.`, 'basari'); return ciz();
+    }
+    if (e.target.closest('[data-hizmet-ekle]')) {
+      const b = satirlar.findIndex((x) => !x.urun_id && x.tip !== 'hizmet' && !String(x.ad || '').trim()); if (b >= 0) satirlar.splice(b, 1);
+      satirlar.push({ tip: 'hizmet', urun_id: null, aciklama: '', ad: '', miktar: 1, birim_fiyat: 0, kdv_orani: 20, maliyete_dagit: false });
+      ciz(); setTimeout(() => $$('tr.hizmet-satir [data-k=aciklama]', el).at(-1)?.focus(), 30); return;
     }
     if (e.target.closest('[data-ekle]')) { const son = satirlar.at(-1); if (!(son && !son.urun_id && !String(son.ad || '').trim())) satirlar.push(bosSatir()); ciz(); $$('.urun-ara', el).at(-1)?.focus(); return; }
     if (e.target.closest('[data-barkod]')) {
@@ -317,7 +343,7 @@ async function satisFisiPenceresi(a) {
     kaydetMetin: 'Fişi oluştur',
     icerik: html`<label class="alan"><span>Müşteri (cari)</span><input data-sf-cari placeholder="Müşteri ara…" autofocus></label>
       <div class="sf-urunler"><div class="sf-baslik"><label class="kutu-sec"><input type="checkbox" data-sf-hepsi checked> Ürün</label><span>Adet</span></div>
-        ${a.satirlar.map((s) => html`<div class="sf-satir"><label class="kutu-sec"><input type="checkbox" data-sf-sec="${s.id}" checked> <span>${s.ad}${s.kod ? html` <small class="soluk">${s.kod}</small>` : ''}</span></label>
+        ${a.satirlar.filter((s) => s.urun_id).map((s) => html`<div class="sf-satir"><label class="kutu-sec"><input type="checkbox" data-sf-sec="${s.id}" checked> <span>${s.ad}${s.kod ? html` <small class="soluk">${s.kod}</small>` : ''}</span></label>
           <input data-sf-miktar="${s.id}" inputmode="decimal" value="${sayiGiris(Number(s.miktar))}" aria-label="Adet"></div>`)}</div>
       <p class="soluk" style="font-size:.85rem;margin:.6rem 0 0">Fiyat stok kartındaki satış fiyatından gelir (yoksa alış fiyatı yazılır). Fiş taslak açılır; kontrol edip onaylarsınız.</p>`,
     acildi: (d) => {

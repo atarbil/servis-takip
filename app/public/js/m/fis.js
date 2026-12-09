@@ -4,7 +4,7 @@ import { api } from '../api.js';
 import { html, ham, $, para, paraSade, dovizPara, miktar, tarih, zaman, durumRozet, bildir, onayla, pencere, sayiCoz, sayiGiris, esc, secici, vurgula } from '../ui.js';
 import { cariSecici, finansPenceresi, kurAl, kurDegeri, urunFiyati, silOnay, urunBulunamadi } from '../bilesen.js';
 import { fisYazdir } from '../belgeler.js';
-import { islemListesi, ustDugme } from './ortak.js';
+import { islemListesi, ustDugme, satirKaydir } from './ortak.js';
 import { taslakKoru, taslakSor } from '../taslak.js';
 import * as FY from '../fiyatlandir.js';
 
@@ -297,6 +297,17 @@ export default async function (el, [id], ctx) {
 
   // ---------- Olaylar ----------
   el.addEventListener('change', (e) => { const k = e.target.dataset.baslik; if (k) { f[k] = e.target.value; isaretle(); } });
+  // Kalemi sola çekince Düzenle / Sil (yalnız taslak); silinen kalem "Geri al" ile döner
+  satirKaydir(el, {
+    secici: '.mf-kalem[data-kalem]',
+    aktifMi: () => f.durum === 'taslak',
+    duzenle: (x) => kalemDuzenle(Number(x.dataset.kalem)),
+    sil: (x) => {
+      const i = Number(x.dataset.kalem); const [k] = satirlar.splice(i, 1);
+      isaretle(); ciz();
+      bildir(`"${k.aciklama || 'Kalem'}" silindi.`, 'bilgi', 5000, { eylem: { metin: 'Geri al', fn: () => { satirlar.splice(i, 0, k); isaretle(); ciz(); } } });
+    },
+  });
   el.addEventListener('click', async (e) => {
     const t = e.target;
     const kl = t.closest('[data-kalem]');

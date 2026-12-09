@@ -305,6 +305,17 @@ export default async function (el, [id], ctx) {
   }
 
   urunDegistirKoru(el, () => satirlar, () => ciz());
+  // Telefon: satırı sola çekince Düzenle / Sil (silinen satır "Geri al" ile döner)
+  if (ctx.mobil) {
+    import('../m/ortak.js').then(({ satirKaydir }) => satirKaydir(el, {
+      secici: 'tr[data-i]',
+      duzenle: (tr) => { tr.scrollIntoView({ block: 'center', behavior: 'smooth' }); const g = $('.urun-ara, [data-k=aciklama], [data-k=miktar]', tr); setTimeout(() => { g?.focus(); g?.select?.(); }, 250); },
+      sil: (tr) => {
+        const i = Number(tr.dataset.i); const [x] = satirlar.splice(i, 1); degisti = true; ciz();
+        bildir(`"${x.ad || x.aciklama || 'Satır'}" silindi.`, 'bilgi', 5000, { eylem: { metin: 'Geri al', fn: () => { satirlar.splice(i, 0, x); degisti = true; ciz(); } } });
+      },
+    }));
+  }
   // Tutar kutusundan çıkınca biçimli tutarı göster
   el.addEventListener('focusout', (e) => { if (e.target.dataset?.k !== 'tutar') return; const tr = e.target.closest('tr[data-i]'); setTimeout(() => { const s = tr && satirlar[Number(tr.dataset.i)]; if (s && tr.isConnected) tutarYaz(tr, s); }, 0); });
   el.addEventListener('click', async (e) => {

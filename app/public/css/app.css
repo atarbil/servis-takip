@@ -2335,3 +2335,18 @@ td.fy-kilitli { position: relative; }
 dialog.mk-menu section.mk-grup { display: block; }
 .mk-menu-govde .mk-kareler > a span, .mk-menu-govde .mk-kareler > button span { text-transform: none; letter-spacing: 0; white-space: normal; overflow-wrap: anywhere; }
 .mk-menu-govde > a.mk-tek { background: #fff; border-radius: 12px; margin: .5rem 0; box-shadow: var(--golge); border-top: 0; font-weight: 700; min-height: 52px; }
+
+/* Telefon: belge satırını sola çekince Düzenle / Sil */
+.kd-panel { position: absolute; z-index: 5; display: flex; overflow: hidden; border-radius: 0 12px 12px 0; }
+.kd-panel button { flex: 1; border: 0; color: #fff; font-weight: 700; font-size: 1.05rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; cursor: pointer; }
+.kd-panel button span { font-size: .72rem; }
+.kd-panel .kd-duzenle { background: #2563eb; } .kd-panel .kd-sil { background: #dc2626; }
+.kd-acik { position: relative; z-index: 6; background: #fff; box-shadow: 4px 0 12px rgba(15, 23, 42, .12); }
+/* Alış: hizmet / masraf satırı (stoksuz) */
+.hizmet-ad { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+.hizmet-ad input[data-k=aciklama] { flex: 1 1 160px; min-width: 120px; }
+.hizmet-ad .dagit { font-size: .78rem; margin: 0; color: var(--soluk); flex-basis: 100%; }
+tr.hizmet-satir { background: #f6fbff; }
+.ef-kart.masraf { box-shadow: inset 3px 0 0 #3b82f6; padding-left: .4rem; }
+.ef-kart .ef-dagit { display: flex; align-items: center; gap: .35rem; font-size: .8rem; margin: .15rem 0 0; cursor: pointer; }
+.ef-kart .ef-dagit input { width: auto; padding: 0; margin: 0; }

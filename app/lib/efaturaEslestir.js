@@ -77,7 +77,7 @@ function eslestirici(db) {
       for (const k of u._kodlar) if (!modelle.has(k)) modelle.set(k, u);
     }
     // Daha önce onaylanmış model kodu eşleşmeleri (tedarikçiden bağımsız)
-    const modelHafiza = new Map((await db.query("SELECT DISTINCT ON (anahtar) anahtar, urun_id FROM tedarikci_urun_eslesme WHERE anahtar LIKE 'model:%' ORDER BY anahtar, guncelleme DESC")).rows
+    const modelHafiza = new Map((await db.query("SELECT DISTINCT ON (anahtar) anahtar, urun_id FROM tedarikci_urun_eslesme WHERE anahtar LIKE 'model:%' AND urun_id IS NOT NULL ORDER BY anahtar, guncelleme DESC")).rows
       .map((x) => [x.anahtar.slice(6), x.urun_id]));
     return { urunler, kodla, barkodla, idle, modelle, modelHafiza };
   }
@@ -127,7 +127,9 @@ function eslestirici(db) {
     if (vkn) cari = (await db.query(`SELECT id, unvan, tip, vergi_no FROM cariler WHERE regexp_replace(coalesce(vergi_no, ''), '\\D', '', 'g') = $1 ORDER BY aktif DESC, id LIMIT 1`, [vkn])).rows[0];
     if (!cari && t.unvan) cari = (await db.query('SELECT id, unvan, tip, vergi_no FROM cariler WHERE lower(unvan) = lower($1) ORDER BY aktif DESC, id LIMIT 1', [t.unvan])).rows[0];
     if (cari) cari.bakiye = (await db.query('SELECT bakiye FROM v_cari_bakiye WHERE id = $1', [cari.id])).rows[0]?.bakiye ?? 0;
-    const hafiza = new Map(cari ? (await db.query('SELECT anahtar, urun_id FROM tedarikci_urun_eslesme WHERE cari_id = $1', [cari.id])).rows.map((x) => [x.anahtar, x.urun_id]) : []);
+    const hafizaSat = cari ? (await db.query('SELECT anahtar, urun_id, hizmet FROM tedarikci_urun_eslesme WHERE cari_id = $1', [cari.id])).rows : [];
+    const hafiza = new Map(hafizaSat.filter((x) => x.urun_id && !x.hizmet).map((x) => [x.anahtar, x.urun_id]));
+    const hizmetHafiza = new Set(hafizaSat.filter((x) => x.hizmet).map((x) => x.anahtar)); // "hizmet / masraf (stoksuz)" diye hatırlananlar
     const uyarilar = [...f.uyarilar];
     const mukerrer = (await db.query(`SELECT id, belge_no, durum FROM alis_faturalari
       WHERE (ettn IS NOT NULL AND lower(ettn) = $1) OR (cari_id = $2 AND belge_no = $3) LIMIT 1`, [f.ettn || '-', cari?.id || 0, f.no])).rows[0]
@@ -148,7 +150,7 @@ function eslestirici(db) {
       mukerrer,
       tercih,
       uyarilar,
-      satirlar: f.satirlar.map((s) => ({ ...s, anahtar: anahtar(s), ...eslestir(s, st, hafiza), barkod: [s.alici_kodu, s.satici_kodu, s.uretici_kodu, ...s.ek_kodlar].find(barkodMu) || '' })),
+      satirlar: f.satirlar.map((s) => ({ ...s, anahtar: anahtar(s), masraf: hizmetHafiza.has(anahtar(s)), ...eslestir(s, st, hafiza), barkod: [s.alici_kodu, s.satici_kodu, s.uretici_kodu, ...s.ek_kodlar].find(barkodMu) || '' })),
     };
   }
 

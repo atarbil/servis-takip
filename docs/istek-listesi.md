@@ -49,6 +49,14 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 10.12.2026 — 72: Satır kaydırma (Düzenle/Sil) + alışta hizmet / masraf satırı
+- İstek: "Alış satış faturası satış fişi vs belgelerde çalışırken mobilde sağa sola kaydırarak satır sil ve düzenle seçenekleri çıksın; mal olan faturada kargo hizmet bedeli var, cariye bakiye olarak işlenmesi lazım ama stoğu olan bir şey değil."
+- Telefonda satış fişi, alış faturası, teklif ve proformada kalem satırı sola çekilince sağda ✎ Düzenle / 🗑 Sil çıkar (yalnız taslakta). Sil soru sormaz, altta 5 sn "Geri al".
+- Alış faturasına "＋ Hizmet / masraf" satırı: açıklama, tutar, KDV. Cariye ve KDV'ye işlenir, stoğa girmez, kart açılmaz (db/040: urun_id boş olabilir, tip='hizmet').
+- "Ürün maliyetlerine dağıt" kutusu (varsayılan kapalı): bedel ürünlere net tutarları oranında paylaştırılıp ortalama maliyete eklenir; iptal geri alır.
+- e-Fatura aktarımında "stoksuz masraf" seçeneği; kargo/nakliye/taşıma/gönderi/navlun geçen kalem kendiliğinden bu seçenekle gelir, tedarikçi bazında hatırlanır.
+- Test: test/alis_hizmet_testi.js.
+
 ### 10.12.2026 — 71: Cari ekstresinde "Yazdır / PDF" telefonda çalışmıyordu
 
 İki neden: telefonda düğme "Filtre" panelinin içinde gizli kalıyordu; açılsa da iPhone'da ana ekrana eklenmiş uygulamada tarayıcının yazdır penceresi açılmıyor (iOS kısıtı). Düzeltme: Ekstre ve Detaylı ekstre sekmelerinde düğme telefonda da her zaman görünüyor; iPhone uygulamasında yazdırma belgeyi sunucuda PDF'e çevirip paylaşım menüsünü açıyor (Yazdır / Dosyalara Kaydet / WhatsApp…). Bu, programdaki tüm yazdır düğmeleri (fiş, teklif, makbuz…) için geçerli; bilgisayarda ve Safari'de eskisi gibi yazdır penceresi açılır.

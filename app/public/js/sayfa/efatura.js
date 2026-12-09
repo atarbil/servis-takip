@@ -43,7 +43,11 @@ export default async function (el, _p, ctx) {
     f._tur = f.tercih?.secim === 'gider' ? 'gider' : 'stoklu';
     f._giderTuru = f.tercih?.gider_turu || '';
     if (f.doviz !== 'TRY' && !f.kur) f.kur = kurDegeri(piyasa, f.doviz) || null;
+    // Kargo / nakliye gibi stoksuz bedel: "hizmet / masraf" (hafızadan ya da adından); güçlü ürün eşleşmesi (kod, barkod, hafıza) önce gelir
+    const MASRAF = /kargo|nakliye|nakliyat|ta[şs][ıi]ma|g[öo]nderi|navlun|sevkiyat|ambar|kurye|posta [üu]creti|teslimat [üu]creti/i;
     for (const s of f.satirlar) {
+      const guclu = s.oneri && ['hafiza', 'kod', 'barkod'].includes(s.oneri.neden);
+      if (s.masraf || (!guclu && MASRAF.test(s.ad))) { s._secim = { tip: 'masraf', dagit: false }; continue; }
       s._secim = s.oneri ? { tip: 'kart', urun: s.oneri } : { tip: 'yeni', ad: s.ad, tur: /hizmet|işçilik|iscilik|montaj|kurulum|servis|bakım/i.test(s.ad) && String(s.birim || '').toLocaleLowerCase('tr') !== 'adet' ? 'hizmet' : 'urun' };
     }
     return f;
@@ -129,15 +133,20 @@ export default async function (el, _p, ctx) {
       const u = sc.urun; const zayif = guvenRenk(u) === 'turuncu';
       kart = html`<div class="ef-kart ${zayif ? 'zayif' : ''}"><div><b>${u.ad}</b> <small class="soluk">${[u.kod, u.tur === 'hizmet' ? 'hizmet' : `stok ${sayiGiris(u.stok ?? 0)} ${u.birim || ''}`].filter(Boolean).join(' · ')}</small></div>
         <div class="ef-kart-alt">${u.neden ? html`<span class="rozet ${guvenRenk(u)}">${NEDEN[u.neden]}${['ad', 'model'].includes(u.neden) ? ` %${u.guven}` : ''}${zayif ? ' · kontrol edin' : ''}</span>` : html`<span class="rozet yesil">Seçildi</span>`}
-          ${kilitli ? '' : html`<button class="btn-metin" data-degistir="${i}">değiştir</button> · <button class="btn-metin" data-yeni="${i}">yeni kart aç</button>`}</div></div>`;
+          ${kilitli ? '' : html`<button class="btn-metin" data-degistir="${i}">değiştir</button> · <button class="btn-metin" data-yeni="${i}">yeni kart aç</button> · <button class="btn-metin" data-masraf="${i}">stoksuz masraf</button>`}</div></div>`;
+    } else if (sc.tip === 'masraf') {
+      kart = html`<div class="ef-kart masraf"><div><span class="rozet mavi">Hizmet / masraf (stoksuz)</span></div>
+        <small class="soluk">Cariye ve KDV'ye işlenir, stoğa girmez.</small>
+        <label class="ef-dagit"><input type="checkbox" data-dagit="${i}" ${sc.dagit ? 'checked' : ''} ${kilitli ? 'disabled' : ''}> Ürün maliyetlerine dağıt</label>
+        ${kilitli ? '' : html`<div class="ef-kart-alt"><button class="btn-metin" data-degistir="${i}">stok kartına bağla</button></div>`}</div>`;
     } else if (sc.tip === 'yeni') {
       kart = html`<div class="ef-kart yeni"><div class="ef-yeni-ust"><span class="rozet turuncu">Yeni stok kartı</span>
           ${kilitli ? '' : html`<select data-tur="${i}"><option value="urun" ${sc.tur === 'urun' ? 'selected' : ''}>Ürün (stoklu)</option><option value="hizmet" ${sc.tur === 'hizmet' ? 'selected' : ''}>Hizmet</option></select>`}</div>
         <input data-yeni-ad="${i}" value="${sc.ad}" placeholder="Kart adı" ${kilitli ? 'readonly' : ''}>
-        ${kilitli ? '' : html`<button class="btn-metin" data-degistir="${i}">mevcut karttan seç</button>`}</div>`;
+        ${kilitli ? '' : html`<div class="ef-kart-alt"><button class="btn-metin" data-degistir="${i}">mevcut karttan seç</button> · <button class="btn-metin" data-masraf="${i}">stoksuz masraf</button></div>`}</div>`;
     } else {
       kart = html`<div class="ef-kart"><input class="ef-urun-ara" data-ara="${i}" placeholder="Stok kartı ara…">
-        <button class="btn-metin" data-yeni="${i}">yeni kart aç</button></div>`;
+        <div class="ef-kart-alt"><button class="btn-metin" data-yeni="${i}">yeni kart aç</button> · <button class="btn-metin" data-masraf="${i}">stoksuz masraf</button></div></div>`;
     }
     // Diğer öneriler: tek tıkla seç
     const secili = sc.tip === 'kart' ? sc.urun.urun_id : null;
@@ -265,6 +274,7 @@ export default async function (el, _p, ctx) {
       yeni_cari: f._cari ? null : { unvan: t.unvan, vergi_no: t.vkn || t.tckn, vergi_dairesi: t.vergi_dairesi, adres: t.adres, il: t.il, ilce: t.ilce, telefon: t.telefon, eposta: t.eposta },
       cari_bilgi: { vergi_no: t.vkn || t.tckn, vergi_dairesi: t.vergi_dairesi, adres: t.adres, il: t.il, ilce: t.ilce, telefon: t.telefon, eposta: t.eposta },
       satirlar: f.satirlar.map((s) => ({
+        masraf: s._secim.tip === 'masraf', maliyete_dagit: s._secim.tip === 'masraf' && !!s._secim.dagit, ad: s.ad,
         urun_id: s._secim.tip === 'kart' ? s._secim.urun.urun_id : null,
         yeni_urun: s._secim.tip === 'yeni' ? { ad: s._secim.ad, birim: s.birim, kdv_orani: s.kdv_orani, tur: s._secim.tur, barkod: s.barkod } : null,
         miktar: s.miktar, birim_fiyat: s.birim_fiyat, kdv_orani: s.kdv_orani, anahtar: s.anahtar, barkod: s.barkod, modeller: s.modeller,
@@ -350,6 +360,10 @@ export default async function (el, _p, ctx) {
       if (a) { s._secim = { tip: 'kart', urun: { ...a, neden: null } }; ciz(); }
       return;
     }
+    const ms = e.target.closest('[data-masraf]');
+    if (ms) { f.satirlar[Number(ms.dataset.masraf)]._secim = { tip: 'masraf', dagit: false }; return ciz(); }
+    const dg = e.target.closest('[data-dagit]');
+    if (dg) { f.satirlar[Number(dg.dataset.dagit)]._secim.dagit = dg.checked; return; }
     const y = e.target.closest('[data-yeni]');
     if (y) { const s = f.satirlar[Number(y.dataset.yeni)]; s._secim = { tip: 'yeni', ad: s.ad, tur: 'urun' }; ciz(); const yi = $(`[data-yeni-ad="${y.dataset.yeni}"]`, el); yi?.focus({ preventScroll: true }); yi?.select(); return; }
     if (e.target.closest('[data-cari-degistir]')) { f._cari = null; ciz(); $('#ef-cari', el)?.focus(); return; }

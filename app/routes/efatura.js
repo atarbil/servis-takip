@@ -72,6 +72,19 @@ module.exports = (r, { db, web, Y }) => {
         VALUES ($1, $2, coalesce($3::date, current_date), $4, $5, $6, $7, $8, $9) RETURNING id`,
       [no, cariId, tarih(f.tarih), tarih(f.vade), metin(f.aciklama) || 'e-Fatura XML\'den aktarıldı', req.kullanici.id, doviz, kur, ettn]);
       for (const s of satirlar) {
+        // Hizmet / masraf (kargo, nakliye…): stoksuz satır; seçim tedarikçi için hatırlanır
+        if (s.masraf) {
+          const mk = sayi(s.miktar, 'Miktar'); const fy = sayi(s.birim_fiyat, 'Fiyat') || 0;
+          if (!(mk > 0)) throw web.hata(400, 'Miktar sıfırdan büyük olmalı.');
+          await q(`INSERT INTO alis_faturasi_satirlari (fatura_id, urun_id, miktar, birim_fiyat, kdv_orani, doviz_fiyat, tip, aciklama, maliyete_dagit)
+            VALUES ($1, NULL, $2, $3, $4, $5, 'hizmet', $6, $7)`,
+          [a.id, mk, doviz === 'TRY' ? fy : r4(fy * kur), sayi(s.kdv_orani, 'KDV') ?? 20, doviz === 'TRY' ? null : fy, metin(s.ad) || 'Hizmet / masraf', !!s.maliyete_dagit]);
+          if (metin(s.anahtar)) {
+            await q(`INSERT INTO tedarikci_urun_eslesme (cari_id, anahtar, urun_id, hizmet) VALUES ($1, $2, NULL, true)
+              ON CONFLICT (cari_id, anahtar) DO UPDATE SET urun_id = NULL, hizmet = true, guncelleme = now()`, [cariId, metin(s.anahtar)]);
+          }
+          continue;
+        }
         let urunId = s.urun_id ? Number(s.urun_id) : null;
         if (!urunId) {
           const y = s.yeni_urun || {};
@@ -89,7 +102,7 @@ module.exports = (r, { db, web, Y }) => {
           [a.id, urunId, miktar, doviz === 'TRY' ? fiyat : r4(fiyat * kur), sayi(s.kdv_orani, 'KDV') ?? 20, doviz === 'TRY' ? null : fiyat]);
         if (metin(s.anahtar)) {
           await q(`INSERT INTO tedarikci_urun_eslesme (cari_id, anahtar, urun_id) VALUES ($1, $2, $3)
-            ON CONFLICT (cari_id, anahtar) DO UPDATE SET urun_id = excluded.urun_id, guncelleme = now()`, [cariId, metin(s.anahtar), urunId]);
+            ON CONFLICT (cari_id, anahtar) DO UPDATE SET urun_id = excluded.urun_id, hizmet = false, guncelleme = now()`, [cariId, metin(s.anahtar), urunId]);
         }
         // Öğrenme: model kodları (tedarikçiden bağımsız) ve faturadaki barkod karta yazılır
         for (const k of (Array.isArray(s.modeller) ? s.modeller : []).slice(0, 5)) {
