@@ -1,3 +1,4 @@
+import { goz } from '../belgeGoz.js';
 import { api } from '../api.js';
 import { html, $, $$, para, paraSade, tarih, bakiyeHucre, bakiyeAciklama, durumRozet, telLink, csvIndir, pencere, bildir, sayiCoz, bugunStr, onayla } from '../ui.js';
 import { cariFormu, finansPenceresi, yeniIsPenceresi, silOnay } from '../bilesen.js';
@@ -85,7 +86,7 @@ export default async function (el, [id], ctx) {
         <span class="bosluk"></span><button class="btn ikincil mb-kal" id="e-yazdir">🖨 Yazdır / PDF</button><button class="btn ikincil" id="e-csv">Excel</button></div>
         <div class="kart"><div class="tablo-kap"><table class="tablo"><thead><tr><th>Tarih</th><th>Belge</th><th>Açıklama</th><th>Vade</th><th class="sayi">Borç</th><th class="sayi">Alacak</th><th class="sayi">Bakiye</th></tr></thead>
         <tbody>${e.satirlar.map((s) => html`<tr class="${s.belge_tip === 'satis_fisi' || s.belge_tip === 'alis_faturasi' ? 'tikla' : ''}" data-belge="${s.belge_tip}" data-no="${s.belge_no || ''}">
-          <td class="nowrap">${tarih(s.tarih)}</td><td class="nowrap">${BELGE[s.belge_tip] || s.belge_tip}<div class="alt-satir">${s.belge_no || ''}${(s.belge_tip === 'borc_fisi' || s.belge_tip === 'alacak_fisi') && s.belge_no ? html` <button type="button" class="btn-ikon kucuk" data-ba-sil="${s.belge_no}" title="Bu fişi sil" aria-label="Bu fişi sil">🗑</button>` : ''}</div></td>
+          <td class="nowrap">${tarih(s.tarih)}</td><td class="nowrap">${BELGE[s.belge_tip] || s.belge_tip}<div class="alt-satir">${s.belge_no || ''}${s.belge_tip === 'satis_fisi' && s.belge_no ? html` ${goz('fisno', s.belge_no)}` : ''}${(s.belge_tip === 'borc_fisi' || s.belge_tip === 'alacak_fisi') && s.belge_no ? html` <button type="button" class="btn-ikon kucuk" data-ba-sil="${s.belge_no}" title="Bu fişi sil" aria-label="Bu fişi sil">🗑</button>` : ''}</div></td>
           <td>${s.aciklama || ''}</td><td class="nowrap">${s.vade ? tarih(s.vade) : ''}</td>
           <td class="sayi">${s.borc ? paraSade(s.borc) : ''}</td><td class="sayi">${s.alacak ? paraSade(s.alacak) : ''}</td><td class="sayi">${bakiyeHucre(s.bakiye)}</td></tr>`)}</tbody>
         <tfoot><tr><td colspan="4">Dönem toplamı</td><td class="sayi">${paraSade(tb)}</td><td class="sayi">${paraSade(ta)}</td><td class="sayi">${bakiyeHucre(e.satirlar.at(-1)?.bakiye || 0)}</td></tr></tfoot></table></div></div>`);
@@ -186,7 +187,7 @@ export default async function (el, [id], ctx) {
     } else if (sekme === 'fisler') {
       const fl = await api.get(`/cariler/${c.id}/fisler`);
       k.innerHTML = String(html`<div class="kart"><div class="tablo-kap"><table class="tablo mobil-kart"><thead><tr><th>Fiş no</th><th>Tarih</th><th>Durum</th><th class="sayi">Tutar</th><th class="sayi kar-bilgi">Kâr</th></tr></thead><tbody>
-        ${fl.length ? fl.map((f) => html`<tr class="tikla ${f.durum === 'iptal' ? 'iptal' : ''}" data-git="fis/${f.id}"><td class="ana-hucre" data-et="">${f.fis_no}</td><td data-et="Tarih">${tarih(f.tarih)}</td>
+        ${fl.length ? fl.map((f) => html`<tr class="tikla ${f.durum === 'iptal' ? 'iptal' : ''}" data-git="fis/${f.id}"><td class="ana-hucre" data-et="">${f.fis_no} ${goz('fis', f.id)}</td><td data-et="Tarih">${tarih(f.tarih)}</td>
           <td data-et="Durum">${durumRozet(f.durum)}</td><td class="sayi" data-et="Tutar">${para(f.genel_toplam)}</td><td class="sayi kar-bilgi" data-et="Kâr">${para(f.ara_toplam - f.maliyet_toplam)}</td></tr>`)
           : html`<tr><td colspan="5" class="bos-durum">Fiş yok</td></tr>`}</tbody></table></div></div>`);
     } else if (sekme === 'resmi') {
@@ -205,7 +206,7 @@ export default async function (el, [id], ctx) {
         <div class="kart"><div class="tablo-kap"><table class="tablo rf-tablo rf-cari-tablo"><thead><tr><th>Tarih</th><th>Fatura no</th><th>İşlem tipi</th><th class="sayi">Fatura tutarı</th><th class="sayi">KDV tutarı</th><th class="sayi">Toplam tutar</th></tr></thead>
           <tbody>${liste.map((x) => html`<tr class="tikla ${x.tur === 'gider' ? 'rf-satir-gider' : x.tur === 'stoklu' ? 'rf-satir-stoklu' : ''}" ${x.tur === 'stoklu' ? html`data-git="alis/${x.id}"` : html`data-resmi="${x.id}"`}>
               <td>${tarih(x.tarih)}</td>
-              <td>${x.belge_no || '—'}${x.kaynak === 'elle' ? html` <span class="rozet">elle</span>` : ''}${x.tip && x.tip !== 'SATIS' ? html` <span class="rozet">${x.tip}</span>` : ''}</td>
+              <td>${x.belge_no || '—'} ${goz(x.tur === 'stoklu' ? 'alis' : 'resmi', x.id)}${x.kaynak === 'elle' ? html` <span class="rozet">elle</span>` : ''}${x.tip && x.tip !== 'SATIS' ? html` <span class="rozet">${x.tip}</span>` : ''}</td>
               <td><b>${TIP[x.tur]}</b>${x.tur === 'stoklu' ? html`<small class="rf-vkn-yazi">stoklu${x.durum ? ` · ${x.durum === 'onaylandi' ? 'onaylı' : x.durum}` : ''}</small>` : x.tur === 'gider' ? html`<small class="rf-vkn-yazi">gider${x.gider_turu ? ` · ${x.gider_turu}` : ''}</small>` : ''}</td>
               <td class="sayi">${para(x.matrah)}</td><td class="sayi">${para(x.kdv)}</td><td class="sayi"><b>${para(x.toplam)}</b></td></tr>`)}
             ${!liste.length ? html`<tr><td colspan="6" class="bos-durum">Bu seçimde resmi fatura yok.</td></tr>` : ''}</tbody>

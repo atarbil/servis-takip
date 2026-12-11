@@ -2378,3 +2378,8 @@ tr.hizmet-satir { background: #f6fbff; }
 .efl-icerik-durum .donen { width: 12px; height: 12px; border: 2px solid #cbd5e1; border-top-color: var(--ana); border-radius: 50%; animation: efl-don .8s linear infinite; display: inline-block; }
 @keyframes efl-don { to { transform: rotate(360deg); } }
 .efl-firma .efl-bulunan { color: #1d4ed8; font-weight: 600; }
+/* Listelerde belge önizleme 👁 */
+.belge-goz { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 0; background: none; color: #64748b; padding: 0; margin: -4px 0 -4px .15rem; vertical-align: middle; cursor: pointer; }
+.belge-goz:hover { background: #e8f0fe; color: var(--ana); }
+.belge-balon.dokunmatik { width: min(360px, calc(100vw - 24px)); box-shadow: 0 0 0 100vmax rgba(15, 23, 42, .35), 0 12px 32px rgba(15, 23, 42, .25); }
+.belge-balon-dugme { display: flex; justify-content: flex-end; gap: .5rem; padding: .55rem .9rem .7rem; }

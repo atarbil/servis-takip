@@ -49,6 +49,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 11.12.2026 — 78: 👁 belge önizleme tüm listelerde
+- İstek: "Bu önizleme işini tüm fatura, satış fişi, alış faturası diğer ekranlarda da olsun."
+- Satış fişleri, alış faturaları, teklif / proforma listeleri, KDV durumu (alış ve satış faturaları), carinin Satış fişleri / Resmi faturalar sekmeleri ve ekstredeki satış fişlerinde belge numarasının yanında 👁.
+- Fare üzerine gelince küçük önizleme: cari, belge türü · no · tarih · durum, ilk 7 kalem (miktar × fiyat, tutar), KDV ve toplam. Tıklayınca belge her zamanki gibi açılır. Telefonda dokununca önizleme ortada açılır (Kapat / Belgeyi aç).
+- GET /belge-onizle/:tur/:id (fis, fisno, alis, teklif, resmi; kâr / maliyet içermez). public/js/belgeGoz.js. Test: test/belge_goz_testi.js.
+
 ### 11.12.2026 — 77: Faturalarda içerikte arama
 - İstek: "Gelen ve giden fatura içeriğinde arama yapılabilir mi?"
 - Faturalar ekranındaki arama kutusu artık firma / fatura no / VKN'nin yanında faturanın içinde de arıyor: kalem adları, ürün / model kodları, notlar. 3 harften sonra devreye girer; eşleşen satırda 🔎 ile bulunan kalem adı yazar.

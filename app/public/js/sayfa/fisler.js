@@ -1,3 +1,4 @@
+import { goz } from '../belgeGoz.js';
 import { api } from '../api.js';
 import { html, $, para, tarih, durumRozet, debounce, csvIndir, pencere, bugunStr } from '../ui.js';
 import { cariSecici } from '../bilesen.js';
@@ -21,7 +22,7 @@ export default async function (el, _p, ctx) {
     $('#liste', el).innerHTML = String(html`<table class="tablo mobil-kart"><thead><tr><th>Cari</th><th>Tarih</th><th>Fiş no</th><th>Durum</th>
       <th class="sayi">KDV hariç</th><th class="sayi">Genel toplam</th><th class="sayi kar-bilgi">Maliyet</th><th class="sayi kar-bilgi">Kâr</th></tr></thead><tbody>
       ${veri.length ? veri.map((x) => html`<tr class="tikla ${x.durum === 'iptal' ? 'iptal' : ''}" data-git="fis/${x.id}">
-        <td class="ana-hucre cari-hucre" data-et="">${x.unvan}${x.is_id ? html`<div class="alt-satir">İş #${x.is_id}</div>` : ''}</td><td data-et="Tarih">${tarih(x.tarih)}</td>
+        <td class="ana-hucre cari-hucre" data-et="">${x.unvan} ${goz('fis', x.id)}${x.is_id ? html`<div class="alt-satir">İş #${x.is_id}</div>` : ''}</td><td data-et="Tarih">${tarih(x.tarih)}</td>
         <td data-et="Fiş no" class="soluk">${x.fis_no}</td><td data-et="Durum">${durumRozet(x.durum)}</td>
         <td class="sayi" data-et="KDV hariç" data-mobil="gizle">${para(x.ara_toplam)}</td><td class="sayi" data-et="Toplam"><b>${para(x.genel_toplam)}</b></td>
         <td class="sayi kar-bilgi" data-et="Maliyet" data-mobil="gizle">${para(x.maliyet_toplam)}</td><td class="sayi kar-bilgi ${x.kar < 0 ? 'negatif' : ''}" data-et="Kâr">${para(x.kar)}</td></tr>`)

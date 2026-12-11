@@ -1,5 +1,6 @@
 // Resmi faturalar: ortak tablo, ayrıntı penceresi, elle KDV kaydı (liste, cari ekranı ve KDV durumu kullanır)
 import { api } from './api.js';
+import { goz } from './belgeGoz.js';
 import { html, $, pencere, onayla, para, sayiGiris, sayiCoz, bildir, bugunStr } from './ui.js';
 import { cariSecici } from './bilesen.js';
 
@@ -15,7 +16,7 @@ export function resmiTablo(liste, { yon, cariGoster = true, bos = 'Kayıt yok.' 
       <th class="sayi">Fatura tutarı</th><th class="sayi">KDV tutarı</th><th class="sayi">Toplam tutar</th></tr></thead>
     <tbody>${liste.map((x) => html`<tr class="tikla ${yon === 'alis' ? 'rf-satir-gider' : ''}" data-resmi="${x.id}">
       <td>${tarihYaz(x.tarih)}</td>
-      <td>${x.belge_no || '—'}${x.kaynak === 'elle' ? html` <span class="rozet">elle</span>` : ''}${x.tip && !['SATIS', 'TEMELFATURA'].includes(x.tip) ? html` <span class="rozet">${x.tip}</span>` : ''}${x.gider_turu ? html` <span class="rozet rf-gider-rozet">${x.gider_turu}</span>` : ''}</td>
+      <td>${x.belge_no || '—'} ${goz('resmi', x.id)}${x.kaynak === 'elle' ? html` <span class="rozet">elle</span>` : ''}${x.tip && !['SATIS', 'TEMELFATURA'].includes(x.tip) ? html` <span class="rozet">${x.tip}</span>` : ''}${x.gider_turu ? html` <span class="rozet rf-gider-rozet">${x.gider_turu}</span>` : ''}</td>
       ${cariGoster ? html`<td>${x.cari_id ? html`<b>${x.cari_unvan}</b>` : html`${x.karsi_unvan}${yon === 'satis' ? html` <span class="rozet turuncu">eşleşmedi</span>` : ''}`}${x.karsi_vkn ? html`<small class="rf-vkn-yazi">VKN ${x.karsi_vkn}</small>` : ''}</td>` : ''}
       <td class="sayi">${para(x.matrah)}</td><td class="sayi">${para(x.kdv)}${Number(x.tevkifat) ? html`<small class="rf-vkn-yazi">tevkifat ${para(x.tevkifat)}</small>` : ''}</td><td class="sayi"><b>${para(x.toplam)}</b></td></tr>`)}</tbody>
     <tfoot><tr><td colspan="${cariGoster ? 3 : 2}"><b>${liste.length} fatura</b></td><td class="sayi"><b>${para(r2(top.m))}</b></td><td class="sayi"><b>${para(r2(top.k))}</b></td><td class="sayi"><b>${para(r2(top.t))}</b></td></tr></tfoot>

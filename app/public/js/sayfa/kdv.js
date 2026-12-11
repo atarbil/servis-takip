@@ -1,5 +1,6 @@
 // KDV durumu — iki sütun: solda ALIŞ (indirilecek KDV), sağda SATIŞ (hesaplanan KDV); fatura fatura ya da cariye göre.
 // Alış: onaylı alış faturaları (stoklu, yeşil) + yalnız KDV gider kayıtları (açık mavi). Satış: resmi satış faturaları.
+import { goz } from '../belgeGoz.js';
 import { api } from '../api.js';
 import { html, $, para, bildir, sayiCoz, sayiGiris, bugunStr } from '../ui.js';
 import { resmiDetay, elleKayit, tarihYaz } from '../resmi.js';
@@ -49,12 +50,12 @@ export default async function (el, _p, ctx) {
     return html`${f ? html`<div class="kdv-filtre">Yalnız <b>${f.ad}</b> <button class="btn-metin" data-filtre-kaldir="${yon}">✕ tümünü göster</button></div>` : ''}
       <div class="tablo-kap"><table class="tablo kdv-tablo ft"><thead><tr><th>Fatura</th><th>Cari</th><th class="sayi">Fatura tutarı</th><th class="sayi">KDV tutarı</th><th class="sayi">Toplam tutar</th></tr></thead>
       <tbody>${l.map((x) => html`<tr class="tikla ${yon === 'alis' ? `kdv-${x.tur}` : ''}" data-ac="${yon === 'alis' && x.tur === 'stoklu' ? `alis:${x.id}` : `resmi:${x.id}`}">
-          <td class="kdv-no"><b>${x.belge_no || '—'}</b><small class="rf-vkn-yazi">${tarihYaz(x.tarih)}</small>${x.kaynak === 'elle' ? html` <span class="rozet">elle</span>` : ''}${x.tip && x.tip !== 'SATIS' ? html` <span class="rozet">${x.tip}</span>` : ''}${x.gider_turu ? html`<small class="rf-vkn-yazi">${x.gider_turu}</small>` : ''}</td>
+          <td class="kdv-no"><b>${x.belge_no || '—'}</b> ${goz(yon === 'alis' && x.tur === 'stoklu' ? 'alis' : 'resmi', x.id)}<small class="rf-vkn-yazi">${tarihYaz(x.tarih)}</small>${x.kaynak === 'elle' ? html` <span class="rozet">elle</span>` : ''}${x.tip && x.tip !== 'SATIS' ? html` <span class="rozet">${x.tip}</span>` : ''}${x.gider_turu ? html`<small class="rf-vkn-yazi">${x.gider_turu}</small>` : ''}</td>
           <td class="kdv-cari">${x.cari_id ? html`<a href="#/cari/${x.cari_id}${yon === 'satis' ? '?sekme=resmi' : ''}" data-cari-link>${cariAdi(x)}</a>` : html`${cariAdi(x)}${yon === 'satis' ? html` <span class="rozet turuncu">eşleşmedi</span>` : ''}`}${x.vkn ? html`<small class="rf-vkn-yazi">VKN ${x.vkn}</small>` : ''}</td>
           <td class="sayi" data-et="Fatura tutarı">${para(x.matrah)}</td>
           <td class="sayi" data-et="KDV tutarı">${para(x.kdv)}${x.tevkifat ? html`<small class="rf-vkn-yazi">tevkifat −${para(x.tevkifat)}</small>` : ''}</td>
           <td class="sayi" data-et="Toplam tutar"><b>${para(x.toplam)}</b></td></tr>`)}
-        ${taslak.map((x) => html`<tr class="tikla kdv-taslak" data-ac="alis:${x.id}"><td class="kdv-no"><b>${x.belge_no}</b><small class="rf-vkn-yazi">${tarihYaz(x.tarih)}</small><span class="rozet">taslak · sayılmadı</span></td><td class="kdv-cari">${x.cari_unvan}</td>
+        ${taslak.map((x) => html`<tr class="tikla kdv-taslak" data-ac="alis:${x.id}"><td class="kdv-no"><b>${x.belge_no}</b> ${goz('alis', x.id)}<small class="rf-vkn-yazi">${tarihYaz(x.tarih)}</small><span class="rozet">taslak · sayılmadı</span></td><td class="kdv-cari">${x.cari_unvan}</td>
           <td class="sayi" data-et="Fatura tutarı">${para(r2(Number(x.genel_toplam) - Number(x.kdv_toplam)))}</td><td class="sayi" data-et="KDV tutarı">${para(x.kdv_toplam)}</td><td class="sayi" data-et="Toplam tutar">${para(x.genel_toplam)}</td></tr>`)}
         ${!l.length && !taslak.length ? html`<tr><td colspan="5" class="bos-durum">${yon === 'alis' ? 'Bu ay onaylı alış faturası ya da gider kaydı yok.' : html`Bu ay yüklenmiş satış faturası yok. <a href="#/resmi-yukle">XML yükle</a>`}</td></tr>` : ''}</tbody>
       <tfoot><tr><td colspan="2"><b>${l.length} fatura</b></td><td class="sayi" data-et="Fatura tutarı"><b>${para(r2(t.m))}</b></td><td class="sayi" data-et="KDV tutarı"><b>${para(r2(t.k))}</b></td><td class="sayi" data-et="Toplam tutar"><b>${para(r2(t.t))}</b></td></tr></tfoot></table></div>`;
