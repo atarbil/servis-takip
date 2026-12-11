@@ -95,7 +95,8 @@ module.exports = (r, { db, web, Y }) => {
         firma: karsi.unvan, vkn: karsi.vkn || karsi.tckn, vergi_dairesi: karsi.vergi_dairesi, adres: [karsi.adres, karsi.ilce, karsi.il].filter(Boolean).join(', '),
         satirlar: f.satirlar.map((x) => ({ ad: x.ad, miktar: x.miktar, birim: x.birim, birim_fiyat: x.birim_fiyat, iskonto_orani: x.iskonto_orani, kdv_orani: x.kdv_orani, tutar: x.tutar })),
         toplam: f.toplam, notlar: f.notlar, uyarilar: f.uyarilar },
-      dosya: { ad: `Mysoft ${f.no || ettn}${buf[0] === 0x50 ? '.zip' : '.xml'}`, veri: buf.toString('base64') },
+      // ozet: üzerine gelince açılan küçük önizleme için dosya gönderilmez
+      dosya: req.body.ozet ? null : { ad: `Mysoft ${f.no || ettn}${buf[0] === 0x50 ? '.zip' : '.xml'}`, veri: buf.toString('base64') },
     };
   });
 

@@ -49,6 +49,14 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 11.12.2026 — 76: Faturalar ekranı yeni tasarım + göz simgesiyle önizleme
+- İstek: "Faturalar ekranını beğenmiyorum, güncel bir tasarım yapalım; + yerine göz simgesi olsun, üzerine gelince fatura önizleme görünsün."
+- Üstte üç özet kutusu: 📥 Gelen ve 📤 Giden (dönem toplamı, fatura ve yeni sayısı; tıklayınca o yöne geçer), İşlem bekleyen (turuncu; tıklayınca yalnız bekleyenler, hepsi işlendiyse yeşil "hepsi işlendi ✓").
+- Ay seçici (‹ Aralık 2026 ›), yazdıkça süzen arama kutusu (firma, fatura no, vergi no), ⚙ Filtre (tarih aralığı, durum, tutar).
+- Liste günlere göre gruplu (Bugün, Dün, 9 Aralık Çarşamba; gün toplamıyla). Satırda firma baş harfli renkli yuvarlak, firma, fatura no · VKN, sağda tutar ve durum yazısı; yeniler solda turuncu noktayla.
+- ＋ yerine 👁 göz simgesi (Mysoft'taki her faturada): fare üzerine gelince küçük önizleme balonu (firma, kalemler, KDV, ödenecek; bir kez indirilir, hatırlanır), tıklayınca büyük önizleme (Aktar düğmesiyle). Telefonda dokununca büyük önizleme.
+- /mysoft/onizle `ozet` seçeneği (balon için dosya gönderilmez). Test: mysoft_testi.js (balon, arama eklendi).
+
 ### 11.12.2026 — 75: Mysoft'ta bugün kesilen giden faturalar gelmiyordu
 - İstek: "Mysoft ile mesela bugün kesilen faturalar düşmemiş, neden?"
 - Neden: giden fatura listesi Mysoft'a saatsiz bitiş tarihiyle (bugün) soruluyordu; Mysoft bunu bugünün 00:00'ı sayıyor, bugün kesilenler listeye girmiyordu (gelen faturalarda 23:59:59 yazıldığı için sorun yoktu).

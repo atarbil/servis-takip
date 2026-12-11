@@ -58,6 +58,16 @@ const mock = http.createServer((req, res) => {
   kontrol('satırlar ince (≤ 48px)', (await p.$$eval('.efl-satir', (x) => x.map((l) => l.getBoundingClientRect().height))).every((h) => h <= 48));
   kontrol('gelen sekmesinde yeni sayısı', /2 yeni/.test(await p.textContent('.efl-sekme')));
   await p.screenshot({ path: '/tmp/efl1.png' });
+  // 👁 üzerine gelince küçük önizleme
+  await p.hover('.efl-satir:has-text("Teknoloji") .efl-goz'); await p.waitForTimeout(1500);
+  kontrol('göz simgesi: üzerine gelince önizleme balonu (kalem + ödenecek)', /Ödenecek/.test(await p.textContent('.efl-balon').catch(() => '')) && (await p.$$('.efl-balon-kalem > div')).length > 0);
+  await p.screenshot({ path: '/tmp/efl_balon.png' });
+  await p.mouse.move(5, 5); await p.waitForTimeout(500);
+  kontrol('fare çekilince balon kapanır', !(await p.$('.efl-balon')));
+  // Arama yazdıkça süzer
+  await p.fill('[data-efl-ara]', 'opet'); await p.waitForTimeout(200);
+  kontrol('arama: yalnız Opet', (await p.$$('.efl-satir')).length === 1);
+  await p.fill('[data-efl-ara]', ''); await p.waitForTimeout(200);
   // Filtre: firma
   await p.click('[data-efl-filtre]'); await p.waitForTimeout(400);
   await p.fill('dialog[open] [name=q]', 'opet'); await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(500);
@@ -66,7 +76,7 @@ const mock = http.createServer((req, res) => {
   // ＋ ile önizleme → alış olarak aktar
   await p.click('.efl-satir:has-text("Teknoloji") [data-efl-onizle]'); await p.waitForTimeout(1500);
   const pen = await p.textContent('dialog[open]');
-  kontrol('＋ basit önizleme: firma, VKN, kalem, toplam', /Teknoloji/.test(pen) && /1234567890/.test(pen) && /Ödenecek/.test(pen) && (await p.$$('dialog[open] .efo-tablo tbody tr')).length > 0);
+  kontrol('👁 büyük önizleme: firma, VKN, kalem, toplam', /Teknoloji/.test(pen) && /1234567890/.test(pen) && /Ödenecek/.test(pen) && (await p.$$('dialog[open] .efo-tablo tbody tr')).length > 0);
   await p.screenshot({ path: '/tmp/efo.png' });
   kontrol('önizlemede aktarım ekranı açılmadı', await p.$eval('#ef-on', (x) => x.hidden));
   await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(2500);
