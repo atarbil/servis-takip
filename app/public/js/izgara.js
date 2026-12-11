@@ -87,9 +87,21 @@ export function izgaraBagla(kok, { yeniSatir, satirSil, satirEkle, kisayollar = 
   kok.addEventListener('focusout', (e) => { e.target.closest?.('tr')?.classList.remove('aktif-satir'); });
   kok.addEventListener('mousedown', (e) => { if (e.target.matches?.('[data-k]')) { fareyle = true; duzenleme = true; } });
 
+  const tusAdi = (e) => [e.ctrlKey || e.metaKey ? 'Ctrl+' : '', e.shiftKey && e.key.length > 1 ? 'Shift+' : '', e.key.length === 1 ? e.key.toUpperCase() : e.key].join('');
+  // Odak sayfanın dışındayken (hiçbir kutu seçili değilken) de sayfa kısayolları çalışsın (End = kaydet gibi)
+  const disDinle = (e) => {
+    if (!kok.isConnected) { document.removeEventListener('keydown', disDinle); return; }
+    if (e.defaultPrevented || !kok.offsetParent || document.querySelector('dialog[open]')) return;
+    const a = document.activeElement;
+    if (a && a !== document.body && (kok.contains(a) || a.matches('input, textarea, select, [contenteditable]'))) return;
+    const ad = tusAdi(e);
+    if (kisayollar[ad]) { e.preventDefault(); kisayollar[ad](e); }
+  };
+  document.addEventListener('keydown', disDinle);
+
   kok.addEventListener('keydown', async (e) => {
     // Sayfa kısayolları (her yerde)
-    const ad = [e.ctrlKey || e.metaKey ? 'Ctrl+' : '', e.shiftKey && e.key.length > 1 ? 'Shift+' : '', e.key.length === 1 ? e.key.toUpperCase() : e.key].join('');
+    const ad = tusAdi(e);
     if (kisayollar[ad]) { e.preventDefault(); kisayollar[ad](e); return; }
 
     const h = e.target;
@@ -138,7 +150,7 @@ export function izgaraBagla(kok, { yeniSatir, satirSil, satirEkle, kisayollar = 
   };
 }
 
-export const KISAYOL_YARDIM = '↑↓←→ hücreler · Enter miktar → fiyat → alt satır · son satırda fiyatta 2× Enter yeni satır · Tab sonraki · F2 düzenle · Esc geri al · Ctrl+Ins satır ekle · Ctrl+Del satır sil · F4 stok listesi · Ctrl+B barkod · Ctrl+S kaydet';
+export const KISAYOL_YARDIM = '↑↓←→ hücreler · Enter miktar → fiyat → alt satır · son satırda fiyatta 2× Enter yeni satır · Tab sonraki · F2 düzenle · Esc geri al · Ctrl+Ins satır ekle · Ctrl+Del satır sil · F4 stok listesi · Ctrl+B barkod · End ya da Ctrl+S kaydet';
 
 // "değiştir" ile ürünü boşaltılan satır: yeni ürün seçilmeden kutudan çıkılırsa (ya da Esc) önceki ürün geri gelir.
 // Kullanım: değiştir'e basınca urunDegistirBasla(s) çağrılır; sayfa bir kez urunDegistirKoru(el, () => satirlar, ciz) ile bağlanır.

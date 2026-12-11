@@ -49,6 +49,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 12.12.2026 — 82: End tuşu = Kaydet
+- İstek: "Kaydedilmesi gereken belgelerde satış fişi, teklif, proforma vs End tuşuna basınca kaydet yerine geçsin."
+- Satış fişi, teklif / proforma ve alış faturasında (taslak) End tuşu Kaydet düğmesine basar; bir kutunun içindeyken de, hiçbir kutu seçili değilken de çalışır (pencere açıkken çalışmaz). Ctrl+S de duruyor. Kutuda imleci sona götürmek için End artık kullanılmaz; Shift+End (sona kadar seçme) çalışır.
+- izgara.js: sayfa kısayolları odak sayfa dışındayken de dinlenir. Test: test/end_kaydet_testi.js.
+
 ### 11.12.2026 — 81: Stok kartı değişikliği açık belgeye anında yansır
 - İstek: "Sağ tık yapıp ürüne maliyet girdiğimde satış fişine döndüğümde sayfayı yenilemeden maliyet vs değişiklikler aktif olsun."
 - Stok kartı düzenleme penceresi kaydedince güncel kartı yayınlar ('urun-guncellendi'); açık sayfalar dinler: taslak satış fişi (bilgisayar ve telefon) maliyet / kâr, kod ve "maliyeti girilmemiş ürün" uyarısını; teklif / proforma maliyet ve kodu; alış faturası kod ve birimi anında günceller. Onaylı fişin maliyeti (onay anındaki) değişmez; satır adı ve satış fiyatı değişmez.

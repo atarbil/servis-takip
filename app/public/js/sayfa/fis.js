@@ -89,7 +89,7 @@ export default async function (el, [id], ctx) {
         <div style="flex:1;min-width:240px"><a href="#/fisler" class="btn-metin">← Satış fişleri</a>
           <div class="btn-grup"><h2>Satış fişi</h2>${durumRozet(f.durum)}${degisti && taslak ? html`<span class="rozet turuncu" id="kaydedilmedi">kaydedilmedi</span>` : ''}</div></div>
         <div class="btn-grup">
-          ${taslak ? html`<button class="btn ikincil" data-a="kaydet" title="Ctrl+S">Kaydet</button><button class="btn basari" data-a="onayla">✓ Onayla ve cariye işle</button>` : ''}
+          ${taslak ? html`<button class="btn ikincil" data-a="kaydet" title="End ya da Ctrl+S">Kaydet</button><button class="btn basari" data-a="onayla">✓ Onayla ve cariye işle</button>` : ''}
           <button class="btn ikincil" data-a="yazdir">🖨 Yazdır</button>
           ${f.durum === 'onaylandi' ? html`<button class="btn ikincil" data-a="duzenle" title="Taslağa alıp düzenle, sonra yeniden onayla">✎ Düzenle</button>` : ''}
           ${f.durum === 'onaylandi' ? html`<button class="btn ikincil" data-a="tahsilat">💰 Tahsilat al</button>` : ''}
@@ -166,6 +166,7 @@ export default async function (el, [id], ctx) {
           F4: () => $('[data-stok-listesi]', el)?.click(),
           'Ctrl+B': () => $('[data-ekle=barkod]', el)?.click(),
           'Ctrl+S': () => $('[data-a=kaydet]', el)?.click(),
+      End: () => $('[data-a=kaydet]', el)?.click(), // End tuşu = Kaydet (Shift+End metin seçimi için kalır)
           F9: () => $('[data-a=kurguncelle]', el)?.click(),
         },
       });
