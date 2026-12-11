@@ -28,12 +28,12 @@ module.exports = (r, { db, web, Y }) => {
   // Fatura listesi: Mysoft'taki faturalar + programdakiler; durum: yeni / alis (stoklu aktarıldı) / kdv (yalnız KDV ya da satış KDV'ye işlendi)
   r.get('/mysoft/liste', Y, async (req) => {
     const yon = req.query.yon === 'giden' ? 'giden' : 'gelen';
-    const bugun = new Date();
-    const bas = /^\d{4}-\d{2}-\d{2}$/.test(req.query.bas || '') ? req.query.bas : new Date(bugun.getFullYear(), bugun.getMonth(), 1).toISOString().slice(0, 10);
-    const bit = /^\d{4}-\d{2}-\d{2}$/.test(req.query.bit || '') ? req.query.bit : bugun.toISOString().slice(0, 10);
+    const bugun = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' }); // İstanbul günü
+    const bas = /^\d{4}-\d{2}-\d{2}$/.test(req.query.bas || '') ? req.query.bas : bugun.slice(0, 8) + '01';
+    const bit = /^\d{4}-\d{2}-\d{2}$/.test(req.query.bit || '') ? req.query.bit : bugun;
     // Giden: vergi no'su cariyle uyuşan yeni faturalar önce kendiliğinden kaydedilsin
     let otomatik = 0;
-    if (yon === 'giden') otomatik = (await ms.gidenOtomatikAktar(db, { bas: new Date(bas), bit: new Date(bit + 'T23:59:59') }).catch(() => ({ eklenen: 0 }))).eklenen;
+    if (yon === 'giden') otomatik = (await ms.gidenOtomatikAktar(db, { bas: new Date(bas), bit: new Date(bit + 'T12:00:00+03:00') }).catch(() => ({ eklenen: 0 }))).eklenen;
     const yerel = yon === 'gelen'
       ? (await db.query(`SELECT 'alis' AS durum, a.id, lower(a.ettn) AS ettn, a.belge_no AS no, a.tarih, c.unvan, c.vergi_no AS vkn, a.genel_toplam AS tutar, a.durum::text AS belge_durum
             FROM alis_faturalari a JOIN cariler c ON c.id = a.cari_id WHERE a.silindi IS NULL AND a.durum <> 'iptal' AND a.ettn IS NOT NULL AND a.tarih BETWEEN $1 AND $2

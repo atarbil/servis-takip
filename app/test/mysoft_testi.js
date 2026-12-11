@@ -16,6 +16,8 @@ const mock = http.createServer((req, res) => {
     if (req.headers.authorization !== 'Bearer TOK') return j({ message: 'yetkisiz' }, 401);
     if (req.url.startsWith('/api/GeneralCard/getUserCompanyInfo')) return j({ succeed: true, data: { title: 'ATAR BİLİŞİM', vknTckn: FIRMA } });
     if (req.url.startsWith('/api/InvoiceInbox/getInvoiceInboxWithHeaderInfoListForPeriod')) return j({ succeed: true, data: GELEN.map((e, i) => ({ invoiceETTN: e, docNo: `GLN202600000000${i + 1}`, senderTitle: i ? 'Opet Akaryakıt' : 'Teknoloji Dağıtım A.Ş.', senderVknTckn: '1234567890', docDate: new Date().toISOString().slice(0, 10) + 'T10:00:00', payableAmount: i ? 2150 : 23460 })) });
+    // Gerçek Mysoft gibi: saatsiz bitiş tarihi o günün 00:00'ı sayılır (bugün kesilen ancak bitiş = yarın verilirse gelir)
+    if (req.url.startsWith('/api/InvoiceOutbox/getInvoiceOutboxWithHeaderInfoList') && JSON.parse(g || '{}').endDate <= new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' })) return j({ succeed: true, data: [] });
     if (req.url.startsWith('/api/InvoiceOutbox/getInvoiceOutboxWithHeaderInfoList')) return j({ succeed: true, data: [{ invoiceETTN: GIDEN, docNo: 'ATR2026000000001', receiverTitle: 'Müşteri Ltd', docDate: new Date().toISOString().slice(0, 10), payableAmount: 1200 }] });
     const ettn = new URL(req.url, 'http://x').searchParams.get('invoiceETTN');
     if (req.url.startsWith('/api/InvoiceInbox/getInvoiceInboxUBLXMLAsZip')) {

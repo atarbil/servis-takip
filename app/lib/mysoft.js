@@ -133,7 +133,8 @@ function zipBuf(sonuc) {
   return b;
 }
 
-const gun = (d) => new Date(d).toISOString().slice(0, 10);
+// Mysoft tarihleri Türkiye saatiyle (UTC yerine İstanbul günü; gece 00:00–03:00 arası önceki güne kaymasın)
+const gun = (d, ekGun = 0) => new Date(new Date(d).getTime() + ekGun * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
 
 async function gelenler(a, bas, bit) {
   const s = await istek(a, '/api/InvoiceInbox/getInvoiceInboxWithHeaderInfoListForPeriod', { method: 'POST',
@@ -142,7 +143,8 @@ async function gelenler(a, bas, bit) {
 }
 async function gidenler(a, bas, bit) {
   const s = await istek(a, '/api/InvoiceOutbox/getInvoiceOutboxWithHeaderInfoList', { method: 'POST',
-    govde: { startDate: gun(bas), endDate: gun(bit), eDocumentType: null, afterValue: 0, limit: 0, tenantIdentifierNumber: null } });
+    // Bitiş tarihi saatsiz yazılınca Mysoft onu o günün 00:00'ı sayıyor: bugün kesilenler gelmiyordu. Bitiş ertesi gün verilir.
+    govde: { startDate: gun(bas), endDate: gun(bit, 1), eDocumentType: null, afterValue: 0, limit: 0, tenantIdentifierNumber: null } });
   return liste(s.veri).map((x) => ozet(x, 'giden')).filter((x) => x.ettn);
 }
 const gelenXml = async (a, ettn) => zipBuf(await istek(a, `/api/InvoiceInbox/getInvoiceInboxUBLXMLAsZip?invoiceETTN=${encodeURIComponent(ettn)}`, { ham: true }));

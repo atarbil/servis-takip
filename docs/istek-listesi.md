@@ -49,6 +49,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 11.12.2026 — 75: Mysoft'ta bugün kesilen giden faturalar gelmiyordu
+- İstek: "Mysoft ile mesela bugün kesilen faturalar düşmemiş, neden?"
+- Neden: giden fatura listesi Mysoft'a saatsiz bitiş tarihiyle (bugün) soruluyordu; Mysoft bunu bugünün 00:00'ı sayıyor, bugün kesilenler listeye girmiyordu (gelen faturalarda 23:59:59 yazıldığı için sorun yoktu).
+- Düzeltme: giden listesinde bitiş tarihi ertesi gün verilir; tarihler UTC yerine İstanbul gününe göre (gece 00:00–03:00 arası önceki güne kaymaz). Faturalar ekranının varsayılan "bu ay" aralığı da İstanbul gününe göre.
+- Test: mysoft_testi.js sahte sunucusu Mysoft gibi davranıyor (eski kodla 3 kontrol düşüyor, yeniyle geçiyor).
+
 ### 11.12.2026 — 74: Alış eşleştirmede kapasite / sürüm karışıklığı
 - İstek: "Alış faturasında stok kartı eşleşme önerilerinde çok hata var; aynı markanın 8 GB ve 16 GB RAM modellerini karıştırıyor."
 - Kalem adından teknik özellikler okunuyor: GB/TB/MB, DDR3/4/5, CAT5e/6/6a, MP, MHz/GHz, W/VA/V, mAh, port, kanal, metre/cm/mm, inç (1 TB = 1000 GB gibi eşdeğerler tanınır).
