@@ -133,6 +133,7 @@ export default async function (el, _p, ctx) {
       const u = sc.urun; const zayif = guvenRenk(u) === 'turuncu';
       kart = html`<div class="ef-kart ${zayif ? 'zayif' : ''}"><div><b>${u.ad}</b> <small class="soluk">${[u.kod, u.tur === 'hizmet' ? 'hizmet' : `stok ${sayiGiris(u.stok ?? 0)} ${u.birim || ''}`].filter(Boolean).join(' · ')}</small></div>
         <div class="ef-kart-alt">${u.neden ? html`<span class="rozet ${guvenRenk(u)}">${NEDEN[u.neden]}${['ad', 'model'].includes(u.neden) ? ` %${u.guven}` : ''}${zayif ? ' · kontrol edin' : ''}</span>` : html`<span class="rozet yesil">Seçildi</span>`}
+          ${u.celiski ? html`<span class="rozet kirmizi" title="Faturadaki kalemle kartın teknik özelliği farklı">⚠ ${u.celiski}</span>` : ''}
           ${kilitli ? '' : html`<button class="btn-metin" data-degistir="${i}">değiştir</button> · <button class="btn-metin" data-yeni="${i}">yeni kart aç</button> · <button class="btn-metin" data-masraf="${i}">stoksuz masraf</button>`}</div></div>`;
     } else if (sc.tip === 'masraf') {
       kart = html`<div class="ef-kart masraf"><div><span class="rozet mavi">Hizmet / masraf (stoksuz)</span></div>
@@ -153,7 +154,7 @@ export default async function (el, _p, ctx) {
     const digerleri = (s.adaylar || []).filter((a) => a.urun_id !== secili).slice(0, 3);
     if (!kilitli && digerleri.length) {
       kart = html`${kart}<div class="ef-adaylar"><small>${sc.tip === 'kart' ? 'Diğer öneriler' : 'Öneriler'}:</small>
-        ${digerleri.map((a, j) => html`<button type="button" class="ef-aday ${a.guven >= 85 ? 'yesil' : a.guven >= 60 ? 'turuncu' : ''}" data-aday="${i}:${j}" title="${a.kod || ''}">${a.ad} <b>%${a.guven}</b></button>`)}</div>`;
+        ${digerleri.map((a, j) => html`<button type="button" class="ef-aday ${a.guven >= 85 ? 'yesil' : a.guven >= 60 ? 'turuncu' : ''}" data-aday="${i}:${j}" title="${[a.kod, a.celiski && 'Özellik farklı: ' + a.celiski].filter(Boolean).join(' · ')}">${a.ad} <b>%${a.guven}</b>${a.celiski ? html` <small class="ef-celiski">⚠ ${a.celiski}</small>` : ''}</button>`)}</div>`;
     }
     return html`<tr data-satir="${i}">
       <td class="no">${s.sira}</td>

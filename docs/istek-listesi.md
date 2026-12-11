@@ -49,6 +49,14 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 11.12.2026 — 74: Alış eşleştirmede kapasite / sürüm karışıklığı
+- İstek: "Alış faturasında stok kartı eşleşme önerilerinde çok hata var; aynı markanın 8 GB ve 16 GB RAM modellerini karıştırıyor."
+- Kalem adından teknik özellikler okunuyor: GB/TB/MB, DDR3/4/5, CAT5e/6/6a, MP, MHz/GHz, W/VA/V, mAh, port, kanal, metre/cm/mm, inç (1 TB = 1000 GB gibi eşdeğerler tanınır).
+- Faturadaki ve karttaki özellik çelişiyorsa (8 GB ≠ 16 GB, DDR4 ≠ DDR5) kart asla kendiliğinden seçilmez; önerilerde "⚠ 8 GB ≠ 16 GB" uyarısıyla geride görünür.
+- Daha önce yanlış bağlanmış eşleşme hafızası (tedarikçi kodu / model hafızası) özellik çelişiyorsa artık kullanılmıyor.
+- İlk iki aday birbirine çok yakınsa seçim kullanıcıya bırakılıyor; farklı sayılar için ceza artırıldı; "3200MHz", "500GB" gibi ölçüler model kodu sanılıp atılmıyor.
+- Test: test/eslesme_ozellik_testi.js (+ eslestirme_testi, efatura_testi geçiyor).
+
 ### 11.12.2026 — 73: Dış servisten cariye satış fişi
 - İstek: "Dış serviste cariye satış fişi işleme butonu olsun, yapılan işi cariye bakiye olarak işlesin."
 - Dış servis penceresinde "🧾 Cariye satış fişi işle": açıklama (cihaz, model, seri no, arıza hazır), tutar (servis ücreti hazır gelir), KDV, "Tutar KDV dahil", "Hemen onayla".

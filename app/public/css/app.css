@@ -2350,3 +2350,4 @@ tr.hizmet-satir { background: #f6fbff; }
 .ef-kart.masraf { box-shadow: inset 3px 0 0 #3b82f6; padding-left: .4rem; }
 .ef-kart .ef-dagit { display: flex; align-items: center; gap: .35rem; font-size: .8rem; margin: .15rem 0 0; cursor: pointer; }
 .ef-kart .ef-dagit input { width: auto; padding: 0; margin: 0; }
+.ef-aday .ef-celiski { color: #b91c1c; font-weight: 600; }
