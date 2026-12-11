@@ -354,7 +354,13 @@ export async function urunFormu(urun, varsayilan = {}) {
       if (!urun && v.alis_fiyat === null) { delete v.alis_fiyat; delete v.alis_doviz; }
       if (v.tur === 'hizmet') { delete v.acilis_stok; v.kritik_stok = null; }
       v.barkodlar = barkodlar;
-      if (urun) { await api.put(`/urunler/${urun.id}`, v); return { ...urun, ...v }; }
+      if (urun) {
+        await api.put(`/urunler/${urun.id}`, v);
+        // Açık belgeler (satış fişi, teklif, alış) yenilemeden güncellensin
+        const guncel = await api.get(`/urunler/${urun.id}`).catch(() => ({ ...urun, ...v }));
+        window.dispatchEvent(new CustomEvent('urun-guncellendi', { detail: guncel }));
+        return guncel;
+      }
       const r = await api.post('/urunler', v);
       bildir(`${r.ad} eklendi.`, 'basari');
       return { ...v, ...r };

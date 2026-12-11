@@ -26,6 +26,20 @@ const ok = (k, m) => { if (!k) { console.error('HATA:', m); process.exitCode = 1
   await p.click('.sag-menu [data-m=ac]'); await p.waitForTimeout(1200);
   ok(p.url().endsWith(`#/urun/${u.id}`), 'onaylı faturada "Stok kartını aç" ürün sayfasına gitti');
   await p.keyboard.press('Escape');
+  // Satış fişi: sağ tıkla maliyet girilince kâr sayfa yenilenmeden güncellenir
+  const m = await api('/cariler', { unvan: 'Sağ Tık Müşteri', tip: 'musteri' });
+  const u2 = await api('/urunler', { ad: 'Sağ Tık Switch' });
+  const f = await api('/fisler', { cari_id: m.id });
+  await api('/fisler/' + f.id, { satirlar: [{ tip: 'urun', urun_id: u2.id, aciklama: 'Sağ Tık Switch', miktar: 2, birim: 'Adet', birim_fiyat: 500, kdv_orani: 20 }] }, 'PUT');
+  await p.goto(`http://127.0.0.1:3100/#/fis/${f.id}`); await p.waitForTimeout(1500);
+  const once = await p.textContent('.fatura-kar').catch(() => '');
+  await p.click(`tr[data-urun="${u2.id}"] td.no`, { button: 'right' }); await p.waitForTimeout(300);
+  await p.click('.sag-menu [data-m=duzenle]'); await p.waitForSelector('dialog[open] [name=alis_fiyat]');
+  await p.selectOption('dialog[open] [name=alis_doviz]', 'TRY').catch(() => {});
+  await p.fill('dialog[open] [name=alis_fiyat]', '300'); await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(1200);
+  const sonra = await p.textContent('.fatura-kar').catch(() => '');
+  ok(/Maliyet 600,00/.test(sonra) && /400,00/.test(sonra), `kâr anında güncellendi (önce: ${once.trim()} → sonra: ${sonra.trim()})`);
+  ok(p.url().endsWith(`#/fis/${f.id}`), 'fiş sayfasında kalındı');
   ok(!h.length, 'sayfa hatası yok ' + JSON.stringify(h));
   await b.close();
 })();

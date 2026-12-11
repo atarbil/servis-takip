@@ -3,6 +3,13 @@
 import { api } from './api.js';
 import { html, bildir } from './ui.js';
 
+// Bir stok kartı düzenlenince (urunFormu 'urun-guncellendi' olayı) sayfadaki belge satırlarını güncellemek için.
+// el sayfadan kalkınca dinleyici kendini kaldırır.
+export function urunGuncellenince(el, fn) {
+  const d = (e) => { if (!el.isConnected) { window.removeEventListener('urun-guncellendi', d); return; } fn(e.detail); };
+  window.addEventListener('urun-guncellendi', d);
+}
+
 let menu = null;
 const kapat = () => { menu?.remove(); menu = null; };
 
@@ -11,7 +18,7 @@ async function duzenle(id) {
     const u = await api.get(`/urunler/${id}`);
     const { urunFormu } = await import('./bilesen.js');
     const r = await urunFormu(u);
-    if (r) bildir(`"${r.ad}" stok kartı kaydedildi. Belgedeki satır adı / fiyatı değişmez.`, 'basari', 5000);
+    if (r) bildir(`"${r.ad}" stok kartı kaydedildi; açık belgelerde maliyet / kod güncellendi (satır adı ve satış fiyatı değişmez).`, 'basari', 5000);
   } catch (e) { bildir(e.message, 'hata'); }
 }
 

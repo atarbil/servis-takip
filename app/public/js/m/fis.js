@@ -1,6 +1,6 @@
 // Telefon: satış fişi. Kalemler kısa kart ("3 adet × 100,00 = 300,00 ₺"); dokununca tam ekran düzenleme.
 // Kayıt / onay / iptal / yazdırma kuralları bilgisayar sayfasıyla aynı API'yi kullanır.
-import '../urunSagTik.js';
+import { urunGuncellenince } from '../urunSagTik.js';
 import { api } from '../api.js';
 import { html, ham, $, para, paraSade, dovizPara, miktar, tarih, zaman, durumRozet, bildir, onayla, pencere, sayiCoz, sayiGiris, esc, secici, vurgula } from '../ui.js';
 import { cariSecici, finansPenceresi, kurAl, kurDegeri, urunFiyati, silOnay, urunBulunamadi } from '../bilesen.js';
@@ -297,6 +297,12 @@ export default async function (el, [id], ctx) {
   }
 
   // ---------- Olaylar ----------
+  urunGuncellenince(el, (u) => {
+    if (f.durum !== 'taslak') return;
+    let d = false;
+    for (const s of satirlar) if (Number(s.urun_id) === Number(u.id)) { s._tahmin = Number(u.ort_maliyet || 0); s.birim_maliyet = 0; s.urun_maliyet = Number(u.ort_maliyet || 0); s._kod = u.kod; s.onay_bekliyor = u.onay_bekliyor; d = true; }
+    if (d) ciz();
+  });
   el.addEventListener('change', (e) => { const k = e.target.dataset.baslik; if (k) { f[k] = e.target.value; isaretle(); } });
   // Kalemi sola çekince Düzenle / Sil (yalnız taslak); silinen kalem "Geri al" ile döner
   satirKaydir(el, {

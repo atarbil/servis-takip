@@ -1,5 +1,5 @@
 // Alış faturası girişi
-import '../urunSagTik.js';
+import { urunGuncellenince } from '../urunSagTik.js';
 import { api } from '../api.js';
 import { izgaraBagla, KISAYOL_YARDIM, urunDegistirBasla, urunDegistirGeriAl, urunDegistirKoru, tutardanFiyat } from '../izgara.js';
 import { html, $, $$, para, paraSade, dovizPara, durumRozet, bildir, onayla, sayiCoz, sayiGiris, bugunStr, zaman, esc, pencere } from '../ui.js';
@@ -244,6 +244,12 @@ export default async function (el, [id], ctx) {
     kaydedildi();
   }
 
+  // Stok kartı düzenlenince satırdaki kod / birim anında güncellenir
+  urunGuncellenince(el, (u) => {
+    let d = false;
+    for (const x of satirlar) if (Number(x.urun_id) === Number(u.id)) { x.kod = u.kod; x.birim = u.birim; d = true; }
+    if (d) ciz();
+  });
   urunDegistirKoru(el, () => satirlar, () => ciz());
   // Telefon: satırı sola çekince Düzenle / Sil (silinen satır "Geri al" ile döner)
   if (ctx.mobil) {

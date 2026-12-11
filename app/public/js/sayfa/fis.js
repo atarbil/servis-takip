@@ -1,5 +1,5 @@
 // Satış fişi düzenleyici
-import '../urunSagTik.js';
+import { urunGuncellenince } from '../urunSagTik.js';
 import { api } from '../api.js';
 import { html, $, $$, para, paraSade, dovizPara, miktar, tarih, zaman, durumRozet, bildir, onayla, sayiCoz, sayiGiris, esc } from '../ui.js';
 import { cariSecici, urunSecici, finansPenceresi, kurAl, kurDegeri, urunFiyati, silOnay } from '../bilesen.js';
@@ -334,6 +334,13 @@ export default async function (el, [id], ctx) {
 
   urunDegistirKoru(el, () => satirlar, () => ciz());
   // Tutar kutusundan çıkınca biçimli tutarı göster
+  // Sağ tıkla stok kartı düzenlenince: taslak fişte maliyet (kâr), kod, onay durumu anında güncellenir
+  urunGuncellenince(el, (u) => {
+    if (f.durum !== 'taslak') return;
+    let degisti = false;
+    for (const s of satirlar) if (Number(s.urun_id) === Number(u.id)) { s._tahmin = Number(u.ort_maliyet || 0); s.birim_maliyet = 0; s.urun_maliyet = Number(u.ort_maliyet || 0); s._kod = u.kod; s.urun_kod = u.kod; s.onay_bekliyor = u.onay_bekliyor; degisti = true; }
+    if (degisti) ciz();
+  });
   el.addEventListener('focusout', (e) => { if (e.target.dataset?.k !== 'tutar') return; const tr = e.target.closest('tr[data-i]'); setTimeout(() => { const s = tr && satirlar[Number(tr.dataset.i)]; if (s && tr.isConnected) tutarYaz(tr, s); }, 0); });
   el.addEventListener('click', async (e) => {
     const fk = e.target.closest('[data-fy-kilit]');

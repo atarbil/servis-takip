@@ -1,5 +1,5 @@
 // Teklif / proforma düzenleyici
-import '../urunSagTik.js';
+import { urunGuncellenince } from '../urunSagTik.js';
 import { api } from '../api.js';
 import { izgaraBagla, KISAYOL_YARDIM, urunDegistirBasla, urunDegistirGeriAl, urunDegistirKoru, tutardanFiyat } from '../izgara.js';
 import { html, $, $$, para, paraSade, dovizPara, pencere, bildir, onayla, sayiCoz, sayiGiris, bugunStr, zaman, esc } from '../ui.js';
@@ -305,6 +305,12 @@ export default async function (el, [id], ctx) {
     el.dispatchEvent(new Event('taslak-kaydedildi')); // yarım belge kopyası silinir
   }
 
+  // Stok kartı düzenlenince maliyet (kâr) ve kod anında güncellenir
+  urunGuncellenince(el, (u) => {
+    let d = false;
+    for (const x of satirlar) if (Number(x.urun_id) === Number(u.id)) { x.urun_maliyet = Number(u.ort_maliyet || 0); x.urun_kod = u.kod; x._kod = u.kod; d = true; }
+    if (d) ciz();
+  });
   urunDegistirKoru(el, () => satirlar, () => ciz());
   // Telefon: satırı sola çekince Düzenle / Sil (silinen satır "Geri al" ile döner)
   if (ctx.mobil) {
