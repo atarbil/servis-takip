@@ -1,4 +1,5 @@
 'use strict';
+const { icerikKaydet } = require('../lib/efaturaIcerik');
 const yazim = require('../lib/yazim');
 // e-Fatura XML (UBL-TR) → taslak alış faturası. Yüklenen dosya hiçbir yere yazılmaz; yalnız bellekte okunur.
 const { efaturaOku } = require('../lib/efatura');
@@ -25,7 +26,7 @@ module.exports = (r, { db, web, Y }) => {
         if (!xmller.length) hatalar.push({ dosya: ad, hata: 'Zip içinde XML dosyası yok.' });
       } catch (e) { hatalar.push({ dosya: ad, hata: e.message }); continue; }
       for (const x of xmller) {
-        try { okunanlar.push({ dosya: x.ad, ...efaturaOku(dosyaMetni(x.icerik)) }); } catch (e) { hatalar.push({ dosya: x.ad, hata: /XML:|e-Fatura/.test(e.message) ? e.message : 'XML okunamadı.' }); }
+        try { const fo = efaturaOku(dosyaMetni(x.icerik)); icerikKaydet(db, fo.ettn, 'gelen', fo); okunanlar.push({ dosya: x.ad, ...fo }); } catch (e) { hatalar.push({ dosya: x.ad, hata: /XML:|e-Fatura/.test(e.message) ? e.message : 'XML okunamadı.' }); }
       }
     }
     // Aynı fatura birden çok dosyada geldiyse bir kez

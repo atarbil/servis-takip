@@ -1,4 +1,5 @@
 'use strict';
+const { icerikKaydet } = require('../lib/efaturaIcerik');
 const yazim = require('../lib/yazim');
 // Resmi faturalar: tek yükleme ekranı (alış / satış ayrımı vergi numarasından), kesilen satış faturaları, yalnız KDV (gider) alışlar,
 // elle KDV kaydı. Bu kayıtlar cari bakiyesini / stoğu / kasayı etkilemez; yalnız KDV durumunda kullanılır. Dosya saklanmaz.
@@ -33,7 +34,7 @@ module.exports = (r, { db, web, Y }) => {
         if (!xmller.length) hatalar.push({ dosya: ad, hata: 'Zip içinde XML yok.' });
       } catch (e) { hatalar.push({ dosya: ad, hata: e.message }); continue; }
       for (const x of xmller) {
-        try { okunan.push({ dosya: x.ad, ...efaturaOku(dosyaMetni(x.icerik)) }); } catch (e) { hatalar.push({ dosya: x.ad, hata: /XML:|e-Fatura/.test(e.message) ? e.message : 'XML okunamadı.' }); }
+        try { const fo = efaturaOku(dosyaMetni(x.icerik)); icerikKaydet(db, fo.ettn, '?', fo); okunan.push({ dosya: x.ad, ...fo }); } catch (e) { hatalar.push({ dosya: x.ad, hata: /XML:|e-Fatura/.test(e.message) ? e.message : 'XML okunamadı.' }); }
       }
     }
     const gorulen = new Set();

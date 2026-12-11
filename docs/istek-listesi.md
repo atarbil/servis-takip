@@ -49,6 +49,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 11.12.2026 — 77: Faturalarda içerikte arama
+- İstek: "Gelen ve giden fatura içeriğinde arama yapılabilir mi?"
+- Faturalar ekranındaki arama kutusu artık firma / fatura no / VKN'nin yanında faturanın içinde de arıyor: kalem adları, ürün / model kodları, notlar. 3 harften sonra devreye girer; eşleşen satırda 🔎 ile bulunan kalem adı yazar.
+- Fatura içerikleri dizinde tutulur (db/042 efatura_icerik, masaüstüne eşitlenmez): önizlenen, dosyadan yüklenen, giden otomatik aktarılan faturalar kendiliğinden eklenir; programdaki kayıtlı faturalar kalemlerinden doldurulur; eksikler ilk aramada Mysoft'tan indirilir (4'erli, aramada en çok 150). Sunucu 30 dk'lık kontrolde son 15 günün gelen faturalarını da dizine alır.
+- POST /mysoft/icerik-ara. Test: mysoft_testi.js (kalem adı, ürün kodu, geçmeyen sözcük).
+
 ### 11.12.2026 — 76: Faturalar ekranı yeni tasarım + göz simgesiyle önizleme
 - İstek: "Faturalar ekranını beğenmiyorum, güncel bir tasarım yapalım; + yerine göz simgesi olsun, üzerine gelince fatura önizleme görünsün."
 - Üstte üç özet kutusu: 📥 Gelen ve 📤 Giden (dönem toplamı, fatura ve yeni sayısı; tıklayınca o yöne geçer), İşlem bekleyen (turuncu; tıklayınca yalnız bekleyenler, hepsi işlendiyse yeşil "hepsi işlendi ✓").

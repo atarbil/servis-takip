@@ -67,6 +67,14 @@ const mock = http.createServer((req, res) => {
   // Arama yazdıkça süzer
   await p.fill('[data-efl-ara]', 'opet'); await p.waitForTimeout(200);
   kontrol('arama: yalnız Opet', (await p.$$('.efl-satir')).length === 1);
+  // İçerikte arama: kalem adı / ürün kodu (faturalar Mysoft'tan okunup dizine alınır)
+  await p.fill('[data-efl-ara]', 'montaj'); await p.waitForTimeout(3500);
+  kontrol('içerikte arama: "montaj" kalemi geçen 2 fatura, 🔎 kalem adıyla', (await p.$$('.efl-satir')).length === 2 && (await p.$$('.efl-bulunan')).length === 2 && /Kurulum/.test(await p.textContent('.efl-liste')));
+  await p.screenshot({ path: '/tmp/efl_icerik.png' });
+  await p.fill('[data-efl-ara]', 'DS-2CD1043'); await p.waitForTimeout(1500);
+  kontrol('içerikte arama: ürün kodu', (await p.$$('.efl-bulunan')).length === 2);
+  await p.fill('[data-efl-ara]', 'buzdolabı'); await p.waitForTimeout(1500);
+  kontrol('içerikte arama: geçmeyen sözcük → boş', (await p.$$('.efl-satir')).length === 0);
   await p.fill('[data-efl-ara]', ''); await p.waitForTimeout(200);
   // Filtre: firma
   await p.click('[data-efl-filtre]'); await p.waitForTimeout(400);

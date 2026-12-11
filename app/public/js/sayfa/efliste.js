@@ -21,6 +21,24 @@ const DURUMLAR = { tumu: 'Tümü', yeni: 'Yeni', alis: 'Alış olarak aktarılan
 export function eflisteKur(ctx, { onizle, dosyaSec }) {
   let f = { yon: 'gelen', aralik: 'bu_ay', bas: '', bit: '', durum: 'tumu', q: '', min: '', max: '' };
   try { f = { ...f, ...JSON.parse(localStorage.getItem(KAYIT) || '{}'), q: '', min: '', max: '' }; } catch { /* */ }
+  // İçerikte arama sonucu: q → ettn → eşleşen kalem adı
+  let icerik = { q: '', eslesen: new Map(), araniyor: false, taranamayan: 0 }; let icerikZaman = null; let icerikSira = 0;
+  function icerikAra() {
+    clearTimeout(icerikZaman);
+    const q = f.q;
+    if (q.length < 3 || !veri?.satirlar?.length) { icerik = { q: '', eslesen: new Map(), araniyor: false, taranamayan: 0 }; return; }
+    if (icerik.q === q && !icerik.araniyor) return;
+    icerik = { q, eslesen: new Map(), araniyor: true, taranamayan: 0 };
+    const sira = ++icerikSira;
+    icerikZaman = setTimeout(async () => {
+      try {
+        const r = await api.post('/mysoft/icerik-ara', { yon: f.yon, q, ettnler: veri.satirlar.map((x) => x.ettn).filter(Boolean) });
+        if (sira !== icerikSira) return;
+        icerik = { q, eslesen: new Map(r.eslesen.map((x) => [x.ettn, x.kalem])), araniyor: false, taranamayan: r.taranamayan };
+      } catch (e) { if (sira === icerikSira) { icerik = { q, eslesen: new Map(), araniyor: false, taranamayan: 0 }; bildir(e.message, 'hata'); } }
+      ciz();
+    }, 450);
+  }
   let veri = null; let yukleniyor = false; let el = null; let sayac = { gelen: null, giden: null };
   const sakla = () => { try { localStorage.setItem(KAYIT, JSON.stringify({ yon: f.yon, aralik: f.aralik, bas: f.bas, bit: f.bit, durum: f.durum })); } catch { /* */ } };
   const aralik = () => (f.aralik === 'ozel' && f.bas && f.bit ? [f.bas, f.bit] : (ARALIKLAR[f.aralik]?.[1] || ARALIKLAR.bu_ay[1])().map(iso));
@@ -34,7 +52,7 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
       if (veri.mysoft?.hata) bildir(`Mysoft: ${veri.mysoft.hata}`, 'hata', 7000);
       else if (veri.otomatik) bildir(`${veri.otomatik} giden fatura vergi numarasıyla eşleşen carilerin "Resmi faturalar" sekmesine işlendi.`, 'basari', 6000);
     } catch (e) { veri = { satirlar: [], mysoft: {} }; bildir(e.message, 'hata'); }
-    yukleniyor = false; ciz();
+    yukleniyor = false; icerik = { q: '', eslesen: new Map(), araniyor: false, taranamayan: 0 }; icerikAra(); ciz();
     // Diğer sekmenin yeni sayısı (rozet için)
     const diger = f.yon === 'gelen' ? 'giden' : 'gelen';
     ozetDiger = null;
@@ -50,7 +68,7 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
     if (f.durum === 'alis' && x.durum !== 'alis') return false;
     if (f.durum === 'kdv' && x.durum !== 'kdv') return false;
     if (f.durum === 'aktarilan' && x.durum === 'yeni') return false;
-    if (f.q && !sade(`${x.unvan} ${x.no} ${x.vkn || ''}`).includes(sade(f.q))) return false;
+    if (f.q && !sade(`${x.unvan} ${x.no} ${x.vkn || ''}`).includes(sade(f.q)) && !(icerik.q === f.q && icerik.eslesen.has(x.ettn))) return false;
     if (f.min !== '' && !(Number(x.tutar) >= Number(f.min))) return false;
     if (f.max !== '' && !(Number(x.tutar) <= Number(f.max))) return false;
     return true;
@@ -67,7 +85,8 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
   const gozVar = (x) => x.ettn && x.kaynak === 'mysoft';
   const satir = (x) => html`<div class="efl-satir ${x.durum}" data-efl-ac="${x.durum === 'yeni' ? '' : x.durum === 'alis' ? `alis/${x.id}` : `resmi-faturalar?id=${x.id}`}" data-ettn="${x.ettn || ''}">
       <span class="efl-av" style="background:${renk(x.unvan)}">${basHarf(x.unvan)}</span>
-      <span class="efl-firma"><b>${x.unvan || '—'}</b><small>${[x.no || x.ettn?.slice(0, 8), x.vkn && `VKN ${x.vkn}`, x.kaynak === 'program' ? 'dosyadan' : ''].filter(Boolean).join(' · ')}</small></span>
+      <span class="efl-firma"><b>${x.unvan || '—'}</b><small>${[x.no || x.ettn?.slice(0, 8), x.vkn && `VKN ${x.vkn}`, x.kaynak === 'program' ? 'dosyadan' : ''].filter(Boolean).join(' · ')}</small>
+        ${f.q && icerik.q === f.q && icerik.eslesen.has(x.ettn) ? html`<small class="efl-bulunan">🔎 ${icerik.eslesen.get(x.ettn) || 'fatura içeriğinde geçiyor'}</small>` : ''}</span>
       <span class="efl-sag"><b class="efl-tutar">${tutarYaz(x)}</b><small class="efl-durum ${x.durum}">${durumYazi(x)}</small></span>
       ${gozVar(x) ? html`<button type="button" class="efl-goz" data-efl-onizle="${x.ettn}" title="Önizle" aria-label="Faturayı önizle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>` : html`<span class="efl-goz bos"></span>`}
     </div>`;
@@ -181,9 +200,11 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
       <div class="efl-cubuk">
         <div class="efl-ay"><button type="button" data-efl-ay="-1" aria-label="Önceki ay">‹</button><span>${ayEtiket()}</span><button type="button" data-efl-ay="1" aria-label="Sonraki ay">›</button></div>
         <label class="efl-ara"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input data-efl-ara type="search" value="${f.q}" placeholder="Firma, fatura no, vergi no…" autocomplete="off"></label>
+          <input data-efl-ara type="search" value="${f.q}" placeholder="Firma, fatura no, vergi no ya da faturadaki ürün…" autocomplete="off"></label>
         <button class="btn ikincil kucuk" data-efl-filtre>⚙ Filtre${filtreSayi ? html` <b class="efl-fsayi">${filtreSayi}</b>` : ''}</button>
       </div>
+      ${f.q.length >= 3 ? html`<div class="efl-icerik-durum">${icerik.araniyor ? html`<span class="donen"></span> Fatura içeriklerinde (kalem adı, ürün kodu) aranıyor… İlk aramada faturalar Mysoft'tan okunur, biraz sürebilir.`
+        : html`🔎 Firma, fatura no ve <b>fatura içeriği</b> (kalemler, ürün kodları) arandı: ${l.length} fatura${icerik.eslesen.size ? ` · ${icerik.eslesen.size} tanesinde içerikte geçiyor` : ''}${icerik.taranamayan ? ` · ${icerik.taranamayan} fatura okunamadı` : ''}`}</div>` : ''}
       ${f.durum !== 'tumu' || filtreSayi || f.q ? html`<div class="efl-filtre-ozet">${f.durum !== 'tumu' ? html`<span>${DURUMLAR[f.durum]}</span>` : ''}${f.q ? html`<span>"${f.q}"</span>` : ''}${f.min !== '' || f.max !== '' ? html`<span>${f.min !== '' ? para(f.min) : '0'} – ${f.max !== '' ? para(f.max) : '∞'}</span>` : ''}
         <button class="btn-metin" data-efl-temizle>Filtreleri temizle</button>
         ${f.durum === 'yeni' && yeniler.length > 1 && f.yon === 'gelen' ? html`<button class="btn ikincil kucuk" data-efl-hepsi>Hepsini aktar (${yeniler.length})</button>` : ''}</div>` : ''}
@@ -259,7 +280,7 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
       if (s) { if (s.dataset.eflAc) ctx.git(s.dataset.eflAc); else if (s.dataset.ettn) basitOnizle(satirBul(s.dataset.ettn)); }
     });
     // Arama: yazdıkça süzer
-    el.addEventListener('input', (e) => { if (e.target.matches('[data-efl-ara]')) { f.q = e.target.value.trim(); ciz(); } });
+    el.addEventListener('input', (e) => { if (e.target.matches('[data-efl-ara]')) { f.q = e.target.value.trim(); icerikAra(); ciz(); } });
     // Göz simgesi: fare üzerine gelince küçük önizleme (dokunmatikte yok)
     el.addEventListener('pointerover', (e) => { const g = e.target.closest('[data-efl-onizle]'); if (g && e.pointerType === 'mouse') balonGoster(g); });
     el.addEventListener('pointerout', (e) => { const g = e.target.closest('[data-efl-onizle]'); if (g && !g.contains(e.relatedTarget)) balonGizle(); });

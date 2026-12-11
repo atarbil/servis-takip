@@ -2,6 +2,7 @@
 // Mysoft e-Belge bağlantısı: ayar (yalnız yönetici), bağlantı denemesi, gelen/giden faturaları çekme.
 // Çekilen UBL XML dosyaları istemciye verilir; istemci bunları bugünkü "resmi fatura yükleme" akışına (/resmi/yukle) gönderir.
 const ms = require('../lib/mysoft');
+const { icerikKaydet } = require('../lib/efaturaIcerik');
 const { efaturaOku } = require('../lib/efatura');
 const { zipAc } = require('../lib/zip');
 const { dosyaMetni } = require('../lib/efaturaEslestir');
@@ -69,6 +70,21 @@ module.exports = (r, { db, web, Y }) => {
     return { yon, bas, bit, satirlar, otomatik, mysoft: { tanimli: !!(a.client_id && a.secret_var), hata: mysoftHata } };
   });
 
+  // Fatura içeriğinde (kalem adı, ürün kodu, not) arama. Dizinde olmayanlar önce Mysoft'tan indirilip dizine eklenir.
+  r.post('/mysoft/icerik-ara', Y, async (req) => {
+    const yon = req.body?.yon === 'giden' ? 'giden' : 'gelen';
+    const q = String(req.body?.q || '').trim();
+    const ettnler = [...new Set((Array.isArray(req.body?.ettnler) ? req.body.ettnler : []).map((e) => String(e).toLowerCase()).filter((e) => /^[0-9a-f-]{32,36}$/.test(e)))].slice(0, 1000);
+    if (q.length < 2 || !ettnler.length) return { eslesen: [], taranamayan: 0 };
+    const { taranamayan } = await ms.dizinTamamla(db, yon, ettnler);
+    const eslesen = (await db.query(`
+      WITH k AS (SELECT array_agg('%' || w || '%') AS d FROM unnest(string_to_array(arama_metni($2), ' ')) w WHERE w <> '')
+      SELECT i.ettn, (SELECT x ->> 'ad' FROM jsonb_array_elements(i.kalemler) x
+                      WHERE arama_metni(coalesce(x ->> 'ad', '') || ' ' || coalesce(x ->> 'kod', '')) LIKE ANY (k.d) LIMIT 1) AS kalem
+      FROM efatura_icerik i, k WHERE i.ettn = ANY(string_to_array($1, ',')) AND i.metin LIKE ALL (k.d)`, [ettnler.join(','), q])).rows;
+    return { eslesen, taranamayan };
+  });
+
   // Tek faturanın XML'i (önizleme için)
   r.post('/mysoft/indir', Y, async (req) => {
     const ettn = String(req.body?.ettn || '').trim().toLowerCase();
@@ -89,6 +105,7 @@ module.exports = (r, { db, web, Y }) => {
     if (!xml) throw web.hata(400, 'Mysoft dosyasında fatura XML\'i yok.');
     let f;
     try { f = efaturaOku(dosyaMetni(xml)); } catch (e) { throw web.hata(400, `Fatura okunamadı: ${e.message}`); }
+    await icerikKaydet(db, ettn, yon, f);
     const karsi = (yon === 'gelen' ? f.tedarikci : f.alici) || {};
     return {
       fatura: { no: f.no, ettn: f.ettn, tarih: f.tarih, vade: f.vade, tip: f.tip, profil: f.profil, doviz: f.doviz, kur: f.kur,

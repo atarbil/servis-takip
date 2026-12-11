@@ -203,6 +203,7 @@ async function gidenAktar(db, { bas = Date.now() - 35 * 864e5, bit = Date.now(),
       const buf = await gidenXml(a, x.ettn);
       const xml = buf[0] === 0x50 && buf[1] === 0x4b ? zipAc(buf).find((z) => /\.xml$/i.test(z.ad))?.icerik : buf;
       const f = efaturaOku(dosyaMetni(xml));
+      await require('./efaturaIcerik').icerikKaydet(db, x.ettn, 'giden', f);
       const satici = vknSade(f.tedarikci?.vkn || f.tedarikci?.tckn);
       const alici = vknSade(f.alici?.vkn || f.alici?.tckn);
       if (fv && satici && satici !== fv) { bakildi[x.ettn] = ''; continue; }
@@ -222,6 +223,33 @@ async function gidenAktar(db, { bas = Date.now() - 35 * 864e5, bit = Date.now(),
   return { eklenen };
 }
 
+// Mysoft'tan faturayı indirip okur (zip ya da XML)
+async function faturaOkuMysoft(a, yon, ettn) {
+  const { efaturaOku } = require('./efatura'); const { zipAc } = require('./zip'); const { dosyaMetni } = require('./efaturaEslestir');
+  const buf = await (yon === 'giden' ? gidenXml(a, ettn) : gelenXml(a, ettn));
+  const xml = buf[0] === 0x50 && buf[1] === 0x4b ? zipAc(buf).find((z) => /\.xml$/i.test(z.ad))?.icerik : buf;
+  if (!xml) throw new MysoftHata('Mysoft dosyasında fatura XML\'i yok.');
+  return { f: efaturaOku(dosyaMetni(xml)), buf };
+}
+
+// İçerik dizini: verilen faturalardan dizinde olmayanları (önce programdaki kayıtlardan, sonra Mysoft'tan) doldurur
+async function dizinTamamla(db, yon, ettnler, { sinir = 150, paralel = 4 } = {}) {
+  const { icerikKaydet, yereldenDoldur } = require('./efaturaIcerik');
+  const var_ = async () => new Set((await db.query("SELECT ettn FROM efatura_icerik WHERE ettn = ANY(string_to_array($1, ','))", [ettnler.join(',')])).rows.map((x) => x.ettn));
+  let olan = await var_();
+  let eksik = ettnler.filter((e) => !olan.has(e));
+  if (eksik.length) { await yereldenDoldur(db, eksik); olan = await var_(); eksik = ettnler.filter((e) => !olan.has(e)); }
+  const a = await ayarlar(db);
+  if (!eksik.length || !a.client_id || !a.secret) return { taranamayan: eksik.length };
+  const kuyruk = eksik.slice(0, sinir); let hata = 0;
+  await Promise.all(Array.from({ length: paralel }, async () => {
+    for (let e = kuyruk.shift(); e; e = kuyruk.shift()) {
+      try { const { f } = await faturaOkuMysoft(a, yon, e); await icerikKaydet(db, e, yon, f); } catch { hata++; }
+    }
+  }));
+  return { taranamayan: Math.max(0, eksik.length - sinir) + hata };
+}
+
 // Arka plan: 30 dk'da bir yeni gelen faturaları say, yöneticilere bildirim gönder
 function zamanlayiciBaslat(db, log = () => {}) {
   const kontrol = async () => {
@@ -233,6 +261,7 @@ function zamanlayiciBaslat(db, log = () => {}) {
         UNION SELECT lower(ettn) FROM alis_faturalari WHERE ettn IS NOT NULL`)).rows.map((x) => x.e));
       const yeni = l.filter((x) => !bilinen.has(x.ettn));
       await yaz(db, 'mysoft_yeni_sayi', yeni.length);
+      await dizinTamamla(db, 'gelen', l.map((x) => x.ettn), { sinir: 40, paralel: 2 }).catch(() => {}); // içerikte arama hazır olsun
       await yaz(db, 'mysoft_son_kontrol', new Date().toISOString());
       const bildirilen = new Set(a.bildirilen);
       const haber = yeni.filter((x) => !bildirilen.has(x.ettn));
@@ -254,4 +283,4 @@ function zamanlayiciBaslat(db, log = () => {}) {
   setInterval(kontrol, 30 * 60 * 1000).unref();
 }
 
-module.exports = { gidenOtomatikAktar, ayarlar, ayarKaydet, ayarSil, dene, gelenler, gidenler, gelenXml, gidenXml, MysoftHata, zamanlayiciBaslat, yaz };
+module.exports = { dizinTamamla, faturaOkuMysoft, gidenOtomatikAktar, ayarlar, ayarKaydet, ayarSil, dene, gelenler, gidenler, gelenXml, gidenXml, MysoftHata, zamanlayiciBaslat, yaz };

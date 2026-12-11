@@ -2373,3 +2373,8 @@ tr.hizmet-satir { background: #f6fbff; }
 .ef-kart .ef-dagit { display: flex; align-items: center; gap: .35rem; font-size: .8rem; margin: .15rem 0 0; cursor: pointer; }
 .ef-kart .ef-dagit input { width: auto; padding: 0; margin: 0; }
 .ef-aday .ef-celiski { color: #b91c1c; font-weight: 600; }
+/* Faturalar: içerikte arama */
+.efl-icerik-durum { font-size: .8rem; color: var(--soluk); margin: -.2rem 0 .6rem; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.efl-icerik-durum .donen { width: 12px; height: 12px; border: 2px solid #cbd5e1; border-top-color: var(--ana); border-radius: 50%; animation: efl-don .8s linear infinite; display: inline-block; }
+@keyframes efl-don { to { transform: rotate(360deg); } }
+.efl-firma .efl-bulunan { color: #1d4ed8; font-weight: 600; }
