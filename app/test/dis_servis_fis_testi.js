@@ -1,0 +1,31 @@
+// Dış servis → cariye satış fişi
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const ok = (k, m) => { if (!k) { console.error('HATA:', m); process.exitCode = 1; } else console.log('✓', m); };
+(async () => {
+  const b = await chromium.launch(); const h = [];
+  const p = await b.newPage({ viewport: { width: 1300, height: 850 } }); p.on('pageerror', (e) => h.push(e.message));
+  await p.goto('http://127.0.0.1:3100/'); await p.fill('[name=kullanici_adi]', 'patron'); await p.fill('[name=sifre]', '12345678'); await p.click('#giris-form button');
+  await p.waitForTimeout(1500);
+  const api = (yol, govde, m = 'POST') => p.evaluate(async ([yol, govde, m]) => { const r = await fetch('/api' + yol, { method: m, headers: { 'content-type': 'application/json', 'x-istek': '1' }, body: m === 'GET' ? undefined : JSON.stringify(govde || {}) }); return r.json(); }, [yol, govde, m]);
+  const c = await api('/cariler', { unvan: 'Dış Servis Müşterisi', tip: 'musteri' });
+  const d = await api('/dis-servis', { cari_id: c.id, cihaz: 'Dizüstü bilgisayar', marka_model: 'Lenovo T14', seri_no: 'SN123', ariza: 'Anakart', servis_yeri: 'Yetkili servis', ucret: 1500 });
+  await p.goto(`http://127.0.0.1:3100/#/dis-servis/${d.id}`); await p.waitForSelector('[data-ds-fis]');
+  ok(true, 'dış servis penceresinde "Cariye satış fişi işle" düğmesi var');
+  await p.click('[data-ds-fis]'); await p.waitForSelector('dialog [name=tutar]');
+  await p.fill('dialog [name=tutar]', '2.400');
+  await p.check('dialog [name=kdv_dahil]');
+  await p.screenshot({ path: '/tmp/ds_fis.png' });
+  await p.click('dialog:last-of-type button[type=submit]'); await p.waitForTimeout(1500);
+  const g = await api('/dis-servis/' + d.id, null, 'GET');
+  ok(g.fis && g.fis.durum === 'onaylandi' && Number(g.fis.genel_toplam) === 2400, `fiş onaylı, 2.400 TL (${JSON.stringify(g.fis)})`);
+  const cc = await api('/cariler/' + c.id, null, 'GET');
+  ok(Math.abs(Number(cc.bakiye ?? cc.cari?.bakiye)) === 2400, 'cari bakiyesine 2.400 işlendi');
+  const f = await api('/fisler/' + g.fis.id, null, 'GET');
+  ok(f.satirlar.length === 1 && f.satirlar[0].tip === 'hizmet' && /Lenovo T14/.test(f.satirlar[0].aciklama) && Number(f.satirlar[0].birim_fiyat) === 2000, 'tek hizmet satırı, KDV hariç 2000');
+  const tekrar = await api(`/dis-servis/${d.id}/satis-fisi`, { tutar: 100 });
+  ok(/zaten var/.test(tekrar.hata || ''), 'ikinci fiş engellendi');
+  await p.goto('http://127.0.0.1:3100/#/panel'); await p.waitForTimeout(500); await p.goto(`http://127.0.0.1:3100/#/dis-servis/${d.id}`); await p.reload(); await p.waitForTimeout(1500);
+  ok(await p.$('[data-ds-fis-git]'), 'pencerede fiş bağlantısı görünüyor');
+  ok(!h.length, 'sayfa hatası yok ' + JSON.stringify(h));
+  await b.close();
+})();

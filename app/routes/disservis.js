@@ -42,6 +42,7 @@ module.exports = (r, { db, web, Y }) => {
     const d = (await db.query(`SELECT ${LISTE}, c.adres AS cari_adres, c.il, c.ilce, k.ad_soyad AS olusturan
       FROM dis_servis d JOIN cariler c ON c.id = d.cari_id LEFT JOIN kullanicilar k ON k.id = d.olusturan_id WHERE d.id = $1`, [req.params.id])).rows[0];
     if (!d) throw web.hata(404, 'Kayıt bulunamadı.');
+    d.fis = (await db.query(`SELECT id, fis_no, durum, genel_toplam FROM satis_fisleri WHERE dis_servis_id = $1 AND durum <> 'iptal' ORDER BY id DESC LIMIT 1`, [d.id])).rows[0] || null;
     return d;
   });
 
@@ -62,6 +63,30 @@ module.exports = (r, { db, web, Y }) => {
       await db.islem(req.kullanici.id, (q) => { const { ifade, degerler } = setIfadesi(a, 2); return q(`UPDATE dis_servis SET ${ifade} WHERE id = $1`, [req.params.id, ...degerler]); });
     }
     return { tamam: true };
+  });
+
+  // Yapılan işi cariye satış fişiyle işler: tek stoksuz "hizmet" satırı
+  r.post('/dis-servis/:id/satis-fisi', Y, async (req) => {
+    const tutar = sayi(req.body.tutar, 'Tutar');
+    if (!(tutar > 0)) throw web.hata(400, 'Müşteriye yansıyacak tutarı yazın.');
+    const kdv = sayi(req.body.kdv_orani, 'KDV') ?? 20;
+    const kdvDahil = !!req.body.kdv_dahil;
+    const fiyat = kdvDahil ? Math.round(tutar / (1 + kdv / 100) * 100) / 100 : tutar;
+    const fisId = await db.islem(req.kullanici.id, async (q) => {
+      const d = await q.bir('SELECT * FROM dis_servis WHERE id = $1', [req.params.id]);
+      if (!d) throw web.hata(404, 'Kayıt bulunamadı.');
+      const var_ = await q.bir("SELECT fis_no FROM satis_fisleri WHERE dis_servis_id = $1 AND durum <> 'iptal'", [d.id]);
+      if (var_) throw web.hata(400, `Bu kayıt için ${var_.fis_no} numaralı satış fişi zaten var.`);
+      const aciklama = metin(req.body.aciklama) || ['Dış servis onarımı:', d.cihaz, d.marka_model, d.seri_no ? `(S/N ${d.seri_no})` : ''].filter(Boolean).join(' ');
+      const f = await q.bir(`INSERT INTO satis_fisleri (cari_id, aciklama, olusturan_id, dis_servis_id) VALUES ($1, $2, $3, $4) RETURNING id`,
+        [d.cari_id, `Dış servis: ${[d.cihaz, d.marka_model].filter(Boolean).join(' · ')}`, req.kullanici.id, d.id]);
+      await q(`INSERT INTO satis_fisi_satirlari (fis_id, sira, tip, aciklama, miktar, birim, birim_fiyat, kdv_orani, stoktan_dus)
+        VALUES ($1, 0, 'hizmet', $2, 1, 'adet', $3, $4, false)`, [f.id, aciklama, fiyat, kdv]);
+      await q('SELECT satis_fisi_toplam($1)', [f.id]);
+      if (req.body.onayla) await q('SELECT satis_fisi_onayla($1)', [f.id]);
+      return f.id;
+    });
+    return (await db.query('SELECT id, fis_no, durum, genel_toplam FROM satis_fisleri WHERE id = $1', [fisId])).rows[0];
   });
 
   r.post('/dis-servis/:id/durum', Y, async (req) => {

@@ -49,6 +49,13 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 11.12.2026 — 73: Dış servisten cariye satış fişi
+- İstek: "Dış serviste cariye satış fişi işleme butonu olsun, yapılan işi cariye bakiye olarak işlesin."
+- Dış servis penceresinde "🧾 Cariye satış fişi işle": açıklama (cihaz, model, seri no, arıza hazır), tutar (servis ücreti hazır gelir), KDV, "Tutar KDV dahil", "Hemen onayla".
+- Tek stoksuz hizmet satırlı satış fişi açılır; onaylıysa tutar hemen cari bakiyesine işlenir, onaysızsa taslak fiş açılır.
+- Bir kayda tek geçerli fiş (db/041 satis_fisleri.dis_servis_id); sonra pencerede fiş numarası bağlantı olarak görünür.
+- Test: test/dis_servis_fis_testi.js.
+
 ### 10.12.2026 — 72: Satır kaydırma (Düzenle/Sil) + alışta hizmet / masraf satırı
 - İstek: "Alış satış faturası satış fişi vs belgelerde çalışırken mobilde sağa sola kaydırarak satır sil ve düzenle seçenekleri çıksın; mal olan faturada kargo hizmet bedeli var, cariye bakiye olarak işlenmesi lazım ama stoğu olan bir şey değil."
 - Telefonda satış fişi, alış faturası, teklif ve proformada kalem satırı sola çekilince sağda ✎ Düzenle / 🗑 Sil çıkar (yalnız taslakta). Sil soru sormaz, altta 5 sn "Geri al".

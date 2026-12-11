@@ -1,6 +1,6 @@
 // Dış servis: müşteriden alınıp tamire gönderilen cihazlar (sade takip)
 import { api } from '../api.js';
-import { html, $, tarih, para, debounce, csvIndir, pencere, bildir, sayiGiris } from '../ui.js';
+import { html, $, tarih, para, debounce, csvIndir, pencere, bildir, sayiGiris, sayiCoz } from '../ui.js';
 import { cariSecici, cariYeniYakala, silOnay } from '../bilesen.js';
 import { disServisFisYazdir } from '../belgeler.js';
 
@@ -50,7 +50,10 @@ export async function disServisFormu(kayit, { cari, ctx } = {}) {
         <label class="alan"><span>Servis ücreti (bilgi)</span><input name="ucret" inputmode="decimal" value="${d.ucret != null ? sayiGiris(d.ucret) : ''}" placeholder="—"></label>
       </div>
       <label class="alan"><span>Not</span><textarea name="notlar" rows="2">${d.notlar || ''}</textarea></label>`,
-    altBilgi: kayit ? html`<button type="button" class="btn ikincil" data-ds-yazdir>🖨 Teslim alındı fişi</button>
+    altBilgi: kayit ? html`${d.fis
+        ? html`<a class="btn ikincil" href="#/fis/${d.fis.id}" data-ds-fis-git>🧾 ${d.fis.fis_no}${d.fis.durum === 'taslak' ? ' (taslak)' : ''}</a>`
+        : html`<button type="button" class="btn basari" data-ds-fis title="Yapılan işi müşterinin cari bakiyesine işler">🧾 Cariye satış fişi işle</button>`}
+      <button type="button" class="btn ikincil" data-ds-yazdir>🖨 Teslim alındı fişi</button>
       <button type="button" class="btn tehlike-cizgi" data-ds-sil>🗑 Sil</button>` : '',
     acildi: (dlg, kapat) => {
       const inp = $('#ds-cari', dlg);
@@ -60,6 +63,17 @@ export async function disServisFormu(kayit, { cari, ctx } = {}) {
         if (b) {
           try { await api.post(`/dis-servis/${d.id}/durum`, { durum: b.dataset.durum }); bildir(DS_DURUM[b.dataset.durum].ad + '.', 'basari'); kapat({ id: d.id, durum: true }); }
           catch (err) { bildir(err.message, 'hata'); }
+          return;
+        }
+        if (e.target.closest('[data-ds-fis-git]')) return kapat(null);
+        if (e.target.closest('[data-ds-fis]')) {
+          const f = await disServisFisPenceresi(d);
+          if (f) {
+            bildir(f.durum === 'onaylandi' ? `${f.fis_no} cariye işlendi (${para(f.genel_toplam)}).` : `${f.fis_no} taslak olarak açıldı.`, 'basari', 6000,
+              { eylem: { metin: 'Fişi aç', fn: () => { location.hash = `#/fis/${f.id}`; } } });
+            kapat({ id: d.id, fis: f });
+            if (f.durum !== 'onaylandi') location.hash = `#/fis/${f.id}`;
+          }
           return;
         }
         if (e.target.closest('[data-ds-yazdir]')) return disServisFisYazdir(ctx, d);
@@ -73,6 +87,24 @@ export async function disServisFormu(kayit, { cari, ctx } = {}) {
       const r = await api.post('/dis-servis', govde);
       return { ...r, yeni: true };
     },
+  });
+}
+
+// Yapılan iş → cariye satış fişi (tek hizmet satırı)
+async function disServisFisPenceresi(d) {
+  const varsayilan = ['Dış servis onarımı:', d.cihaz, d.marka_model, d.seri_no ? `(S/N ${d.seri_no})` : ''].filter(Boolean).join(' ');
+  return pencere({
+    baslik: 'Cariye satış fişi işle',
+    icerik: html`<p class="soluk" style="margin-top:0"><b>${d.unvan}</b> carisine yapılan iş için satış fişi açılır; onaylanınca tutar bakiyeye işlenir.</p>
+      <label class="alan"><span>Açıklama (fişte görünür)</span><textarea name="aciklama" rows="2">${varsayilan}${d.ariza ? ' — ' + d.ariza : ''}</textarea></label>
+      <div class="satir3">
+        <label class="alan"><span>Müşteriye yansıyacak tutar *</span><input name="tutar" inputmode="decimal" required autofocus value="${d.ucret != null ? sayiGiris(d.ucret) : ''}"></label>
+        <label class="alan"><span>KDV %</span><select name="kdv_orani">${[20, 10, 1, 0].map((k) => html`<option value="${k}">${k}</option>`)}</select></label>
+        <label class="alan"><span>&nbsp;</span><label class="kutu-sec"><input type="checkbox" name="kdv_dahil"> Tutar KDV dahil</label></label>
+      </div>
+      <label class="kutu-sec" style="margin-top:.6rem"><input type="checkbox" name="onayla" checked> Hemen onayla — cari bakiyesine işlensin</label>`,
+    kaydetMetin: '🧾 Fişi oluştur',
+    kaydet: async (v) => api.post(`/dis-servis/${d.id}/satis-fisi`, { ...v, tutar: String(v.tutar).replace(/\./g, '').replace(',', '.'), kdv_dahil: v.kdv_dahil === 'on' || v.kdv_dahil === true, onayla: v.onayla === 'on' || v.onayla === true }),
   });
 }
 
