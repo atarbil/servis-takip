@@ -1,4 +1,5 @@
 // Satış fişi düzenleyici
+import '../urunSagTik.js';
 import { api } from '../api.js';
 import { html, $, $$, para, paraSade, dovizPara, miktar, tarih, zaman, durumRozet, bildir, onayla, sayiCoz, sayiGiris, esc } from '../ui.js';
 import { cariSecici, urunSecici, finansPenceresi, kurAl, kurDegeri, urunFiyati, silOnay } from '../bilesen.js';
@@ -183,13 +184,13 @@ export default async function (el, [id], ctx) {
     const kar = r2(h.net - h.maliyet);
     const kod = s.urun_kod || s._kod || '';
     if (!taslak) {
-      return html`<tr><td class="no">${i + 1}</td><td class="kod">${kod}</td>
+      return html`<tr data-urun="${s.urun_id || ''}"><td class="no">${i + 1}</td><td class="kod">${kod}</td>
         <td class="aciklama-hucre">${turRozet(s)} ${s.aciklama}${s.notu ? html`<div class="alt-satir">${s.notu}</div>` : ''}</td>
         <td class="sayi" data-et="Miktar">${miktar(s.miktar)}</td><td class="brm" data-et="Birim">${s.birim}</td><td class="sayi" data-et="Birim fiyat">${paraSade(s.birim_fiyat)}${dovizNot(s)}</td>
         <td class="sayi" data-et="İsk. %">${Number(s.iskonto_orani) ? s.iskonto_orani : ''}</td><td class="sayi" data-et="KDV %">${s.kdv_orani}</td><td class="sayi tutar" data-et="Tutar"><b>${paraSade(h.net)}</b></td>
         <td class="sayi maliyet soluk" data-et="Maliyet">${s.urun_id ? paraSade(h.maliyet) : ''}</td></tr>`;
     }
-    return html`<tr data-i="${i}" class="${!s.urun_id && !stoksuzMu(s) ? 'eksik' : ''}">
+    return html`<tr data-i="${i}" data-urun="${s.urun_id || ''}" class="${!s.urun_id && !stoksuzMu(s) ? 'eksik' : ''}">
       <td class="no">${i + 1}</td>
       <td class="kod">${kod}</td>
       <td class="aciklama-hucre">${stoksuzMu(s)

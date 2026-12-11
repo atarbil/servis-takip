@@ -1,4 +1,5 @@
 // Teklif / proforma düzenleyici
+import '../urunSagTik.js';
 import { api } from '../api.js';
 import { izgaraBagla, KISAYOL_YARDIM, urunDegistirBasla, urunDegistirGeriAl, urunDegistirKoru, tutardanFiyat } from '../izgara.js';
 import { html, $, $$, para, paraSade, dovizPara, pencere, bildir, onayla, sayiCoz, sayiGiris, bugunStr, zaman, esc } from '../ui.js';
@@ -86,13 +87,13 @@ export default async function (el, [id], ctx) {
     const h = hesap(x); const ml = satirMaliyet(x); const kar = r2(h.net - ml);
     const kod = x.urun_kod || x._kod || '';
     if (!ac) {
-      return html`<tr><td class="no">${i + 1}</td><td class="kod">${kod}</td>
+      return html`<tr data-urun="${x.urun_id || ''}"><td class="no">${i + 1}</td><td class="kod">${kod}</td>
         <td class="aciklama-hucre">${turRozet(x)} ${x.aciklama}${x.notu ? html`<div class="alt-satir">${x.notu}</div>` : ''}</td>
         <td class="sayi" data-et="Miktar">${sayiGiris(x.miktar)}</td><td class="brm" data-et="Birim">${x.birim}</td><td class="sayi" data-et="Birim fiyat">${dp(x.birim_fiyat)}</td>
         <td class="sayi" data-et="İsk. %">${Number(x.iskonto_orani) || ''}</td><td class="sayi" data-et="KDV %">${Number(x.kdv_orani)}</td><td class="sayi tutar" data-et="Tutar"><b>${paraSade(h.net)}</b></td>
         <td class="sayi maliyet soluk" data-et="Maliyet">${x.urun_id ? paraSade(ml) : ''}</td></tr>`;
     }
-    return html`<tr data-i="${i}" class="${!x.urun_id && !stoksuzMu(x) ? 'eksik' : ''}">
+    return html`<tr data-i="${i}" data-urun="${x.urun_id || ''}" class="${!x.urun_id && !stoksuzMu(x) ? 'eksik' : ''}">
       <td class="no">${i + 1}</td>
       <td class="kod">${kod}</td>
       <td class="aciklama-hucre">${stoksuzMu(x)

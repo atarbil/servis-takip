@@ -1,5 +1,6 @@
 // Telefon: satış fişi. Kalemler kısa kart ("3 adet × 100,00 = 300,00 ₺"); dokununca tam ekran düzenleme.
 // Kayıt / onay / iptal / yazdırma kuralları bilgisayar sayfasıyla aynı API'yi kullanır.
+import '../urunSagTik.js';
 import { api } from '../api.js';
 import { html, ham, $, para, paraSade, dovizPara, miktar, tarih, zaman, durumRozet, bildir, onayla, pencere, sayiCoz, sayiGiris, esc, secici, vurgula } from '../ui.js';
 import { cariSecici, finansPenceresi, kurAl, kurDegeri, urunFiyati, silOnay, urunBulunamadi } from '../bilesen.js';
@@ -71,7 +72,7 @@ export default async function (el, [id], ctx) {
       ${s.stoktan_dus === false ? html`<div class="mf-kalem-not">işte kullanıldı (stoktan işte düştü)</div>` : ''}
       ${mg && s.urun_id ? html`<div class="mf-kalem-kar kar-bilgi">maliyet ${paraSade(h.maliyet)} · kâr <span class="${kar >= 0 ? 'pozitif' : 'negatif'}">${paraSade(kar)}</span></div>` : ''}`;
     const sinif = `mf-kalem ${fiyatYok ? 'fiyatsiz' : ''} ${!s.urun_id && !stoksuzMu(s) ? 'eksik' : ''}`;
-    return taslak ? html`<button type="button" class="${sinif}" data-kalem="${i}">${ic}</button>` : html`<div class="${sinif}">${ic}</div>`;
+    return taslak ? html`<button type="button" class="${sinif}" data-kalem="${i}" data-urun="${s.urun_id || ''}">${ic}</button>` : html`<div class="${sinif}" data-urun="${s.urun_id || ''}">${ic}</div>`;
   }
 
   function ciz() {

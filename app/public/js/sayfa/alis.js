@@ -1,4 +1,5 @@
 // Alış faturası girişi
+import '../urunSagTik.js';
 import { api } from '../api.js';
 import { izgaraBagla, KISAYOL_YARDIM, urunDegistirBasla, urunDegistirGeriAl, urunDegistirKoru, tutardanFiyat } from '../izgara.js';
 import { html, $, $$, para, paraSade, dovizPara, durumRozet, bildir, onayla, sayiCoz, sayiGiris, bugunStr, zaman, esc, pencere } from '../ui.js';
@@ -65,13 +66,13 @@ export default async function (el, [id], ctx) {
   function satirHtml(s, i, taslak) {
     const h = hesap(s);
     if (!taslak) {
-      return html`<tr class="${s.tip === 'hizmet' ? 'hizmet-satir' : ''}"><td class="no">${i + 1}</td><td class="kod">${s.kod || ''}</td><td class="aciklama-hucre">${s.tip === 'hizmet' ? html`<span class="rozet satir-tur hizmet">Hizmet / masraf</span> ` : ''}${s.ad}${s.tip === 'hizmet' && s.maliyete_dagit ? html` <small class="soluk">· ürün maliyetlerine dağıtıldı</small>` : ''}</td>
+      return html`<tr data-urun="${s.urun_id || ''}" class="${s.tip === 'hizmet' ? 'hizmet-satir' : ''}"><td class="no">${i + 1}</td><td class="kod">${s.kod || ''}</td><td class="aciklama-hucre">${s.tip === 'hizmet' ? html`<span class="rozet satir-tur hizmet">Hizmet / masraf</span> ` : ''}${s.ad}${s.tip === 'hizmet' && s.maliyete_dagit ? html` <small class="soluk">· ürün maliyetlerine dağıtıldı</small>` : ''}</td>
         <td class="sayi" data-et="Miktar">${sayiGiris(s.miktar)}</td><td class="brm" data-et="Birim">${s.birim || ''}</td>
         <td class="sayi" data-et="Birim fiyat">${s.doviz_fiyat != null && dovizli() ? html`${dovizPara(s.doviz_fiyat, a.doviz)}<small class="doviz-not">${para(s.birim_fiyat)}</small>` : paraSade(s.birim_fiyat)}</td>
         <td class="sayi" data-et="KDV %">${Number(s.kdv_orani)}</td><td class="sayi tutar" data-et="Tutar"><b>${paraSade(s.tutar ?? h.net)}</b></td></tr>`;
     }
     const hz = s.tip === 'hizmet';
-    return html`<tr data-i="${i}" class="${hz ? 'hizmet-satir' : s.urun_id ? '' : 'eksik'}">
+    return html`<tr data-i="${i}" data-urun="${s.urun_id || ''}" class="${hz ? 'hizmet-satir' : s.urun_id ? '' : 'eksik'}">
       <td class="no">${i + 1}</td>
       <td class="kod">${s.kod || ''}</td>
       <td class="aciklama-hucre">${hz

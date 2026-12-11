@@ -49,6 +49,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 11.12.2026 — 80: Belge satırında sağ tık → stok kartı
+- İstek: "Satış fişinde veya faturada stoğa sağ tıklayıp stok düzenleme ekranına girebilelim."
+- Satış fişi, alış faturası, teklif / proformada stoklu kalem satırına sağ tıklayınca küçük menü: ✎ Stok kartını düzenle (kart penceresi belgeden çıkmadan açılır) · 📦 Stok kartını aç (ürün sayfasına gider). Taslak ve onaylı belgede çalışır; yazı kutularının içinde tarayıcının kendi menüsü (kopyala / yapıştır) kalır. Telefonda (Android) kaleme uzun basınca açılır.
+- Kartta yapılan değişiklik belgedeki satırın adını / fiyatını değiştirmez. public/js/urunSagTik.js. Test: test/sag_tik_testi.js.
+
 ### 11.12.2026 — 79: Göz simgesinde "Önizle" ipucu kaldırıldı
 - İstek: "Gözün üzerine gelince önizle yazısı çıkmasın hiçbir yerde."
 - 👁 düğmelerinin title ipucu kaldırıldı (Faturalar ekranı ve tüm listeler); ekran okuyucu etiketi duruyor.
