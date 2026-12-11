@@ -73,7 +73,6 @@ export default async function (el, [id], ctx) {
       F4: () => $('[data-stok-listesi]', el)?.click(),
       'Ctrl+B': () => $('[data-barkod]', el)?.click(),
       'Ctrl+S': () => $('[data-a=kaydet]', el)?.click(),
-      End: () => $('[data-a=kaydet]', el)?.click(), // End tuşu = Kaydet (Shift+End metin seçimi için kalır)
     },
   });
   const STOKSUZ = { iscilik: 'İşçilik', egitim: 'Eğitim', hizmet: 'Hizmet' };
@@ -126,7 +125,7 @@ export default async function (el, [id], ctx) {
           ${t.kaynak_belge_no ? html`<div class="soluk">${t.kaynak_belge_no} numaralı belgeden kopyalandı</div>` : ''}
           ${t.fis_id ? html`<div class="soluk">Satış fişine dönüştürüldü: <a href="#/fis/${t.fis_id}">${t.fis_no}</a></div>` : ''}</div>
         <div class="btn-grup">
-          ${ac ? html`<button class="btn ikincil" data-a="kaydet" title="End ya da Ctrl+S">Kaydet</button>` : ''}
+          ${ac ? html`<button class="btn ikincil" data-a="kaydet" title="Ctrl+S">Kaydet</button>` : ''}
           ${t.id && !t.fis_id && t.durum !== 'iptal' ? html`<button class="btn basari" data-a="fis">🧾 Satış fişine dönüştür</button>` : ''}
           <button class="btn ikincil" data-a="yazdir">🖨 Yazdır / PDF</button>
           <button class="btn ikincil wp-dugme mb-kal" data-a="wp" title="Belgeyi PDF olarak WhatsApp'tan gönder">WhatsApp'tan gönder</button>
@@ -181,7 +180,7 @@ export default async function (el, [id], ctx) {
           <tbody id="satirlar">${satirlar.map((x, i) => satirHtml(x, i, ac))}
             ${!satirlar.length ? html`<tr class="bos-satir"><td colspan="11">${ac ? html`Kalem yok. <b>+ Satır</b> ile başlayın veya <b>F4</b> ile stok listesinden seçin.` : 'Kalem yok.'}</td></tr>` : ''}</tbody>
         </table></div>
-        ${ac ? html`<div class="fatura-ipucu">⌨️ ${KISAYOL_YARDIM}</div>` : ''}
+        ${ac ? html`<div class="fatura-ipucu">⌨️ ${KISAYOL_YARDIM.replace(' · End onayla', '')}</div>` : ''}
 
         <details class="teklif-metinleri" ${t.tur === 'teklif' ? 'open' : ''}><summary>${t.tur === 'teklif' ? 'Teklif metinleri ve çıktı seçenekleri' : 'Çıktı seçenekleri'}</summary>
           <div class="teklif-metinleri-ic">

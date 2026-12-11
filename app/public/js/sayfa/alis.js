@@ -60,7 +60,7 @@ export default async function (el, [id], ctx) {
       F4: () => $('[data-stok-listesi]', el)?.click(),
       'Ctrl+B': () => $('[data-barkod]', el)?.click(),
       'Ctrl+S': () => $('[data-a=kaydet]', el)?.click(),
-      End: () => $('[data-a=kaydet]', el)?.click(), // End tuşu = Kaydet (Shift+End metin seçimi için kalır)
+      End: () => $('[data-a=onayla]', el)?.click(), // End = Onayla ve cariye işle (Shift+End metin seçimi için kalır)
     },
   });
   const dp = (n) => (dovizli() ? dovizPara(n, a.doviz) : para(n));
@@ -99,7 +99,7 @@ export default async function (el, [id], ctx) {
       <div class="detay-ust"><div style="flex:1;min-width:240px"><a href="#/alislar" class="btn-metin">← Alış faturaları</a>
         <div class="btn-grup"><h2>${a.id ? `Alış faturası ${a.belge_no}` : 'Yeni alış faturası'}</h2>${durumRozet(a.durum)}${a.ettn ? html`<span class="rozet mavi" title="ETTN ${a.ettn}">e-Fatura</span>` : ''}</div>
         ${a.onay_zamani ? html`<div class="soluk">Onay: ${zaman(a.onay_zamani)}</div>` : ''}</div>
-        <div class="btn-grup">${taslak ? html`<button class="btn ikincil" data-a="kaydet" title="End ya da Ctrl+S">Kaydet</button><button class="btn basari" data-a="onayla">✓ Onayla (stoğa ve cariye işle)</button>` : ''}
+        <div class="btn-grup">${taslak ? html`<button class="btn ikincil" data-a="kaydet" title="Ctrl+S">Kaydet</button><button class="btn basari" data-a="onayla" title="End">✓ Onayla (stoğa ve cariye işle)</button>` : ''}
           ${a.durum === 'onaylandi' ? html`<button class="btn birincil" data-a="satis-fisi" title="Bu faturadaki ürünlerden bir müşteriye satış fişi aç">🧾 Cariye satış fişi aç</button>` : ''}
           ${a.durum === 'onaylandi' ? html`<button class="btn ikincil" data-a="odeme">Ödeme yap</button><button class="btn tehlike-cizgi" data-a="iptal">Faturayı iptal et</button>` : ''}
           ${a.id ? html`<button class="btn tehlike-cizgi" data-a="sil" title="Sil (30 gün geri alınabilir)">🗑 Sil</button>` : ''}</div></div>

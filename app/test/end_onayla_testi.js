@@ -13,17 +13,20 @@ const ok = (k, m) => { if (!k) { console.error('HATA:', m); process.exitCode = 1
   await api('/fisler/' + f.id, { satirlar: [{ tip: 'urun', urun_id: u.id, aciklama: 'End Ürün', miktar: 1, birim: 'Adet', birim_fiyat: 100, kdv_orani: 20 }] }, 'PUT');
   await p.goto(`http://127.0.0.1:3100/#/fis/${f.id}`); await p.waitForTimeout(1500);
   await p.click('tr[data-i="0"] [data-k=miktar]'); await p.keyboard.press('Control+A'); await p.keyboard.type('7');
-  await p.keyboard.press('End'); await p.waitForTimeout(1200);
-  ok(Number((await api('/fisler/' + f.id, null, 'GET')).satirlar[0].miktar) === 7, 'satış fişi: kutudayken End kaydetti');
-  await p.click('tr[data-i="0"] [data-k=miktar]'); await p.keyboard.press('Control+A'); await p.keyboard.type('9');
-  await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(200);
-  await p.keyboard.press('End'); await p.waitForTimeout(1200);
-  ok(Number((await api('/fisler/' + f.id, null, 'GET')).satirlar[0].miktar) === 9, 'satış fişi: hiçbir kutu seçili değilken End kaydetti');
+  await p.keyboard.press('End'); await p.waitForTimeout(2000);
+  const g = await api('/fisler/' + f.id, null, 'GET');
+  ok(g.durum === 'onaylandi' && Number(g.satirlar[0].miktar) === 7, `satış fişi: End değişikliği kaydedip onayladı (${g.durum})`);
+  ok(/#\/cari\//.test(p.url()), 'onaydan sonra cari ekstresine gidildi');
+  // Alış: hiçbir kutu seçili değilken End
+  const td = await api('/cariler', { unvan: 'End Tedarik', tip: 'tedarikci' });
+  const a = await api('/alislar', { cari_id: td.id, belge_no: 'END-1', satirlar: [{ urun_id: u.id, miktar: 2, birim_fiyat: 50, kdv_orani: 20 }] });
+  await p.goto(`http://127.0.0.1:3100/#/alis/${a.id}`); await p.waitForTimeout(1500);
+  await p.evaluate(() => document.activeElement?.blur()); await p.keyboard.press('End'); await p.waitForTimeout(1500);
+  ok((await api('/alislar/' + a.id, null, 'GET')).durum === 'onaylandi', 'alış faturası: End onayladı');
+  // Teklif: End bir şey yapmaz (onay yok)
   const t = await api('/teklifler', { cari_id: c.id, tur: 'proforma', satirlar: [{ tip: 'urun', urun_id: u.id, aciklama: 'End Ürün', miktar: 1, birim: 'Adet', birim_fiyat: 100, kdv_orani: 20 }] });
   await p.goto(`http://127.0.0.1:3100/#/teklif/${t.id}`); await p.waitForTimeout(1500);
-  await p.fill('#t-aciklama', 'End ile kaydedildi');
-  await p.keyboard.press('End'); await p.waitForTimeout(1200);
-  ok(/End ile/.test((await api('/teklifler/' + t.id, null, 'GET')).aciklama || ''), 'proforma: End kaydetti');
+  ok(!/End onayla/.test(await p.textContent('body')), 'proformada "End onayla" ipucu yok');
   ok(!h.length, 'sayfa hatası yok ' + JSON.stringify(h));
   await b.close();
 })();

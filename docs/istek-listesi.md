@@ -49,6 +49,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 12.12.2026 — 83: End tuşu = Onayla ve cariye işle
+- İstek: "End kaydet değil de onayla ve cariye işlenin kısayolu olsun."
+- Satış fişi ve alış faturasında (taslak) End artık "Onayla ve cariye işle" düğmesine basar (önce kaydeder; fiyatı 0 satır varsa yine sorar). Kaydet yalnız Ctrl+S. Teklif / proformada onay olmadığı için End bir şey yapmaz. Onay düğmesinin ipucunda "End", kısayol satırında "End onayla" yazar.
+- Test: test/end_onayla_testi.js.
+
 ### 12.12.2026 — 82: End tuşu = Kaydet
 - İstek: "Kaydedilmesi gereken belgelerde satış fişi, teklif, proforma vs End tuşuna basınca kaydet yerine geçsin."
 - Satış fişi, teklif / proforma ve alış faturasında (taslak) End tuşu Kaydet düğmesine basar; bir kutunun içindeyken de, hiçbir kutu seçili değilken de çalışır (pencere açıkken çalışmaz). Ctrl+S de duruyor. Kutuda imleci sona götürmek için End artık kullanılmaz; Shift+End (sona kadar seçme) çalışır.
