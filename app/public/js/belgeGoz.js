@@ -5,7 +5,7 @@ import { html, ham, para, tarih } from './ui.js';
 
 const GOZ = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 // tur: fis | fisno | alis | teklif | resmi
-export const goz = (tur, id) => html`<button type="button" class="belge-goz" data-belge-goz="${tur}:${id}" title="Önizle" aria-label="Önizle">${ham(GOZ)}</button>`;
+export const goz = (tur, id) => html`<button type="button" class="belge-goz" data-belge-goz="${tur}:${id}" aria-label="Önizle">${ham(GOZ)}</button>`;
 
 const onbellek = new Map();
 const al = (k) => {

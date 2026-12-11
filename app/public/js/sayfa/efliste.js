@@ -88,7 +88,7 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
       <span class="efl-firma"><b>${x.unvan || '—'}</b><small>${[x.no || x.ettn?.slice(0, 8), x.vkn && `VKN ${x.vkn}`, x.kaynak === 'program' ? 'dosyadan' : ''].filter(Boolean).join(' · ')}</small>
         ${f.q && icerik.q === f.q && icerik.eslesen.has(x.ettn) ? html`<small class="efl-bulunan">🔎 ${icerik.eslesen.get(x.ettn) || 'fatura içeriğinde geçiyor'}</small>` : ''}</span>
       <span class="efl-sag"><b class="efl-tutar">${tutarYaz(x)}</b><small class="efl-durum ${x.durum}">${durumYazi(x)}</small></span>
-      ${gozVar(x) ? html`<button type="button" class="efl-goz" data-efl-onizle="${x.ettn}" title="Önizle" aria-label="Faturayı önizle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>` : html`<span class="efl-goz bos"></span>`}
+      ${gozVar(x) ? html`<button type="button" class="efl-goz" data-efl-onizle="${x.ettn}" aria-label="Faturayı önizle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>` : html`<span class="efl-goz bos"></span>`}
     </div>`;
   // Günlere göre başlık: Bugün / Dün / 9 Aralık Salı
   const gunBaslik = (t) => {

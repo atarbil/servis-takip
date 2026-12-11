@@ -49,6 +49,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 11.12.2026 — 79: Göz simgesinde "Önizle" ipucu kaldırıldı
+- İstek: "Gözün üzerine gelince önizle yazısı çıkmasın hiçbir yerde."
+- 👁 düğmelerinin title ipucu kaldırıldı (Faturalar ekranı ve tüm listeler); ekran okuyucu etiketi duruyor.
+
 ### 11.12.2026 — 78: 👁 belge önizleme tüm listelerde
 - İstek: "Bu önizleme işini tüm fatura, satış fişi, alış faturası diğer ekranlarda da olsun."
 - Satış fişleri, alış faturaları, teklif / proforma listeleri, KDV durumu (alış ve satış faturaları), carinin Satış fişleri / Resmi faturalar sekmeleri ve ekstredeki satış fişlerinde belge numarasının yanında 👁.
