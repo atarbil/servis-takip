@@ -49,6 +49,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 12.12.2026 — 86: PDF dosya adında Türkçe karakter bozulması (WhatsApp)
+- Sorun: WhatsApp'ta ekstre dosyasının adı "Dumlupınar" yerine "DumlupÄ±nar" görünüyordu (WhatsApp masaüstü / Windows paylaşımı UTF-8 dosya adını bozuyor).
+- Paylaşılan / indirilen PDF'lerin dosya adı Türkçe karaktersiz yazılıyor (ı→i, ş→s, ğ→g, ü→u, ö→o, ç→c, İ→I): "Ekstre - Tirebolu Dumlupinar Ilkokulu Mudurlugu - 12.12.2026.pdf". PDF'in içi ve iç başlığı Türkçe karakterli kalır. Tüm WhatsApp'tan gönder / iPhone yazdır PDF'leri (ekstre, fiş, teklif, proforma…) için geçerli.
+
 ### 12.12.2026 — 85: Ekstre sıkılaştırıldı + PDF başlığında Türkçe karakter
 - İstek: "Ekstre çok fazla yer kaplıyor, bunu optimize edelim; WhatsApp'tan ekstre gönder deyince Türkçe karakterler çıkmıyor PDF başlığında."
 - Detaylı ekstrede her belgenin altındaki kalem tablosunun başlık satırı (Aldığı ürün / Miktar / Birim fiyat / İsk. / Tutar) kaldırıldı; kalemler başlıksız, küçük ve sıkı satırlar: ad · miktar · × fiyat (iskonto varsa yanında) · tutar, solda ince çizgiyle belgeye bağlı. Satır boşlukları azaltıldı, Borç/Alacak/Bakiye sütunları daraltıldı, Açıklama sütunu genişledi (tek satıra sığar). Ekran, yazdırma ve PDF aynı.

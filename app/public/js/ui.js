@@ -431,7 +431,11 @@ export async function pdfPaylas(icerik, { ad = 'Belge', mesaj = '', tel = '', ya
     await gorselleriGom(kap);
     const r = await fetch('/api/pdf', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', 'x-istek': '1' }, body: JSON.stringify({ html: kap.innerHTML, ad }) });
     if (!r.ok) { let m = 'PDF oluşturulamadı.'; try { m = (await r.json()).hata || m; } catch { /* */ } throw new Error(m); }
-    dosya = new File([await r.blob()], `${ad.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Belge'}.pdf`, { type: 'application/pdf' });
+    // Dosya adı Türkçe karaktersiz: WhatsApp masaüstü / Windows paylaşımı UTF-8 adları bozuyor ("DumlupÄ±nar").
+    // PDF'in içi ve iç başlığı (Title) Türkçe karakterli kalır.
+    const asciiAd = ad.replace(/[çÇğĞıİöÖşŞüÜâÂîÎûÛ]/g, (h) => ({ ç: 'c', Ç: 'C', ğ: 'g', Ğ: 'G', ı: 'i', İ: 'I', ö: 'o', Ö: 'O', ş: 's', Ş: 'S', ü: 'u', Ü: 'U', â: 'a', Â: 'A', î: 'i', Î: 'I', û: 'u', Û: 'U' })[h])
+      .normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+    dosya = new File([await r.blob()], `${asciiAd || 'Belge'}.pdf`, { type: 'application/pdf' });
   } catch (e) { yukleniyor?.remove?.(); bildir(e.message, 'hata', 6000); return; }
   yukleniyor?.remove?.();
   const paylasabilir = !!navigator.canShare && (() => { try { return navigator.canShare({ files: [dosya] }); } catch { return false; } })();
