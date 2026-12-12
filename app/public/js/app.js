@@ -20,7 +20,8 @@ export const YONETICI_MENU = [
     { yol: 'fiyatlandirma', ad: 'Fiyatlandırma', ikon: 'etiket', sayac: 'fiyatlandirma' },
     { yol: 'fisler', ad: 'Satış Fişleri', ikon: 'fis' },
     { yol: 'teklifler', ad: 'Teklif / Proforma', ikon: 'belge' },
-    { yol: 'pc-toplama', ad: 'PC toplama', ikon: 'cihaz' },
+    // PC toplama şimdilik kapalı (12.12.2026); açmak için bu satırı ve üst çubuktaki düğmeyi geri getirin
+    // { yol: 'pc-toplama', ad: 'PC toplama', ikon: 'cihaz' },
   ] },
   { grup: 'cari', ad: 'Cariler', ikon: 'kisi', alt: [
     { yol: 'cariler', ad: 'Cariler', ikon: 'kisi' },
@@ -503,7 +504,6 @@ function kabukCiz() {
         <div class="kur-kutu" id="kur" hidden></div>
         ${ctx.patron ? html`<button class="btn-ikon kar-dugme" id="btn-kar" type="button"></button>` : ''}
         <button class="btn-ikon sekme-dugme" id="btn-sekmeler" title="Açık sayfalar" aria-label="Açık sayfalar"><span>${ikon('sekme')}</span><b id="sekme-sayi">1</b></button>
-        ${ctx.muhasebe ? '' : html`<a class="btn ikincil" id="btn-pc" href="#/pc-toplama" title="PC toplama"><span class="uzun">🖥 PC toplama</span><span class="kisa" aria-hidden="true">🖥</span></a>`}
         <button class="btn birincil" id="btn-fis" title="Yeni satış fişi"><span class="uzun">+ Satış fişi</span><span class="kisa" aria-hidden="true">🧾</span></button>
         <button class="btn birincil" id="btn-hizli">+ İş ekle</button>
         <a class="btn ikincil" id="btn-notlar" href="#/notlar" title="Notlar"><span class="uzun">📝 Notlar</span><span class="kisa" aria-hidden="true">📝</span><b class="menu-sayac" data-sayac="notlar" hidden></b></a>

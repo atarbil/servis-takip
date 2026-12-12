@@ -60,7 +60,6 @@ export default async function (el, [id], ctx) {
       ${ctx.mobil ? '' : html`
       ${c.tip !== 'tedarikci' ? html`<button class="btn ikincil" data-a="is">+ Yeni iş</button><button class="btn ikincil" data-a="fis">+ Satış fişi</button>` : ''}
       ${c.tip !== 'musteri' ? html`<a class="btn ikincil" href="#/alis/yeni?cari=${c.id}">+ Alış faturası</a>` : ''}
-      ${c.tip !== 'musteri' ? html`<button class="btn ikincil" data-a="b2b" title="PC toplama için bayi paneli girişi">Bayi paneli</button>` : ''}
       ${c.tip !== 'tedarikci' ? html`<button class="btn ikincil" data-a="teklif">+ Teklif</button><button class="btn ikincil" data-a="proforma">+ Proforma</button>` : ''}
       <button class="btn ikincil" data-a="borcalacak">± Borç / alacak fişi</button>
       <button class="btn ikincil" data-a="devir">Devir / düzeltme</button>

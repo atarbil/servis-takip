@@ -49,6 +49,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 12.12.2026 — 84: PC toplama menüsü şimdilik kaldırıldı
+- İstek: "PC toplama menüsünü kaldıralım şimdilik."
+- Satış menüsündeki "PC toplama", üst çubuktaki 🖥 PC toplama düğmesi ve tedarikçi kartındaki "Bayi paneli" düğmesi kaldırıldı (bilgisayar ve telefon). Sayfa, sunucu tarafı ve kayıtlı bayi girişleri silinmedi; app.js'teki menü satırı yorum olarak duruyor, geri açmak kolay. (pctoplama_testi / pc_sayfa_testi menüyü aradığı için şu an beklenen şekilde düşer.)
+
 ### 12.12.2026 — 83: End tuşu = Onayla ve cariye işle
 - İstek: "End kaydet değil de onayla ve cariye işlenin kısayolu olsun."
 - Satış fişi ve alış faturasında (taslak) End artık "Onayla ve cariye işle" düğmesine basar (önce kaydeder; fiyatı 0 satır varsa yine sorar). Kaydet yalnız Ctrl+S. Teklif / proformada onay olmadığı için End bir şey yapmaz. Onay düğmesinin ipucunda "End", kısayol satırında "End onayla" yazar.
