@@ -1550,17 +1550,22 @@ dialog.imza-dialog[open] { display: flex; flex-direction: column; }
 .dek-cari-sag { text-align: right; white-space: nowrap; }
 .dekstre table.dek-tablo { width: 100%; border-collapse: collapse; }
 .dekstre .dek-tablo > thead th { background: #1e293b; color: #fff; border: 1px solid #1e293b; padding: 5px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; }
-.dekstre .dek-tablo > tbody > tr > td, .dekstre .dek-tablo > tfoot td { border: 0; border-bottom: 1px solid #e2e8f0; padding: 5px 6px; vertical-align: top; }
-.dekstre .dek-t { width: 78px; } .dekstre .dek-b { width: 190px; } .dekstre .dek-p { width: 108px; }
+.dekstre .dek-tablo > tbody > tr > td, .dekstre .dek-tablo > tfoot td { border: 0; border-bottom: 1px solid #e2e8f0; padding: 3px 6px; vertical-align: top; line-height: 1.35; }
+.dekstre .dek-t { width: 70px; } .dekstre .dek-b { width: 1%; } .dekstre .dek-p { width: 92px; }
 .dekstre .dek-tablo td.sayi { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .dekstre tr.dek-devir td { background: #f1f5f9; font-style: italic; }
 .dekstre tr.dek-satir.kalemli > td { border-bottom: 0; }
 .dekstre tr.dek-satir[data-fis], .dekstre tr.dek-satir[data-alis] { cursor: pointer; }
 .dekstre .dek-no { font-size: 10.5px; color: #64748b; }
-.dekstre tr.dek-kalem-satir > td { padding: 0 6px 6px !important; }
-.dekstre table.dek-kalem { width: 100%; margin: 0; border-collapse: collapse; font-size: 11px; background: #f8fafc; }
-.dekstre .dek-kalem th, .dekstre .dek-kalem td { border: 0; border-bottom: 1px dotted #cbd5e1; padding: 2px 6px; background: transparent; font-weight: 400; color: #334155; }
-.dekstre .dek-kalem th { font-size: 10px; color: #64748b; text-transform: uppercase; }
+.dekstre tr.dek-kalem-satir > td { padding: 0 6px 4px !important; }
+/* Kalemler: başlıksız, sıkı satırlar (ad · miktar · × fiyat · tutar) */
+.dekstre table.dek-kalem { width: 100%; margin: 0; border-collapse: collapse; font-size: 10.5px; line-height: 1.3; border-left: 2px solid #cbd5e1; }
+.dekstre .dek-kalem td { border: 0; padding: 1px 6px; background: transparent; font-weight: 400; color: #334155; vertical-align: top; }
+.dekstre .dek-kalem .dk-ad { width: auto; }
+.dekstre .dek-kalem .dk-m { width: 62px; white-space: nowrap; color: #475569; }
+.dekstre .dek-kalem .dk-f { width: 110px; white-space: nowrap; color: #475569; }
+.dekstre .dek-kalem .dk-f small { color: #64748b; }
+.dekstre .dek-kalem .dk-t { width: 86px; white-space: nowrap; }
 .dekstre .dek-tablo > tfoot td { font-weight: 800; background: #f1f5f9; border-top: 2px solid #1e293b; }
 .dekstre .dek-bos { text-align: center; color: #64748b; padding: 14px !important; }
 .dek-ozet { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }

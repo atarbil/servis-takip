@@ -64,7 +64,7 @@ const kontrol = (ad, kosul, ek) => { if (kosul) console.log('OK  ', ad); else { 
   kontrol('Kalemlerde KDV sütunu yok', !(await p.$$eval('.dek-kalem th', (x) => x.some((e) => /KDV/.test(e.textContent)))));
   const bas = await p.$$eval('.dek-tablo > thead th', (x) => x.map((q) => q.textContent.trim()));
   kontrol('Sütunlar: Tarih, Belge, Açıklama, Borç, Alacak, Bakiye (vade yok)', bas.join('|') === 'Tarih|Belge|Açıklama|Borç|Alacak|Bakiye', bas);
-  kontrol('Satış fişinin altında aldığı kalemler', (await p.$$('.dek-kalem')).length >= 1 && /Aldığı ürün/.test(t));
+  kontrol('Satış fişinin altında aldığı kalemler', (await p.$$('.dek-kalem')).length >= 1 && (await p.$$('.dek-kalem .dk-ad')).length >= 1);
   kontrol('Tahsilatta ödeme şekli', new RegExp(th.odeme.hesap).test(t));
   kontrol('Özet: devir, borç, alacak, kalan bakiye', /Devir bakiyesi/.test(t) && /Dönem borç toplamı/.test(t) && /Dönem alacak toplamı/.test(t) && /Kalan bakiye/.test(t));
   await p.screenshot({ path: `${EKRAN}/detayli-ekstre.png`, fullPage: true });

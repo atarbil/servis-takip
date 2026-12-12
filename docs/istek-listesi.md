@@ -49,6 +49,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 12.12.2026 — 85: Ekstre sıkılaştırıldı + PDF başlığında Türkçe karakter
+- İstek: "Ekstre çok fazla yer kaplıyor, bunu optimize edelim; WhatsApp'tan ekstre gönder deyince Türkçe karakterler çıkmıyor PDF başlığında."
+- Detaylı ekstrede her belgenin altındaki kalem tablosunun başlık satırı (Aldığı ürün / Miktar / Birim fiyat / İsk. / Tutar) kaldırıldı; kalemler başlıksız, küçük ve sıkı satırlar: ad · miktar · × fiyat (iskonto varsa yanında) · tutar, solda ince çizgiyle belgeye bağlı. Satır boşlukları azaltıldı, Borç/Alacak/Bakiye sütunları daraltıldı, Açıklama sütunu genişledi (tek satıra sığar). Ekran, yazdırma ve PDF aynı.
+- PDF'in iç başlığı (Title) "about:blank" yerine Türkçe karakterli belge adı oluyor (ör. "Ekstre - Şebinkarahisar … - 12.12.2026"); WhatsApp / dosya önizlemesinde görünen başlık bu.
+
 ### 12.12.2026 — 84: PC toplama menüsü şimdilik kaldırıldı
 - İstek: "PC toplama menüsünü kaldıralım şimdilik."
 - Satış menüsündeki "PC toplama", üst çubuktaki 🖥 PC toplama düğmesi ve tedarikçi kartındaki "Bayi paneli" düğmesi kaldırıldı (bilgisayar ve telefon). Sayfa, sunucu tarafı ve kayıtlı bayi girişleri silinmedi; app.js'teki menü satırı yorum olarak duruyor, geri açmak kolay. (pctoplama_testi / pc_sayfa_testi menüyü aradığı için şu an beklenen şekilde düşer.)

@@ -12,7 +12,7 @@ module.exports = (r, { AYAR, web, G }) => {
     if (!html.trim()) throw web.hata(400, 'Belge boş.');
     const ad = (String(req.body?.ad || 'belge').replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim().slice(0, 120) || 'belge') + '.pdf';
     let b;
-    try { b = await pdf.htmlPdf(pdf.sayfa(html, cssYolu)); } catch (e) { throw web.hata(e.durum || 500, e.message); }
+    try { b = await pdf.htmlPdf(pdf.sayfa(html, cssYolu, ad.replace(/\.pdf$/, ''))); } catch (e) { throw web.hata(e.durum || 500, e.message); }
     res.writeHead(200, {
       'content-type': 'application/pdf',
       'content-length': b.length,

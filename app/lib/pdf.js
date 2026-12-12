@@ -75,12 +75,12 @@ function uret(html, sure) {
 
 // Uygulamanın yazdırma stilleriyle tam sayfa: #yazdir-alani yazdırma kurallarıyla aynı görünür
 let css = null;
-function sayfa(govde, cssYolu) {
+function sayfa(govde, cssYolu, baslik = '') {
   if (css == null) { try { css = fs.readFileSync(cssYolu, 'utf8'); } catch { css = ''; } }
   const temiz = String(govde)
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>${css}</style></head><body><div id="yazdir-alani">${temiz}</div></body></html>`;
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${String(baslik).replace(/[<>&"]/g, '')}</title><style>${css}</style></head><body><div id="yazdir-alani">${temiz}</div></body></html>`;
 }
 
 module.exports = { htmlPdf, sayfa, hazirMi };
