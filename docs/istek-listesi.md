@@ -49,6 +49,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 13.12.2026 — 87: Damga vergisi hesapla (Finans)
+- İstek: "Finans menüsü altına damga vergisi hesaplama diye bir menü koy; oraya hesaba gelen rakamı yazalım, bize kestiğimiz rakamı versin."
+- Finans → Damga vergisi hesapla (#/damga-vergisi, muhasebe de görür). Hesaba gelen tutar yazılınca faturaya yazılması gereken KDV dahil tutar (büyük, Kopyala düğmeli) ve dökümü: matrah, KDV, fatura toplamı, − damga vergisi (KDV hariç tutarın binde 9,48'i), − varsa KDV tevkifatı, hesaba gelen (kuruşu kuruşuna tutacak şekilde ayarlanır).
+- Ters yön: fatura toplamından hesaba gelecek tutar. KDV % (20/10/1/0), damga oranı (binde, değiştirilebilir) ve tevkifat (yok, 2/10 … 9/10) seçilebilir; son seçimler hatırlanır. Sunucu tarafı yok. Test: test/damga_testi.js.
+
 ### 12.12.2026 — 86: PDF dosya adında Türkçe karakter bozulması (WhatsApp)
 - Sorun: WhatsApp'ta ekstre dosyasının adı "Dumlupınar" yerine "DumlupÄ±nar" görünüyordu (WhatsApp masaüstü / Windows paylaşımı UTF-8 dosya adını bozuyor).
 - Paylaşılan / indirilen PDF'lerin dosya adı Türkçe karaktersiz yazılıyor (ı→i, ş→s, ğ→g, ü→u, ö→o, ç→c, İ→I): "Ekstre - Tirebolu Dumlupinar Ilkokulu Mudurlugu - 12.12.2026.pdf". PDF'in içi ve iç başlığı Türkçe karakterli kalır. Tüm WhatsApp'tan gönder / iPhone yazdır PDF'leri (ekstre, fiş, teklif, proforma…) için geçerli.

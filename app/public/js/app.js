@@ -36,6 +36,7 @@ export const YONETICI_MENU = [
     { yol: 'resmi-yukle', ad: 'Faturalar (gelen / giden)', ikon: 'belge' },
     { yol: 'resmi-faturalar', ad: 'Resmi faturalar', ikon: 'belge' },
     { yol: 'kdv', ad: 'KDV durumu', ikon: 'rapor' },
+    { yol: 'damga-vergisi', ad: 'Damga vergisi hesapla', ikon: 'hesap' },
     { yol: 'raporlar', ad: 'Raporlar', ikon: 'rapor' },
   ] },
 ];
@@ -52,7 +53,7 @@ const MOBIL_ALT_YONETICI = ['panel', 'havuz', 'takvim', 'cariler'];
 const MOBIL_ALT_MUHASEBE = ['panel', 'havuz', 'takvim', 'cariler'];
 // Muhasebe rolünün açabildiği sayfalar
 const MUHASEBE_SAYFA = new Set(['panel', 'notlar', 'isler', 'is-takip', 'is', 'havuz', 'takvim', 'dis-servis', 'cariler', 'cari', 'envanter', 'fisler', 'fis', 'teklifler', 'teklif', 'urunler', 'urun',
-  'alislar', 'alis', 'kasa', 'raporlar', 'resmi-yukle', 'efatura', 'resmi-faturalar', 'kdv']);
+  'alislar', 'alis', 'kasa', 'raporlar', 'resmi-yukle', 'efatura', 'resmi-faturalar', 'kdv', 'damga-vergisi']);
 const menuIzinli = (m) => !ctx.muhasebe || (m.yol ? MUHASEBE_SAYFA.has(m.yol) : m.alt.some(menuIzinli));
 // Bilgisayar menüsü: İş Havuzu, Takvim ve Tüm İşler tek "İşler" sayfasında üç bölüm (telefon menüsü ayrı kalır)
 const IS_TAKIP = { yol: 'is-takip', ad: 'İş Havuzu · Takvim · Tüm İşler', ikon: 'havuz', sayac: 'havuz' };
@@ -79,6 +80,7 @@ const kullaniciGrup = (ek) => html`<div class="um-grup um-kullanici ${ek}" data-
 const menuHtml = () => html`${MASAUSTU_MENU.filter(menuIzinli).map((m) => (m.alt ? grupHtml(m) : menuLink(m)))}${kullaniciGrup('yalniz-mobil')}`;
 
 const IKON = {
+  hesap: 'M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 7h6M9 11h.01M12 11h.01M15 11h.01M9 14h.01M12 14h.01M15 14h.01M9 17h.01M12 17h3',
   yenile: 'M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5',
   ev: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
   havuz: 'M4 6h16M4 12h16M4 18h10',
@@ -577,7 +579,7 @@ const SAYFALAR = {
   panel: 'panel', 'is-takip': 'istakip', havuz: 'havuz', takvim: 'takvim', isler: 'isler', is: 'is', saha: 'saha', islerim: 'islerim',
   cariler: 'cariler', cari: 'cari', fisler: 'fisler', fis: 'fis', alislar: 'alislar', alis: 'alis',
   fiyatlandirma: 'fiyatlandirma', teklifler: 'teklifler', teklif: 'teklif', envanter: 'envanter',
-  urunler: 'urunler', urun: 'urun', kasa: 'kasa', raporlar: 'raporlar', ayarlar: 'ayarlar', silinenler: 'silinenler', 'dis-servis': 'disservis', guncelleme: 'guncelleme', formlar: 'formlar', form: 'form', efatura: 'efatura', 'resmi-yukle': 'efatura', 'resmi-faturalar': 'resmifaturalar', kdv: 'kdv', 'ekip-konum': 'konum', 'pc-toplama': 'pctoplama', notlar: 'notlar',
+  urunler: 'urunler', urun: 'urun', kasa: 'kasa', raporlar: 'raporlar', ayarlar: 'ayarlar', silinenler: 'silinenler', 'dis-servis': 'disservis', guncelleme: 'guncelleme', formlar: 'formlar', form: 'form', efatura: 'efatura', 'resmi-yukle': 'efatura', 'resmi-faturalar': 'resmifaturalar', kdv: 'kdv', 'damga-vergisi': 'damga', 'ekip-konum': 'konum', 'pc-toplama': 'pctoplama', notlar: 'notlar',
 };
 const TEKNISYEN_IZINLI = new Set(['islerim', 'saha', 'notlar']);
 // Her girişte yeniden yüklenen sayfalar (canlı döngüsü olanlar)
