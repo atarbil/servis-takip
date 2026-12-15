@@ -47,6 +47,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Yedeklerin ikinci bir konuma (ör. Google Drive) otomatik kopyalanması.
 - Logonun yüksek çözünürlüklü orijinal dosyası gelirse Ayarlar'dan değiştirilmesi (şu anki logo e-posta imzasından kırpıldı, ~300 px).
 
+## Bekleyenler
+
+- 15.12.2026 — Çalışma modu (bilgisayar): sağ üst kişisel menüde "Çalışma modu: Menü (bugünkü) / İkon". İkon modu Windows masaüstü gibi: duvar kâğıdı, sürüklenebilir sayfa simgeleri (bekleyen rozetleri), sağda canlı kutucuklar (saat, bugünkü işler, bekleyenler, kasa), açılan sayfalar taşınabilir pencere, altta görev çubuğu + logo = Başlat menüsü (gruplu sayfalar + arama + kullanıcı işlemleri). Örnek görsel gönderildi (2 ekran), onay bekleniyor.
+
 ## Tamamlananlar
 
 ### 13.12.2026 — 87: Damga vergisi hesapla (Finans)
