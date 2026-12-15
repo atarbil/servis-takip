@@ -51,6 +51,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 16.12.2026 — 95: Seçim yuvarlakları (radyo düğmeleri) düzeltildi
+- İstek (KDV hesabından çıkar penceresi ekran görüntüsü): "Şu menüyü düzeltelim, çok kötü görünüyor; hangi ekranda varsa."
+- Sebep: radyo düğmelerine genel kutu stili (tam genişlik, iç boşluk) uygulanıyordu; yuvarlak ekran boyunca uzuyor, yazı sağa kayıyordu. Artık tüm ekranlarda radyo düğmeleri onay kutusu gibi küçük ve yazının solunda (Faturaları filtrele, KDV, cari, form ve belge pencereleri).
+- KDV hesabından çıkar penceresinde nedenler iki sütunlu seçilebilir kartlar; seçili olan mavi.
+
 ### 16.12.2026 — 94: KDV hesabından fatura çıkarma (hatalı / şahsi)
 - İstek: "KDV hesabı yaparken hatalı kesilen faturalar, şahsi faturalar — hem alışta hem satışta hesaba dahil edilmemesi gereken faturalar var."
 - KDV durumunda her faturanın (alış: stoklu ve gider; satış) numarasının yanında ⊘ düğmesi: neden seçilir (Hatalı kesilen fatura / Şahsi fatura / İptal-iade edildi / Diğer + isteğe bağlı not) ve fatura KDV hesabında sayılmaz. Fatura silinmez; cari bakiye, stok ve resmi fatura kaydı değişmez.
