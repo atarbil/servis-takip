@@ -3,7 +3,7 @@
 // açık sayfa bir pencere (küçült / büyüt / kapat, normal boyutta başlıktan taşınır), altta görev çubuğu ve logo = Başlat menüsü.
 // Program içi sekmeler aynen kullanılır: her açık sekme görev çubuğunda bir düğmedir.
 import { api } from './api.js';
-import { html, $, $$, para } from './ui.js';
+import { html, $, $$ } from './ui.js';
 
 const ANAHTAR = (id) => `calisma-modu-${id}`;
 export const calismaModu = (id) => { try { return localStorage.getItem(ANAHTAR(id)) === 'ikon' ? 'ikon' : 'menu'; } catch { return 'menu'; } };
@@ -21,7 +21,7 @@ export function ikonModuKur(k) {
   const { ctx, ikon, menuAdi, gruplar, kullaniciHtml, sekmeler, aktif, sekmeKapat, varsayilanBaslik, menuYolu } = k;
   const id = ctx.kullanici.id;
   document.body.classList.add('ikon-modu');
-  const sayfalar = gruplar.flatMap((g) => (g.alt || [g]));
+  const sayfalar = gruplar.flatMap((g) => (g.alt || [g])).filter((m) => m.yol !== 'panel'); // Panel yok: masaüstü odur
   const sayfaBul = (yol) => [...sayfalar, ...k.kullaniciMenu, { yol: 'notlar', ad: 'Notlar', ikon: 'not' }].find((m) => m.yol === yol);
   const kisaAd = (m) => KISA_AD[m.yol] && menuAdi(m) === m.ad ? KISA_AD[m.yol] : menuAdi(m);
   const kutu = (m, boyut = 28) => html`<span class="im-kut" style="background:${RENK[m.yol] || '#475569'}">${ikon(m.ikon, boyut)}</span>`;
@@ -38,7 +38,7 @@ export function ikonModuKur(k) {
   const kap = document.createElement('div');
   kap.innerHTML = String(html`<div id="im-masa" aria-label="Masaüstü"><img class="im-filigran" src="/ikon/amblem.png" alt="">
       <div class="im-simgeler" id="im-simgeler"></div>
-      <aside class="im-kutucuklar" id="im-kutucuklar"></aside></div>
+      <aside class="im-kutucuklar" id="im-kutucuklar"><div class="im-w im-saat-w" id="im-k-saat"></div><div id="im-panel" class="im-panel"></div></aside></div>
     <div id="im-baslat" hidden role="dialog" aria-label="Başlat menüsü"></div>
     <footer id="im-gorev">
       <button type="button" class="im-gd im-logo" id="im-baslat-dugme" title="Başlat" aria-label="Başlat menüsü"><img src="/ikon/amblem.png" alt=""></button>
@@ -132,37 +132,46 @@ export function ikonModuKur(k) {
     simgeCiz();
   });
 
-  // ---------- Sağdaki canlı kutucuklar ----------
-  let ozet = null;
+  // ---------- Masaüstüne gömülü widget'lar (Panel'in kartları; "+ Widget" / "⚙ Düzenle" ile seçilir, kişiye özel) ----------
   const saatYaz = () => {
     const d = new Date();
     const s = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
     $('#im-saat').innerHTML = `${s}<br>${d.toLocaleDateString('tr-TR')}`;
     const ks = $('#im-k-saat'); if (ks) ks.innerHTML = String(html`<div class="im-saat-b">${s}</div><div class="im-tarih">${d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}</div>`);
   };
-  function kutucukCiz() {
-    const o = ozet;
-    const saatS = (t) => (t ? new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '');
-    $('#im-kutucuklar').innerHTML = String(html`<div class="im-w" id="im-k-saat"></div>
-      <div class="im-w"><h5>Bugün <a href="#/takvim">Takvim</a></h5>
-        ${!o ? html`<div class="im-s soluk">Yükleniyor…</div>` : !o.bugun_isler.length ? html`<div class="im-s soluk">Bugün planlı iş yok.</div>`
-          : o.bugun_isler.slice(0, 6).map((x) => html`<a class="im-s" href="#/is/${x.id}"><span>${saatS(x.plan_baslangic)} ${x.baslik}<br><small>${x.cari_unvan || ''}</small></span><small>${x.ekip_ad || ''}</small></a>`)}
-        ${o && o.bugun_isler.length > 6 ? html`<div class="im-s soluk">+ ${o.bugun_isler.length - 6} iş daha</div>` : ''}</div>
-      <div class="im-w"><h5>Bekleyenler</h5>
-        <a class="im-s" href="#/havuz"><span>İş havuzunda</span><b>${o ? o.havuz : '…'}</b></a>
-        <a class="im-s" href="#/fiyatlandirma"><span>Fiyatlandırma bekleyen</span><b>${o ? o.fis_bekleyen : '…'}</b></a>
-        <a class="im-s" href="#/isler?durum=sahada"><span>Sahada</span><b>${o ? o.sahada : '…'}</b></a>
-        ${o?.geciken ? html`<a class="im-s uyari" href="#/takvim"><span>Geciken iş</span><b>${o.geciken}</b></a>` : ''}
-        ${o?.onay_bekleyen_urun ? html`<a class="im-s" href="#/urunler"><span>Kartı onay bekleyen ürün</span><b>${o.onay_bekleyen_urun}</b></a>` : ''}</div>
-      ${o?.hesaplar?.length ? html`<div class="im-w"><h5>Kasa / Banka <a href="#/kasa">Aç</a></h5>
-        ${o.hesaplar.map((h) => html`<a class="im-s" href="#/kasa"><span>${h.ad}</span><b>${para(h.bakiye)}</b></a>`)}</div>` : ''}`);
-    saatYaz();
+  saatYaz(); setInterval(saatYaz, 15000);
+  let panelYukleniyor = false;
+  async function panelKur() {
+    const eski = $('#im-panel');
+    // Düzenlerken ya da widget içinde yazarken (ör. not) yenilenmez
+    if (!eski || panelYukleniyor || $('#pk-bitti', eski) || eski.contains(document.activeElement) || document.querySelector('dialog[open]')) return;
+    panelYukleniyor = true;
+    try {
+      const m = await import('./sayfa/panel.js');
+      const yeni = document.createElement('div'); yeni.id = 'im-panel'; yeni.className = 'im-panel';
+      const sctx = Object.create(ctx); sctx.baslik = () => {}; sctx.sorgu = {}; sctx.masaustu = true;
+      sctx.yenile = () => { panelYukleniyor = false; panelKur(); };
+      await m.default(yeni, [], sctx);
+      $('#im-panel')?.replaceWith(yeni);
+    } catch (e) { const el = $('#im-panel'); if (el) el.innerHTML = String(html`<div class="im-w soluk">Widget'lar yüklenemedi: ${e.message}</div>`); }
+    panelYukleniyor = false;
   }
-  async function ozetYukle() { try { ozet = await api.get('/ozet'); } catch { /* */ } kutucukCiz(); }
-  kutucukCiz(); ozetYukle();
-  setInterval(saatYaz, 15000);
-  setInterval(() => { if (!document.hidden) ozetYukle(); }, 120000);
-  window.addEventListener('veri-degisti', () => { clearTimeout(ozetYukle.z); ozetYukle.z = setTimeout(ozetYukle, 1500); });
+  panelKur();
+  setInterval(() => { if (!document.hidden && gizli) panelKur(); }, 120000);
+  window.addEventListener('veri-degisti', () => { clearTimeout(panelKur.z); panelKur.z = setTimeout(panelKur, 1500); });
+
+  // ---------- Ctrl + fare tekerleği: simge boyutu ----------
+  const BOY = `masaustu-boyut-${id}`;
+  let boy = 1; try { boy = Number(localStorage.getItem(BOY)) || 1; } catch { /* */ }
+  const boyUygula = () => document.getElementById('im-masa').style.setProperty('--im-b', boy);
+  boyUygula();
+  document.getElementById('im-masa').addEventListener('wheel', (e) => {
+    if (!e.ctrlKey) return;
+    if (e.target.closest('#im-kutucuklar')) return; // widget alanında tarayıcının kendi yakınlaştırması kalır
+    e.preventDefault();
+    boy = Math.round(Math.max(0.6, Math.min(2, boy + (e.deltaY < 0 ? 0.1 : -0.1))) * 10) / 10;
+    boyUygula(); try { localStorage.setItem(BOY, String(boy)); } catch { /* */ }
+  }, { passive: false });
 
   // ---------- Görev çubuğu: açık pencereler ----------
   const sayfaIkonu = (ad) => sayfaBul(menuYolu(ad)) || sayfaBul(ad) || { yol: ad, ikon: 'belge' };
@@ -196,7 +205,7 @@ export function ikonModuKur(k) {
   function baslatCiz(q = '') {
     const s = (t) => String(t || '').toLocaleLowerCase('tr');
     const uy = (m) => !q || s(menuAdi(m)).includes(s(q)) || s(m.ad).includes(s(q));
-    const gl = gruplar.map((g) => ({ ad: g.alt ? menuAdi(g) : 'Genel', alt: (g.alt || [g]).filter(uy) })).filter((g) => g.alt.length);
+    const gl = gruplar.filter((g) => g.alt).map((g) => ({ ad: menuAdi(g), alt: g.alt.filter(uy) })).filter((g) => g.alt.length);
     const alt = k.kullaniciMenu.filter(uy);
     baslat.innerHTML = String(html`<label class="im-ara">${ikon('menu', 16)}<input id="im-ara" type="search" placeholder="Ara: sayfa adı… (Enter ile cari ara)" value="${q}" autocomplete="off"></label>
       <div class="im-bg-l">${gl.map((g) => html`<div class="im-bg"><h4>${g.ad}</h4><div class="im-bgi">${g.alt.map((m) => html`<a class="im-bi" href="#/${m.yol}">${kutu(m, 20)}<span>${kisaAd(m)}</span></a>`)}</div></div>`)}
@@ -229,5 +238,5 @@ export function ikonModuKur(k) {
   });
 
   acikCiz();
-  return { guncelle: acikCiz, goster, kucult };
+  return { guncelle: acikCiz, goster, kucult, masaustu: () => { kucult(); panelKur(); } };
 }

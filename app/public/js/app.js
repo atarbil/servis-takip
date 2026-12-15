@@ -658,7 +658,7 @@ function sekmeleriGeriYukle() {
     const k = JSON.parse(localStorage.getItem(`sekmeler-${ctx.kullanici.id}`) || 'null');
     for (const x of (k?.liste || []).slice(0, SEKME_SINIRI)) {
       const y = yolCoz(x.hash);
-      if (!SAYFALAR[y.ad] || sekmeler.some((z) => z.anahtar === y.anahtar)) continue;
+      if (!SAYFALAR[y.ad] || sekmeler.some((z) => z.anahtar === y.anahtar) || (ikonModuAcik && y.ad === 'panel')) continue;
       sekmeler.push({ no: ++sekmeSayac, anahtar: y.anahtar, hash: x.hash, baslik: x.baslik || varsayilanBaslik(y.ad), ad: y.ad, el: null, sonKullanim: 0 });
     }
     // Adres boşsa son açık sekmeye dönülür
@@ -852,6 +852,8 @@ async function yonlendir() {
   }
   const y = yolCoz(hashYol);
   if (!$('#sayfa')) return;
+  // İkon modunda Panel ayrı bir sayfa değildir: masaüstü (widget'larıyla) odur
+  if (ikonApi && y.ad === 'panel') { document.querySelectorAll('dialog[open]').forEach((d) => { try { d.close(); } catch { /* */ } }); ikonApi.masaustu(); seritCiz(); return; }
   // Sayfa değişince açık pencereler kapanır (geri tuşu, menü, panel bağlantısı)
   document.querySelectorAll('dialog[open]').forEach((d) => { try { d.close(); } catch { /* */ } });
   let s = sekmeler.find((x) => x.anahtar === y.anahtar);

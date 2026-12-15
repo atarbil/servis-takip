@@ -151,7 +151,7 @@ export default async function (el, _p, ctx) {
     el.innerHTML = String(html`
       <div class="sayfa-ust"><h2>${selam()}, ${ctx.kullanici.ad_soyad.split(' ')[0]}</h2><span class="alt">${gun}</span><span class="bosluk"></span>
         ${duzenleme ? html`<button class="btn ikincil" id="pk-varsayilan">Varsayılan düzen</button><button class="btn birincil" id="pk-bitti">✓ Bitti</button>`
-          : html`<button class="btn birincil kucuk pk-arti" id="pk-ekle" title="Panele widget ekle" aria-label="Panele widget ekle">＋ Widget</button><button class="btn ikincil kucuk" id="pk-duzenle" title="Kartları taşı veya kaldır">⚙ Paneli düzenle</button>`}</div>
+          : html`<button class="btn birincil kucuk pk-arti" id="pk-ekle" title="Panele widget ekle" aria-label="Panele widget ekle">＋ Widget</button><button class="btn ikincil kucuk" id="pk-duzenle" title="Kartları taşı veya kaldır">⚙ ${ctx.masaustu ? 'Widget\'ları düzenle' : 'Paneli düzenle'}</button>`}</div>
       ${duzenleme ? html`<div class="pk-bilgi">Kartları başlığından tutup sürükleyin (telefonda ↑ ↓). ✕ ile kaldırdıklarınız aşağıdan geri eklenir.
         ${duzen.gizli.length ? html`<div class="pk-gizli"><b>Gizlenen kartlar:</b>${duzen.gizli.map((x) => html`<button type="button" class="btn ikincil kucuk" data-goster="${x}">+ ${KART[x].ad}</button>`)}</div>` : ''}</div>` : ''}
       ${!ustGizli ? kartSar('sayilar') : ''}

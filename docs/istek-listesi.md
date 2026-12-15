@@ -51,6 +51,13 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 15.12.2026 — 89: İkon modu: widget'lar masaüstünde, Panel yok, Ctrl+tekerlek simge boyutu
+- İstek: "İkon modunda widget'ları masaüstüne göm, ayrı kapanmayan panel sayfası olmasın; başlangıç ekranı masaüstü olsun; ikonları Ctrl basılı tutup tekerlekle büyütüp küçülteyim; hangi widget'ları istediğimi ayarlayabileyim."
+- Panel'in kartları (özet sayılar, bugünkü işler, iş havuzu, notlar, dış servis, kasa, döviz…) masaüstünün sağına cam görünümle gömüldü; "＋ Widget" ile ekle / kaldır, "⚙ Widget'ları düzenle" ile sürükleyerek yer değiştir (Panel düzeniyle aynı, kişiye özel). Üstte saat-tarih. 2 dk'da bir ve kayıt sonrası (yazarken / düzenlerken değil) yenilenir.
+- İkon modunda Panel ayrı sayfa / pencere değil: simge ve Başlat menüsünden kalktı; #/panel ve son pencere kapanınca masaüstü görünür; görev çubuğunda Panel düğmesi yok.
+- Masaüstünde Ctrl + fare tekerleği simgeleri büyütür / küçültür (%60–%200, kişiye özel hatırlanır); widget alanında tarayıcı yakınlaştırması bozulmaz.
+- Test: ikon_modu_testi.js (widget'lar, Panel yok, Ctrl+tekerlek, widget seçimi, son pencere → masaüstü).
+
 ### 15.12.2026 — 88: Çalışma modu — İkon (Windows masaüstü gibi)
 - İstek: "Bilgisayarda sağ üst köşedeki kişisel menüde çalışma modu diye seçenek olsun: menü (mevcut hali) ve ikon; ikon ise Windows tasarımına benzer bir masaüstü gibi." Örnek görsel onaylandı ("Yap").
 - Kişisel menü → "Çalışma modu: Menü → İkon" (kişiye özel, bu tarayıcıda hatırlanır; ekran 900 px'ten darsa ve telefonda uygulanmaz).

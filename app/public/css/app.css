@@ -2418,15 +2418,29 @@ body.ikon-modu { background: #0f2a6b; padding-bottom: 52px; }
 #im-masa { position: fixed; inset: 0 0 52px 0; z-index: 0; overflow: hidden;
   background: radial-gradient(1200px 700px at 78% 20%, #5b8def 0%, transparent 60%), radial-gradient(900px 600px at 15% 90%, #1e3a8a 0%, transparent 60%), linear-gradient(135deg, #1e40af, #0f2a6b 60%, #0b1f4f); }
 .im-filigran { position: absolute; right: 9%; bottom: 12%; width: 300px; opacity: .08; filter: brightness(10); pointer-events: none; }
-.im-simgeler { position: absolute; left: 14px; top: 12px; bottom: 12px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, 100px); grid-auto-columns: 92px; gap: 4px 8px; align-content: start; }
-.im-simge { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 7px 3px; border-radius: 8px; color: #fff; text-align: center; font-size: 12px; line-height: 1.2;
+.im-simgeler { position: absolute; left: 14px; top: 12px; bottom: 12px; right: calc(var(--im-wg) + 30px); display: grid; grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, calc(100px * var(--im-b, 1))); grid-auto-columns: calc(92px * var(--im-b, 1)); gap: 4px 8px; align-content: start; overflow: hidden; }
+#im-masa { --im-wg: min(54vw, 960px); }
+.im-simge { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 7px 3px; border-radius: 8px; color: #fff; text-align: center; font-size: calc(12px * min(var(--im-b, 1), 1.35)); line-height: 1.2;
   text-shadow: 0 1px 3px rgba(0,0,0,.65); border: 1px solid transparent; text-decoration: none; position: relative; user-select: none; outline: 0; }
 .im-simge:hover { background: rgba(255,255,255,.10); }
 .im-simge.sec, .im-simge:focus-visible { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.4); }
 .im-simge.surukle { opacity: .4; } .im-simge.hedef { box-shadow: inset 3px 0 0 #fde047; }
 .im-kut { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; color: #fff; flex: none; box-shadow: 0 4px 10px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.25); }
+.im-simge .im-kut { width: calc(48px * var(--im-b, 1)); height: calc(48px * var(--im-b, 1)); border-radius: calc(12px * var(--im-b, 1)); }
+.im-simge .im-kut svg { width: calc(28px * var(--im-b, 1)); height: calc(28px * var(--im-b, 1)); }
 .im-simge .menu-sayac { position: absolute; top: 2px; right: 12px; background: #ef4444; color: #fff; border: 2px solid #fff; text-shadow: none; min-width: 20px; }
-.im-kutucuklar { position: absolute; right: 16px; top: 14px; width: 310px; display: grid; gap: 10px; max-height: calc(100% - 28px); overflow: auto; }
+.im-kutucuklar { position: absolute; right: 16px; top: 14px; bottom: 10px; width: var(--im-wg); display: flex; flex-direction: column; gap: 10px; overflow: auto; scrollbar-width: thin; padding-right: 2px; }
+.im-saat-w { flex: none; display: flex; align-items: baseline; gap: 14px; }
+/* Gömülü panel widget'ları: cam görünüm */
+.im-panel { color: #0f172a; }
+.im-panel .sayfa-ust { margin: 0 0 .6rem; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.im-panel .sayfa-ust h2 { color: #fff; font-size: 1.1rem; } .im-panel .sayfa-ust .alt { color: rgba(255,255,255,.85); }
+.im-panel .sayfa-ust .btn { text-shadow: none; }
+.im-panel .kart, .im-panel .istatistik > *, .im-panel .uyari-kutu, .im-panel .pk-bilgi { background: rgba(255,255,255,.88); backdrop-filter: blur(16px); border-color: rgba(255,255,255,.6); }
+.im-panel .izgara.uc.panel-izgara { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
+.im-panel .panel-sutun { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.im-panel .panel-kart { margin: 0; }
 .im-w { background: rgba(255,255,255,.86); backdrop-filter: blur(16px); border-radius: 14px; padding: 10px 13px; box-shadow: 0 8px 24px rgba(0,0,0,.18); font-size: 13px; }
 .im-w h5 { margin: 0 0 6px; font-size: 11.5px; color: #475569; text-transform: uppercase; letter-spacing: .04em; display: flex; justify-content: space-between; }
 .im-w h5 a { text-transform: none; letter-spacing: 0; font-weight: 600; color: #2563eb; text-decoration: none; }

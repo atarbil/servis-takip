@@ -14,7 +14,20 @@ const ok = (k, m) => { if (!k) { console.error('HATA:', m); process.exitCode = 1
   ok(await p.$('body.im-masa-acik'), 'açılışta masaüstü görünüyor');
   ok((await p.$$('.im-simge')).length >= 15, `masaüstü simgeleri (${(await p.$$('.im-simge')).length})`);
   await p.waitForTimeout(800);
-  ok(/Bekleyenler/.test(await p.textContent('#im-kutucuklar')), 'sağda canlı kutucuklar');
+  await p.waitForSelector('#im-panel .panel-kart');
+  ok((await p.$$('#im-panel .panel-kart')).length >= 3, `widget'lar masaüstüne gömülü (${(await p.$$('#im-panel .panel-kart')).length})`);
+  ok(!(await p.$('.im-simge[data-yol-masa=panel]')) && !(await p.$('.im-pen-d')), 'ayrı Panel simgesi / penceresi yok');
+  // Ctrl + tekerlek: simge boyutu
+  const b1 = await p.$eval('.im-simge .im-kut', (x) => x.getBoundingClientRect().width);
+  await p.mouse.move(300, 600); await p.keyboard.down('Control'); for (let i = 0; i < 3; i++) await p.mouse.wheel(0, -100); await p.keyboard.up('Control'); await p.waitForTimeout(200);
+  const b2 = await p.$eval('.im-simge .im-kut', (x) => x.getBoundingClientRect().width);
+  ok(b2 > b1 * 1.2, `Ctrl+tekerlek simgeleri büyüttü (${b1} → ${b2})`);
+  await p.screenshot({ path: '/tmp/im5.png' });
+  await p.keyboard.down('Control'); for (let i = 0; i < 3; i++) await p.mouse.wheel(0, 100); await p.keyboard.up('Control'); await p.waitForTimeout(200);
+  // Widget ekle / kaldır
+  await p.click('#im-panel #pk-ekle'); await p.waitForSelector('dialog[open] .widget-liste');
+  ok((await p.$$('dialog[open] [data-widget]')).length >= 8, 'widget seçme penceresi');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   await p.screenshot({ path: '/tmp/im1.png' });
   // Çift tıkla Cariler
   await p.dblclick('.im-simge[data-yol-masa=cariler]'); await p.waitForTimeout(1500);
@@ -43,7 +56,9 @@ const ok = (k, m) => { if (!k) { console.error('HATA:', m); process.exitCode = 1
   ok((await p.$$('.im-pen-d')).length >= 2, 'iki açık pencere görev çubuğunda');
   // Kapat
   await p.click('#im-pencere [data-p=kapat]'); await p.waitForTimeout(800);
-  ok((await p.$$('.im-pen-d')).length >= 1, 'pencere kapandı');
+  ok((await p.$$('.im-pen-d')).length === 1, 'pencere kapandı');
+  await p.click('#im-pencere [data-p=kapat]'); await p.waitForTimeout(800);
+  ok(await p.$('body.im-masa-acik') && !(await p.$$('.im-pen-d')).length, 'son pencere kapanınca masaüstüne dönüldü');
   // Yenileyince ikon modu kalır; menü moduna dönüş
   await p.reload(); await p.waitForTimeout(1800);
   ok(await p.$('body.ikon-modu'), 'yenileyince ikon modu hatırlandı');
