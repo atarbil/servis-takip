@@ -29,6 +29,7 @@ export default async function (el, _p, ctx) {
   const ayKaydir = (n) => { const d = new Date(Number(ay.slice(0, 4)), Number(ay.slice(5, 7)) - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 
   const devredenAnahtar = () => `kdv-devreden-${ay}`;
+  let kapatOran = 20; try { kapatOran = Number(localStorage.getItem('kdv-kapat-oran')) || 20; } catch { /* */ }
   const devredenOku = () => { try { return Number(localStorage.getItem(devredenAnahtar())) || 0; } catch { return 0; } };
   const yukle = async () => { veri = await api.get('/kdv/ozet', { ay }); };
 
@@ -125,6 +126,20 @@ export default async function (el, _p, ctx) {
         <span><small>Devreden</small><b>${para(devreden)}</b></span><i>=</i>
         <span class="${cikiyor ? 'negatif' : 'pozitif'}"><small>${cikiyor ? 'Ödenecek' : 'Sonraki aya'}</small><b>${para(Math.abs(fark))}</b></span>
       </div>
+      ${cikiyor ? (() => {
+        // Ödenecek KDV'yi kapatmak için bu ay ne kadar KDV'li alış gerekir: matrah = KDV / oran, KDV dahil = matrah × (1 + oran)
+        const o = kapatOran / 100; const matrah = r2(fark / o); const dahil = r2(matrah + fark);
+        return html`<div class="kdv-kapat">
+          <div class="kdv-kapat-ust"><b>🛒 Bu KDV'yi kapatmak için alım</b>
+            <span class="kdv-kapat-oran">${[20, 10, 1].map((x) => html`<button type="button" class="${x === kapatOran ? 'aktif' : ''}" data-kapat-oran="${x}">%${x}</button>`)}</span></div>
+          <div class="kdv-kapat-g">
+            <span><small>Alınması gereken mal (KDV dahil toplam)</small><b>${para(dahil)}</b></span>
+            <span><small>KDV hariç tutar</small><b>${para(matrah)}</b></span>
+            <span><small>Bu alışın KDV'si (%${kapatOran})</small><b>${para(fark)}</b></span>
+          </div>
+          <small class="soluk">${ayAdi(ay)} içinde tarihli, %${kapatOran} KDV'li ve onaylanmış alış faturalarıyla ödenecek KDV sıfırlanır. Bilgi amaçlıdır.</small>
+        </div>`;
+      })() : ''}
       ${veri.taslaklar.length ? html`<div class="uyari-kutu">⚠ <b>${veri.taslaklar.length}</b> taslak alış faturası onaylanmadığı için sayılmadı (sol sütunda soluk).</div>` : ''}
 
       ${ctx.mobil ? html`<div class="kdv-msekme">${['alis', 'satis'].map((y) => { const tt = topla(y === 'alis' ? veri.alis : veri.satis); return html`<button class="${mobilYon === y ? 'aktif' : ''} ${y}" data-myon="${y}">${y === 'alis' ? 'Alış · indirilecek' : 'Satış · hesaplanan'}<b>${para(y === 'alis' ? r2(tt.k) : r2(tt.k - tt.tv))}</b></button>`; })}</div>
@@ -147,6 +162,8 @@ export default async function (el, _p, ctx) {
 
   el.addEventListener('click', async (e) => {
     if (e.target.closest('[data-cari-link]')) return;
+    const ko = e.target.closest('[data-kapat-oran]');
+    if (ko) { kapatOran = Number(ko.dataset.kapatOran); try { localStorage.setItem('kdv-kapat-oran', String(kapatOran)); } catch { /* */ } return ciz(); }
     const ak = e.target.closest('[data-ay-kay]');
     if (ak) { ay = ayKaydir(Number(ak.dataset.ayKay)); filtre.alis = null; filtre.satis = null; try { await yukle(); } catch (err) { bildir(err.message, 'hata'); } return ciz(); }
     const my = e.target.closest('[data-myon]');

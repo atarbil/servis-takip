@@ -2521,3 +2521,15 @@ body.im-suruklen { user-select: none; } body.im-suruklen #im-pencere iframe { po
 .im-sec:hover { background: #f1f5f9; }
 .im-sec input { width: auto; margin: 0; }
 .im-sec .im-kut { width: 26px; height: 26px; border-radius: 7px; box-shadow: none; }
+/* KDV durumu: ödenecek KDV'yi kapatacak alım */
+.kdv-kapat { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: .7rem .9rem; margin: 0 0 .9rem; display: grid; gap: .5rem; }
+.kdv-kapat-ust { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; color: #1e3a8a; }
+.kdv-kapat-oran { display: inline-flex; background: #dbeafe; border-radius: 8px; padding: 2px; gap: 2px; margin-left: auto; }
+.kdv-kapat-oran button { border: 0; background: none; padding: .2rem .6rem; border-radius: 6px; font: inherit; font-size: .82rem; cursor: pointer; color: #1e40af; }
+.kdv-kapat-oran button.aktif { background: #fff; font-weight: 700; box-shadow: 0 1px 2px rgba(15,23,42,.12); }
+.kdv-kapat-g { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: .6rem; }
+.kdv-kapat-g span { display: flex; flex-direction: column; background: #fff; border-radius: 8px; padding: .45rem .65rem; }
+.kdv-kapat-g small { color: #475569; font-size: .74rem; }
+.kdv-kapat-g b { font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+.kdv-kapat-g span:first-child b { font-size: 1.35rem; color: #1e3a8a; }
+@media (max-width: 700px) { .kdv-kapat-g { grid-template-columns: 1fr 1fr; } .kdv-kapat-g span:first-child { grid-column: 1 / -1; } }

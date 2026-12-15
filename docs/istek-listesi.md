@@ -51,6 +51,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 16.12.2026 — 93: KDV durumu: ödenecek KDV'yi kapatacak alım
+- İstek: "KDV durumu ekranında çıkan KDV rakamını kapatacak %20 KDV ile toplam ne kadar mal almam gerektiğini gösteren bilgi ekranı."
+- KDV çıkıyorsa denklemin altında "🛒 Bu KDV'yi kapatmak için alım" kutusu: alınması gereken mal (KDV dahil toplam = ödenecek × 6 %20'de), KDV hariç tutar (ödenecek ÷ oran) ve bu alışın KDV'si. Oran seçilebilir (%20 / %10 / %1, hatırlanır). Devreden KDV hesaba katılır. Bilgi amaçlı.
+- Test: test/kdv_kapat_testi.js.
+
 ### 15.12.2026 — 92: Alış eşleştirme: renk sürümleri, ortak model kodu, marka
 - İstek (ekran görüntüsü: CALLIGRAPH CRG-069 Kırmızı / Siyah faturası "Daha önce eşleştirildi" diye Sarı karta, öneriler başka markalı tonerler): "Bu ürün eşleştirme tahmin ekranından hiç memnun değilim."
 - Renk artık ayırt edici özellik: siyah / kırmızı (magenta) / mavi (cyan) / sarı ve diğer renkler (BK, MG, CY, YL kısaltmaları dahil). Fatura ve kart rengi farklıysa kart kendiliğinden seçilmez, önerilerde "⚠ Kırmızı ≠ Sarı" uyarısıyla geride kalır. Markadaki renk sözcüğü ("Premium Mavi") renk sayılmaz.
