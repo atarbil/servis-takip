@@ -3,7 +3,7 @@
 // açık sayfa bir pencere (küçült / büyüt / kapat, normal boyutta başlıktan taşınır), altta görev çubuğu ve logo = Başlat menüsü.
 // Program içi sekmeler aynen kullanılır: her açık sekme görev çubuğunda bir düğmedir.
 import { api } from './api.js';
-import { html, $, $$ } from './ui.js';
+import { html, $, $$, pencere, bildir } from './ui.js';
 
 const ANAHTAR = (id) => `calisma-modu-${id}`;
 export const calismaModu = (id) => { try { return localStorage.getItem(ANAHTAR(id)) === 'ikon' ? 'ikon' : 'menu'; } catch { return 'menu'; } };
@@ -29,8 +29,13 @@ export function ikonModuKur(k) {
   // Masaüstü simge sırası (kişiye özel)
   const SIRA = `masaustu-sira-${id}`;
   let sira = []; try { sira = JSON.parse(localStorage.getItem(SIRA) || '[]'); } catch { /* */ }
+  // Masaüstünde hangi simgeler olsun (kişiye özel). Varsayılan: tüm sayfalar + Notlar; Ayarlar vb. kapalı.
+  const GIZ = `masaustu-gizli-${id}`;
+  const tumSayfalar = () => [...sayfalar, sayfaBul('notlar'), ...k.kullaniciMenu.filter((m) => m.yol !== 'is-takip')].filter((m, i, l) => m && l.findIndex((x) => x.yol === m.yol) === i);
+  let gizliSet; try { const g = JSON.parse(localStorage.getItem(GIZ) || 'null'); gizliSet = new Set(Array.isArray(g) ? g : k.kullaniciMenu.map((m) => m.yol)); } catch { gizliSet = new Set(k.kullaniciMenu.map((m) => m.yol)); }
+  const gizliSakla = () => { try { localStorage.setItem(GIZ, JSON.stringify([...gizliSet])); } catch { /* */ } };
   const masaSayfalari = () => {
-    const l = [...sayfalar, sayfaBul('notlar') || { yol: 'notlar', ad: 'Notlar', ikon: 'not' }].filter(Boolean);
+    const l = tumSayfalar().filter((m) => !gizliSet.has(m.yol));
     return [...l].sort((a, b) => { const i = sira.indexOf(a.yol); const j = sira.indexOf(b.yol); return (i < 0 ? 999 + l.indexOf(a) : i) - (j < 0 ? 999 + l.indexOf(b) : j); });
   };
 
@@ -132,6 +137,54 @@ export function ikonModuKur(k) {
     simgeCiz();
   });
 
+  // ---------- Masaüstü simgelerini seç (ayar penceresi) ----------
+  async function simgeSecPenceresi() {
+    const gruplu = [...gruplar.filter((g) => g.alt).map((g) => ({ ad: menuAdi(g), alt: g.alt.filter((m) => m.yol !== 'panel') })),
+      { ad: 'Diğer', alt: [sayfaBul('notlar'), ...k.kullaniciMenu.filter((m) => m.yol !== 'is-takip')] }];
+    await pencere({
+      baslik: 'Masaüstü simgeleri',
+      kaydetMetin: 'Kaydet',
+      icerik: html`<p class="soluk" style="margin:0 0 .6rem">Masaüstünde görmek istediğiniz sayfaları işaretleyin. Sırasını masaüstünde sürükleyerek değiştirebilirsiniz.</p>
+        <div class="im-sec-l">${gruplu.map((g) => html`<div class="im-sec-g"><h4>${g.ad}</h4>${g.alt.map((m) => html`<label class="im-sec">
+          <input type="checkbox" name="s_${m.yol}" ${gizliSet.has(m.yol) ? '' : 'checked'}>${kutu(m, 16)}<span>${menuAdi(m)}</span></label>`)}</div>`)}</div>
+        <div style="display:flex;gap:.5rem;margin-top:.6rem"><button type="button" class="btn ikincil kucuk" data-hepsi="1">Hepsini seç</button><button type="button" class="btn ikincil kucuk" data-hepsi="0">Hiçbiri</button>
+          <span class="bosluk"></span><button type="button" class="btn ikincil kucuk" data-varsayilan>Varsayılana dön</button></div>`,
+      acildi: (d) => d.addEventListener('click', (e) => {
+        const h = e.target.closest('[data-hepsi]'); if (h) $$('.im-sec input', d).forEach((x) => { x.checked = h.dataset.hepsi === '1'; });
+        if (e.target.closest('[data-varsayilan]')) $$('.im-sec input', d).forEach((x) => { x.checked = !k.kullaniciMenu.some((m) => `s_${m.yol}` === x.name); });
+      }),
+      kaydet: async (v) => {
+        gizliSet = new Set(tumSayfalar().map((m) => m.yol).filter((y) => !v[`s_${y}`]));
+        gizliSakla(); simgeCiz(); bildir('Masaüstü simgeleri kaydedildi.', 'basari', 2500);
+      },
+    });
+  }
+  // Sağ tık menüleri: simge (aç / kaldır), boş masaüstü (simgeleri seç, boyutu sıfırla, widget ekle), Başlat menüsü öğesi (masaüstüne ekle / kaldır)
+  let sagMenu = null;
+  const sagKapat = () => { sagMenu?.remove(); sagMenu = null; };
+  function sagAc(e, ogeler) {
+    e.preventDefault(); sagKapat();
+    sagMenu = document.createElement('div'); sagMenu.className = 'sag-menu im-sag-menu';
+    sagMenu.innerHTML = String(html`${ogeler.map((o, i) => html`<button type="button" data-i="${i}">${o.ad}</button>`)}`);
+    document.body.appendChild(sagMenu);
+    sagMenu.style.left = `${Math.min(e.clientX, innerWidth - sagMenu.offsetWidth - 6)}px`; sagMenu.style.top = `${Math.min(e.clientY, innerHeight - sagMenu.offsetHeight - 6)}px`;
+    sagMenu.onclick = (ev) => { const b = ev.target.closest('[data-i]'); if (!b) return; const o = ogeler[Number(b.dataset.i)]; sagKapat(); o.fn(); };
+  }
+  document.addEventListener('pointerdown', (e) => { if (sagMenu && !e.target.closest('.im-sag-menu')) sagKapat(); }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sagKapat(); });
+  document.getElementById('im-masa').addEventListener('contextmenu', (e) => {
+    if (e.target.closest('#im-kutucuklar')) return;
+    const a = e.target.closest('.im-simge');
+    if (a) {
+      const yol = a.dataset.yolMasa;
+      return sagAc(e, [{ ad: '↗ Aç', fn: () => ac(yol) }, { ad: '✕ Masaüstünden kaldır', fn: () => { gizliSet.add(yol); gizliSakla(); simgeCiz(); } }, { ad: '⚙ Masaüstü simgelerini seç…', fn: simgeSecPenceresi }]);
+    }
+    sagAc(e, [{ ad: '⚙ Masaüstü simgelerini seç…', fn: simgeSecPenceresi },
+      { ad: '↺ Simge boyutunu sıfırla', fn: () => { boy = 1; boyUygula(); try { localStorage.removeItem(BOY); } catch { /* */ } } },
+      { ad: '＋ Widget ekle / kaldır', fn: () => $('#im-panel #pk-ekle')?.click() }]);
+  });
+  ctx.masaustuSimgeleri = simgeSecPenceresi;
+
   // ---------- Masaüstüne gömülü widget'lar (Panel'in kartları; "+ Widget" / "⚙ Düzenle" ile seçilir, kişiye özel) ----------
   const saatYaz = () => {
     const d = new Date();
@@ -213,7 +266,7 @@ export function ikonModuKur(k) {
         ${!gl.length && !alt.length ? html`<div class="soluk" style="padding:1rem">"${q}" adlı sayfa yok. Enter'a basarsanız carilerde aranır.</div>` : ''}</div>
       <div class="im-balt"><span class="avatar">${(ctx.kullanici.ad_soyad || '?').split(' ').map((x) => x[0]).slice(0, 2).join('')}</span>
         <div><b>${ctx.kullanici.ad_soyad}</b><br><small>${ctx.muhasebe ? 'Muhasebe' : 'Yönetici'} · ${firma}</small></div>
-        <span class="bosluk"></span><button type="button" class="btn ikincil kucuk" data-calisma-modu>Menü moduna dön</button>
+        <span class="bosluk"></span><button type="button" class="btn ikincil kucuk" data-simge-sec>🖥 Masaüstü simgeleri</button><button type="button" class="btn ikincil kucuk" data-calisma-modu>Menü moduna dön</button>
         <button type="button" class="btn ikincil kucuk" data-cikis>⏻ Çıkış</button></div>`);
   }
   const baslatAc = (ac) => {
@@ -229,7 +282,15 @@ export function ikonModuKur(k) {
     if (ilk) location.hash = ilk.getAttribute('href'); else location.hash = `#/cariler?q=${encodeURIComponent(e.target.value)}`;
     baslatAc(false);
   });
-  baslat.addEventListener('click', (e) => { if (e.target.closest('a[href]')) baslatAc(false); });
+  baslat.addEventListener('click', (e) => {
+    if (e.target.closest('[data-simge-sec]')) { baslatAc(false); simgeSecPenceresi(); return; }
+    if (e.target.closest('a[href]')) baslatAc(false);
+  });
+  baslat.addEventListener('contextmenu', (e) => {
+    const a = e.target.closest('.im-bi'); if (!a) return;
+    const yol = a.getAttribute('href').replace('#/', ''); const var_ = !gizliSet.has(yol);
+    sagAc(e, [{ ad: var_ ? '✕ Masaüstünden kaldır' : '＋ Masaüstüne ekle', fn: () => { if (var_) gizliSet.add(yol); else gizliSet.delete(yol); gizliSakla(); simgeCiz(); } }]);
+  });
   document.addEventListener('pointerdown', (e) => { if (!baslat.hidden && !e.target.closest('#im-baslat, #im-baslat-dugme')) baslatAc(false); });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !baslat.hidden) baslatAc(false);

@@ -2502,3 +2502,10 @@ body.ikon-modu { background: #0f2a6b; padding-bottom: 52px; }
 .im-balt { display: flex; align-items: center; gap: 10px; border-top: 1px solid #e2e8f0; padding-top: 10px; font-size: 13px; }
 .im-balt small { color: #64748b; }
 @media print { #im-masa, #im-gorev, #im-baslat, .im-pb { display: none !important; } #im-pencere { box-shadow: none; margin: 0; width: auto; border: 0; } body.ikon-modu { padding: 0; background: #fff; } }
+/* Masaüstü simgelerini seç */
+.im-sec-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .4rem 1rem; }
+.im-sec-g h4 { margin: .3rem 0 .2rem; font-size: .78rem; color: var(--soluk); text-transform: uppercase; letter-spacing: .04em; }
+.im-sec { display: flex; align-items: center; gap: .5rem; padding: .25rem .2rem; margin: 0; cursor: pointer; border-radius: 6px; font-size: .9rem; }
+.im-sec:hover { background: #f1f5f9; }
+.im-sec input { width: auto; margin: 0; }
+.im-sec .im-kut { width: 26px; height: 26px; border-radius: 7px; box-shadow: none; }

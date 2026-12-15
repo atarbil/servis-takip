@@ -51,6 +51,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 15.12.2026 — 90: Masaüstü simgelerini seç (ikon modu)
+- İstek: "Ana ekrana istediğim menüyü ekleyip çıkarabileceğim bir ayar sayfası var mı?"
+- "Masaüstü simgeleri" penceresi: tüm sayfalar gruplu, onay kutularıyla (Hepsini seç / Hiçbiri / Varsayılana dön). Açılış: boş masaüstüne sağ tık → "Masaüstü simgelerini seç…", ya da Başlat menüsü → "🖥 Masaüstü simgeleri". Ayarlar, Form tasarımı, Silinenler, Programı güncelle de masaüstüne eklenebilir (varsayılan kapalı).
+- Sağ tık kısayolları: simgede Aç / Masaüstünden kaldır; Başlat menüsündeki sayfada Masaüstüne ekle / kaldır; boş masaüstünde simge boyutunu sıfırla, widget ekle / kaldır. Seçim kişiye özel.
+
 ### 15.12.2026 — 89: İkon modu: widget'lar masaüstünde, Panel yok, Ctrl+tekerlek simge boyutu
 - İstek: "İkon modunda widget'ları masaüstüne göm, ayrı kapanmayan panel sayfası olmasın; başlangıç ekranı masaüstü olsun; ikonları Ctrl basılı tutup tekerlekle büyütüp küçülteyim; hangi widget'ları istediğimi ayarlayabileyim."
 - Panel'in kartları (özet sayılar, bugünkü işler, iş havuzu, notlar, dış servis, kasa, döviz…) masaüstünün sağına cam görünümle gömüldü; "＋ Widget" ile ekle / kaldır, "⚙ Widget'ları düzenle" ile sürükleyerek yer değiştir (Panel düzeniyle aynı, kişiye özel). Üstte saat-tarih. 2 dk'da bir ve kayıt sonrası (yazarken / düzenlerken değil) yenilenir.

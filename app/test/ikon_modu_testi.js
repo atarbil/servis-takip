@@ -29,6 +29,15 @@ const ok = (k, m) => { if (!k) { console.error('HATA:', m); process.exitCode = 1
   ok((await p.$$('dialog[open] [data-widget]')).length >= 8, 'widget seçme penceresi');
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   await p.screenshot({ path: '/tmp/im1.png' });
+  // Masaüstü simgeleri: sağ tık → kaldır; ayar penceresinden geri ekle + Ayarlar'ı ekle
+  await p.click('.im-simge[data-yol-masa=envanter]', { button: 'right' }); await p.waitForTimeout(200);
+  await p.click('.im-sag-menu button:has-text("Masaüstünden kaldır")'); await p.waitForTimeout(200);
+  ok(!(await p.$('.im-simge[data-yol-masa=envanter]')), 'sağ tık: simge masaüstünden kaldırıldı');
+  await p.click('#im-masa', { button: 'right', position: { x: 500, y: 700 } }); await p.waitForTimeout(200);
+  await p.click('.im-sag-menu button:has-text("simgelerini seç")'); await p.waitForSelector('dialog[open] .im-sec');
+  await p.check('dialog[open] [name=s_envanter]'); await p.check('dialog[open] [name=s_ayarlar]');
+  await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(400);
+  ok(await p.$('.im-simge[data-yol-masa=envanter]') && await p.$('.im-simge[data-yol-masa=ayarlar]'), 'ayar penceresinden Envanter geri, Ayarlar eklendi');
   // Çift tıkla Cariler
   await p.dblclick('.im-simge[data-yol-masa=cariler]'); await p.waitForTimeout(1500);
   ok(!(await p.$('body.im-masa-acik')) && /Cariler/.test(await p.textContent('#im-pb-ad')), 'çift tık: Cariler penceresi açıldı');
