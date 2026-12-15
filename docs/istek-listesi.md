@@ -49,9 +49,15 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Bekleyenler
 
-- 15.12.2026 — Çalışma modu (bilgisayar): sağ üst kişisel menüde "Çalışma modu: Menü (bugünkü) / İkon". İkon modu Windows masaüstü gibi: duvar kâğıdı, sürüklenebilir sayfa simgeleri (bekleyen rozetleri), sağda canlı kutucuklar (saat, bugünkü işler, bekleyenler, kasa), açılan sayfalar taşınabilir pencere, altta görev çubuğu + logo = Başlat menüsü (gruplu sayfalar + arama + kullanıcı işlemleri). Örnek görsel gönderildi (2 ekran), onay bekleniyor.
-
 ## Tamamlananlar
+
+### 15.12.2026 — 88: Çalışma modu — İkon (Windows masaüstü gibi)
+- İstek: "Bilgisayarda sağ üst köşedeki kişisel menüde çalışma modu diye seçenek olsun: menü (mevcut hali) ve ikon; ikon ise Windows tasarımına benzer bir masaüstü gibi." Örnek görsel onaylandı ("Yap").
+- Kişisel menü → "Çalışma modu: Menü → İkon" (kişiye özel, bu tarayıcıda hatırlanır; ekran 900 px'ten darsa ve telefonda uygulanmaz).
+- İkon modu: duvar kâğıdı + firma amblemi; sayfa simgeleri (tek tık seçer, çift tık / Enter açar, dokunmatikte tek dokunuş; sürükle-bırak ile sıralama kişiye özel; iş havuzu / fiyatlandırma / dış servis / notlar rozetleri); sağda canlı kutucuklar (saat-tarih, bugünkü işler, bekleyenler, kasa/banka bakiyeleri; 2 dk'da bir ve kayıt sonrası yenilenir).
+- Açılan sayfa pencere: başlık çubuğunda küçült / büyüt-önceki boyut / kapat; normal boyutta başlıktan sürüklenir, çift tık büyütür. Program içi sekmeler görev çubuğunda pencere düğmeleri (etkin olana basınca küçülür, orta tık kapatır).
+- Görev çubuğu: logo = Başlat menüsü (gruplu tüm sayfalar, arama — Enter ilk sayfayı açar, sayfa yoksa carilerde arar; Menü moduna dön, Çıkış; Ctrl+Boşluk açar), + İş ekle, + Satış fişi, Notlar, kişisel menü (yukarı açılır), saat, sağ uçta "masaüstünü göster".
+- public/js/ikonModu.js. Test: test/ikon_modu_testi.js.
 
 ### 13.12.2026 — 87: Damga vergisi hesapla (Finans)
 - İstek: "Finans menüsü altına damga vergisi hesaplama diye bir menü koy; oraya hesaba gelen rakamı yazalım, bize kestiğimiz rakamı versin."

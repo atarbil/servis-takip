@@ -4,6 +4,7 @@ import { html, ham, $, $$, bildir, pencere, fotoBaglantilariniYakala, debounce, 
 import { mobilBaslat, uygulamaEkle, uygulamaKurulu } from './mobil.js';
 import { taslakKullanici, yarimKalanlariBildir } from './taslak.js';
 import { cevrimdisiBaslat } from './cevrimdisi.js';
+import { ikonModuKur, calismaModu, calismaModuYaz } from './ikonModu.js';
 import { urunAdi, cariUnvan, birim, kisaltmaHaritasi, BIRIM_LISTESI } from './yazim.js';
 
 // Menü: üstte gruplu açılır menü. Adlar Ayarlar → Menü'den değiştirilebilir (ayarlar.menu_adlari).
@@ -67,12 +68,14 @@ const grupHtml = (m, ek = '') => html`<div class="um-grup ${ek}" data-grup="${m.
     <button type="button" class="um-baslik" aria-haspopup="true" aria-expanded="false">${ikon(m.ikon)}<span>${menuAdi(m)}</span>
       ${sayacHtml(m.alt.filter((a) => a.sayac).map((a) => a.sayac))}<span class="um-ok">${ikon('asagi', 16)}</span></button>
     <div class="um-acilir" role="menu">${m.alt.filter(menuIzinli).map(menuLink)}</div></div>`;
+let ikonModuAcik = false; let ikonApi = null;
 const kullaniciGrup = (ek) => html`<div class="um-grup um-kullanici ${ek}" data-grup="kullanici">
     <button type="button" class="um-baslik" aria-haspopup="true" aria-expanded="false"><span class="avatar">${(ctx.kullanici.ad_soyad || '?').split(' ').map((x) => x[0]).slice(0, 2).join('')}</span>
       <span class="um-ad">${ctx.kullanici.ad_soyad}</span><span class="um-ok">${ikon('asagi', 16)}</span></button>
     <div class="um-acilir sag" role="menu">${KULLANICI_MENU.filter(menuIzinli).map(menuLink)}
       <hr>${uygulamaKurulu() ? '' : html`<button type="button" role="menuitem" data-uygulama>📱<span>Telefona uygulama olarak ekle</span></button>`}
       ${matchMedia('(max-width: 860px)').matches && !MASAUSTU_UYG ? html`<button type="button" role="menuitem" data-mobil-gorunum>📱<span>Mobil görünüme dön</span></button>` : ''}
+      ${ek === 'yalniz-mobil' ? '' : html`<button type="button" role="menuitem" data-calisma-modu>🗔<span>Çalışma modu: <b>${ikonModuAcik ? 'İkon' : 'Menü'}</b> → ${ikonModuAcik ? 'Menü' : 'İkon'}</span></button>`}
       <button type="button" role="menuitem" data-masaustu hidden>🖥<span>Masaüstü uygulaması</span></button>
       <button type="button" role="menuitem" data-bildirim>🔔<span>Bildirimler</span></button>
       <button type="button" role="menuitem" data-sifre>${ikon('anahtar')}<span>Şifre değiştir</span></button>
@@ -162,6 +165,7 @@ async function basla() {
     cevrimdisiBaslat({ yenile: () => ctx.yenile?.() });
     return sonuc;
   }
+  ikonModuAcik = ctx.yonetici && calismaModu(ctx.kullanici.id) === 'ikon' && window.innerWidth >= 900;
   kabukCiz();
   cevrimdisiBaslat({ yenile: () => ctx.yenile?.() });
   if (!MASAUSTU_UYG) mobilBaslat();
@@ -517,6 +521,13 @@ function kabukCiz() {
       <nav class="alt-menu">${(ctx.muhasebe ? MOBIL_ALT_MUHASEBE : MOBIL_ALT_YONETICI).map((y) => { const m = DUZ_MENU.find((x) => x.yol === y); return html`<a href="#/${m.yol}" data-yol="${m.yol}">${ikon(m.ikon)}<span>${menuAdi(m).replace('İş ', '')}</span></a>`; })}
         <a href="#" id="alt-daha">${ikon('menu')}<span>Menü</span></a></nav>
     </div>`);
+    // Çalışma modu "İkon": Windows masaüstü gibi kabuk (yalnız bilgisayar görünümünde)
+    if (ikonModuAcik) {
+      ikonApi = ikonModuKur({ ctx, ikon, menuAdi, gruplar: YONETICI_MENU.filter(menuIzinli), kullaniciMenu: [...KULLANICI_MENU.filter(menuIzinli), IS_TAKIP],
+        kullaniciHtml: kullaniciGrup('im-kullanici'), sekmeler: () => sekmeler, aktif: () => aktif, sekmeKapat: (x) => sekmeKapat(x),
+        varsayilanBaslik, menuYolu: (ad) => (ad === 'is-takip' ? 'is-takip' : MENU_ESLES[ad] || ad),
+        bagla: (kok) => { $$('[data-cikis]', kok).forEach((b) => { b.onclick = cikis; }); } });
+    }
     menuBagla();
     const hz = $('#btn-hizli'); if (hz) hz.onclick = async () => {
       const { hizliIs } = await import('./sayfa/havuz.js');
@@ -537,6 +548,10 @@ function kabukCiz() {
   $$('#btn-kar').forEach((b) => { b.onclick = () => karDegistir(); });
   // Masaüstü (Windows) uygulamasında: eşitleme / güncelleme penceresi
   import('./masaustu.js').then(async (m) => { if (ctx.kullanici?.rol === 'yonetici' || await m.masaustuDurum()) $$('[data-masaustu]').forEach((b) => { b.hidden = false; b.onclick = () => { menuKapat(); m.masaustuPenceresi(); }; }); });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-calisma-modu]')) return;
+    calismaModuYaz(ctx.kullanici.id, ikonModuAcik ? 'menu' : 'ikon'); location.reload();
+  });
   $$('[data-bildirim]').forEach((b) => { b.onclick = () => { menuKapat(); import('./bildirim.js').then((m) => m.bildirimPenceresi()); }; });
   $$('#btn-sifre, [data-sifre]').forEach((b) => { b.onclick = () => { menuKapat(); sifreDegistir(); }; });
   $$('[data-uygulama]').forEach((b) => { b.onclick = () => { menuKapat(); uygulamaEkle(pencere, html); }; });
@@ -756,6 +771,7 @@ function seritCiz() {
   const sayi = $('#sekme-sayi');
   if (sayi) sayi.textContent = sekmeler.length;
   const dugme = $('#btn-sekmeler'); if (dugme) dugme.hidden = !sekmeAcik();
+  ikonApi?.guncelle();
   if (!serit) return;
   serit.hidden = !sekmeAcik() || !sekmeler.length;
   serit.innerHTML = String(html`${sekmeler.map((x) => html`<a class="sekme ${x === aktif ? 'aktif' : ''} ${kirliMi(x) ? 'kirli' : ''}" href="#/${x.hash}" role="tab" aria-selected="${x === aktif}" data-sekme="${x.no}" title="${x.baslik}">
