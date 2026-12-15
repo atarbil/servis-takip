@@ -51,6 +51,14 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 15.12.2026 — 92: Alış eşleştirme: renk sürümleri, ortak model kodu, marka
+- İstek (ekran görüntüsü: CALLIGRAPH CRG-069 Kırmızı / Siyah faturası "Daha önce eşleştirildi" diye Sarı karta, öneriler başka markalı tonerler): "Bu ürün eşleştirme tahmin ekranından hiç memnun değilim."
+- Renk artık ayırt edici özellik: siyah / kırmızı (magenta) / mavi (cyan) / sarı ve diğer renkler (BK, MG, CY, YL kısaltmaları dahil). Fatura ve kart rengi farklıysa kart kendiliğinden seçilmez, önerilerde "⚠ Kırmızı ≠ Sarı" uyarısıyla geride kalır. Markadaki renk sözcüğü ("Premium Mavi") renk sayılmaz.
+- Eski yanlış eşleşmeler: model kodu hafızası, aynı kod birden çok karta bağlanmışsa (CRG-069'un 4 rengi) artık karar vermez; tedarikçi kodu / ad hafızası rengi tutmuyorsa yok sayılır.
+- Aynı model kodu birden çok kartta varsa model eşleşmesi tek başına %97 değil, güçlü ipucu sayılır (renk / kapasite ile ayrılır).
+- Faturada marka yazmasa da adda bilinen bir marka geçiyorsa (CALLIGRAPH) başka markalı kartlar (Premium Mavi) geriye düşer. "Diğer öneriler": yalnız %45 üstü ve özelliği tutanlar; yeterince yoksa çelişkililer uyarıyla.
+- Test: eslesme_ozellik_testi.js (CRG-069 dört renk + yanlış hafıza + başka marka), eslestirme_testi, efatura_testi.
+
 ### 15.12.2026 — 91: İkon modu: pencere kenar / köşelerden boyutlandırma
 - İstek: "İkon modunda açılan bir pencereyi küçültünce kenarlarından istediğim boyuta getirebileyim."
 - Pencere "önceki boyut"tayken (▢) serbest pencere: dört kenar ve dört köşeden fareyle boyutlandırılır (en az 420×240), başlıktan taşınır; içerik pencerenin içinde kayar. Konum ve boyut kişiye özel hatırlanır; ekran küçülünce pencere ekrana sığdırılır. ▢ / başlığa çift tık tam ekran ↔ önceki boyut.

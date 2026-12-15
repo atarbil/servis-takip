@@ -77,8 +77,23 @@ function ozellikler(...metinler) {
   }
   for (const m of t.matchAll(/(?<![a-z])(l?p?ddr)\s*(\d)(?![0-9])/g)) ekle('ddr', Number(m[2]), `DDR${m[2]}`);
   for (const m of t.matchAll(/(?<![a-z])cat\s*(5e|6a|6|7|8)(?![0-9a-z])/g)) ekle('cat', m[1], `CAT${m[1].toUpperCase()}`);
+  // Renk: aynı modelin renk sürümleri (toner, kartuş, kablo…) ayrı üründür
+  const gor = new Set();
+  for (const w of t.split(/[^a-z0-9]+/)) { const r = RENK[w]; if (r && !gor.has(r)) { gor.add(r); ekle('renk', r, RENK_AD[r]); } }
   return o;
 }
+const RENK = {
+  siyah: 'siyah', black: 'siyah', bk: 'siyah', blk: 'siyah', kara: 'siyah',
+  kirmizi: 'kirmizi', red: 'kirmizi', magenta: 'kirmizi', mg: 'kirmizi', mag: 'kirmizi', macenta: 'kirmizi',
+  mavi: 'mavi', blue: 'mavi', cyan: 'mavi', cy: 'mavi', cyn: 'mavi', camgobegi: 'mavi',
+  sari: 'sari', yellow: 'sari', yl: 'sari', yel: 'sari', ylw: 'sari',
+  beyaz: 'beyaz', white: 'beyaz', gri: 'gri', gray: 'gri', grey: 'gri', yesil: 'yesil', green: 'yesil',
+  mor: 'mor', purple: 'mor', turuncu: 'turuncu', orange: 'turuncu', pembe: 'pembe', pink: 'pembe',
+  lacivert: 'lacivert', navy: 'lacivert', kahverengi: 'kahverengi', brown: 'kahverengi', gumus: 'gumus', silver: 'gumus', altin: 'altin', gold: 'altin',
+};
+const RENK_AD = { siyah: 'Siyah', kirmizi: 'Kırmızı', mavi: 'Mavi', sari: 'Sarı', beyaz: 'Beyaz', gri: 'Gri', yesil: 'Yeşil', mor: 'Mor', turuncu: 'Turuncu', pembe: 'Pembe', lacivert: 'Lacivert', kahverengi: 'Kahverengi', gumus: 'Gümüş', altin: 'Altın' };
+// Marka adındaki renk sözcükleri ("Premium Mavi") renk sayılmasın
+const markasiz = (ad, marka) => { const m = katla(marka || '').trim(); if (!m) return ad; return katla(ad).split(m).join(' '); };
 // Ölçüleri tek biçime çevirir: "1TB" → "1000 gb", "305 mt" → "305000 mm" (sözcük benzerliği için)
 const olcuNormal = (s) => (' ' + katla(s) + ' ').replace(OZ_RE, (_, n, b) => { const [, kat] = BIRIM[b]; const birim = BIRIM[b][2].toLowerCase().replace('"', 'inc'); return ` ${+(Number(n.replace(',', '.')) * kat).toFixed(4)} ${birim} `; }).trim();
 const ayni = (a, b) => (typeof a === 'string' || typeof b === 'string' ? a === b : Math.abs(a - b) <= Math.max(a, b) * 0.03);
@@ -120,18 +135,23 @@ function eslestirici(db) {
       u._soz = sozcukler(kodsuz(olcuNormal([u.marka, u.ad].filter(Boolean).join(' '))));
       u._marka = katla(u.marka || '').trim();
       u._kodlar = modelKodlari(u.kod, u.model, u.ad);
-      u._oz = ozellikler(u.ad, u.model);
+      u._oz = ozellikler(markasiz(u.ad, u.marka), u.model);
       for (const k of u._kodlar) if (!modelle.has(k)) modelle.set(k, u);
     }
     // Daha önce onaylanmış model kodu eşleşmeleri (tedarikçiden bağımsız)
-    const modelHafiza = new Map((await db.query("SELECT DISTINCT ON (anahtar) anahtar, urun_id FROM tedarikci_urun_eslesme WHERE anahtar LIKE 'model:%' AND urun_id IS NOT NULL ORDER BY anahtar, guncelleme DESC")).rows
+    // Aynı model kodu birden çok karta bağlanmışsa (ör. CRG-069'un 4 rengi) o kod tek başına karar vermez
+    const modelHafiza = new Map((await db.query(`SELECT anahtar, min(urun_id) AS urun_id FROM tedarikci_urun_eslesme
+        WHERE anahtar LIKE 'model:%' AND urun_id IS NOT NULL GROUP BY anahtar HAVING count(DISTINCT urun_id) = 1`)).rows
       .map((x) => [x.anahtar.slice(6), x.urun_id]));
-    return { urunler, kodla, barkodla, idle, modelle, modelHafiza };
+    // Bir model kodu birden çok kartta geçiyorsa (renk / kapasite sürümleri) model eşleşmesi tek başına yetmez
+    const markalar = new Set(urunler.map((u) => u._marka).filter(Boolean));
+    const modelSayi = new Map(); for (const u of urunler) for (const k of u._kodlar) modelSayi.set(k, (modelSayi.get(k) || 0) + 1);
+    return { urunler, kodla, barkodla, idle, modelle, modelHafiza, modelSayi, markalar };
   }
 
   // Satır için en iyi öneri (güvenle) + en iyi 3 aday
   function eslestir(s, st, hafiza) {
-    const fOz = ozellikler(s.ad, s.model);
+    const fOz = ozellikler(markasiz(s.ad, s.marka), s.model);
     const karsi = new Map(); // urun_id → özellik karşılaştırması
     const kars = (u) => { if (!karsi.has(u.id)) karsi.set(u.id, ozellikKarsilastir(fOz, u._oz || {})); return karsi.get(u.id); };
     const ozet = (u, neden, guven) => ({ urun_id: u.id, ad: u.ad, kod: u.kod, marka: u.marka, birim: u.birim, tur: u.tur, stok: Number(u.stok_miktari), ort_maliyet: Number(u.ort_maliyet), neden, guven, celiski: kars(u).celiski });
@@ -142,17 +162,20 @@ function eslestirici(db) {
     const fSoz = sozcukler(kodsuz(olcuNormal([s.marka, s.ad].filter(Boolean).join(' '))));
     const fMarka = katla(s.marka || '').trim();
     const fKatli = ` ${katla([s.marka, s.ad].join(' '))} `;
+    // Faturadaki marka: belirtilmemişse adda geçen bilinen bir marka (ör. "CALLIGRAPH …")
+    const fMarkaBul = fMarka || [...st.markalar].find((m) => m.length >= 3 && fKatli.includes(` ${m} `)) || '';
     const puanli = [];
     for (const u of st.urunler) {
       let p = benzerlik(fSoz, u._soz);
       // Model kodu: tam eşit çok güçlü; biri diğerini içeriyorsa güçlü
       for (const k of modeller) {
-        if (u._kodlar.includes(k)) { p = Math.max(p, 0.97); break; }
+        // Aynı model kodu birden çok kartta varsa (renk / kapasite sürümleri) yalnız güçlü ipucu sayılır
+        if (u._kodlar.includes(k)) { p = Math.max(p, (st.modelSayi.get(k) || 1) > 1 ? 0.82 : 0.97); break; }
         if (k.length >= 5 && u._kodlar.some((x) => x.length >= 5 && (x.includes(k) || k.includes(x)))) p = Math.max(p, 0.88);
       }
       if (u._marka) {
         if ((fMarka && fMarka === u._marka) || fKatli.includes(` ${u._marka} `)) p += 0.06;
-        else if (fMarka && fMarka !== u._marka) p -= 0.12;
+        else if (fMarkaBul && fMarkaBul !== u._marka) p -= fMarka ? 0.12 : 0.2;
       }
       if (p >= 0.3) {
         // Kapasite / nesil / güç … tutmuyorsa (8 GB ↔ 16 GB) asla otomatik seçilmez, listede de geride kalır
@@ -163,7 +186,10 @@ function eslestirici(db) {
       }
     }
     puanli.sort((a, b) => b.p - a.p);
-    const adaylar = puanli.slice(0, 4).map(({ u, p }) => ozet(u, p >= 0.95 ? 'model' : 'ad', Math.round(p * 100)));
+    // Diğer öneriler: önce özelliği tutan ve %45 üstü olanlar; hiç yoksa çelişkililer (uyarıyla)
+    const iyi = puanli.filter(({ u, p }) => p >= 0.45 && !kars(u).celiski);
+    const zayif = puanli.filter((x) => !iyi.includes(x) && (x.p >= 0.45 || kars(x.u).celiski)).slice(0, 2);
+    const adaylar = [...iyi.slice(0, 4), ...(iyi.length < 3 ? zayif : [])].map(({ u, p }) => ozet(u, p >= 0.95 ? 'model' : 'ad', Math.round(p * 100)));
     // Kesin yollar: barkod → bu tedarikçide hatırlanan → bizim kodumuz → model kodu hafızası → tedarikçi kodu = bizim kod
     // Barkod kesindir. Hafıza ve kodlar da kesin sayılır; ama özellik çelişiyorsa (eski yanlış eşleşme olabilir) kullanılmaz.
     const temiz = (u) => u && !kars(u).celiski;
