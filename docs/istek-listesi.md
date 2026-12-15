@@ -51,6 +51,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 16.12.2026 — 94: KDV hesabından fatura çıkarma (hatalı / şahsi)
+- İstek: "KDV hesabı yaparken hatalı kesilen faturalar, şahsi faturalar — hem alışta hem satışta hesaba dahil edilmemesi gereken faturalar var."
+- KDV durumunda her faturanın (alış: stoklu ve gider; satış) numarasının yanında ⊘ düğmesi: neden seçilir (Hatalı kesilen fatura / Şahsi fatura / İptal-iade edildi / Diğer + isteğe bağlı not) ve fatura KDV hesabında sayılmaz. Fatura silinmez; cari bakiye, stok ve resmi fatura kaydı değişmez.
+- Çıkarılan faturalar listenin altında soluk ve üstü çizili, "KDV'ye sayılmadı · neden" etiketiyle durur; "↩ Geri al" ile yeniden sayılır. Toplamlar, ödenecek / devreden ve "kapatmak için alım" kutusu buna göre hesaplanır. Telefonda da var.
+- db/043 (resmi_faturalar.kdv_haric, alis_faturalari.kdv_haric), PUT /kdv/haric. Test: kdv_kapat_testi.js.
+
 ### 16.12.2026 — 93: KDV durumu: ödenecek KDV'yi kapatacak alım
 - İstek: "KDV durumu ekranında çıkan KDV rakamını kapatacak %20 KDV ile toplam ne kadar mal almam gerektiğini gösteren bilgi ekranı."
 - KDV çıkıyorsa denklemin altında "🛒 Bu KDV'yi kapatmak için alım" kutusu: alınması gereken mal (KDV dahil toplam = ödenecek × 6 %20'de), KDV hariç tutar (ödenecek ÷ oran) ve bu alışın KDV'si. Oran seçilebilir (%20 / %10 / %1, hatırlanır). Devreden KDV hesaba katılır. Bilgi amaçlı.

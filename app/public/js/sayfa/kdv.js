@@ -2,12 +2,14 @@
 // Alış: onaylı alış faturaları (stoklu, yeşil) + yalnız KDV gider kayıtları (açık mavi). Satış: resmi satış faturaları.
 import { goz } from '../belgeGoz.js';
 import { api } from '../api.js';
-import { html, $, para, bildir, sayiCoz, sayiGiris, bugunStr } from '../ui.js';
+import { html, $, para, bildir, sayiCoz, sayiGiris, bugunStr, pencere } from '../ui.js';
 import { resmiDetay, elleKayit, tarihYaz } from '../resmi.js';
 
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const ayAdi = (ay) => `${AYLAR[Number(ay.slice(5, 7)) - 1]} ${ay.slice(0, 4)}`;
+const dahil = (l) => l.filter((x) => !x.kdv_haric);
+const NEDENLER = ['Hatalı kesilen fatura', 'Şahsi fatura', 'İptal / iade edildi', 'Diğer'];
 const topla = (l) => l.reduce((t, x) => { t.m += x.matrah; t.k += x.kdv; t.t += x.toplam; t.tv += x.tevkifat || 0; return t; }, { m: 0, k: 0, t: 0, tv: 0 });
 const cariAdi = (x) => x.cari_unvan || x.karsi_unvan || '—';
 const cariAnahtar = (x) => (x.cari_id ? `c${x.cari_id}` : `v${x.vkn || cariAdi(x)}`);
@@ -33,16 +35,21 @@ export default async function (el, _p, ctx) {
   const devredenOku = () => { try { return Number(localStorage.getItem(devredenAnahtar())) || 0; } catch { return 0; } };
   const yukle = async () => { veri = await api.get('/kdv/ozet', { ay }); };
 
-  function faturaTablo(yon, liste) {
+  function faturaTablo(yon, tumListe) {
     const f = filtre[yon];
-    const l = f ? liste.filter((x) => cariAnahtar(x) === f.anahtar) : liste;
+    const fl = f ? tumListe.filter((x) => cariAnahtar(x) === f.anahtar) : tumListe;
+    const l = dahil(fl); const haric = fl.filter((x) => x.kdv_haric);
+    const hTur = (x) => (yon === 'alis' && x.tur === 'stoklu' ? 'alis' : 'resmi');
+    const cikarDugme = (x) => html`<button type="button" class="kdv-cikar" data-kdv-cikar="${hTur(x)}:${x.id}" title="KDV hesabından çıkar (hatalı / şahsi fatura)" aria-label="KDV hesabından çıkar">⊘</button>`;
     const t = topla(l);
     const taslak = yon === 'alis' && !f ? veri.taslaklar : [];
     if (ctx.mobil) {
       return html`${f ? html`<div class="kdv-filtre">Yalnız <b>${f.ad}</b> <button class="btn-metin" data-filtre-kaldir="${yon}">✕ tümü</button></div>` : ''}
         <div class="kdv-mliste">${l.map((x) => html`<div class="kdv-msatir tikla ${yon === 'alis' ? `kdv-${x.tur}` : ''}" data-ac="${yon === 'alis' && x.tur === 'stoklu' ? `alis:${x.id}` : `resmi:${x.id}`}">
             <span class="kdv-m-cari">${cariAdi(x)}${yon === 'satis' && !x.cari_id ? html` <span class="rozet turuncu">eşleşmedi</span>` : ''}</span><span class="kdv-m-kdv">${para(x.kdv)}</span>
-            <small>${x.belge_no || '—'} · ${tarihYaz(x.tarih)}${x.kaynak === 'elle' ? ' · elle' : ''}${x.gider_turu ? ` · ${x.gider_turu}` : ''}</small><small class="kdv-m-top">${para(x.toplam)}</small></div>`)}
+            <small>${x.belge_no || '—'} · ${tarihYaz(x.tarih)}${x.kaynak === 'elle' ? ' · elle' : ''}${x.gider_turu ? ` · ${x.gider_turu}` : ''} ${cikarDugme(x)}</small><small class="kdv-m-top">${para(x.toplam)}</small></div>`)}
+          ${haric.map((x) => html`<div class="kdv-msatir kdv-haric"><span class="kdv-m-cari">${cariAdi(x)}</span><span class="kdv-m-kdv">${para(x.kdv)}</span>
+            <small>${x.belge_no || '—'} · <b>Hariç: ${x.kdv_haric}</b> <button type="button" class="btn-metin" data-kdv-dahil="${hTur(x)}:${x.id}">↩ geri al</button></small><small class="kdv-m-top">${para(x.toplam)}</small></div>`)}
           ${taslak.map((x) => html`<div class="kdv-msatir tikla kdv-taslak" data-ac="alis:${x.id}"><span class="kdv-m-cari">${x.cari_unvan}</span><span class="kdv-m-kdv">${para(x.kdv_toplam)}</span>
             <small>${x.belge_no} · taslak, sayılmadı</small><small class="kdv-m-top">${para(x.genel_toplam)}</small></div>`)}
           ${!l.length && !taslak.length ? html`<div class="mini-bos">${yon === 'alis' ? 'Bu ay alış faturası ya da gider kaydı yok.' : 'Bu ay satış faturası yok.'}</div>` : ''}
@@ -51,18 +58,23 @@ export default async function (el, _p, ctx) {
     return html`${f ? html`<div class="kdv-filtre">Yalnız <b>${f.ad}</b> <button class="btn-metin" data-filtre-kaldir="${yon}">✕ tümünü göster</button></div>` : ''}
       <div class="tablo-kap"><table class="tablo kdv-tablo ft"><thead><tr><th>Fatura</th><th>Cari</th><th class="sayi">Fatura tutarı</th><th class="sayi">KDV tutarı</th><th class="sayi">Toplam tutar</th></tr></thead>
       <tbody>${l.map((x) => html`<tr class="tikla ${yon === 'alis' ? `kdv-${x.tur}` : ''}" data-ac="${yon === 'alis' && x.tur === 'stoklu' ? `alis:${x.id}` : `resmi:${x.id}`}">
-          <td class="kdv-no"><b>${x.belge_no || '—'}</b> ${goz(yon === 'alis' && x.tur === 'stoklu' ? 'alis' : 'resmi', x.id)}<small class="rf-vkn-yazi">${tarihYaz(x.tarih)}</small>${x.kaynak === 'elle' ? html` <span class="rozet">elle</span>` : ''}${x.tip && x.tip !== 'SATIS' ? html` <span class="rozet">${x.tip}</span>` : ''}${x.gider_turu ? html`<small class="rf-vkn-yazi">${x.gider_turu}</small>` : ''}</td>
+          <td class="kdv-no"><b>${x.belge_no || '—'}</b> ${goz(yon === 'alis' && x.tur === 'stoklu' ? 'alis' : 'resmi', x.id)}<small class="rf-vkn-yazi">${tarihYaz(x.tarih)}</small>${x.kaynak === 'elle' ? html` <span class="rozet">elle</span>` : ''}${x.tip && x.tip !== 'SATIS' ? html` <span class="rozet">${x.tip}</span>` : ''}${x.gider_turu ? html`<small class="rf-vkn-yazi">${x.gider_turu}</small>` : ''} ${cikarDugme(x)}</td>
           <td class="kdv-cari">${x.cari_id ? html`<a href="#/cari/${x.cari_id}${yon === 'satis' ? '?sekme=resmi' : ''}" data-cari-link>${cariAdi(x)}</a>` : html`${cariAdi(x)}${yon === 'satis' ? html` <span class="rozet turuncu">eşleşmedi</span>` : ''}`}${x.vkn ? html`<small class="rf-vkn-yazi">VKN ${x.vkn}</small>` : ''}</td>
           <td class="sayi" data-et="Fatura tutarı">${para(x.matrah)}</td>
           <td class="sayi" data-et="KDV tutarı">${para(x.kdv)}${x.tevkifat ? html`<small class="rf-vkn-yazi">tevkifat −${para(x.tevkifat)}</small>` : ''}</td>
           <td class="sayi" data-et="Toplam tutar"><b>${para(x.toplam)}</b></td></tr>`)}
         ${taslak.map((x) => html`<tr class="tikla kdv-taslak" data-ac="alis:${x.id}"><td class="kdv-no"><b>${x.belge_no}</b> ${goz('alis', x.id)}<small class="rf-vkn-yazi">${tarihYaz(x.tarih)}</small><span class="rozet">taslak · sayılmadı</span></td><td class="kdv-cari">${x.cari_unvan}</td>
           <td class="sayi" data-et="Fatura tutarı">${para(r2(Number(x.genel_toplam) - Number(x.kdv_toplam)))}</td><td class="sayi" data-et="KDV tutarı">${para(x.kdv_toplam)}</td><td class="sayi" data-et="Toplam tutar">${para(x.genel_toplam)}</td></tr>`)}
+        ${haric.map((x) => html`<tr class="kdv-haric"><td class="kdv-no"><b>${x.belge_no || '—'}</b> ${goz(hTur(x), x.id)}<small class="rf-vkn-yazi">${tarihYaz(x.tarih)}</small><span class="rozet">KDV'ye sayılmadı · ${x.kdv_haric}</span></td>
+          <td class="kdv-cari">${cariAdi(x)}${x.vkn ? html`<small class="rf-vkn-yazi">VKN ${x.vkn}</small>` : ''}</td>
+          <td class="sayi" data-et="Fatura tutarı">${para(x.matrah)}</td><td class="sayi" data-et="KDV tutarı">${para(x.kdv)}</td>
+          <td class="sayi" data-et="Toplam tutar">${para(x.toplam)} <button type="button" class="btn-metin" data-kdv-dahil="${hTur(x)}:${x.id}" title="Yeniden KDV hesabına kat">↩ Geri al</button></td></tr>`)}
         ${!l.length && !taslak.length ? html`<tr><td colspan="5" class="bos-durum">${yon === 'alis' ? 'Bu ay onaylı alış faturası ya da gider kaydı yok.' : html`Bu ay yüklenmiş satış faturası yok. <a href="#/resmi-yukle">XML yükle</a>`}</td></tr>` : ''}</tbody>
-      <tfoot><tr><td colspan="2"><b>${l.length} fatura</b></td><td class="sayi" data-et="Fatura tutarı"><b>${para(r2(t.m))}</b></td><td class="sayi" data-et="KDV tutarı"><b>${para(r2(t.k))}</b></td><td class="sayi" data-et="Toplam tutar"><b>${para(r2(t.t))}</b></td></tr></tfoot></table></div>`;
+      <tfoot><tr><td colspan="2"><b>${l.length} fatura</b>${haric.length ? html` <small class="soluk">· ${haric.length} hariç</small>` : ''}</td><td class="sayi" data-et="Fatura tutarı"><b>${para(r2(t.m))}</b></td><td class="sayi" data-et="KDV tutarı"><b>${para(r2(t.k))}</b></td><td class="sayi" data-et="Toplam tutar"><b>${para(r2(t.t))}</b></td></tr></tfoot></table></div>`;
   }
 
-  function cariTablo(yon, liste) {
+  function cariTablo(yon, tumListe) {
+    const liste = dahil(tumListe);
     const g = new Map();
     for (const x of liste) {
       const k = cariAnahtar(x);
@@ -82,7 +94,7 @@ export default async function (el, _p, ctx) {
 
   function sutun(yon) {
     const liste = yon === 'alis' ? veri.alis : veri.satis;
-    const t = topla(liste);
+    const t = topla(dahil(liste));
     const kdv = yon === 'alis' ? r2(t.k) : r2(t.k - t.tv);
     return html`<section class="kdv-sutun kdv-sutun-${yon}">
       <div class="kdv-sutun-ust">
@@ -101,8 +113,8 @@ export default async function (el, _p, ctx) {
   }
 
   function ciz() {
-    const alisK = r2(topla(veri.alis).k);
-    const st = topla(veri.satis);
+    const alisK = r2(topla(dahil(veri.alis)).k);
+    const st = topla(dahil(veri.satis));
     const satisK = r2(st.k - st.tv);
     const devreden = devredenOku();
     const fark = r2(satisK - alisK - devreden);
@@ -142,7 +154,7 @@ export default async function (el, _p, ctx) {
       })() : ''}
       ${veri.taslaklar.length ? html`<div class="uyari-kutu">⚠ <b>${veri.taslaklar.length}</b> taslak alış faturası onaylanmadığı için sayılmadı (sol sütunda soluk).</div>` : ''}
 
-      ${ctx.mobil ? html`<div class="kdv-msekme">${['alis', 'satis'].map((y) => { const tt = topla(y === 'alis' ? veri.alis : veri.satis); return html`<button class="${mobilYon === y ? 'aktif' : ''} ${y}" data-myon="${y}">${y === 'alis' ? 'Alış · indirilecek' : 'Satış · hesaplanan'}<b>${para(y === 'alis' ? r2(tt.k) : r2(tt.k - tt.tv))}</b></button>`; })}</div>
+      ${ctx.mobil ? html`<div class="kdv-msekme">${['alis', 'satis'].map((y) => { const tt = topla(dahil(y === 'alis' ? veri.alis : veri.satis)); return html`<button class="${mobilYon === y ? 'aktif' : ''} ${y}" data-myon="${y}">${y === 'alis' ? 'Alış · indirilecek' : 'Satış · hesaplanan'}<b>${para(y === 'alis' ? r2(tt.k) : r2(tt.k - tt.tv))}</b></button>`; })}</div>
         <div class="kdv-iki">${sutun(mobilYon)}</div>` : html`<div class="kdv-iki">${sutun('alis')}${sutun('satis')}</div>`}
 
       <p class="soluk kdv-not">Alış: onaylı alış faturaları ve yalnız KDV gider kayıtları · Satış: yüklenen resmi satış faturaları. Müşteriden gelen iade faturaları, ÖTV, istisnalar ve KDV-2 hesaba katılmaz. Sonuç bilgi amaçlıdır; kesin tutar için mali müşavirinize danışın.</p>`);
@@ -174,6 +186,28 @@ export default async function (el, _p, ctx) {
     if (cf) { const yon = cf.dataset.cariFiltre; filtre[yon] = { anahtar: cf.dataset.anahtar, ad: cf.dataset.ad }; gorunum[yon] = 'fatura'; return ciz(); }
     const fk = e.target.closest('[data-filtre-kaldir]');
     if (fk) { filtre[fk.dataset.filtreKaldir] = null; return ciz(); }
+    const kc = e.target.closest('[data-kdv-cikar]');
+    if (kc) {
+      e.stopPropagation();
+      const [tur, id] = kc.dataset.kdvCikar.split(':');
+      const r = await pencere({
+        baslik: 'KDV hesabından çıkar',
+        icerik: html`<p style="margin-top:0">Bu fatura KDV durumunda <b>sayılmaz</b>. Fatura silinmez; cari bakiye ve stok değişmez. İstediğiniz zaman "↩ Geri al" ile yeniden sayılır.</p>
+          <div class="kdv-neden">${NEDENLER.map((n, i) => html`<label class="kutu-sec"><input type="radio" name="neden" value="${n}" ${i === 0 ? 'checked' : ''}> ${n}</label>`)}</div>
+          <label class="alan"><span>Not (isteğe bağlı)</span><input name="not" maxlength="80" placeholder="ör. yanlış firmaya kesilmiş"></label>`,
+        kaydetMetin: '⊘ KDV hesabından çıkar',
+        kaydet: async (v) => { const neden = [v.neden || 'Diğer', String(v.not || '').trim()].filter(Boolean).join(' – '); await api.put('/kdv/haric', { tur, id: Number(id), neden }); return true; },
+      });
+      if (r) { bildir('Fatura KDV hesabından çıkarıldı.', 'basari', 3000); await yukle(); ciz(); }
+      return;
+    }
+    const kd = e.target.closest('[data-kdv-dahil]');
+    if (kd) {
+      e.stopPropagation();
+      const [tur, id] = kd.dataset.kdvDahil.split(':');
+      try { await api.put('/kdv/haric', { tur, id: Number(id), neden: null }); bildir('Fatura yeniden KDV hesabına katıldı.', 'basari', 3000); await yukle(); ciz(); } catch (err) { bildir(err.message, 'hata'); }
+      return;
+    }
     const ac = e.target.closest('[data-ac]');
     if (ac) {
       const [tur, id] = ac.dataset.ac.split(':');
