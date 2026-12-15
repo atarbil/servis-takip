@@ -51,6 +51,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 15.12.2026 — 91: İkon modu: pencere kenar / köşelerden boyutlandırma
+- İstek: "İkon modunda açılan bir pencereyi küçültünce kenarlarından istediğim boyuta getirebileyim."
+- Pencere "önceki boyut"tayken (▢) serbest pencere: dört kenar ve dört köşeden fareyle boyutlandırılır (en az 420×240), başlıktan taşınır; içerik pencerenin içinde kayar. Konum ve boyut kişiye özel hatırlanır; ekran küçülünce pencere ekrana sığdırılır. ▢ / başlığa çift tık tam ekran ↔ önceki boyut.
+- Test: ikon_modu_testi.js (köşeden küçültme, sol kenardan genişletme, içerik kaydırma).
+
 ### 15.12.2026 — 90: Masaüstü simgelerini seç (ikon modu)
 - İstek: "Ana ekrana istediğim menüyü ekleyip çıkarabileceğim bir ayar sayfası var mı?"
 - "Masaüstü simgeleri" penceresi: tüm sayfalar gruplu, onay kutularıyla (Hepsini seç / Hiçbiri / Varsayılana dön). Açılış: boş masaüstüne sağ tık → "Masaüstü simgelerini seç…", ya da Başlat menüsü → "🖥 Masaüstü simgeleri". Ayarlar, Form tasarımı, Silinenler, Programı güncelle de masaüstüne eklenebilir (varsayılan kapalı).

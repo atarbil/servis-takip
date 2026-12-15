@@ -45,9 +45,21 @@ const ok = (k, m) => { if (!k) { console.error('HATA:', m); process.exitCode = 1
   // Normal boyut + taşı
   await p.click('#im-pencere [data-p=boyut]'); await p.waitForTimeout(300);
   const once = await p.$eval('#im-pencere', (x) => x.getBoundingClientRect().left);
-  await p.mouse.move(700, 45); await p.mouse.down(); await p.mouse.move(600, 80, { steps: 5 }); await p.mouse.up();
+  const pb = await p.$eval('#im-pb', (x) => { const r = x.getBoundingClientRect(); return { x: r.left + 200, y: r.top + 18 }; });
+  await p.mouse.move(pb.x, pb.y); await p.mouse.down(); await p.mouse.move(pb.x - 100, pb.y + 35, { steps: 5 }); await p.mouse.up();
   const sonra = await p.$eval('#im-pencere', (x) => x.getBoundingClientRect().left);
   ok(Math.abs(once - sonra - 100) < 3, `normal boyutta başlıktan taşındı (${once} → ${sonra})`);
+  // Kenardan / köşeden boyutlandır
+  const r0 = await p.$eval('#im-pencere', (x) => { const r = x.getBoundingClientRect(); return { w: r.width, h: r.height, l: r.left }; });
+  const se = await p.$eval('.im-tut-se', (x) => { const r = x.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.move(se.x, se.y); await p.mouse.down(); await p.mouse.move(se.x - 250, se.y - 150, { steps: 6 }); await p.mouse.up();
+  const r1 = await p.$eval('#im-pencere', (x) => { const r = x.getBoundingClientRect(); return { w: r.width, h: r.height }; });
+  ok(Math.abs(r0.w - r1.w - 250) < 3 && Math.abs(r0.h - r1.h - 150) < 3, `köşeden küçültüldü (${Math.round(r0.w)}×${Math.round(r0.h)} → ${Math.round(r1.w)}×${Math.round(r1.h)})`);
+  const w = await p.$eval('.im-tut-w', (x) => { const r = x.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.move(w.x, w.y); await p.mouse.down(); await p.mouse.move(w.x - 80, w.y, { steps: 4 }); await p.mouse.up();
+  const r2 = await p.$eval('#im-pencere', (x) => { const r = x.getBoundingClientRect(); return { w: r.width, l: r.left }; });
+  ok(Math.abs(r2.w - r1.w - 80) < 3, `sol kenardan genişletildi (${Math.round(r1.w)} → ${Math.round(r2.w)})`);
+  ok(await p.$eval('#im-govde', (x) => getComputedStyle(x).overflowY === 'auto'), 'içerik pencerenin içinde kayıyor');
   await p.screenshot({ path: '/tmp/im2.png' });
   // Küçült → masaüstü; görev çubuğundan geri
   await p.click('#im-pencere [data-p=kucult]'); await p.waitForTimeout(200);

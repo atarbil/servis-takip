@@ -2462,6 +2462,18 @@ body.ikon-modu { background: #0f2a6b; padding-bottom: 52px; }
 .im-pb-d button:hover { background: #dde3ec; } .im-pb-d button.kapat:hover { background: #e81123; color: #fff; }
 #im-pencere:not(.maks) .im-pb-d button.kapat { border-top-right-radius: 10px; }
 .im-govde > main#sayfa { margin: 0; }
+/* Normal boyut: serbest, boyutlandırılabilir pencere; içerik pencerenin içinde kayar */
+#im-pencere:not(.maks) { position: fixed; margin: 0; min-width: 0; display: flex; flex-direction: column; z-index: 20; }
+#im-pencere:not(.maks) .im-govde { flex: 1; overflow: auto; border-radius: 0 0 10px 10px; }
+#im-pencere:not(.maks) .im-pb { position: relative; flex: none; }
+.im-tut { position: absolute; z-index: 45; display: none; }
+#im-pencere:not(.maks) .im-tut { display: block; }
+.im-tut-n, .im-tut-s { left: 10px; right: 10px; height: 8px; cursor: ns-resize; } .im-tut-n { top: -4px; } .im-tut-s { bottom: -4px; }
+.im-tut-e, .im-tut-w { top: 10px; bottom: 10px; width: 8px; cursor: ew-resize; } .im-tut-e { right: -4px; } .im-tut-w { left: -4px; }
+.im-tut-ne, .im-tut-nw, .im-tut-se, .im-tut-sw { width: 14px; height: 14px; }
+.im-tut-ne { top: -5px; right: -5px; cursor: nesw-resize; } .im-tut-sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+.im-tut-nw { top: -5px; left: -5px; cursor: nwse-resize; } .im-tut-se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+body.im-suruklen { user-select: none; } body.im-suruklen #im-pencere iframe { pointer-events: none; }
 /* Görev çubuğu */
 #im-gorev { position: fixed; left: 0; right: 0; bottom: 0; height: 52px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 0 0 0 10px;
   background: rgba(238,242,248,.92); backdrop-filter: blur(22px); border-top: 1px solid rgba(255,255,255,.7); box-shadow: 0 -2px 10px rgba(0,0,0,.12); }

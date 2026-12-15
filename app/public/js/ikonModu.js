@@ -70,17 +70,33 @@ export function ikonModuKur(k) {
 
   // Pencere durumu: büyük (tam ekran) ya da normal (ortada, taşınabilir); küçültülünce masaüstü görünür
   const PD = `masaustu-pencere-${id}`;
-  let pd = { maks: true, x: 0, y: 0 }; try { pd = { ...pd, ...JSON.parse(localStorage.getItem(PD) || '{}') }; } catch { /* */ }
+  // Normal boyut: ekranda serbest pencere (konum + boyut kişiye özel). Kenar ve köşelerinden boyutlandırılır.
+  const varsayilanKonum = () => { const w = Math.min(1180, innerWidth - 120); const h = Math.max(320, innerHeight - 52 - 90); return { x: Math.round((innerWidth - w) / 2), y: 30, w, h }; };
+  let pd = { maks: true }; try { pd = { ...pd, ...JSON.parse(localStorage.getItem(PD) || '{}') }; } catch { /* */ }
+  if (!(pd.w > 0)) pd = { ...pd, ...varsayilanKonum() };
   const pdSakla = () => { try { localStorage.setItem(PD, JSON.stringify(pd)); } catch { /* */ } };
+  const MIN_G = 420; const MIN_Y = 240;
+  const sinirla = () => {
+    const alanY = innerHeight - 52;
+    pd.w = Math.max(MIN_G, Math.min(pd.w, innerWidth)); pd.h = Math.max(MIN_Y, Math.min(pd.h, alanY));
+    pd.x = Math.max(-pd.w + 160, Math.min(pd.x, innerWidth - 160)); pd.y = Math.max(0, Math.min(pd.y, alanY - 38));
+  };
   let gizli = !location.hash.replace(/^#\/?/, '') || /^#\/?panel\b/.test(location.hash);
   function penUygula() {
     pen.classList.toggle('maks', pd.maks);
-    pen.style.transform = pd.maks ? '' : `translate(${pd.x}px, ${pd.y}px)`;
+    if (pd.maks) { pen.style.left = pen.style.top = pen.style.width = pen.style.height = ''; } else {
+      sinirla();
+      Object.assign(pen.style, { left: `${pd.x}px`, top: `${pd.y}px`, width: `${pd.w}px`, height: `${pd.h}px` });
+    }
+    pen.style.transform = '';
     document.body.classList.toggle('im-masa-acik', gizli || !aktif());
   }
   const goster = () => { gizli = false; penUygula(); acikCiz(); };
   const kucult = () => { gizli = true; penUygula(); acikCiz(); };
+  // Boyutlandırma tutamakları (yalnız normal boyutta görünür)
+  pen.insertAdjacentHTML('beforeend', ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map((y) => `<span class="im-tut im-tut-${y}" data-tut="${y}"></span>`).join(''));
   penUygula();
+  window.addEventListener('resize', () => { if (!pd.maks) penUygula(); });
   pen.addEventListener('click', (e) => {
     const b = e.target.closest('[data-p]'); if (!b) return;
     if (b.dataset.p === 'kucult') kucult();
@@ -88,13 +104,28 @@ export function ikonModuKur(k) {
     else if (b.dataset.p === 'kapat' && aktif()) sekmeKapat(aktif());
   });
   $('#im-pb').addEventListener('dblclick', (e) => { if (e.target.closest('[data-p]')) return; pd.maks = !pd.maks; pdSakla(); penUygula(); });
-  // Normal boyuttayken başlıktan sürükleyerek taşı
+  // Sürükleme: başlıktan taşı, kenar / köşeden boyutlandır
+  const pencereSurukle = (e, hareket) => {
+    e.preventDefault();
+    const bas = { ...pd, fx: e.clientX, fy: e.clientY };
+    document.body.classList.add('im-suruklen');
+    const tasi = (ev) => { hareket(ev.clientX - bas.fx, ev.clientY - bas.fy, bas); penUygula(); };
+    const birak = () => { removeEventListener('pointermove', tasi); removeEventListener('pointerup', birak); document.body.classList.remove('im-suruklen'); pdSakla(); };
+    addEventListener('pointermove', tasi); addEventListener('pointerup', birak);
+  };
   $('#im-pb').addEventListener('pointerdown', (e) => {
     if (pd.maks || e.button !== 0 || e.target.closest('[data-p]')) return;
-    const bx = e.clientX - pd.x; const by = e.clientY - pd.y;
-    const tasi = (ev) => { pd.x = Math.max(-600, Math.min(window.innerWidth - 200, ev.clientX - bx)); pd.y = Math.max(-40, Math.min(window.innerHeight - 120, ev.clientY - by)); pen.style.transform = `translate(${pd.x}px, ${pd.y}px)`; };
-    const birak = () => { removeEventListener('pointermove', tasi); removeEventListener('pointerup', birak); pdSakla(); };
-    addEventListener('pointermove', tasi); addEventListener('pointerup', birak);
+    pencereSurukle(e, (dx, dy, b) => { pd.x = b.x + dx; pd.y = b.y + dy; });
+  });
+  pen.addEventListener('pointerdown', (e) => {
+    const t = e.target.closest('[data-tut]'); if (!t || pd.maks || e.button !== 0) return;
+    const y = t.dataset.tut;
+    pencereSurukle(e, (dx, dy, b) => {
+      if (y.includes('e')) pd.w = Math.max(MIN_G, b.w + dx);
+      if (y.includes('s')) pd.h = Math.max(MIN_Y, b.h + dy);
+      if (y.includes('w')) { const w = Math.max(MIN_G, b.w - dx); pd.x = b.x + (b.w - w); pd.w = w; }
+      if (y.includes('n')) { const h = Math.max(MIN_Y, b.h - dy); pd.y = b.y + (b.h - h); pd.h = h; }
+    });
   });
   window.addEventListener('hashchange', () => { if (gizli) goster(); });
   // Zaten açık sayfanın simgesine / bağlantısına basılınca (adres değişmez) pencere öne gelir
