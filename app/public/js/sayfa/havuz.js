@@ -48,7 +48,7 @@ export function hizliIs(ctx, { mesaj: ilkMesaj = '', sonra: sonraFn = null, ekle
     sinif: 'hizli-pencere',
     icerik: html`<div class="hizli-kutu hi-izgara">
       <div class="hi-sol">
-      <label class="alan" style="margin:0"><span>İş tanımı</span>
+      <label class="alan hi-tanim" style="margin:0"><span>İş tanımı</span>
         <textarea name="mesaj" rows="5" ${ilkMesaj ? '' : 'autofocus'} placeholder="Örn: Ahmet Bey Kadıköy 4 kamera görüntü yok 0532 111 22 33">${ilkMesaj}</textarea></label>
       ${rehberDugmeleri()}
       <div class="satir2 hi-cari-satir">
@@ -70,6 +70,8 @@ export function hizliIs(ctx, { mesaj: ilkMesaj = '', sonra: sonraFn = null, ekle
     acildi: (d) => {
       sesliYaz($('textarea[name=mesaj]', d));
       $('textarea', d).focus();
+      // Telefonda İş tanımı en altta (Havuza ekle'nin üstünde): pencere açılınca oraya kaydır
+      if (document.body.classList.contains('mobil-kabuk')) requestAnimationFrame(() => { const g = $('.pencere-govde', d); if (g) g.scrollTop = g.scrollHeight; });
       const kaydetBtn = $('button[type=submit]', d);
       d.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('form', d).requestSubmit(); } });
       let cariAyarla = null;

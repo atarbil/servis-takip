@@ -35,6 +35,18 @@ let hata = 0; const kontrol = (ad, k) => { console.log(`${k ? '✓' : '✗'} ${a
   await p.mouse.up(); await p.waitForTimeout(200);
   kontrol('bırakınca durdu', !(await p.$('.ses-btn.dinliyor')));
   kontrol('eklenen metin sona yazıldı', /görüntü yok acil$/.test(await p.inputValue('textarea[name=mesaj]')));
+  await p.screenshot({ path: '/tmp/ses_is.png' });
+  // Not ekleme: 🎤 var, kutu altta; sesle yazıp Ekle → kutu boş kalır
+  await p.goto(ADRES + '/kisayol/not'); await p.waitForTimeout(1500);
+  kontrol('notta 🎤 var', await p.isVisible('#not-form .ses-btn'));
+  const fk = await (await p.$('#not-form')).boundingBox(); const vh = p.viewportSize().height;
+  kontrol('not kutusu ekranın altında', fk.y > vh * 0.6);
+  await p.click('#not-form .ses-btn'); await p.waitForTimeout(150);
+  await p.evaluate(() => window.__tan.at(-1).soyle('Penta faturası ara'));
+  kontrol('not sesle yazıldı', (await p.inputValue('#not-form textarea')) === 'Penta faturası ara');
+  await p.click('#not-form button[type=submit]'); await p.waitForTimeout(900);
+  kontrol('not eklendi, kutu boş kaldı', (await p.inputValue('#not-form textarea')) === '' && /Penta faturası ara/.test(await p.textContent('#sayfa')));
+  await p.screenshot({ path: '/tmp/ses_not.png' });
   kontrol('sayfa hatası yok', !hatalar.length); if (hatalar.length) console.log(hatalar);
   await b.close(); process.exit(hata ? 1 : 0);
 })();

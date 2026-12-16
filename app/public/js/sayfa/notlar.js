@@ -1,6 +1,7 @@
 // Not defteri: herkesin yazıp herkesin gördüğü ortak notlar (telefonda alt menüde "Not").
 // Her not yazıldığı tarih/saat ve yazan kişiyle görünür; "yapıldı" işaretlenir ya da iş olarak eklenip o işe bağlanır.
 import { api } from '../api.js';
+import { sesliYaz } from '../sesliYaz.js';
 import { html, $, bildir, pencere, onayla, saat, tarih, gunAdi, bugunStr, gorselKucult } from '../ui.js';
 
 const EN_COK_FOTO = 10;
@@ -46,6 +47,7 @@ export default async function (el, _p, ctx) {
 
   const form = $('#not-form', el);
   const alan = form.metin;
+  const ses = sesliYaz(alan);
   // Yeni not yalnız yazıyla eklenir; fotoğraf notun altındaki "📷 Fotoğraf çek" ile eklenir (45. derleme)
   const ekleBtn = $('button[type=submit]', form);
   const boyutla = () => { alan.style.height = 'auto'; alan.style.height = `${Math.min(alan.scrollHeight + 2, 220)}px`; };
@@ -56,6 +58,7 @@ export default async function (el, _p, ctx) {
     if (ekleBtn.disabled) return;
     const metin = alan.value.trim();
     if (!metin) { alan.focus(); return; }
+    ses?.durdur({ yazma: false });
     ekleBtn.disabled = true; ekleBtn.textContent = 'Kaydediliyor…';
     try {
       const { id, _kuyrukta } = await api.post('/not-defteri', { metin, fotolar: [] });

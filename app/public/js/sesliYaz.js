@@ -37,9 +37,9 @@ export function sesliYaz(alan) {
     durum.hidden = !mod;
     durum.textContent = mod === 'basili' ? 'Dinliyorum… bırakınca biter' : 'Dinliyorum… durdurmak için 🎤 dokunun';
   };
-  const baslat = () => {
-    if (tanima) return;
-    temel = alan.value; kesin = ''; sonGecici = '';
+  // Tek dinleme nesnesi: her başlatmada yeniden kurulmaz (Safari'nin izni tekrar tekrar sormasını azaltır)
+  let calisiyor = false; let yazma = false;
+  const kur = () => {
     const t = new Tanima();
     t.lang = 'tr-TR'; t.interimResults = true; t.continuous = true; t.maxAlternatives = 1;
     t.onresult = (e) => {
@@ -51,22 +51,28 @@ export function sesliYaz(alan) {
       sonGecici = gecici; yaz(gecici);
     };
     t.onerror = (e) => {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { mod = null; bildir('Mikrofon izni verilmedi. Ayarlardan bu site için mikrofona izin verin.', 'uyari', 6000); }
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { mod = null; bildir('Mikrofon izni verilmedi. Safari\'de "aA" → Web Sitesi Ayarları → Mikrofon → İzin Ver.', 'uyari', 7000); }
       else if (e.error !== 'no-speech' && e.error !== 'aborted') bildir('Ses anlaşılamadı, tekrar deneyin.', 'uyari');
     };
     t.onend = () => {
+      calisiyor = false;
       // Durdurulurken kesinleşmemiş son söz de kalsın
       if (sonGecici) { kesin += sonGecici + ' '; sonGecici = ''; }
-      tanima = null; yaz();
-      // Sesle yazma açıkken tarayıcı kendiliğinden durdurursa (sessizlik) yeniden dinlemeye başla
-      if (mod === 'acik' && alan.isConnected) { temel = alan.value; setTimeout(() => { if (mod === 'acik') baslat(); }, 150); return; }
+      if (yazma) yazma = false; else yaz();
+      // Sesle yazma açıkken tarayıcı kendiliğinden durdurursa (sessizlik) aynı nesneyle yeniden dinle
+      if (mod === 'acik' && alan.isConnected) { setTimeout(() => { if (mod === 'acik') baslat(); }, 150); return; }
       mod = null; gorunum();
     };
-    tanima = t;
-    try { t.start(); } catch { tanima = null; mod = null; }
+    return t;
+  };
+  const baslat = () => {
+    if (calisiyor) return;
+    tanima ||= kur();
+    temel = alan.value; kesin = ''; sonGecici = ''; yazma = false;
+    try { tanima.start(); calisiyor = true; } catch { mod = null; }
     gorunum();
   };
-  const durdur = () => { mod = null; gorunum(); try { tanima?.stop(); } catch { /* */ } };
+  const durdur = (o = {}) => { if (o.yazma === false && calisiyor) yazma = true; mod = null; gorunum(); if (calisiyor) try { tanima.stop(); } catch { /* */ } };
 
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
   btn.addEventListener('pointerdown', (e) => {

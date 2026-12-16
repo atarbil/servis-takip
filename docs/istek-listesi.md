@@ -51,6 +51,14 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 17.12.2026 — 105: Notta sesle yazma, telefonda alttan açılan pencereler, mikrofon izni
+- İstek: "Ses ile ekleme olayını not eklemeye de yapalım / Safari her girişte erişim izni istiyor / Ekleme ekranları telefon için yukarda kalıyor... aşağıya alalım". Önerilen hali onaylandı.
+- Notlar (telefon): yazma kutusu + 🎤 en altta, alt menünün üstünde sabit; Ekle deyince dinleme durur, kutu boşalır.
+- Telefonda tüm pencereler alttan açılan sayfa (üstte tutamak, yuvarlak üst köşeler); kaydet/vazgeç altta.
+- İş ekle (telefon): İş tanımı + büyük 🎤 en altta, Havuza ekle'nin üstünde; açılınca oraya kayar.
+- sesliYaz.js: tek dinleme nesnesi (her durakta yeniden kurulmaz → Safari izni daha az sorar); izin reddinde ayar yolu gösterilir.
+- Test: sesli_yaz_testi.js (not bölümü eklendi).
+
 ### 17.12.2026 — 104: İş ekle'de sesle yazma (🎤)
 - İstek: "Telefonda iş ekle ana kutunun oraya erişimi kolay bir mikrofon simgesi koyalım bas çek yaparsam sesli yazmaya geçsin basılı tutarsam söylediklerimi metine dönüştürsün".
 - public/js/sesliYaz.js: İş tanımı kutusunun sağ alt köşesinde büyük 🎤. Kısa dokunuş: sesle yazma açılır (sessizlikte kendiliğinden yeniden dinler), tekrar dokununca durur. Basılı tut: tuttukça dinler, bırakınca durur. Türkçe (tr-TR), yazılanın sonuna ekler, kesinleşmemiş son söz de kalır. Desteklenmeyen cihazda klavye mikrofonu önerilir.
