@@ -51,6 +51,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 17.12.2026 — 102: Kısayol simgesi ikinci açılışta ana sayfada kalıyordu
+- Kullanıcı: "1 kere oldu sonra uygulamanın anasayfasına dönüyor".
+- Neden: iPhone simgeye dokununca sayfayı yeniden yüklemiyor, arka plandaki uygulamayı öne getiriyor. Artık uygulama öne gelince (açık pencere yoksa) İş ekle / Not ekranı yeniden açılıyor.
+- Ayrıca /kisayol/is ve /kisayol/not sayfası sunucuda hazırlanıyor (manifest, ad, simge HTML'de), "Ana Ekrana Ekle" doğru başlangıç adresini kesin görsün.
+
 ### 17.12.2026 — 101: iPhone ana ekran kısayolları (İş ekle, Not)
 - İstek: "Not ve iş ekleme ekranını telefonuma widget yapmak istiyorum kısayolda olur iphone için".
 - /kisayol/is → açılınca doğrudan "İş ekle" penceresi; /kisayol/not → Notlar, yazma alanı odakta.

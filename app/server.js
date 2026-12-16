@@ -172,6 +172,19 @@ async function isle(req, res) {
   }
   // Eksik dosya (ör. .js) için 404: tarayıcı yedeğe (CDN) geçebilsin
   if (/\.[a-z0-9]{1,5}$/i.test(yol)) { res.writeHead(404); return res.end(); }
+  // Ana ekran kısayolu (/kisayol/is, /kisayol/not): iPhone "Ana Ekrana Ekle" doğru manifesti, adı ve simgeyi
+  // JavaScript çalışmadan da görsün diye sayfa sunucuda hazırlanır
+  const ks = yol.match(/^\/kisayol\/(is|not)\/?$/);
+  if (ks) {
+    const k = ks[1]; const ad = k === 'is' ? 'İş ekle' : 'Not';
+    const govde = fs.readFileSync(path.join(AYAR.public, 'index.html'), 'utf8')
+      .replace('href="/manifest.webmanifest"', `href="/kisayol-${k}.webmanifest"`)
+      .replace(/href="\/ikon\/apple-touch-icon\.png[^"]*"/, `href="/ikon/kisayol-${k}-180.png"`)
+      .replace('content="Servis Takip">', `content="${ad}">`)
+      .replace('<title>Servis Takip</title>', `<title>${ad}</title>`);
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
+    return res.end(req.method === 'HEAD' ? undefined : govde);
+  }
   // Tek sayfa uygulama: bilinmeyen yollar index.html'e
   return web.dosyaGonder(res, path.join(AYAR.public, 'index.html'), 'no-cache', req);
 }

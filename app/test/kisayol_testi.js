@@ -17,6 +17,14 @@ let hata = 0; const kontrol = (ad, k) => { console.log(`${k ? '✓' : '✗'} ${a
   kontrol('manifest start_url', mf.start_url === '/kisayol/is');
   kontrol('iş ekle penceresi açıldı', await p.isVisible('dialog[open], .pencere'));
   await p.screenshot({ path: '/tmp/kisayol_is.png' });
+  const ham = await (await p.request.get(ADRES + '/kisayol/is')).text();
+  kontrol('sunucu kısayol manifestini HTML içinde veriyor', ham.includes('/kisayol-is.webmanifest') && ham.includes('kisayol-is-180.png') && ham.includes('content="İş ekle"'));
+  await p.click('dialog[open] button:has-text("Vazgeç")'); await p.waitForTimeout(400);
+  await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+  await p.waitForTimeout(1700);
+  await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
+  await p.waitForTimeout(800);
+  kontrol('uygulama öne gelince iş ekle yeniden açılıyor', await p.isVisible('dialog[open]'));
   await p.goto(ADRES + '/kisayol/not'); await p.waitForTimeout(1800);
   kontrol('notlar açıldı', /#\/notlar/.test(p.url()));
   kontrol('not alanına odaklandı', await p.evaluate(() => document.activeElement?.name === 'metin'));

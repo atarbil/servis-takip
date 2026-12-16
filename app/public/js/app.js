@@ -185,10 +185,21 @@ async function basla() {
   kisayolCalistir();
 }
 
-// Ana ekran kısayolu ile açıldıysa (/kisayol/is, /kisayol/not) doğrudan o ekran
+// Ana ekran kısayolu ile açıldıysa (/kisayol/is, /kisayol/not) doğrudan o ekran.
+// iPhone simgeye her dokunuşta sayfayı yeniden yüklemez, arka planda kalan uygulamayı öne getirir:
+// geri gelince (açık pencere yoksa) ekran yeniden açılır.
+let kisayolDinleniyor = false;
 async function kisayolCalistir() {
   const m = location.pathname.match(/^\/kisayol\/(is|not)\/?$/);
   if (!m) return;
+  if (!kisayolDinleniyor) {
+    kisayolDinleniyor = true;
+    let gizlendi = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { gizlendi = Date.now(); return; }
+      if (gizlendi && Date.now() - gizlendi > 1500 && ctx.kullanici && !document.querySelector('dialog[open]')) kisayolCalistir();
+    });
+  }
   if (m[1] === 'is') {
     if (ctx.muhasebe) return;
     const { hizliIs } = await import('./sayfa/havuz.js');
