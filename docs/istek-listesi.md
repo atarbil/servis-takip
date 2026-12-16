@@ -51,6 +51,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 16.12.2026 — 97: Kurumsal tasarım varsayılan: sol menü, özet kutuları, Cariler'de bölme
+- İstek: "Yok ben genel olarak tasarımdan bahsediyorum" → iki örnek düzen (A: sol menü, B: sağda detay paneli) → "Bölme seçeneği olsun, istersem böleyim."
+- Kurumsal görünüm artık herkes için varsayılan (kişisel menü → "Görünüm: Kurumsal → Klasik" ile eskiye dönülür).
+- Bilgisayarda menü solda dikey ve gruplu (İşler, Satış, Cariler, Stok, Finans), seçili sayfa turuncu çizgili; üst çubuk beyaz (kur, + Satış fişi, + İş ekle, Notlar, kişisel menü). Telefon ve ikon modu aynı kaldı.
+- Cariler: üstte özet kutuları (toplam alacak, toplam borç, net bakiye). "◫ Böl" düğmesi: açıkken bir cariye tıklayınca sağ panelde bakiye, iletişim bilgileri, son hareketler ve + Satış fişi / Tahsilat (tedarikçide Ödeme) / Cari kartı düğmeleri açılır; listeden çıkmadan cari cari gezilir. Çift tık ya da Ctrl+tık cari kartını açar. Seçim kişiye özel hatırlanır.
+
 ### 16.12.2026 — 96: Kurumsal görünüm (önizleme)
 - İstek: "Görünümü biraz daha kurumsallaştıralım." Form onaylandı (bilgisayar + telefon, belgeler/PDF aynı; logo renkleri; emojiler yerine çizgi ikonlar; düz yüzeyler; önce önce/sonra görseli).
 - Not: logo renkleri lacivert-kırmızı değil antrasit gri + turuncu (#e6490a); tema buna göre: üst çubuk antrasit + turuncu alt çizgi, seçili menü/sekme turuncu çizgi, ana düğmeler antrasit, öne çıkan düğmeler (+ İş ekle) turuncu, odak halkası turuncu, köşeler 5-6 px, gölgeler hafif, tablo başlıkları küçük büyük harf. KDV şeritleri ve alış/satış başlıkları gradyansız (renkli sol / üst çizgi). İkon modu masaüstü düz antrasit. Giriş ekranı düz.

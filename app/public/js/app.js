@@ -6,7 +6,7 @@ import { taslakKullanici, yarimKalanlariBildir } from './taslak.js';
 import { cevrimdisiBaslat } from './cevrimdisi.js';
 import { ikonModuKur, calismaModu, calismaModuYaz } from './ikonModu.js';
 import { kurumsalBaslat } from './kurumsal.js';
-try { if (localStorage.getItem('tema') === 'kurumsal') kurumsalBaslat(); } catch { /* */ }
+try { if (localStorage.getItem('tema') !== 'klasik') kurumsalBaslat(); } catch { kurumsalBaslat(); } // varsayılan: kurumsal görünüm
 import { urunAdi, cariUnvan, birim, kisaltmaHaritasi, BIRIM_LISTESI } from './yazim.js';
 
 // Menü: üstte gruplu açılır menü. Adlar Ayarlar → Menü'den değiştirilebilir (ayarlar.menu_adlari).
