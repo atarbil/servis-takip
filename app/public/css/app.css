@@ -2342,7 +2342,7 @@ td.fy-kilitli { position: relative; }
 .rehber-kurulum li { margin: .15rem 0; }
 /* Firma amblemi (Atar Bilişim) — beyaz zemin, kenar boşluğu yok */
 .logo, .logo-buyuk { background: #fff; overflow: hidden; padding: 2px; }
-.logo img, .logo-buyuk img { height: 100%; width: auto; display: block; }
+.logo img, .logo-buyuk img { width: 100%; height: 100%; object-fit: contain; display: block; }
 /* Üst çubuk: firma amblemi çerçevesiz, şeffaf zeminde */
 .ust-logo img.ust-amblem { height: 40px; width: auto; max-width: none; background: none; border-radius: 0; padding: 0; }
 

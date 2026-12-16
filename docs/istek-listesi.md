@@ -51,6 +51,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 16.12.2026 — 99: Yönetici için teknisyen modu
+- İstek: "Yönetici rolüne özel teknisyen rolüne geçebileceğim mod ayarı yapalım."
+- Kişisel menü → "🔧 Teknisyen moduna geç" (yalnız yönetici; muhasebe ve teknisyende yok). Program teknisyen ekranıyla açılır: İşlerim / Havuz, iş detayı, sahada başlat-bitir, malzeme, fotoğraf, imza. Ekibiniz varsa ekibin işleri, yoksa tüm ekiplerin saha işleri görünür (üstte bilgi notu).
+- Sağ üstte "↩ Yönetici modu" ile geri dönülür. Seçim kişiye özel, yenileyince kalır. Yalnız görünüm değişir; sunucudaki yetkiler aynıdır.
+- Ayrıca: teknisyen üst çubuğundaki logo kesik görünüyordu, düzeltildi. Test: test/teknisyen_modu_testi.js.
+
 ### 16.12.2026 — 98: KDV durumu: sağ sütunda kesilen rakamlar + başlıktan sıralama
 - İstek (ekran görüntüsü: satış sütununda Toplam tutar kesik): "Sağdaki bölmede rakamlar kayboluyor, düzeltelim; satır başlıklarına tıklayınca sıralama yapsın."
 - KDV tablolarında hücre boşlukları daraltıldı, rakamlar alt satıra kaymaz, cari adı satır içinde kırılır; yine sığmazsa tablo kendi içinde yana kayar (rakam kesilmez). Ekran daralınca alış / satış alt alta geçer.

@@ -78,6 +78,7 @@ const kullaniciGrup = (ek) => html`<div class="um-grup um-kullanici ${ek}" data-
       <hr>${uygulamaKurulu() ? '' : html`<button type="button" role="menuitem" data-uygulama>📱<span>Telefona uygulama olarak ekle</span></button>`}
       ${matchMedia('(max-width: 860px)').matches && !MASAUSTU_UYG ? html`<button type="button" role="menuitem" data-mobil-gorunum>📱<span>Mobil görünüme dön</span></button>` : ''}
       ${ek === 'yalniz-mobil' ? '' : html`<button type="button" role="menuitem" data-calisma-modu>🗔<span>Çalışma modu: <b>${ikonModuAcik ? 'İkon' : 'Menü'}</b> → ${ikonModuAcik ? 'Menü' : 'İkon'}</span></button>`}
+      ${ctx.patron ? html`<button type="button" role="menuitem" data-rol-modu>🔧<span>Teknisyen moduna geç</span></button>` : ''}
       <button type="button" role="menuitem" data-tema-degis>🎨<span>Görünüm: <b>${document.body.classList.contains('kurumsal') ? 'Kurumsal' : 'Klasik'}</b> → ${document.body.classList.contains('kurumsal') ? 'Klasik' : 'Kurumsal'}</span></button>
       <button type="button" role="menuitem" data-masaustu hidden>🖥<span>Masaüstü uygulaması</span></button>
       <button type="button" role="menuitem" data-bildirim>🔔<span>Bildirimler</span></button>
@@ -120,7 +121,9 @@ const ctx = {
   ayarlar: {},
   _ekipler: null,
   // Muhasebe yönetici kabuğunu kullanır (sınırlı menü, kârlılık yok); "patron" yalnız asıl yönetici
-  get yonetici() { return ['yonetici', 'muhasebe'].includes(this.kullanici?.rol); },
+  // Teknisyen modu: yönetici, programı teknisyen gibi kullanır (sunucu yetkisi değişmez, yalnız görünüm)
+  teknisyenModu: false,
+  get yonetici() { return !this.teknisyenModu && ['yonetici', 'muhasebe'].includes(this.kullanici?.rol); },
   get muhasebe() { return this.kullanici?.rol === 'muhasebe'; },
   get patron() { return this.kullanici?.rol === 'yonetici'; },
   git(yol) { location.hash = '#/' + yol.replace(/^#?\//, ''); },
@@ -168,6 +171,7 @@ async function basla() {
     cevrimdisiBaslat({ yenile: () => ctx.yenile?.() });
     return sonuc;
   }
+  try { ctx.teknisyenModu = ctx.kullanici.rol === 'yonetici' && localStorage.getItem(`rol-modu-${ctx.kullanici.id}`) === 'teknisyen'; } catch { /* */ }
   ikonModuAcik = ctx.yonetici && calismaModu(ctx.kullanici.id) === 'ikon' && window.innerWidth >= 900;
   kabukCiz();
   cevrimdisiBaslat({ yenile: () => ctx.yenile?.() });
@@ -493,6 +497,7 @@ function kabukCiz() {
     document.body.innerHTML = String(html`<div class="kabuk teknisyen">
       <header class="ust"><div class="ust-firma"><div class="logo"><img src="/ikon/amblem.png" alt=""></div><div><b>${firma}</b><small>${k.ad_soyad}${k.ekip_ad ? ' · ' + k.ekip_ad : ''}</small></div></div>
         <span class="bosluk"></span>
+        ${ctx.teknisyenModu ? html`<button class="btn ikincil kucuk tm-don" data-rol-modu title="Yönetici görünümüne dön">↩ Yönetici modu</button>` : ''}
         <a class="btn-ikon" href="#/notlar" title="Notlar" aria-label="Notlar">📝</a>
         ${uygulamaKurulu() ? '' : html`<button class="btn-ikon" data-uygulama title="Telefona uygulama olarak ekle">📱</button>`}
         ${matchMedia('(max-width: 860px)').matches && !MASAUSTU_UYG ? html`<button class="btn-ikon" data-mobil-gorunum title="Mobil görünüm">📱</button>` : ''}
@@ -551,6 +556,11 @@ function kabukCiz() {
   $$('#btn-kar').forEach((b) => { b.onclick = () => karDegistir(); });
   // Masaüstü (Windows) uygulamasında: eşitleme / güncelleme penceresi
   import('./masaustu.js').then(async (m) => { if (ctx.kullanici?.rol === 'yonetici' || await m.masaustuDurum()) $$('[data-masaustu]').forEach((b) => { b.hidden = false; b.onclick = () => { menuKapat(); m.masaustuPenceresi(); }; }); });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-rol-modu]')) return;
+    try { localStorage.setItem(`rol-modu-${ctx.kullanici.id}`, ctx.teknisyenModu ? 'yonetici' : 'teknisyen'); } catch { /* */ }
+    location.hash = ''; location.reload();
+  });
   document.addEventListener('click', (e) => {
     if (!e.target.closest('[data-tema-degis]')) return;
     try { if (document.body.classList.contains('kurumsal')) localStorage.setItem('tema', 'klasik'); else localStorage.setItem('tema', 'kurumsal'); } catch { /* */ }

@@ -57,7 +57,8 @@ export async function teknisyenIsEkle(ctx, { mesaj: ilkMesaj = '' } = {}) {
 
 export default async function (el, _p, ctx) {
   ctx.baslik('İşlerim');
-  let ekipId = ctx.yonetici ? (ctx.sorgu.ekip || '') : '';
+  // Teknisyen modundaki yönetici: kendi ekibi varsa onun işleri, yoksa tüm saha işleri
+  let ekipId = ctx.yonetici ? (ctx.sorgu.ekip || '') : ctx.teknisyenModu ? (ctx.kullanici.ekip_id || '') : '';
   const ekipler = ctx.yonetici ? await ctx.ekipler() : [];
   // Teknisyen: İşlerim / Havuz bölümleri
   let bolum = !ctx.yonetici && ctx.sorgu.b === 'havuz' ? 'havuz' : 'islerim';
@@ -109,7 +110,8 @@ export default async function (el, _p, ctx) {
         ${ctx.yonetici || ctx.mobil ? '' : html`<button class="btn birincil kucuk" id="tek-is-ekle">+ İş ekle</button>`}
         <button class="btn ikincil kucuk" id="yenile">↻ Yenile</button></div>
       ${bolumHtml(havuzSayi)}
-      ${!ctx.yonetici && !ctx.kullanici.ekip_id ? html`<div class="uyari-kutu">Hesabınız bir ekibe bağlı değil. Yöneticinizden ekip atamasını isteyin.</div>` : ''}
+      ${ctx.teknisyenModu ? html`<div class="bilgi-kutu">Teknisyen modundasınız: ${ctx.kullanici.ekip_id ? 'ekibinizin işleri' : 'tüm ekiplerin saha işleri'} görünüyor. Yönetici ekranına sağ üstteki "↩ Yönetici modu" ile dönersiniz.</div>`
+        : !ctx.yonetici && !ctx.kullanici.ekip_id ? html`<div class="uyari-kutu">Hesabınız bir ekibe bağlı değil. Yöneticinizden ekip atamasını isteyin.</div>` : ''}
       ${gruplar.length ? gruplar.map(([ad, l]) => html`<div class="grup-baslik">${ad} (${l.length})</div>
         ${l.map((i) => html`<a class="is-kart ${i.durum === 'sahada' ? 'sahada' : ''} ${['tamamlandi', 'fis_kesildi'].includes(i.durum) ? 'bitti' : ''} oncelik-${i.oncelik}" href="#/saha/${i.id}"
             style="border-left-color:${i.durum === 'planlandi' ? i.ekip_renk : ''}">
