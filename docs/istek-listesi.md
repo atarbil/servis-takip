@@ -51,6 +51,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 16.12.2026 — 98: KDV durumu: sağ sütunda kesilen rakamlar + başlıktan sıralama
+- İstek (ekran görüntüsü: satış sütununda Toplam tutar kesik): "Sağdaki bölmede rakamlar kayboluyor, düzeltelim; satır başlıklarına tıklayınca sıralama yapsın."
+- KDV tablolarında hücre boşlukları daraltıldı, rakamlar alt satıra kaymaz, cari adı satır içinde kırılır; yine sığmazsa tablo kendi içinde yana kayar (rakam kesilmez). Ekran daralınca alış / satış alt alta geçer.
+- Alış ve satış tablolarında başlığa tıklayınca sıralama: Fatura (tarih + no), Cari (A→Z), Fatura tutarı, KDV tutarı, Toplam tutar (tutarlarda ilk tık büyükten küçüğe); tekrar tıklayınca ters. "Cariye göre" görünümünde de (Cari, Fatura sayısı, tutarlar).
+
 ### 16.12.2026 — 97: Kurumsal tasarım varsayılan: sol menü, özet kutuları, Cariler'de bölme
 - İstek: "Yok ben genel olarak tasarımdan bahsediyorum" → iki örnek düzen (A: sol menü, B: sağda detay paneli) → "Bölme seçeneği olsun, istersem böleyim."
 - Kurumsal görünüm artık herkes için varsayılan (kişisel menü → "Görünüm: Kurumsal → Klasik" ile eskiye dönülür).

@@ -2673,3 +2673,14 @@ html.kurumsal { --zemin: #f2f3f5; --cizgi: #dfe2e7; --cizgi2: #eceef1; --yazi: #
 .cd-hareket b { font-variant-numeric: tabular-nums; white-space: nowrap; } .cd-hareket b.alacak { color: var(--yesil); }
 @media (max-width: 1100px) { .bolme.acik { grid-template-columns: 1fr; } .bolme-sag { position: static; max-height: none; } }
 @media (min-width: 1025px) { html.kurumsal body:not(.ikon-modu) .ust-duzen .ust-menu .um-baslik .menu-sayac { display: none; } }
+/* KDV: sütunlar dar olunca rakamlar kesilmesin; sıralanabilir başlıklar */
+.kdv-sutun .tablo-kap { overflow-x: auto; }
+.kdv-tablo th, .kdv-tablo td { padding-left: .5rem; padding-right: .5rem; }
+.kdv-tablo td.sayi, .kdv-tablo th.sayi { white-space: nowrap; }
+.kdv-tablo td.kdv-cari { min-width: 120px; overflow-wrap: anywhere; }
+.kdv-tablo td.kdv-no b { white-space: nowrap; }
+.kdv-tablo th[data-kdv-sira] { cursor: pointer; user-select: none; white-space: nowrap; }
+.kdv-tablo th[data-kdv-sira]:hover { color: var(--yazi); }
+.kdv-tablo th[data-kdv-sira] .sira-ok { opacity: .45; margin-left: .2rem; } .kdv-tablo th.sirali-acik .sira-ok { opacity: 1; color: var(--ana); }
+@media (max-width: 1500px) { html.kurumsal .kdv-iki { grid-template-columns: 1fr; } }
+@media (max-width: 1280px) { .kdv-iki { grid-template-columns: 1fr; } }

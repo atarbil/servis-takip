@@ -19,7 +19,16 @@ export default async function (el, _p, ctx) {
   let ay = (ctx.sorgu.ay && /^\d{4}-\d{2}$/.test(ctx.sorgu.ay)) ? ctx.sorgu.ay : bugunStr().slice(0, 7);
   let veri = null;
   const gorunum = { alis: 'fatura', satis: 'fatura' };
-  const filtre = { alis: null, satis: null }; // cariye göre görünümden seçilen cari
+  const filtre = { alis: null, satis: null };
+  // Başlığa tıklayınca sıralama (yön başına; tekrar tıklayınca ters)
+  const sira = { alis: { alan: 'tarih', ters: false }, satis: { alan: 'tarih', ters: false } };
+  const SIRA_DEGER = { tarih: (x) => `${x.tarih || ''} ${String(x.belge_no || '').padStart(20)}`, no: (x) => String(x.belge_no || ''), cari: (x) => cariAdi(x).toLocaleLowerCase('tr'),
+    matrah: (x) => x.matrah, kdv: (x) => x.kdv, toplam: (x) => x.toplam, n: (x) => x.n, m: (x) => x.m, kd: (x) => x.kd, t: (x) => x.t, ad: (x) => String(x.ad).toLocaleLowerCase('tr') };
+  const sirala = (yon, l) => {
+    const { alan, ters } = sira[yon]; const f = SIRA_DEGER[alan]; if (!f) return l;
+    return [...l].sort((a, b) => { const x = f(a); const y = f(b); const r = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'tr'); return ters ? -r : r; });
+  };
+  const sb = (yon, alan, ad, sinif = '') => { const a = sira[yon].alan === alan; return html`<th class="${sinif} ${a ? 'sirali-acik' : ''}" data-kdv-sira="${yon}:${alan}" title="Sırala">${ad}<span class="sira-ok">${a ? (sira[yon].ters ? '▼' : '▲') : '↕'}</span></th>`; }; // cariye göre görünümden seçilen cari
   let mobilYon = 'alis'; // telefonda alış / satış sekmesi
   if (ctx.mobil && ctx.ustEylem) {
     const { islemListesi, ustDugme } = await import('../m/ortak.js');
@@ -38,7 +47,7 @@ export default async function (el, _p, ctx) {
   function faturaTablo(yon, tumListe) {
     const f = filtre[yon];
     const fl = f ? tumListe.filter((x) => cariAnahtar(x) === f.anahtar) : tumListe;
-    const l = dahil(fl); const haric = fl.filter((x) => x.kdv_haric);
+    const l = sirala(yon, dahil(fl)); const haric = fl.filter((x) => x.kdv_haric);
     const hTur = (x) => (yon === 'alis' && x.tur === 'stoklu' ? 'alis' : 'resmi');
     const cikarDugme = (x) => html`<button type="button" class="kdv-cikar" data-kdv-cikar="${hTur(x)}:${x.id}" title="KDV hesabından çıkar (hatalı / şahsi fatura)" aria-label="KDV hesabından çıkar">⊘</button>`;
     const t = topla(l);
@@ -56,7 +65,7 @@ export default async function (el, _p, ctx) {
           <div class="kdv-mtoplam"><span>${l.length} fatura</span><span>KDV <b>${para(r2(t.k))}</b></span><span>Toplam <b>${para(r2(t.t))}</b></span></div></div>`;
     }
     return html`${f ? html`<div class="kdv-filtre">Yalnız <b>${f.ad}</b> <button class="btn-metin" data-filtre-kaldir="${yon}">✕ tümünü göster</button></div>` : ''}
-      <div class="tablo-kap"><table class="tablo kdv-tablo ft"><thead><tr><th>Fatura</th><th>Cari</th><th class="sayi">Fatura tutarı</th><th class="sayi">KDV tutarı</th><th class="sayi">Toplam tutar</th></tr></thead>
+      <div class="tablo-kap"><table class="tablo kdv-tablo ft"><thead><tr>${sb(yon, 'tarih', 'Fatura')}${sb(yon, 'cari', 'Cari')}${sb(yon, 'matrah', 'Fatura tutarı', 'sayi')}${sb(yon, 'kdv', 'KDV tutarı', 'sayi')}${sb(yon, 'toplam', 'Toplam tutar', 'sayi')}</tr></thead>
       <tbody>${l.map((x) => html`<tr class="tikla ${yon === 'alis' ? `kdv-${x.tur}` : ''}" data-ac="${yon === 'alis' && x.tur === 'stoklu' ? `alis:${x.id}` : `resmi:${x.id}`}">
           <td class="kdv-no"><b>${x.belge_no || '—'}</b> ${goz(yon === 'alis' && x.tur === 'stoklu' ? 'alis' : 'resmi', x.id)}<small class="rf-vkn-yazi">${tarihYaz(x.tarih)}</small>${x.kaynak === 'elle' ? html` <span class="rozet">elle</span>` : ''}${x.tip && x.tip !== 'SATIS' ? html` <span class="rozet">${x.tip}</span>` : ''}${x.gider_turu ? html`<small class="rf-vkn-yazi">${x.gider_turu}</small>` : ''} ${cikarDugme(x)}</td>
           <td class="kdv-cari">${x.cari_id ? html`<a href="#/cari/${x.cari_id}${yon === 'satis' ? '?sekme=resmi' : ''}" data-cari-link>${cariAdi(x)}</a>` : html`${cariAdi(x)}${yon === 'satis' ? html` <span class="rozet turuncu">eşleşmedi</span>` : ''}`}${x.vkn ? html`<small class="rf-vkn-yazi">VKN ${x.vkn}</small>` : ''}</td>
@@ -82,9 +91,9 @@ export default async function (el, _p, ctx) {
       y.n++; y.m += x.matrah; y.kd += x.kdv; y.t += x.toplam; if (x.tur) y[x.tur]++;
       g.set(k, y);
     }
-    const l = [...g.values()].sort((a, b) => b.kd - a.kd);
+    const l = ['ad', 'n', 'm', 'kd', 't'].includes(sira[yon].alan) ? sirala(yon, [...g.values()]) : [...g.values()].sort((a, b) => b.kd - a.kd);
     const t = topla(liste);
-    return html`<div class="tablo-kap"><table class="tablo kdv-tablo"><thead><tr><th>Cari</th><th class="sayi">Fatura</th><th class="sayi">Fatura tutarı</th><th class="sayi">KDV tutarı</th><th class="sayi">Toplam tutar</th></tr></thead>
+    return html`<div class="tablo-kap"><table class="tablo kdv-tablo"><thead><tr>${sb(yon, 'ad', 'Cari')}${sb(yon, 'n', 'Fatura', 'sayi')}${sb(yon, 'm', 'Fatura tutarı', 'sayi')}${sb(yon, 'kd', 'KDV tutarı', 'sayi')}${sb(yon, 't', 'Toplam tutar', 'sayi')}</tr></thead>
       <tbody>${l.map((y) => html`<tr class="tikla ${yon === 'alis' ? (y.gider && !y.stoklu ? 'kdv-gider' : y.stoklu && !y.gider ? 'kdv-stoklu' : '') : ''}" data-cari-filtre="${yon}" data-anahtar="${y.anahtar}" data-ad="${y.ad}">
         <td class="kdv-cari"><b>${y.ad}</b>${y.vkn ? html`<small class="rf-vkn-yazi">VKN ${y.vkn}</small>` : ''}</td><td class="sayi">${y.n}</td>
         <td class="sayi">${para(r2(y.m))}</td><td class="sayi">${para(r2(y.kd))}</td><td class="sayi"><b>${para(r2(y.t))}</b></td></tr>`)}
@@ -174,6 +183,8 @@ export default async function (el, _p, ctx) {
 
   el.addEventListener('click', async (e) => {
     if (e.target.closest('[data-cari-link]')) return;
+    const ks = e.target.closest('[data-kdv-sira]');
+    if (ks) { const [yon, alan] = ks.dataset.kdvSira.split(':'); sira[yon] = { alan, ters: sira[yon].alan === alan ? !sira[yon].ters : ['matrah', 'kdv', 'toplam', 'n', 'm', 'kd', 't'].includes(alan) }; return ciz(); }
     const ko = e.target.closest('[data-kapat-oran]');
     if (ko) { kapatOran = Number(ko.dataset.kapatOran); try { localStorage.setItem('kdv-kapat-oran', String(kapatOran)); } catch { /* */ } return ciz(); }
     const ak = e.target.closest('[data-ay-kay]');
