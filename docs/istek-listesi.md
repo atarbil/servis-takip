@@ -51,6 +51,13 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 16.12.2026 — 100: Faturalarda ödendi / tahsil edildi işareti
+- İstek: "Ödemesi yapılan faturalara işaret koyayım gelen giden faturalarda".
+- db/044 `fatura_odeme` (ETTN ile; tarih, kullanıcı). PUT /mysoft/odeme; /mysoft/liste her satıra `odendi` tarihini ekler.
+- Faturalar ekranında her satırda ✓ düğmesi: tıklayınca yeşil "Ödendi" (giden: "Tahsil edildi") + tarih; tekrar tıklayınca kalkar; bildirimde "Geri al".
+- 4. özet kutusu "Ödenmeyen / Tahsil edilmeyen" toplamı; tıklayınca yalnızca ödenmeyenler. Filtre penceresinde Ödeme: Tümü / Ödenmeyenler / Ödenenler.
+- Test: mysoft_testi.js (işaretle, filtre, yenileyince kalıcı).
+
 ### 16.12.2026 — 99: Yönetici için teknisyen modu
 - İstek: "Yönetici rolüne özel teknisyen rolüne geçebileceğim mod ayarı yapalım."
 - Kişisel menü → "🔧 Teknisyen moduna geç" (yalnız yönetici; muhasebe ve teknisyende yok). Program teknisyen ekranıyla açılır: İşlerim / Havuz, iş detayı, sahada başlat-bitir, malzeme, fotoğraf, imza. Ekibiniz varsa ekibin işleri, yoksa tüm ekiplerin saha işleri görünür (üstte bilgi notu).

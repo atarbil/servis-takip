@@ -16,10 +16,11 @@ const ARALIKLAR = {
   bu_yil: ['Bu yıl', () => [new Date(new Date().getFullYear(), 0, 1), new Date()]],
   ozel: ['Tarih seç', null],
 };
+const ODEMELER = { tumu: 'Tümü', odenmeyen: 'Ödenmeyenler', odenen: 'Ödenenler' };
 const DURUMLAR = { tumu: 'Tümü', yeni: 'Yeni', alis: 'Alış olarak aktarılan', kdv: 'Yalnız KDV', aktarilan: 'Aktarılan (hepsi)' };
 
 export function eflisteKur(ctx, { onizle, dosyaSec }) {
-  let f = { yon: 'gelen', aralik: 'bu_ay', bas: '', bit: '', durum: 'tumu', q: '', min: '', max: '' };
+  let f = { yon: 'gelen', aralik: 'bu_ay', bas: '', bit: '', durum: 'tumu', q: '', min: '', max: '', odeme: 'tumu' };
   try { f = { ...f, ...JSON.parse(localStorage.getItem(KAYIT) || '{}'), q: '', min: '', max: '' }; } catch { /* */ }
   // İçerikte arama sonucu: q → ettn → eşleşen kalem adı
   let icerik = { q: '', eslesen: new Map(), araniyor: false, taranamayan: 0 }; let icerikZaman = null; let icerikSira = 0;
@@ -64,6 +65,8 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
   }
 
   const suz = () => (veri?.satirlar || []).filter((x) => {
+    if (f.odeme === 'odenen' && !x.odendi) return false;
+    if (f.odeme === 'odenmeyen' && x.odendi) return false;
     if (f.durum === 'yeni' && x.durum !== 'yeni') return false;
     if (f.durum === 'alis' && x.durum !== 'alis') return false;
     if (f.durum === 'kdv' && x.durum !== 'kdv') return false;
@@ -83,11 +86,14 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
   const basHarf = (u) => { const k = String(u || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).filter(Boolean); return ((k[0]?.[0] || '?') + (k[1]?.[0] || '')).toLocaleUpperCase('tr'); };
   const renk = (u) => { let h = 0; for (const c of String(u || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return RENK[h % RENK.length]; };
   const gozVar = (x) => x.ettn && x.kaynak === 'mysoft';
+  const odeAd = () => (f.yon === 'giden' ? 'Tahsil edildi' : 'Ödendi');
   const satir = (x) => html`<div class="efl-satir ${x.durum}" data-efl-ac="${x.durum === 'yeni' ? '' : x.durum === 'alis' ? `alis/${x.id}` : `resmi-faturalar?id=${x.id}`}" data-ettn="${x.ettn || ''}">
       <span class="efl-av" style="background:${renk(x.unvan)}">${basHarf(x.unvan)}</span>
       <span class="efl-firma"><b>${x.unvan || '—'}</b><small>${[x.no || x.ettn?.slice(0, 8), x.vkn && `VKN ${x.vkn}`, x.kaynak === 'program' ? 'dosyadan' : ''].filter(Boolean).join(' · ')}</small>
         ${f.q && icerik.q === f.q && icerik.eslesen.has(x.ettn) ? html`<small class="efl-bulunan">🔎 ${icerik.eslesen.get(x.ettn) || 'fatura içeriğinde geçiyor'}</small>` : ''}</span>
       <span class="efl-sag"><b class="efl-tutar">${tutarYaz(x)}</b><small class="efl-durum ${x.durum}">${durumYazi(x)}</small></span>
+      ${x.ettn ? html`<button type="button" class="efl-ode ${x.odendi ? 'odendi' : ''}" data-efl-ode="${x.ettn}" title="${x.odendi ? `${odeAd()} · ${tarihYaz(x.odendi)} — kaldırmak için tıklayın` : `${odeAd()} olarak işaretle`}" aria-label="${odeAd()}">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${x.odendi ? html`<span>${odeAd()}<br>${tarihYaz(x.odendi).slice(0, 5)}</span>` : ''}</button>` : html`<span class="efl-ode bos"></span>`}
       ${gozVar(x) ? html`<button type="button" class="efl-goz" data-efl-onizle="${x.ettn}" aria-label="Faturayı önizle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>` : html`<span class="efl-goz bos"></span>`}
     </div>`;
   // Günlere göre başlık: Bugün / Dün / 9 Aralık Salı
@@ -196,6 +202,8 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
         ${kutu('giden', '📤 Giden', ozet.giden)}
         <button type="button" class="efl-kutu bekleyen ${f.durum === 'yeni' ? 'aktif' : ''} ${yeniler.length ? '' : 'sifir'}" data-efl-durum="${f.durum === 'yeni' ? 'tumu' : 'yeni'}">
           <span>İşlem bekleyen</span><b>${yeniler.length}</b><small>${yeniler.length ? `${para(top(yeniler))} · ${f.yon === 'gelen' ? 'aktarılmadı' : 'cariyle eşleşmedi'}` : 'hepsi işlendi ✓'}</small></button>
+        ${(() => { const od = tum.filter((x) => !x.odendi); return html`<button type="button" class="efl-kutu odenmeyen ${f.odeme === 'odenmeyen' ? 'aktif' : ''}" data-efl-odeme="${f.odeme === 'odenmeyen' ? 'tumu' : 'odenmeyen'}">
+          <span>${f.yon === 'giden' ? 'Tahsil edilmeyen' : 'Ödenmeyen'}</span><b>${para(top(od))}</b><small>${od.length} fatura · ${tum.length - od.length} ${f.yon === 'giden' ? 'tahsil edildi' : 'ödendi'}</small></button>`; })()}
       </div>
       <div class="efl-cubuk">
         <div class="efl-ay"><button type="button" data-efl-ay="-1" aria-label="Önceki ay">‹</button><span>${ayEtiket()}</span><button type="button" data-efl-ay="1" aria-label="Sonraki ay">›</button></div>
@@ -205,7 +213,7 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
       </div>
       ${f.q.length >= 3 ? html`<div class="efl-icerik-durum">${icerik.araniyor ? html`<span class="donen"></span> Fatura içeriklerinde (kalem adı, ürün kodu) aranıyor… İlk aramada faturalar Mysoft'tan okunur, biraz sürebilir.`
         : html`🔎 Firma, fatura no ve <b>fatura içeriği</b> (kalemler, ürün kodları) arandı: ${l.length} fatura${icerik.eslesen.size ? ` · ${icerik.eslesen.size} tanesinde içerikte geçiyor` : ''}${icerik.taranamayan ? ` · ${icerik.taranamayan} fatura okunamadı` : ''}`}</div>` : ''}
-      ${f.durum !== 'tumu' || filtreSayi || f.q ? html`<div class="efl-filtre-ozet">${f.durum !== 'tumu' ? html`<span>${DURUMLAR[f.durum]}</span>` : ''}${f.q ? html`<span>"${f.q}"</span>` : ''}${f.min !== '' || f.max !== '' ? html`<span>${f.min !== '' ? para(f.min) : '0'} – ${f.max !== '' ? para(f.max) : '∞'}</span>` : ''}
+      ${f.durum !== 'tumu' || filtreSayi || f.q || f.odeme !== 'tumu' ? html`<div class="efl-filtre-ozet">${f.odeme !== 'tumu' ? html`<span>${f.yon === 'giden' ? ODEMELER[f.odeme].replace('Ödenmeyenler', 'Tahsil edilmeyenler').replace('Ödenenler', 'Tahsil edilenler') : ODEMELER[f.odeme]}</span>` : ''}${f.durum !== 'tumu' ? html`<span>${DURUMLAR[f.durum]}</span>` : ''}${f.q ? html`<span>"${f.q}"</span>` : ''}${f.min !== '' || f.max !== '' ? html`<span>${f.min !== '' ? para(f.min) : '0'} – ${f.max !== '' ? para(f.max) : '∞'}</span>` : ''}
         <button class="btn-metin" data-efl-temizle>Filtreleri temizle</button>
         ${f.durum === 'yeni' && yeniler.length > 1 && f.yon === 'gelen' ? html`<button class="btn ikincil kucuk" data-efl-hepsi>Hepsini aktar (${yeniler.length})</button>` : ''}</div>` : ''}
       <div class="kart efl-liste">
@@ -237,6 +245,7 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
       icerik: html`<div class="alan"><span>Tarih aralığı</span><div class="efl-secenek">${Object.entries(ARALIKLAR).map(([k, [a]]) => html`<label><input type="radio" name="aralik" value="${k}" ${f.aralik === k ? 'checked' : ''}> ${a}</label>`)}</div></div>
         <div class="satir2"><label class="alan"><span>Başlangıç</span><input type="date" name="bas" value="${bas}"></label><label class="alan"><span>Bitiş</span><input type="date" name="bit" value="${bit}"></label></div>
         <div class="alan"><span>Durum</span><div class="efl-secenek">${Object.entries(DURUMLAR).map(([k, a]) => html`<label><input type="radio" name="durum" value="${k}" ${f.durum === k ? 'checked' : ''}> ${a}</label>`)}</div></div>
+        <div class="alan"><span>${f.yon === 'giden' ? 'Tahsilat' : 'Ödeme'}</span><div class="efl-secenek">${Object.entries(ODEMELER).map(([k, a]) => html`<label><input type="radio" name="odeme" value="${k}" ${f.odeme === k ? 'checked' : ''}> ${f.yon === 'giden' ? a.replace('Ödenmeyenler', 'Tahsil edilmeyenler').replace('Ödenenler', 'Tahsil edilenler') : a}</label>`)}</div></div>
         <label class="alan"><span>Firma, fatura no ya da vergi no</span><input name="q" value="${f.q}" placeholder="Örn. Penta, PNT2026…" autocomplete="off"></label>
         <div class="satir2"><label class="alan"><span>En az tutar (₺)</span><input name="min" inputmode="decimal" value="${f.min}"></label><label class="alan"><span>En çok tutar (₺)</span><input name="max" inputmode="decimal" value="${f.max}"></label></div>`,
       acildi: (d) => {
@@ -247,7 +256,7 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
         const sayi = (x) => (String(x || '').trim() === '' ? '' : Number(String(x).replace(/\./g, '').replace(',', '.')));
         if (v.aralik === 'ozel' && (!v.bas || !v.bit || v.bas > v.bit)) throw new Error('Tarih aralığını kontrol edin.');
         const aralikDegisti = v.aralik !== f.aralik || (v.aralik === 'ozel' && (v.bas !== f.bas || v.bit !== f.bit));
-        f = { ...f, aralik: v.aralik, bas: v.bas, bit: v.bit, durum: v.durum, q: String(v.q || '').trim(), min: sayi(v.min), max: sayi(v.max) };
+        f = { ...f, aralik: v.aralik, bas: v.bas, bit: v.bit, durum: v.durum, odeme: v.odeme || 'tumu', q: String(v.q || '').trim(), min: sayi(v.min), max: sayi(v.max) };
         sakla();
         if (aralikDegisti) yukle(); else ciz();
       },
@@ -265,16 +274,30 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
     }
     el.addEventListener('click', async (e) => {
       const t = (s) => e.target.closest(s);
+      const satirBul = (ettn) => veri?.satirlar.find((x) => x.ettn === ettn);
       if (t('[data-efl-yon]')) { const y = t('[data-efl-yon]').dataset.eflYon; if (y !== f.yon) { f.yon = y; veri = null; sakla(); yukle(); } return; }
       if (t('[data-efl-durum]')) { f.durum = t('[data-efl-durum]').dataset.eflDurum; sakla(); return ciz(); }
       if (t('[data-efl-filtre]')) return filtrePenceresi();
       if (t('[data-efl-ay]')) return ayKaydir(Number(t('[data-efl-ay]').dataset.eflAy));
-      if (t('[data-efl-temizle]')) { f = { ...f, aralik: 'bu_ay', durum: 'tumu', q: '', min: '', max: '' }; sakla(); return yukle(); }
+      if (t('[data-efl-temizle]')) { f = { ...f, aralik: 'bu_ay', durum: 'tumu', odeme: 'tumu', q: '', min: '', max: '' }; sakla(); return yukle(); }
+      if (t('[data-efl-odeme]')) { f.odeme = t('[data-efl-odeme]').dataset.eflOdeme; sakla(); return ciz(); }
+      const ob = t('[data-efl-ode]');
+      if (ob) {
+        e.stopPropagation();
+        const x = satirBul(ob.dataset.eflOde); if (!x) return;
+        const yeni = !x.odendi; const eski = x.odendi;
+        x.odendi = yeni ? iso(new Date()) : undefined; ciz();
+        try {
+          await api.put('/mysoft/odeme', { ettn: x.ettn, yon: f.yon, odendi: yeni });
+          bildir(yeni ? `${x.unvan || 'Fatura'}: ${odeAd().toLocaleLowerCase('tr')} olarak işaretlendi.` : 'Ödeme işareti kaldırıldı.', 'basari', 4000,
+            { eylem: { metin: 'Geri al', fn: async () => { x.odendi = eski; ciz(); await api.put('/mysoft/odeme', { ettn: x.ettn, yon: f.yon, odendi: !!eski, tarih: eski }); } } });
+        } catch (err) { x.odendi = eski; ciz(); bildir(err.message, 'hata'); }
+        return;
+      }
       if (t('[data-efl-yenile]')) return yukle();
       if (t('[data-efl-dosya]')) return dosyaSec();
       if (t('[data-efl-hepsi]')) return onizleEttn(suz().filter((x) => x.durum === 'yeni').map((x) => x.ettn));
       const o = t('[data-efl-onizle]');
-      const satirBul = (ettn) => veri.satirlar.find((x) => x.ettn === ettn);
       if (o) { e.stopPropagation(); balon?.remove(); balon = null; return basitOnizle(satirBul(o.dataset.eflOnizle)); }
       const s = t('[data-efl-ac]');
       if (s) { if (s.dataset.eflAc) ctx.git(s.dataset.eflAc); else if (s.dataset.ettn) basitOnizle(satirBul(s.dataset.ettn)); }

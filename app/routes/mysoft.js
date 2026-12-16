@@ -67,7 +67,26 @@ module.exports = (r, { db, web, Y }) => {
     }
     const gunStr = (t) => (t instanceof Date ? t.toISOString() : String(t || ''));
     satirlar.sort((x, y) => (y.durum === 'yeni') - (x.durum === 'yeni') || gunStr(y.tarih).localeCompare(gunStr(x.tarih)));
+    // Ödeme işareti (ödendi / tahsil edildi)
+    const ettnler = satirlar.map((x) => x.ettn).filter(Boolean);
+    if (ettnler.length) {
+      const od = new Map((await db.query("SELECT ettn, to_char(odeme_tarihi, 'YYYY-MM-DD') AS t FROM fatura_odeme WHERE ettn = ANY(string_to_array($1, ','))", [ettnler.join(',')])).rows.map((x) => [x.ettn, x.t]));
+      for (const x of satirlar) if (od.has(x.ettn)) x.odendi = od.get(x.ettn);
+    }
     return { yon, bas, bit, satirlar, otomatik, mysoft: { tanimli: !!(a.client_id && a.secret_var), hata: mysoftHata } };
+  });
+
+  // Faturayı ödendi / tahsil edildi diye işaretle (ya da işareti kaldır)
+  r.put('/mysoft/odeme', Y, async (req) => {
+    const ettn = String(req.body?.ettn || '').trim().toLowerCase();
+    if (!/^[0-9a-f-]{32,36}$/.test(ettn)) throw web.hata(400, 'Fatura bulunamadı.');
+    const yon = req.body?.yon === 'giden' ? 'giden' : 'gelen';
+    if (req.body?.odendi) {
+      const t = /^\d{4}-\d{2}-\d{2}$/.test(req.body?.tarih || '') ? req.body.tarih : null;
+      await db.query(`INSERT INTO fatura_odeme (ettn, yon, odeme_tarihi, kullanici_id) VALUES ($1, $2, coalesce($3::date, current_date), $4)
+        ON CONFLICT (ettn) DO UPDATE SET odeme_tarihi = excluded.odeme_tarihi, kullanici_id = excluded.kullanici_id`, [ettn, yon, t, req.kullanici.id]);
+    } else await db.query('DELETE FROM fatura_odeme WHERE ettn = $1', [ettn]);
+    return { ok: true };
   });
 
   // Fatura içeriğinde (kalem adı, ürün kodu, not) arama. Dizinde olmayanlar önce Mysoft'tan indirilip dizine eklenir.

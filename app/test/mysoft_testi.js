@@ -58,6 +58,16 @@ const mock = http.createServer((req, res) => {
   kontrol('satırlar ince (≤ 48px)', (await p.$$eval('.efl-satir', (x) => x.map((l) => l.getBoundingClientRect().height))).every((h) => h <= 48));
   kontrol('gelen sekmesinde yeni sayısı', /2 yeni/.test(await p.textContent('.efl-sekme')));
   await p.screenshot({ path: '/tmp/efl1.png' });
+  // Ödendi işareti
+  const ilkEttn = await p.getAttribute('.efl-satir:has-text("Teknoloji") [data-efl-ode]', 'data-efl-ode');
+  await p.click('.efl-satir:has-text("Teknoloji") [data-efl-ode]'); await p.waitForTimeout(800);
+  kontrol('ödendi işaretlendi', await p.$('.efl-satir:has-text("Teknoloji") .efl-ode.odendi') && /Ödendi/.test(await p.textContent('.efl-satir:has-text("Teknoloji") .efl-ode')));
+  await p.click('[data-efl-odeme="odenmeyen"]'); await p.waitForTimeout(200);
+  kontrol('Ödenmeyen kutusu: ödenen fatura listeden çıktı', !(await p.$('.efl-satir:has-text("Teknoloji")')));
+  await p.screenshot({ path: '/tmp/efl_ode.png' });
+  await p.click('[data-efl-odeme="tumu"]'); await p.waitForTimeout(200);
+  await p.reload(); await p.waitForSelector('.efl-satir'); await p.waitForTimeout(800);
+  kontrol('yenileyince ödendi işareti kalıyor', await p.$(`[data-efl-ode="${ilkEttn}"].odendi`));
   // 👁 üzerine gelince küçük önizleme
   await p.hover('.efl-satir:has-text("Teknoloji") .efl-goz'); await p.waitForTimeout(1500);
   kontrol('göz simgesi: üzerine gelince önizleme balonu (kalem + ödenecek)', /Ödenecek/.test(await p.textContent('.efl-balon').catch(() => '')) && (await p.$$('.efl-balon-kalem > div')).length > 0);

@@ -2684,3 +2684,18 @@ html.kurumsal { --zemin: #f2f3f5; --cizgi: #dfe2e7; --cizgi2: #eceef1; --yazi: #
 .kdv-tablo th[data-kdv-sira] .sira-ok { opacity: .45; margin-left: .2rem; } .kdv-tablo th.sirali-acik .sira-ok { opacity: 1; color: var(--ana); }
 @media (max-width: 1500px) { html.kurumsal .kdv-iki { grid-template-columns: 1fr; } }
 @media (max-width: 1280px) { .kdv-iki { grid-template-columns: 1fr; } }
+/* Faturalar: ödendi / tahsil edildi işareti */
+.efl-satir { grid-template-columns: 34px minmax(0, 1fr) auto auto 36px; }
+.efl-ode { display: inline-flex; align-items: center; gap: .3rem; height: 30px; min-width: 30px; padding: 0 .35rem; border-radius: 15px; border: 1.5px dashed #c3cad3; background: #fff; color: #b8c0ca; cursor: pointer; font: inherit; justify-content: center; }
+.efl-ode:hover { border-color: var(--yesil); color: var(--yesil); }
+.efl-ode.odendi { border: 1.5px solid #86c99a; background: #ecf8ef; color: #15803d; padding: 0 .55rem 0 .4rem; }
+.efl-ode span { font-size: .66rem; line-height: 1.1; font-weight: 700; text-align: left; white-space: nowrap; }
+.efl-ode.bos { border: 0; background: none; cursor: default; }
+.efl-satir:has(.efl-ode.odendi) .efl-tutar { color: #15803d; }
+.efl-kutu.odenmeyen > b { color: var(--kirmizi); }
+.efl-kutular { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 760px) {
+  .efl-kutular { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .efl-satir { grid-template-columns: 30px minmax(0, 1fr) auto auto 32px; }
+  .efl-ode.odendi span { display: none; } .efl-ode.odendi { padding: 0 .35rem; }
+}
