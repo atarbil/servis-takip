@@ -51,6 +51,13 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 16.12.2026 — 96: Kurumsal görünüm (önizleme)
+- İstek: "Görünümü biraz daha kurumsallaştıralım." Form onaylandı (bilgisayar + telefon, belgeler/PDF aynı; logo renkleri; emojiler yerine çizgi ikonlar; düz yüzeyler; önce önce/sonra görseli).
+- Not: logo renkleri lacivert-kırmızı değil antrasit gri + turuncu (#e6490a); tema buna göre: üst çubuk antrasit + turuncu alt çizgi, seçili menü/sekme turuncu çizgi, ana düğmeler antrasit, öne çıkan düğmeler (+ İş ekle) turuncu, odak halkası turuncu, köşeler 5-6 px, gölgeler hafif, tablo başlıkları küçük büyük harf. KDV şeritleri ve alış/satış başlıkları gradyansız (renkli sol / üst çizgi). İkon modu masaüstü düz antrasit. Giriş ekranı düz.
+- Emojiler ekranda çizilirken tek renkli çizgi ikona çevrilir (public/js/kurumsal.js; 50+ emoji; yazdırılan belgeler, kutular ve seçim listeleri hariç).
+- Şimdilik kişisel menü → "Görünüm: Klasik → Kurumsal" ile açılır (kişiye özel); onaylanınca varsayılan yapılacak.
+- Ayrıca: filtre satırlarındaki onay kutularının 140 px genişleyip yazıdan kopması düzeltildi (Cariler "Sadece bakiyesi olanlar").
+
 ### 16.12.2026 — 95: Seçim yuvarlakları (radyo düğmeleri) düzeltildi
 - İstek (KDV hesabından çıkar penceresi ekran görüntüsü): "Şu menüyü düzeltelim, çok kötü görünüyor; hangi ekranda varsa."
 - Sebep: radyo düğmelerine genel kutu stili (tam genişlik, iç boşluk) uygulanıyordu; yuvarlak ekran boyunca uzuyor, yazı sağa kayıyordu. Artık tüm ekranlarda radyo düğmeleri onay kutusu gibi küçük ve yazının solunda (Faturaları filtrele, KDV, cari, form ve belge pencereleri).

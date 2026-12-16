@@ -5,6 +5,8 @@ import { mobilBaslat, uygulamaEkle, uygulamaKurulu } from './mobil.js';
 import { taslakKullanici, yarimKalanlariBildir } from './taslak.js';
 import { cevrimdisiBaslat } from './cevrimdisi.js';
 import { ikonModuKur, calismaModu, calismaModuYaz } from './ikonModu.js';
+import { kurumsalBaslat } from './kurumsal.js';
+try { if (localStorage.getItem('tema') === 'kurumsal') kurumsalBaslat(); } catch { /* */ }
 import { urunAdi, cariUnvan, birim, kisaltmaHaritasi, BIRIM_LISTESI } from './yazim.js';
 
 // Menü: üstte gruplu açılır menü. Adlar Ayarlar → Menü'den değiştirilebilir (ayarlar.menu_adlari).
@@ -76,6 +78,7 @@ const kullaniciGrup = (ek) => html`<div class="um-grup um-kullanici ${ek}" data-
       <hr>${uygulamaKurulu() ? '' : html`<button type="button" role="menuitem" data-uygulama>📱<span>Telefona uygulama olarak ekle</span></button>`}
       ${matchMedia('(max-width: 860px)').matches && !MASAUSTU_UYG ? html`<button type="button" role="menuitem" data-mobil-gorunum>📱<span>Mobil görünüme dön</span></button>` : ''}
       ${ek === 'yalniz-mobil' ? '' : html`<button type="button" role="menuitem" data-calisma-modu>🗔<span>Çalışma modu: <b>${ikonModuAcik ? 'İkon' : 'Menü'}</b> → ${ikonModuAcik ? 'Menü' : 'İkon'}</span></button>`}
+      <button type="button" role="menuitem" data-tema-degis>🎨<span>Görünüm: <b>${document.body.classList.contains('kurumsal') ? 'Kurumsal' : 'Klasik'}</b> → ${document.body.classList.contains('kurumsal') ? 'Klasik' : 'Kurumsal'}</span></button>
       <button type="button" role="menuitem" data-masaustu hidden>🖥<span>Masaüstü uygulaması</span></button>
       <button type="button" role="menuitem" data-bildirim>🔔<span>Bildirimler</span></button>
       <button type="button" role="menuitem" data-sifre>${ikon('anahtar')}<span>Şifre değiştir</span></button>
@@ -548,6 +551,11 @@ function kabukCiz() {
   $$('#btn-kar').forEach((b) => { b.onclick = () => karDegistir(); });
   // Masaüstü (Windows) uygulamasında: eşitleme / güncelleme penceresi
   import('./masaustu.js').then(async (m) => { if (ctx.kullanici?.rol === 'yonetici' || await m.masaustuDurum()) $$('[data-masaustu]').forEach((b) => { b.hidden = false; b.onclick = () => { menuKapat(); m.masaustuPenceresi(); }; }); });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-tema-degis]')) return;
+    try { if (document.body.classList.contains('kurumsal')) localStorage.setItem('tema', 'klasik'); else localStorage.setItem('tema', 'kurumsal'); } catch { /* */ }
+    location.reload();
+  });
   document.addEventListener('click', (e) => {
     if (!e.target.closest('[data-calisma-modu]')) return;
     calismaModuYaz(ctx.kullanici.id, ikonModuAcik ? 'menu' : 'ikon'); location.reload();
