@@ -1,0 +1,99 @@
+// Sesle yazma düğmesi (🎤): bir metin kutusunun sağ alt köşesine konur.
+//  · Kısa dokunuş: sesle yazma açılır, konuştukça yazar; tekrar dokununca durur.
+//  · Basılı tutma: tuttuğun sürece dinler, bırakınca durur (bas-konuş).
+// Tarayıcının konuşma tanıma özelliği (Safari / Chrome, Türkçe) kullanılır; yoksa klavyedeki mikrofon önerilir.
+import { bildir } from './ui.js';
+
+const Tanima = window.SpeechRecognition || window.webkitSpeechRecognition;
+const BASILI_MS = 350;
+
+const MIK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+
+// Metin kutusunu sarar ve düğmeyi ekler
+export function sesliYaz(alan) {
+  if (!alan || alan.dataset.sesli) return;
+  alan.dataset.sesli = '1';
+  const kap = document.createElement('div');
+  kap.className = 'ses-kap';
+  alan.before(kap); kap.append(alan);
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ses-btn'; btn.innerHTML = MIK;
+  btn.setAttribute('aria-label', 'Sesle yaz (dokun: aç/kapat, basılı tut: konuş-bırak)');
+  const durum = document.createElement('span'); durum.className = 'ses-durum'; durum.hidden = true;
+  kap.append(btn, durum);
+
+  let tanima = null; let mod = null; // null | 'basili' | 'acik'
+  let basZaman = 0; let basiliZamanlayici = null; let oncekiMod = null;
+  let temel = ''; let kesin = ''; let sonGecici = '';
+
+  const yaz = (gecici = '') => {
+    const ek = (kesin + gecici).replace(/\s+/g, ' ').trim();
+    alan.value = temel + (temel && ek && !/\s$/.test(temel) ? ' ' : '') + ek;
+    alan.dispatchEvent(new Event('input', { bubbles: true }));
+    alan.scrollTop = alan.scrollHeight;
+  };
+  const gorunum = () => {
+    btn.classList.toggle('dinliyor', !!mod);
+    durum.hidden = !mod;
+    durum.textContent = mod === 'basili' ? 'Dinliyorum… bırakınca biter' : 'Dinliyorum… durdurmak için 🎤 dokunun';
+  };
+  const baslat = () => {
+    if (tanima) return;
+    temel = alan.value; kesin = ''; sonGecici = '';
+    const t = new Tanima();
+    t.lang = 'tr-TR'; t.interimResults = true; t.continuous = true; t.maxAlternatives = 1;
+    t.onresult = (e) => {
+      let gecici = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) kesin += r[0].transcript + ' '; else gecici += r[0].transcript;
+      }
+      sonGecici = gecici; yaz(gecici);
+    };
+    t.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { mod = null; bildir('Mikrofon izni verilmedi. Ayarlardan bu site için mikrofona izin verin.', 'uyari', 6000); }
+      else if (e.error !== 'no-speech' && e.error !== 'aborted') bildir('Ses anlaşılamadı, tekrar deneyin.', 'uyari');
+    };
+    t.onend = () => {
+      // Durdurulurken kesinleşmemiş son söz de kalsın
+      if (sonGecici) { kesin += sonGecici + ' '; sonGecici = ''; }
+      tanima = null; yaz();
+      // Sesle yazma açıkken tarayıcı kendiliğinden durdurursa (sessizlik) yeniden dinlemeye başla
+      if (mod === 'acik' && alan.isConnected) { temel = alan.value; setTimeout(() => { if (mod === 'acik') baslat(); }, 150); return; }
+      mod = null; gorunum();
+    };
+    tanima = t;
+    try { t.start(); } catch { tanima = null; mod = null; }
+    gorunum();
+  };
+  const durdur = () => { mod = null; gorunum(); try { tanima?.stop(); } catch { /* */ } };
+
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (!Tanima) return;
+    try { btn.setPointerCapture(e.pointerId); } catch { /* */ }
+    oncekiMod = mod; basZaman = Date.now();
+    if (!mod) { mod = 'basili'; baslat(); navigator.vibrate?.(15); }
+    clearTimeout(basiliZamanlayici);
+    basiliZamanlayici = setTimeout(() => { if (mod) { mod = 'basili'; gorunum(); } }, BASILI_MS);
+  });
+  const birak = () => {
+    clearTimeout(basiliZamanlayici);
+    if (!Tanima) { alan.focus(); bildir('Bu cihazda sesle yazma desteklenmiyor. Klavyedeki 🎤 tuşunu kullanabilirsiniz.', 'bilgi', 5000); return; }
+    if (!basZaman) return;
+    const kisa = Date.now() - basZaman < BASILI_MS; basZaman = 0;
+    if (!kisa) return durdur(); // basılı tutuldu → bırakınca biter
+    if (oncekiMod === 'acik') return durdur(); // açıkken dokunuldu → kapat
+    mod = 'acik'; gorunum(); // kısa dokunuş → sesle yazma açık kalsın
+  };
+  btn.addEventListener('pointerup', birak);
+  btn.addEventListener('pointercancel', () => { clearTimeout(basiliZamanlayici); basZaman = 0; if (mod === 'basili') durdur(); });
+  btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (mod) durdur(); else if (Tanima) { mod = 'acik'; baslat(); } else birak(); } });
+
+  // Pencere kapanınca dinlemeyi bırak
+  alan.closest('dialog')?.addEventListener('close', () => durdur());
+  const gozcu = new MutationObserver(() => { if (!alan.isConnected) { durdur(); gozcu.disconnect(); } });
+  gozcu.observe(document.body, { childList: true, subtree: true });
+  return { durdur };
+}

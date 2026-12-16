@@ -2,6 +2,7 @@ import { api } from '../api.js';
 import { html, $, bildir, pencere, sor, onayla, sureMetni, telLink, ONCELIK, miktar } from '../ui.js';
 import { planlaPenceresi, yeniIsPenceresi, cariSecici, cariYeniYakala, urunSecici } from '../bilesen.js';
 import { rehberDugmeleri, rehberBagla } from '../rehber.js';
+import { sesliYaz } from '../sesliYaz.js';
 import { bosSatir, satirEditoruHtml, satirEditoruBagla, satirlariHazirla } from '../satirEditoru.js';
 
 // Hızlı iş kutusu: panel ve havuz sayfasında kullanılır
@@ -67,6 +68,7 @@ export function hizliIs(ctx, { mesaj: ilkMesaj = '', sonra: sonraFn = null, ekle
     </div>`,
     kaydetMetin: 'Havuza ekle',
     acildi: (d) => {
+      sesliYaz($('textarea[name=mesaj]', d));
       $('textarea', d).focus();
       const kaydetBtn = $('button[type=submit]', d);
       d.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('form', d).requestSubmit(); } });

@@ -51,6 +51,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 17.12.2026 — 104: İş ekle'de sesle yazma (🎤)
+- İstek: "Telefonda iş ekle ana kutunun oraya erişimi kolay bir mikrofon simgesi koyalım bas çek yaparsam sesli yazmaya geçsin basılı tutarsam söylediklerimi metine dönüştürsün".
+- public/js/sesliYaz.js: İş tanımı kutusunun sağ alt köşesinde büyük 🎤. Kısa dokunuş: sesle yazma açılır (sessizlikte kendiliğinden yeniden dinler), tekrar dokununca durur. Basılı tut: tuttukça dinler, bırakınca durur. Türkçe (tr-TR), yazılanın sonuna ekler, kesinleşmemiş son söz de kalır. Desteklenmeyen cihazda klavye mikrofonu önerilir.
+- Test: sesli_yaz_testi.js.
+
 ### 17.12.2026 — 103: Kısayol yine ana sayfaya açılıyordu
 - Kullanıcı: "Yine aynı". Canlı sunucu kontrolünde /kisayol/is başlığı hâlâ "Servis Takip" idi, yani 102. güncelleme sunucuya henüz inmemişti.
 - Ek önlem: kısayol sayfalarında manifest bağlantısı hiç verilmiyor; iPhone "Ana Ekrana Ekle"de başlangıç adresi olarak açık sayfayı (/kisayol/is, /kisayol/not) kaydediyor (apple-mobile-web-app-capable ile tam ekran).

@@ -2699,3 +2699,12 @@ html.kurumsal { --zemin: #f2f3f5; --cizgi: #dfe2e7; --cizgi2: #eceef1; --yazi: #
   .efl-satir { grid-template-columns: 30px minmax(0, 1fr) auto auto 32px; }
   .efl-ode.odendi span { display: none; } .efl-ode.odendi { padding: 0 .35rem; }
 }
+/* Sesle yazma düğmesi (metin kutusunun sağ alt köşesi) */
+.ses-kap { position: relative; }
+.ses-kap > textarea { padding-right: 3.6rem; }
+.ses-btn { position: absolute; right: .45rem; bottom: .5rem; width: 46px; height: 46px; border-radius: 50%; border: 0; background: #e6490a; color: #fff;
+  display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.18); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.ses-btn:active { transform: scale(.94); }
+.ses-btn.dinliyor { background: #dc2626; animation: ses-nabiz 1.2s ease-out infinite; }
+@keyframes ses-nabiz { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,.5); } 100% { box-shadow: 0 0 0 16px rgba(220,38,38,0); } }
+.ses-durum { display: block; margin-top: .3rem; font-size: .82rem; font-weight: 600; color: #dc2626; }
