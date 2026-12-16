@@ -11,14 +11,14 @@ let hata = 0; const kontrol = (ad, k) => { console.log(`${k ? '✓' : '✗'} ${a
   await p.fill('[name=kullanici_adi]', 'patron'); await p.fill('[name=sifre]', '12345678'); await p.click('#giris-form button');
   await p.waitForTimeout(1500);
   await p.goto(ADRES + '/kisayol/is'); await p.waitForTimeout(1800);
-  kontrol('manifest kısayola ait', (await p.getAttribute('link[rel=manifest]', 'href')) === '/kisayol-is.webmanifest');
+  kontrol('kısayol sayfasında genel manifest yok', !(await p.$('link[rel=manifest]')));
   kontrol('ana ekran adı "İş ekle"', (await p.getAttribute('meta[name=apple-mobile-web-app-title]', 'content')) === 'İş ekle');
   const mf = await (await p.request.get(ADRES + '/kisayol-is.webmanifest')).json();
   kontrol('manifest start_url', mf.start_url === '/kisayol/is');
   kontrol('iş ekle penceresi açıldı', await p.isVisible('dialog[open], .pencere'));
   await p.screenshot({ path: '/tmp/kisayol_is.png' });
   const ham = await (await p.request.get(ADRES + '/kisayol/is')).text();
-  kontrol('sunucu kısayol manifestini HTML içinde veriyor', ham.includes('/kisayol-is.webmanifest') && ham.includes('kisayol-is-180.png') && ham.includes('content="İş ekle"'));
+  kontrol('sunucu kısayol manifestini HTML içinde veriyor', !ham.includes('rel="manifest"') && ham.includes('kisayol-is-180.png') && ham.includes('content="İş ekle"'));
   await p.click('dialog[open] button:has-text("Vazgeç")'); await p.waitForTimeout(400);
   await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
   await p.waitForTimeout(1700);

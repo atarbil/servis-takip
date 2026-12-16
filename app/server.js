@@ -178,7 +178,7 @@ async function isle(req, res) {
   if (ks) {
     const k = ks[1]; const ad = k === 'is' ? 'İş ekle' : 'Not';
     const govde = fs.readFileSync(path.join(AYAR.public, 'index.html'), 'utf8')
-      .replace('href="/manifest.webmanifest"', `href="/kisayol-${k}.webmanifest"`)
+      .replace('<link rel="manifest" href="/manifest.webmanifest">\n', '') // manifest yok: iPhone başlangıç adresi olarak bu sayfayı alır
       .replace(/href="\/ikon\/apple-touch-icon\.png[^"]*"/, `href="/ikon/kisayol-${k}-180.png"`)
       .replace('content="Servis Takip">', `content="${ad}">`)
       .replace('<title>Servis Takip</title>', `<title>${ad}</title>`);

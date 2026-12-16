@@ -51,6 +51,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 17.12.2026 — 103: Kısayol yine ana sayfaya açılıyordu
+- Kullanıcı: "Yine aynı". Canlı sunucu kontrolünde /kisayol/is başlığı hâlâ "Servis Takip" idi, yani 102. güncelleme sunucuya henüz inmemişti.
+- Ek önlem: kısayol sayfalarında manifest bağlantısı hiç verilmiyor; iPhone "Ana Ekrana Ekle"de başlangıç adresi olarak açık sayfayı (/kisayol/is, /kisayol/not) kaydediyor (apple-mobile-web-app-capable ile tam ekran).
+
 ### 17.12.2026 — 102: Kısayol simgesi ikinci açılışta ana sayfada kalıyordu
 - Kullanıcı: "1 kere oldu sonra uygulamanın anasayfasına dönüyor".
 - Neden: iPhone simgeye dokununca sayfayı yeniden yüklemiyor, arka plandaki uygulamayı öne getiriyor. Artık uygulama öne gelince (açık pencere yoksa) İş ekle / Not ekranı yeniden açılıyor.

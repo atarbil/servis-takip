@@ -18,7 +18,7 @@
 (function () {
   var m = location.pathname.match(/^\/kisayol\/(is|not)\/?$/); if (!m) return;
   var k = m[1], ad = k === 'is' ? 'İş ekle' : 'Not';
-  document.querySelector('link[rel=manifest]').href = '/kisayol-' + k + '.webmanifest';
+  var mf = document.querySelector('link[rel=manifest]'); if (mf) mf.remove();
   document.querySelector('link[rel=apple-touch-icon]').href = '/ikon/kisayol-' + k + '-180.png';
   document.querySelector('meta[name=apple-mobile-web-app-title]').content = ad;
   document.title = ad;
