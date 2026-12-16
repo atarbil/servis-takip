@@ -169,6 +169,7 @@ async function basla() {
     const sonuc = await mk.mobilKabuk(ctx, { SAYFALAR, MUHASEBE_SAYFA, YONETICI_MENU, KULLANICI_MENU, menuAdi, ikon, cikis, sifreDegistir,
       uygulamaEkle: () => uygulamaEkle(pencere, html), uygulamaKurulu, mobilBaslat });
     cevrimdisiBaslat({ yenile: () => ctx.yenile?.() });
+    kisayolCalistir();
     return sonuc;
   }
   try { ctx.teknisyenModu = ctx.kullanici.rol === 'yonetici' && localStorage.getItem(`rol-modu-${ctx.kullanici.id}`) === 'teknisyen'; } catch { /* */ }
@@ -181,6 +182,23 @@ async function basla() {
   konumBaslat();
   window.addEventListener('hashchange', yonlendir);
   yonlendir();
+  kisayolCalistir();
+}
+
+// Ana ekran kısayolu ile açıldıysa (/kisayol/is, /kisayol/not) doğrudan o ekran
+async function kisayolCalistir() {
+  const m = location.pathname.match(/^\/kisayol\/(is|not)\/?$/);
+  if (!m) return;
+  if (m[1] === 'is') {
+    if (ctx.muhasebe) return;
+    const { hizliIs } = await import('./sayfa/havuz.js');
+    setTimeout(() => hizliIs(ctx), 150);
+  } else {
+    if (!/^#\/notlar/.test(location.hash)) location.hash = '#/notlar';
+    let n = 0;
+    const odak = () => { const a = document.querySelector('#sayfa textarea[name=metin], textarea[aria-label="Yeni not"]'); if (a) a.focus(); else if (n++ < 30) setTimeout(odak, 100); };
+    setTimeout(odak, 100);
+  }
 }
 
 window.addEventListener('oturum-bitti', () => {

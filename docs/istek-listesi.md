@@ -51,6 +51,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 17.12.2026 — 101: iPhone ana ekran kısayolları (İş ekle, Not)
+- İstek: "Not ve iş ekleme ekranını telefonuma widget yapmak istiyorum kısayolda olur iphone için".
+- /kisayol/is → açılınca doğrudan "İş ekle" penceresi; /kisayol/not → Notlar, yazma alanı odakta.
+- Bu adreslerde sayfa kendi manifestini (kisayol-is/not.webmanifest, start_url kısayol), adını ve simgesini (turuncu + / not defteri) verir; Safari → Paylaş → Ana Ekrana Ekle ile ayrı simge olur.
+- Test: kisayol_testi.js.
+
 ### 16.12.2026 — 100: Faturalarda ödendi / tahsil edildi işareti
 - İstek: "Ödemesi yapılan faturalara işaret koyayım gelen giden faturalarda".
 - db/044 `fatura_odeme` (ETTN ile; tarih, kullanıcı). PUT /mysoft/odeme; /mysoft/liste her satıra `odendi` tarihini ekler.

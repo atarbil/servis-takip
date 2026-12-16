@@ -13,6 +13,17 @@
 <link rel="icon" type="image/png" href="/ikon/favicon-64.png?v=2">
 <link rel="apple-touch-icon" href="/ikon/apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="/css/app.css">
+<script>
+// Ana ekran kısayolları (iPhone: Safari → Paylaş → Ana Ekrana Ekle): /kisayol/is ve /kisayol/not ayrı simge olarak eklenir
+(function () {
+  var m = location.pathname.match(/^\/kisayol\/(is|not)\/?$/); if (!m) return;
+  var k = m[1], ad = k === 'is' ? 'İş ekle' : 'Not';
+  document.querySelector('link[rel=manifest]').href = '/kisayol-' + k + '.webmanifest';
+  document.querySelector('link[rel=apple-touch-icon]').href = '/ikon/kisayol-' + k + '-180.png';
+  document.querySelector('meta[name=apple-mobile-web-app-title]').content = ad;
+  document.title = ad;
+})();
+</script>
 </head>
 <body>
 <div class="yukleniyor" style="min-height:100vh"><span></span></div>
