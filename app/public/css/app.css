@@ -2775,3 +2775,15 @@ body.mobil-kabuk:has(#not-form) #bildirimler { bottom: calc(var(--mk-alt) + env(
   .dv-eylem .btn { margin: .15rem 0 0 .25rem; }
 }
 .dv { grid-template-columns: minmax(0, 1fr); } .dv-th { grid-template-columns: minmax(0, 1fr); } .dv-ara { flex: 1 1 160px; min-width: 0; }
+/* Damga: sade tablo (Tümü / Ödemesi gelen / Ödemesi gelmeyen) */
+.dv-ozet { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dv-ozet .bekle { border-color: #fcd34d; background: #fffbeb; } .dv-ozet .bekle b { color: #b45309; }
+.dv-ay { width: auto; font-weight: 700; padding: .4rem .6rem; }
+.dv-rozet { display: inline-block; font-size: .74rem; font-weight: 700; padding: .12rem .5rem; border-radius: 999px; white-space: nowrap; }
+.dv-rozet.gelen { background: #dcfce7; color: #15803d; } .dv-rozet.bekliyor { background: #fef3c7; color: #b45309; } .dv-rozet.yok { background: #e5e7eb; color: #4b5563; }
+.dv-durum small { display: block; color: var(--soluk); font-size: .76rem; margin-top: .1rem; }
+.dv-liste tr.tahsil_yok td { color: #6b7280; } .dv-liste tr.tahsil_yok .dv-unvan b { text-decoration: line-through; }
+.dv-baska-ay { font-style: normal; font-weight: 700; color: #b45309; }
+.dv-kamu { white-space: normal; font-size: .8rem; }
+.dv-baslik { margin: .3rem 0 -.3rem; }
+@media (max-width: 760px) { .dv-ozet { grid-template-columns: 1fr 1fr; } .dv-ozet .bekle { grid-column: span 2; } }

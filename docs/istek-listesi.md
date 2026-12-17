@@ -51,6 +51,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 17.12.2026 — 108: Damga ekranı sadeleşti: ay seçimi, Tümü / Ödemesi gelen / Ödemesi gelmeyen
+- İstek: "bu ekranı daha sadeleştirelim fatura filtreleme ay seçimi olsun önceki ay ile karışıyor tümü ... ödemesi gelen ödemesi gelmeyen diye 3 başlıkta toplayalım".
+- Fatura ayı seçici (açılışta bu ay, "Tüm aylar" da var). Tablo tek: Tümü / Ödemesi gelen / Ödemesi gelmeyen; her satırda durum rozeti (Bekliyor / Geldi + tarih + tutar / Tahsil edilmeyecek — üstü çizili, yalnız Tümü'nde).
+- Özet 3 kutu: ayın fatura toplamı, hesaba gelen, gelecek. "Kurum bazında" sekmesi kaldırıldı.
+- Eşleştirme tüm bekleyenlerde aranır; seçili aydan değilse "Kasım 2026 faturası" diye belirtilir.
+
 ### 17.12.2026 — 107: Damga vergisi ekranında fatura–tahsilat eşleştirme
 - İstek: "DAMGA VERGİSİ HESAPLAMA EKRANINA ... FATURA LİSTESİ VE HESABA GELEN ÖDEME MİKTARI YAZIP EŞLEŞTİRME ... GELECEK OLAN BAKİYELERİ GÖRELİM ... AÇIĞA KESİLEN FATURALAR ... TAHSİL EDİLMEYECEK BUTONU". Önerilen hali onaylandı.
 - db/045: fatura_odeme'ye durum (odendi / tahsil_yok), tutar, aciklama. Anahtar ETTN, ETTN'siz faturada 'rf-<id>'.

@@ -17,10 +17,11 @@ export default async function (el, _p, ctx) {
   ctx.baslik('Damga vergisi hesapla');
   let a = { yon: 'gelen', tutar: '', kdv: '20', binde: '9,48', tev: '0' };
   try { a = { ...a, ...JSON.parse(localStorage.getItem(AYAR) || '{}'), tutar: '' }; } catch { /* */ }
-  const sakla = () => { try { localStorage.setItem(AYAR, JSON.stringify({ ...a, tutar: undefined, ara: undefined, tarih: undefined })); } catch { /* */ } };
-  a.ara = ''; a.sekme ||= 'bekleyen'; if (a.kamu === undefined) a.kamu = true;
+  const sakla = () => { try { localStorage.setItem(AYAR, JSON.stringify({ ...a, tutar: undefined, ara: undefined, tarih: undefined, ay: undefined })); } catch { /* */ } };
+  a.ara = ''; if (!['tumu', 'gelen', 'gelmeyen'].includes(a.sekme)) a.sekme = 'tumu'; if (a.kamu === undefined) a.kamu = true;
+  a.ay = bugun().slice(0, 7); // fatura ayı ('' = tüm aylar); her açılışta bu ay
   let faturalar = null; let yukHata = ''; const secili = new Set();
-  const yilOnce = (() => { const d = new Date(); d.setFullYear(d.getFullYear() - 1); return d.toISOString().slice(0, 10); })();
+  const yilOnce = (() => { const d = new Date(); d.setFullYear(d.getFullYear() - 2); d.setDate(1); return d.toISOString().slice(0, 10); })();
   async function yukle() {
     try { faturalar = (await api.get(`/damga/faturalar?bas=${yilOnce}`)).satirlar; yukHata = ''; } catch (err) { yukHata = err.message; faturalar = []; }
     for (const f of faturalar) {
@@ -71,75 +72,68 @@ export default async function (el, _p, ctx) {
       yukle();
     } catch (err) { bildir(err.message, 'hata'); }
   }
+  const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  const ayAdi = (ym) => `${AYLAR[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
   function tahsilBolumu() {
     if (!faturalar) return html`<div class="kart dv-th"><div class="mini-bos">Faturalar yükleniyor…</div></div>`;
     const T = a.yon === 'gelen' ? sayiCoz(a.tutar) : 0;
     const q = a.ara.toLocaleLowerCase('tr');
-    const uy = (f) => (!q || `${f.unvan} ${f.belge_no || ''} ${f.vkn || ''}`.toLocaleLowerCase('tr').includes(q));
-    const bek = faturalar.filter((f) => f.durum === 'bekliyor' && (!a.kamu || f.kamu) && uy(f));
+    // Ay seçici: bu ay + faturası olan aylar
+    const aylar = [...new Set([bugun().slice(0, 7), ...faturalar.map((f) => f.tarih.slice(0, 7))])].sort().reverse();
+    const ayda = faturalar.filter((f) => (!a.ay || f.tarih.startsWith(a.ay)) && (!a.kamu || f.kamu || f.durum !== 'bekliyor') &&
+      (!q || `${f.unvan} ${f.belge_no || ''} ${f.vkn || ''}`.toLocaleLowerCase('tr').includes(q)));
+    const gelen = ayda.filter((f) => f.durum === 'odendi');
+    const gelmeyen = ayda.filter((f) => f.durum === 'bekliyor');
+    const liste = a.sekme === 'gelen' ? gelen : a.sekme === 'gelmeyen' ? gelmeyen : ayda;
     const top = (l, k) => r2(l.reduce((t, f) => t + (f[k] || 0), 0));
     const es = T > 0 ? eslesmeler(T) : [];
     const secl = faturalar.filter((f) => secili.has(f.anahtar));
     const secNet = top(secl, 'net');
-    const sayac = (d) => faturalar.filter((f) => f.durum === d).length;
-    const satir = (f, tur) => html`<tr class="${secili.has(f.anahtar) ? 'secili' : ''}">
-      ${tur === 'bekleyen' ? html`<td class="dv-sec"><input type="checkbox" data-sec="${f.anahtar}" ${secili.has(f.anahtar) ? 'checked' : ''} aria-label="Seç"></td>` : ''}
+    const ayEtiket = a.ay ? ayAdi(a.ay) : 'Tüm aylar';
+    const durumHucre = (f) => f.durum === 'odendi' ? html`<span class="dv-rozet gelen">Geldi · ${tarihYaz(f.odeme_tarihi).slice(0, 5)}</span><small>${f.gelen != null ? para(f.gelen) : ''}</small>`
+      : f.durum === 'tahsil_yok' ? html`<span class="dv-rozet yok">Tahsil edilmeyecek</span>` : html`<span class="dv-rozet bekliyor">Bekliyor</span>`;
+    const satir = (f) => html`<tr class="${secili.has(f.anahtar) ? 'secili' : ''} ${f.durum}">
+      <td class="dv-sec">${f.durum === 'bekliyor' ? html`<input type="checkbox" data-sec="${f.anahtar}" ${secili.has(f.anahtar) ? 'checked' : ''} aria-label="Seç">` : ''}</td>
       <td class="nw">${tarihYaz(f.tarih)}</td>
       <td class="dv-unvan"><b>${f.unvan}</b><small>${f.belge_no || ''}${f.kamu ? '' : ' · damgasız'}</small></td>
       <td class="sayi">${para(f.toplam)}</td>
-      ${tur === 'bekleyen' ? html`<td class="sayi soluk">${f.damga + (f.tevkifat || 0) ? '−' + para(r2(f.damga + (f.tevkifat || 0))) : '—'}</td><td class="sayi"><b>${para(f.net)}</b></td>
-        <td class="dv-eylem nw">${goz('resmi', f.id)}<button type="button" class="btn kucuk ikincil" data-tek="${f.anahtar}" title="Hesaba net tutar geldi say">✓ Tahsil edildi</button>
-          <button type="button" class="btn kucuk ikincil dv-yok" data-yok="${f.anahtar}">Tahsil edilmeyecek</button></td>`
-    : tur === 'odendi' ? html`<td class="sayi">${f.gelen != null ? para(f.gelen) : '—'}</td><td class="nw">${tarihYaz(f.odeme_tarihi)}</td><td class="dv-eylem">${goz('resmi', f.id)}<button type="button" class="btn kucuk ikincil" data-geri="${f.anahtar}">↩ Geri al</button></td>`
-    : html`<td class="nw soluk">${tarihYaz(f.odeme_tarihi)}</td><td class="dv-eylem">${goz('resmi', f.id)}<button type="button" class="btn kucuk ikincil" data-geri="${f.anahtar}">↩ Geri al</button></td>`}
+      <td class="sayi"><b>${para(f.net)}</b></td>
+      <td class="dv-durum">${durumHucre(f)}</td>
+      <td class="dv-eylem nw">${goz('resmi', f.id)}${f.durum === 'bekliyor'
+        ? html`<button type="button" class="btn kucuk ikincil" data-tek="${f.anahtar}" title="Hesaba net tutar geldi say">✓ Geldi</button><button type="button" class="btn kucuk ikincil dv-yok" data-yok="${f.anahtar}">Tahsil edilmeyecek</button>`
+        : html`<button type="button" class="btn kucuk ikincil" data-geri="${f.anahtar}">↩ Geri al</button>`}</td>
     </tr>`;
-    let govde;
-    if (a.sekme === 'kurum') {
-      const g = new Map(); for (const f of bek) { const k = f.unvan; const x = g.get(k) || { unvan: k, n: 0, toplam: 0, net: 0, eski: f.tarih }; x.n++; x.toplam += f.toplam; x.net += f.net; if (f.tarih < x.eski) x.eski = f.tarih; g.set(k, x); }
-      const l = [...g.values()].sort((x, y) => y.net - x.net);
-      govde = l.length ? html`<div class="dv-tablo-kap"><table class="tablo dv-liste"><thead><tr><th>Kurum</th><th class="sayi">Fatura</th><th class="sayi">Fatura toplamı</th><th class="sayi">Gelecek net</th><th>En eski</th></tr></thead><tbody>
-        ${l.map((x) => html`<tr class="dv-kurum" data-kurum="${x.unvan}"><td><b>${x.unvan}</b></td><td class="sayi">${x.n}</td><td class="sayi">${para(r2(x.toplam))}</td><td class="sayi"><b>${para(r2(x.net))}</b></td><td class="nw">${tarihYaz(x.eski)}</td></tr>`)}
-      </tbody></table></div>` : html`<div class="mini-bos">Bekleyen fatura yok.</div>`;
-    } else if (a.sekme === 'bekleyen') {
-      govde = bek.length ? html`<div class="dv-tablo-kap"><table class="tablo dv-liste"><thead><tr><th></th><th>Tarih</th><th>Kurum / fatura no</th><th class="sayi">Fatura</th><th class="sayi">Kesinti</th><th class="sayi">Gelecek net</th><th></th></tr></thead>
-        <tbody>${bek.map((f) => satir(f, 'bekleyen'))}</tbody></table></div>` : html`<div class="mini-bos">${faturalar.some((f) => f.durum === 'bekliyor') ? 'Aramaya / süzgece uyan bekleyen fatura yok.' : 'Tahsil edilmeyi bekleyen giden fatura yok.'}</div>`;
-    } else {
-      const l = faturalar.filter((f) => f.durum === a.sekme && uy(f));
-      govde = l.length ? html`<div class="dv-tablo-kap"><table class="tablo dv-liste"><thead><tr><th>Fatura tarihi</th><th>Kurum / fatura no</th><th class="sayi">Fatura</th>${a.sekme === 'odendi' ? html`<th class="sayi">Hesaba gelen</th><th>Tahsil tarihi</th>` : html`<th>İşaretlenme</th>`}<th></th></tr></thead>
-        <tbody>${l.map((f) => satir(f, a.sekme))}</tbody></table></div>` : html`<div class="mini-bos">Son bir yılda kayıt yok.</div>`;
-    }
+    const bosMetin = a.sekme === 'gelen' ? `${ayEtiket}: ödemesi gelen fatura yok.` : a.sekme === 'gelmeyen' ? `${ayEtiket}: ödemesi beklenen fatura yok.` : `${ayEtiket}: fatura yok.`;
     return html`<div class="kart dv-th">
-      <h3 class="dv-baslik">Kurum faturaları ve tahsilat</h3>
       ${yukHata ? html`<div class="uyari-kutu">${yukHata}</div>` : ''}
       ${T > 0 ? html`<div class="dv-es">
         <div class="dv-es-bas">Hesaba gelen <b>${para(T)}</b> için ${es.length ? 'eşleşen faturalar' : 'eşleşen fatura bulunamadı'}</div>
         ${es.map((m, i) => html`<div class="dv-es-satir ${i === 0 ? 'ilk' : ''}">
-          <div class="dv-es-bilgi">${m.fs.map((f) => html`<div><b>${f.unvan}</b> <small>${f.belge_no || ''} · ${tarihYaz(f.tarih)} · fatura ${para(f.toplam)}</small></div>`)}
+          <div class="dv-es-bilgi">${m.fs.map((f) => html`<div><b>${f.unvan}</b> <small>${f.belge_no || ''} · ${tarihYaz(f.tarih)}${a.ay && !f.tarih.startsWith(a.ay) ? html` <em class="dv-baska-ay">${ayAdi(f.tarih.slice(0, 7))} faturası</em>` : ''}</small></div>`)}
             <small class="soluk">${m.fs.length > 1 ? `${m.fs.length} fatura toplamı ` : 'Gelecek net '}${para(m.toplam)}${m.fark >= 0.005 ? ` · fark ${para(r2(T - m.toplam))}` : ' · tam tutuyor'}${m.not ? ` · ${m.not}` : ''}</small></div>
           <button type="button" class="btn birincil kucuk" data-esle="${i}">Eşleştir</button></div>`)}
-        ${es.length ? '' : html`<small class="soluk">Faturaları aşağıdan seçip elle eşleştirebilirsiniz.</small>`}
-      </div>` : html`<p class="soluk dv-ipucu">Üstte "Hesaba gelen tutar"ı yazınca bekleyen faturalarla eşleştirilir.</p>`}
-      <div class="dv-ozet">
-        <div><span>Bekleyen fatura</span><b>${bek.length}</b></div>
-        <div><span>Fatura toplamı</span><b>${para(top(bek, 'toplam'))}</b></div>
-        <div><span>Damga + tevkifat</span><b>−${para(r2(top(bek, 'damga') + top(bek, 'tevkifat')))}</b></div>
-        <div class="vurgu"><span>Hesaba gelecek</span><b>${para(top(bek, 'net'))}</b></div>
-      </div>
+      </div>` : ''}
       <div class="dv-arac">
+        <select name="ay" class="dv-ay" aria-label="Fatura ayı">${aylar.map((m) => html`<option value="${m}" ${a.ay === m ? 'selected' : ''}>${ayAdi(m)}</option>`)}<option value="" ${a.ay ? '' : 'selected'}>Tüm aylar</option></select>
         <div class="dv-sekme" role="tablist">
-          ${[['bekleyen', 'Bekleyen', sayac('bekliyor')], ['kurum', 'Kurum bazında', null], ['odendi', 'Tahsil edildi', sayac('odendi')], ['tahsil_yok', 'Tahsil edilmeyecek', sayac('tahsil_yok')]].map(([k, ad, n]) => html`<button type="button" class="${a.sekme === k ? 'aktif' : ''}" data-sekme="${k}">${ad}${n != null ? html` <small>${n}</small>` : ''}</button>`)}
+          ${[['tumu', 'Tümü', ayda.length], ['gelen', 'Ödemesi gelen', gelen.length], ['gelmeyen', 'Ödemesi gelmeyen', gelmeyen.length]].map(([k, ad, n]) => html`<button type="button" class="${a.sekme === k ? 'aktif' : ''}" data-sekme="${k}">${ad} <small>${n}</small></button>`)}
         </div>
-        <input name="ara" type="search" class="dv-ara" placeholder="Kurum, fatura no, vergi no…" value="${a.ara}" autocomplete="off">
-        <label class="dv-kamu"><input type="checkbox" data-kamu ${a.kamu ? 'checked' : ''}> Yalnız kamu kurumları</label>
+        <input name="ara" type="search" class="dv-ara" placeholder="Kurum ya da fatura no ara…" value="${a.ara}" autocomplete="off">
+      </div>
+      <div class="dv-ozet">
+        <div><span>${ayEtiket} · fatura toplamı</span><b>${para(top(ayda.filter((f) => f.durum !== 'tahsil_yok'), 'toplam'))}</b></div>
+        <div class="vurgu"><span>Hesaba gelen</span><b>${para(top(gelen, 'gelen'))}</b></div>
+        <div class="bekle"><span>Gelecek (${gelmeyen.length} fatura)</span><b>${para(top(gelmeyen, 'net'))}</b></div>
       </div>
       ${secl.length ? html`<div class="dv-secim"><span><b>${secl.length}</b> fatura · net <b>${para(secNet)}</b>${T > 0 ? html` · gelen ${para(T)} · fark <b class="${Math.abs(T - secNet) <= TOLERANS ? 'iyi' : 'kotu'}">${para(r2(T - secNet))}</b>` : ''}</span>
         <span class="bosluk"></span>
-        <label class="dv-tarih">Tahsil tarihi <input type="date" name="tarih" value="${a.tarih || bugun()}"></label>
-        <button type="button" class="btn birincil kucuk" data-sec-esle>${T > 0 ? 'Gelen tutarla eşleştir' : 'Tahsil edildi'}</button>
+        <label class="dv-tarih">Geliş tarihi <input type="date" name="tarih" value="${a.tarih || bugun()}"></label>
+        <button type="button" class="btn birincil kucuk" data-sec-esle>${T > 0 ? 'Gelen tutarla eşleştir' : '✓ Geldi'}</button>
         <button type="button" class="btn ikincil kucuk dv-yok" data-sec-yok>Tahsil edilmeyecek</button>
         <button type="button" class="btn ikincil kucuk" data-sec-bos>Seçimi kaldır</button></div>` : ''}
-      ${govde}
-      <p class="soluk dv-not">Kamu kurumu unvandan tahmin edilir; damga vergisi yalnız onlarda düşülür (eşleştirmede öbür ihtimal de denenir). İşaretler cari bakiyesine ve KDV hesabına dokunmaz; Faturalar ekranındaki "Tahsil edildi" işaretiyle aynıdır.</p>
+      ${liste.length ? html`<div class="dv-tablo-kap"><table class="tablo dv-liste"><thead><tr><th></th><th>Tarih</th><th>Kurum / fatura no</th><th class="sayi">Fatura</th><th class="sayi">Net (gelecek)</th><th>Durum</th><th></th></tr></thead>
+        <tbody>${liste.map(satir)}</tbody></table></div>` : html`<div class="mini-bos">${bosMetin}</div>`}
+      <label class="dv-kamu"><input type="checkbox" data-kamu ${a.kamu ? 'checked' : ''}> Bekleyenlerde yalnız kamu kurumlarını göster <span class="soluk">(damga vergisi yalnız kamuda düşülür; kurum unvandan tahmin edilir)</span></label>
     </div>`;
   }
 
@@ -186,6 +180,7 @@ export default async function (el, _p, ctx) {
           <tr class="dv-son"><td>Hesaba gelen</td><td class="sayi">${para(x.gelen)}</td></tr>
         </tbody></table>
       </div>` : html`<div class="mini-bos">${a.yon === 'gelen' ? 'Hesabınıza yatan tutarı yazın; faturaya yazmanız gereken tutar hesaplansın.' : 'Fatura toplamını yazın; damga vergisi ve tevkifat düşüldükten sonra hesaba gelecek tutar hesaplansın.'}</div>`}
+      <h3 class="dv-baslik">Kurum faturaları ve tahsilat</h3>
       ${tahsilBolumu()}
       <p class="soluk dv-not">Kamu kurumları ödemeyi yaparken KDV hariç tutarın binde 9,48'i kadar damga vergisi (ve varsa KDV tevkifatı) keser. Oran ve tevkifat kurumun uygulamasına göre değişebilir; son seçimler hatırlanır.</p>
     </div>`);
@@ -203,7 +198,6 @@ export default async function (el, _p, ctx) {
     if (t('[data-kamu]')) { a.kamu = t('[data-kamu]').checked; sakla(); return ciz(); }
     if (t('[data-sec]')) { const k = t('[data-sec]').dataset.sec; if (secili.has(k)) secili.delete(k); else secili.add(k); return ciz(); }
     if (t('[data-sec-bos]')) { secili.clear(); return ciz(); }
-    if (t('[data-kurum]')) { a.sekme = 'bekleyen'; a.ara = t('[data-kurum]').dataset.kurum; return ciz(); }
     const T = a.yon === 'gelen' ? sayiCoz(a.tutar) : 0;
     if (t('[data-esle]')) {
       const m = eslesmeler(T)[Number(t('[data-esle]').dataset.esle)]; if (!m) return;

@@ -21,7 +21,9 @@ let hata = 0; const kontrol = (ad, k) => { console.log(`${k ? '✓' : '✗'} ${a
   await y('POST', '/resmi/elle', { yon: 'satis', karsi_unvan: 'ÜSKÜDAR BELEDİYESİ', tarih: bugun, matrah: 300, kdv_orani: 20, belge_no: 'ATR2026000000105' });
   await p.goto(ADRES + '/#/damga-vergisi'); await p.waitForTimeout(1500);
   kontrol('bekleyen kurum faturaları listelendi (özel firma süzgeçte gizli)', (await p.$$('.dv-liste tbody tr')).length === 4);
-  kontrol('gelecek net toplam doğru', /15\.833,92/.test(await p.textContent('.dv-ozet .vurgu')));
+  kontrol('gelecek net toplam doğru', /15\.833,92/.test(await p.textContent('.dv-ozet .bekle')));
+  kontrol('ay seçici bu ayda', (await p.inputValue('[name=ay]')) === bugun.slice(0, 7));
+  await p.click('[data-sekme=gelmeyen]'); await p.waitForTimeout(150);
   await p.fill('[name=tutar]', '11905,20'); await p.waitForTimeout(300);
   kontrol('tek fatura eşleşti', /KADIKÖY KAYMAKAMLIĞI/.test(await p.textContent('.dv-es-satir.ilk')) && /tam tutuyor/.test(await p.textContent('.dv-es-satir.ilk')));
   await p.screenshot({ path: '/tmp/damga_es.png', fullPage: true });
@@ -32,19 +34,20 @@ let hata = 0; const kontrol = (ad, k) => { console.log(`${k ? '✓' : '✗'} ${a
   await p.click('.dv-es-satir.ilk [data-esle]'); await p.waitForTimeout(800);
   await p.fill('[name=tutar]', ''); await p.waitForTimeout(200);
   await p.click('tr:has-text("ÜSKÜDAR") [data-yok]'); await p.waitForTimeout(800);
-  kontrol('tahsil edilmeyecek: bekleyenlerden çıktı', !/ÜSKÜDAR/.test(await p.textContent('.dv-th')) || !(await p.$('tr:has-text("ÜSKÜDAR")')));
-  await p.click('[data-sekme=tahsil_yok]'); await p.waitForTimeout(200);
-  kontrol('Tahsil edilmeyecek sekmesinde görünüyor', /ÜSKÜDAR/.test(await p.textContent('.dv-liste')));
-  await p.click('[data-sekme=odendi]'); await p.waitForTimeout(200);
+  kontrol('tahsil edilmeyecek: ödemesi gelmeyenlerden çıktı', !(await p.$('tr:has-text("ÜSKÜDAR")')));
+  await p.click('[data-sekme=tumu]'); await p.waitForTimeout(200);
+  kontrol('Tümü\'nde "Tahsil edilmeyecek" rozetiyle görünüyor', /Tahsil edilmeyecek/.test(await p.textContent('tr:has-text("ÜSKÜDAR") .dv-durum')));
+  await p.screenshot({ path: '/tmp/damga_tumu.png', fullPage: true });
+  await p.click('[data-sekme=gelen]'); await p.waitForTimeout(200);
   const od = await p.textContent('.dv-liste');
-  kontrol('Tahsil edildi sekmesi: 3 fatura, gelen tutarlar kayıtlı', (await p.$$('.dv-liste tbody tr')).length === 3 && /11\.905,20/.test(od));
+  kontrol('Ödemesi gelen: 3 fatura, gelen tutarlar kayıtlı', (await p.$$('.dv-liste tbody tr')).length === 3 && /11\.905,20/.test(od));
   const ms = await y('GET', '/damga/faturalar');
   const iki = ms.j.satirlar.filter((x) => x.unvan.includes('SAĞLIK'));
   kontrol('iki faturaya dağıtılan tutar toplamı = gelen', Math.abs(iki.reduce((t, x) => t + x.gelen, 0) - 3571.56) < 0.001);
   // Geri al
   await p.click('tr:has-text("KADIKÖY") [data-geri]'); await p.waitForTimeout(800);
-  await p.click('[data-sekme=bekleyen]'); await p.waitForTimeout(200);
-  kontrol('geri alınan yeniden bekleyende', /KADIKÖY/.test(await p.textContent('.dv-liste')));
+  await p.click('[data-sekme=gelmeyen]'); await p.waitForTimeout(200);
+  kontrol('geri alınan yeniden ödemesi gelmeyende', /KADIKÖY/.test(await p.textContent('.dv-liste')));
   // Elle seçip eşleştir
   await p.click('[data-kamu]'); await p.waitForTimeout(200);
   kontrol('süzgeç kapalıyken özel firma da görünüyor (damgasız net)', /Örnek Bilgisayar/.test(await p.textContent('.dv-liste')));
@@ -52,8 +55,8 @@ let hata = 0; const kontrol = (ad, k) => { console.log(`${k ? '✓' : '✗'} ${a
   kontrol('seçim çubuğu', /1<\/b> fatura|1 fatura/.test(await p.innerHTML('.dv-secim')) && /600,00/.test(await p.textContent('.dv-secim')));
   await p.click('[data-sec-esle]'); await p.waitForTimeout(800);
   kontrol('elle tahsil edildi', !/Örnek Bilgisayar/.test(await p.textContent('.dv-liste')));
-  await p.click('[data-sekme=kurum]'); await p.waitForTimeout(200);
-  kontrol('kurum bazında gelecek bakiye', /KADIKÖY KAYMAKAMLIĞI/.test(await p.textContent('.dv-liste')) && /11\.905,20/.test(await p.textContent('.dv-liste')));
+  await p.selectOption('[name=ay]', ''); await p.waitForTimeout(200);
+  kontrol('Tüm aylar seçilebiliyor', /Tüm aylar/.test(await p.textContent('.dv-ozet')));
   // Faturalar ekranı lookup: tahsil_yok olanı ödendi saymaz
   kontrol('muhasebe dışı yetkisiz çağrı yok / sayfa hatası yok', !hatalar.length); if (hatalar.length) console.log(hatalar);
   await b.close(); process.exit(hata ? 1 : 0);
