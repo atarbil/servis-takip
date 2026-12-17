@@ -180,6 +180,10 @@ async function isle(req, res) {
     const govde = fs.readFileSync(path.join(AYAR.public, 'index.html'), 'utf8')
       .replace('<link rel="manifest" href="/manifest.webmanifest">\n', '') // manifest yok: iPhone başlangıç adresi olarak bu sayfayı alır
       .replace(/href="\/ikon\/apple-touch-icon\.png[^"]*"/, `href="/ikon/kisayol-${k}-180.png"`)
+      // Tam ekran web uygulaması değil, Safari'de açılsın: iPhone ana ekran web uygulamalarında mikrofon iznini
+      // hatırlamıyor (her açılışta soruyor); Safari'de "Web Sitesi Ayarları → Mikrofon → İzin Ver" kalıcı
+      .replace('<meta name="apple-mobile-web-app-capable" content="yes">\n', '')
+      .replace('<meta name="mobile-web-app-capable" content="yes">\n', '')
       .replace('content="Servis Takip">', `content="${ad}">`)
       .replace('<title>Servis Takip</title>', `<title>${ad}</title>`);
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });

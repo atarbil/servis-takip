@@ -51,6 +51,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 17.12.2026 — 109: Mikrofon her seferinde izin istiyordu
+- Kullanıcı: "Mikrofon her seferinde izin istiyor istemesin".
+- Neden: iPhone, ana ekrana "web uygulaması" olarak eklenen sitelerde mikrofon iznini saklamıyor (WebKit kısıtı; sayfa değişince de yeniden soruyor). Safari'de site ayarı "İzin Ver" kalıcı.
+- /kisayol/is ve /kisayol/not artık tam ekran web uygulaması işareti vermiyor (apple-mobile-web-app-capable yok) → Safari'de açılır, izin hatırlanır.
+- Ana ekran uygulamasında 🎤'ye ilk basışta bir kerelik açıklama.
+
 ### 17.12.2026 — 108: Damga ekranı sadeleşti: ay seçimi, Tümü / Ödemesi gelen / Ödemesi gelmeyen
 - İstek: "bu ekranı daha sadeleştirelim fatura filtreleme ay seçimi olsun önceki ay ile karışıyor tümü ... ödemesi gelen ödemesi gelmeyen diye 3 başlıkta toplayalım".
 - Fatura ayı seçici (açılışta bu ay, "Tüm aylar" da var). Tablo tek: Tümü / Ödemesi gelen / Ödemesi gelmeyen; her satırda durum rozeti (Bekliyor / Geldi + tarih + tutar / Tahsil edilmeyecek — üstü çizili, yalnız Tümü'nde).

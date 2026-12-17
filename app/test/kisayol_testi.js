@@ -18,7 +18,7 @@ let hata = 0; const kontrol = (ad, k) => { console.log(`${k ? '✓' : '✗'} ${a
   kontrol('iş ekle penceresi açıldı', await p.isVisible('dialog[open], .pencere'));
   await p.screenshot({ path: '/tmp/kisayol_is.png' });
   const ham = await (await p.request.get(ADRES + '/kisayol/is')).text();
-  kontrol('sunucu kısayol manifestini HTML içinde veriyor', !ham.includes('rel="manifest"') && ham.includes('kisayol-is-180.png') && ham.includes('content="İş ekle"'));
+  kontrol('sunucu kısayol manifestini HTML içinde veriyor', !ham.includes('rel="manifest"') && ham.includes('kisayol-is-180.png') && ham.includes('content="İş ekle"') && !ham.includes('apple-mobile-web-app-capable'));
   await p.click('dialog[open] button:has-text("Vazgeç")'); await p.waitForTimeout(400);
   await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
   await p.waitForTimeout(1700);

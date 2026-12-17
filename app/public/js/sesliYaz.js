@@ -9,6 +9,14 @@ const BASILI_MS = 350;
 
 const MIK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
+// iPhone ana ekran web uygulaması mikrofon iznini hatırlamaz (her açılışta, hatta sayfa değişince sorar).
+// Bir kez bilgi ver: kısayolu Safari'de açılacak şekilde eklemek gerekir.
+function standaloneUyar() {
+  if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches) || !/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
+  try { if (localStorage.getItem('ses-izin-bilgi')) return; localStorage.setItem('ses-izin-bilgi', '1'); } catch { return; }
+  bildir('iPhone, ana ekrandan açılan uygulamalarda mikrofon iznini hatırlamıyor. Sormasın istiyorsanız kısayolu silip Safari\'de yeniden ekleyin ve "Web uygulaması olarak aç"ı kapatın; Safari\'de "aA → Web Sitesi Ayarları → Mikrofon → İzin Ver" seçin.', 'uyari', 15000);
+}
+
 // Metin kutusunu sarar ve düğmeyi ekler
 export function sesliYaz(alan) {
   if (!alan || alan.dataset.sesli) return;
@@ -78,6 +86,7 @@ export function sesliYaz(alan) {
   btn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     if (!Tanima) return;
+    standaloneUyar();
     try { btn.setPointerCapture(e.pointerId); } catch { /* */ }
     oncekiMod = mod; basZaman = Date.now();
     if (!mod) { mod = 'basili'; baslat(); navigator.vibrate?.(15); }
