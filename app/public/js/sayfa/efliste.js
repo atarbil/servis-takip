@@ -21,7 +21,7 @@ const DURUMLAR = { tumu: 'Tümü', yeni: 'Yeni', alis: 'Alış olarak aktarılan
 
 export function eflisteKur(ctx, { onizle, dosyaSec }) {
   let f = { yon: 'gelen', aralik: 'bu_ay', bas: '', bit: '', durum: 'tumu', q: '', min: '', max: '', odeme: 'tumu' };
-  try { f = { ...f, ...JSON.parse(localStorage.getItem(KAYIT) || '{}'), q: '', min: '', max: '' }; } catch { /* */ }
+  try { f = { ...f, ...JSON.parse(localStorage.getItem(KAYIT) || '{}'), durum: 'tumu', odeme: 'tumu', q: '', min: '', max: '' }; } catch { /* */ }
   // İçerikte arama sonucu: q → ettn → eşleşen kalem adı
   let icerik = { q: '', eslesen: new Map(), araniyor: false, taranamayan: 0 }; let icerikZaman = null; let icerikSira = 0;
   function icerikAra() {
@@ -275,7 +275,7 @@ export function eflisteKur(ctx, { onizle, dosyaSec }) {
     el.addEventListener('click', async (e) => {
       const t = (s) => e.target.closest(s);
       const satirBul = (ettn) => veri?.satirlar.find((x) => x.ettn === ettn);
-      if (t('[data-efl-yon]')) { const y = t('[data-efl-yon]').dataset.eflYon; if (y !== f.yon) { f.yon = y; veri = null; sakla(); yukle(); } return; }
+      if (t('[data-efl-yon]')) { const y = t('[data-efl-yon]').dataset.eflYon; if (y !== f.yon) { f = { ...f, yon: y, durum: 'tumu', odeme: 'tumu', q: '', min: '', max: '' }; veri = null; sakla(); yukle(); } return; } // Gelen ↔ Giden: tarih aralığı kalır, diğer süzgeçler sıfırlanır
       if (t('[data-efl-durum]')) { f.durum = t('[data-efl-durum]').dataset.eflDurum; sakla(); return ciz(); }
       if (t('[data-efl-filtre]')) return filtrePenceresi();
       if (t('[data-efl-ay]')) return ayKaydir(Number(t('[data-efl-ay]').dataset.eflAy));

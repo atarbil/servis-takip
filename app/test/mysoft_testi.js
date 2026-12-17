@@ -106,7 +106,9 @@ const mock = http.createServer((req, res) => {
   kontrol('aktarılan yeşil (alış) satıra döndü', sonra.some((x) => x.includes('alis') && x.includes('Teknoloji')) && sonra.filter((x) => x.includes('yeni')).length === 1);
   // Giden: alıcının vergi no'su cariyle uyuşan fatura kendiliğinden carinin resmi faturalarına düşer
   const mus = await y('POST', '/cariler', { unvan: 'Müşteri Ltd', tip: 'musteri', vergi_no: '1112223334' });
+  await p.click('.efl-kutu.bekleyen'); await p.click('[data-efl-odeme="odenmeyen"]'); await p.waitForTimeout(200);
   await p.click('[data-efl-yon=giden]'); await p.waitForTimeout(3000);
+  kontrol('Giden\'e geçince süzgeçler sıfırlandı, faturalar görünüyor', (await p.$$('.efl-satir')).length > 0 && !(await p.$('.efl-filtre-ozet')));
   const gid = await p.textContent('.efl-liste');
   kontrol('giden: VKN uyuşan fatura ＋\'ya basmadan KDV\'ye işlendi (gri)', /KDV'ye işlendi/.test(gid) && !(await p.$('.efl-satir.yeni')));
   const cr = await y('GET', `/resmi/cari/${mus.j.id}`);

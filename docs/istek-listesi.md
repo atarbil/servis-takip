@@ -51,6 +51,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 17.12.2026 — 106: Giden faturalar "Filtreleri temizle" demeden görünmüyordu
+- Kullanıcı: "GİDEN FATURALARA BASINCA FİLTRELERİ TEMİZLE DEMEDEN GELMİYOR".
+- Neden: Gelen'de seçilen süzgeç (İşlem bekleyen / Ödenmeyen / arama / tutar) Giden'e geçince de kalıyordu; giden faturalar çoğunlukla işlenmiş olduğundan liste boş görünüyordu. Gelen ↔ Giden geçişinde artık yalnız tarih aralığı kalıyor, diğer süzgeçler sıfırlanıyor; sayfa açılışında da durum süzgeci hatırlanmıyor.
+- Test: mysoft_testi.js.
+
 ### 17.12.2026 — 105: Notta sesle yazma, telefonda alttan açılan pencereler, mikrofon izni
 - İstek: "Ses ile ekleme olayını not eklemeye de yapalım / Safari her girişte erişim izni istiyor / Ekleme ekranları telefon için yukarda kalıyor... aşağıya alalım". Önerilen hali onaylandı.
 - Notlar (telefon): yazma kutusu + 🎤 en altta, alt menünün üstünde sabit; Ekle deyince dinleme durur, kutu boşalır.
