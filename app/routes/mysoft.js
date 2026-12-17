@@ -70,7 +70,7 @@ module.exports = (r, { db, web, Y }) => {
     // Ödeme işareti (ödendi / tahsil edildi)
     const ettnler = satirlar.map((x) => x.ettn).filter(Boolean);
     if (ettnler.length) {
-      const od = new Map((await db.query("SELECT ettn, to_char(odeme_tarihi, 'YYYY-MM-DD') AS t FROM fatura_odeme WHERE ettn = ANY(string_to_array($1, ','))", [ettnler.join(',')])).rows.map((x) => [x.ettn, x.t]));
+      const od = new Map((await db.query("SELECT ettn, to_char(odeme_tarihi, 'YYYY-MM-DD') AS t FROM fatura_odeme WHERE durum = 'odendi' AND ettn = ANY(string_to_array($1, ','))", [ettnler.join(',')])).rows.map((x) => [x.ettn, x.t]));
       for (const x of satirlar) if (od.has(x.ettn)) x.odendi = od.get(x.ettn);
     }
     return { yon, bas, bit, satirlar, otomatik, mysoft: { tanimli: !!(a.client_id && a.secret_var), hata: mysoftHata } };
@@ -84,7 +84,7 @@ module.exports = (r, { db, web, Y }) => {
     if (req.body?.odendi) {
       const t = /^\d{4}-\d{2}-\d{2}$/.test(req.body?.tarih || '') ? req.body.tarih : null;
       await db.query(`INSERT INTO fatura_odeme (ettn, yon, odeme_tarihi, kullanici_id) VALUES ($1, $2, coalesce($3::date, current_date), $4)
-        ON CONFLICT (ettn) DO UPDATE SET odeme_tarihi = excluded.odeme_tarihi, kullanici_id = excluded.kullanici_id`, [ettn, yon, t, req.kullanici.id]);
+        ON CONFLICT (ettn) DO UPDATE SET durum = 'odendi', odeme_tarihi = excluded.odeme_tarihi, kullanici_id = excluded.kullanici_id`, [ettn, yon, t, req.kullanici.id]);
     } else await db.query('DELETE FROM fatura_odeme WHERE ettn = $1', [ettn]);
     return { ok: true };
   });

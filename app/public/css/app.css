@@ -2730,3 +2730,48 @@ body.mobil-kabuk #not-form textarea { min-height: 64px; }
 body.mobil-kabuk #not-form .ses-btn { width: 48px; height: 48px; bottom: .45rem; }
 body.mobil-kabuk #sayfa:has(#not-form) { padding-bottom: calc(var(--mk-alt) + env(safe-area-inset-bottom) + 130px); }
 body.mobil-kabuk:has(#not-form) #bildirimler { bottom: calc(var(--mk-alt) + env(safe-area-inset-bottom) + 100px); }
+/* Damga vergisi: kurum faturaları ve tahsilat eşleştirme */
+.dv { max-width: 1100px; }
+.dv > .dv-kart, .dv > .dv-sonuc, .dv > .mini-bos, .dv > .dv-not { max-width: 620px; }
+.dv-th { display: grid; gap: .75rem; }
+.dv-baslik { margin: 0; font-size: 1.05rem; }
+.dv-ipucu { margin: 0; font-size: .85rem; }
+.dv-es { border: 1px solid #bbf7d0; background: #f0fdf4; border-radius: 10px; padding: .6rem .75rem; display: grid; gap: .45rem; }
+.dv-es-bas { font-size: .9rem; color: #166534; }
+.dv-es-satir { display: flex; align-items: center; gap: .7rem; background: #fff; border: 1px solid #dcfce7; border-radius: 8px; padding: .5rem .65rem; }
+.dv-es-satir.ilk { border-color: #22c55e; box-shadow: 0 0 0 1px #22c55e inset; }
+.dv-es-bilgi { flex: 1; min-width: 0; display: grid; gap: .1rem; font-size: .9rem; }
+.dv-es-bilgi small { color: var(--soluk); }
+.dv-ozet { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.dv-ozet > div { border: 1px solid var(--cizgi); border-radius: 10px; padding: .5rem .7rem; display: grid; background: #fff; }
+.dv-ozet span { font-size: .75rem; color: var(--soluk); font-weight: 600; }
+.dv-ozet b { font-size: 1.1rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dv-ozet .vurgu { border-color: #86c99a; background: #ecf8ef; } .dv-ozet .vurgu b { color: #15803d; }
+.dv-arac { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.dv-sekme { display: flex; flex-wrap: wrap; gap: 3px; background: #eef2f8; border-radius: 10px; padding: 3px; }
+.dv-sekme button { border: 0; background: none; padding: .4rem .7rem; border-radius: 8px; font: inherit; font-size: .85rem; cursor: pointer; color: var(--soluk); white-space: nowrap; }
+.dv-sekme button.aktif { background: #fff; color: var(--ana); font-weight: 700; box-shadow: 0 1px 2px rgba(15,23,42,.12); }
+.dv-sekme small { font-weight: 700; opacity: .7; }
+.dv-ara { flex: 1; min-width: 180px; }
+.dv-kamu { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; white-space: nowrap; }
+.dv-secim { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: .5rem .7rem; font-size: .88rem; position: sticky; top: 0; z-index: 2; }
+.dv-secim .bosluk { flex: 1; } .dv-secim .iyi { color: #15803d; } .dv-secim .kotu { color: #b91c1c; }
+.dv-tarih { display: inline-flex; align-items: center; gap: .35rem; font-size: .82rem; } .dv-tarih input { padding: .25rem .4rem; }
+.dv-tablo-kap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.dv-liste { width: 100%; font-size: .88rem; }
+.dv-liste td, .dv-liste th { padding: .4rem .45rem; }
+.dv-liste .sayi { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dv-liste .nw { white-space: nowrap; }
+.dv-liste tr.secili td { background: #eff6ff; }
+.dv-unvan b { display: block; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-unvan small { color: var(--soluk); }
+.dv-eylem { text-align: right; } .dv-eylem .btn { margin-left: .25rem; }
+.dv-yok { color: #b45309; }
+.dv-kurum { cursor: pointer; } .dv-kurum:hover td { background: #f8fafc; }
+.dv-sec { width: 28px; }
+@media (max-width: 760px) {
+  .dv-ozet { grid-template-columns: 1fr 1fr; }
+  .dv-unvan b { max-width: 180px; }
+  .dv-eylem .btn { margin: .15rem 0 0 .25rem; }
+}
+.dv { grid-template-columns: minmax(0, 1fr); } .dv-th { grid-template-columns: minmax(0, 1fr); } .dv-ara { flex: 1 1 160px; min-width: 0; }

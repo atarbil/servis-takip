@@ -51,6 +51,14 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 17.12.2026 — 107: Damga vergisi ekranında fatura–tahsilat eşleştirme
+- İstek: "DAMGA VERGİSİ HESAPLAMA EKRANINA ... FATURA LİSTESİ VE HESABA GELEN ÖDEME MİKTARI YAZIP EŞLEŞTİRME ... GELECEK OLAN BAKİYELERİ GÖRELİM ... AÇIĞA KESİLEN FATURALAR ... TAHSİL EDİLMEYECEK BUTONU". Önerilen hali onaylandı.
+- db/045: fatura_odeme'ye durum (odendi / tahsil_yok), tutar, aciklama. Anahtar ETTN, ETTN'siz faturada 'rf-<id>'.
+- routes/damga.js: GET /damga/faturalar (giden resmi faturalar, KDV hariç tutulanlar ve iadeler dışarıda), PUT /damga/durum.
+- Ekran: "Hesaba gelen tutar" yazılınca bekleyen faturalardan net tutarı tutan (±1 TL) tek fatura ya da aynı kurumun 2–3 faturası önerilir → Eşleştir. Elle seçip eşleştirme (fark gösterilir, tahsil tarihi seçilir). Özet: bekleyen, fatura toplamı, damga+tevkifat, hesaba gelecek. Sekmeler: Bekleyen / Kurum bazında / Tahsil edildi / Tahsil edilmeyecek, Geri al. Kamu kurumu unvandan tahmin (damga yalnız onlarda); "Yalnız kamu kurumları" süzgeci.
+- Faturalar ekranı ✓ işareti yalnız 'odendi' durumunu gösterir. Cari bakiyesine ve KDV'ye dokunulmaz.
+- Test: damga_eslestirme_testi.js.
+
 ### 17.12.2026 — 106: Giden faturalar "Filtreleri temizle" demeden görünmüyordu
 - Kullanıcı: "GİDEN FATURALARA BASINCA FİLTRELERİ TEMİZLE DEMEDEN GELMİYOR".
 - Neden: Gelen'de seçilen süzgeç (İşlem bekleyen / Ödenmeyen / arama / tutar) Giden'e geçince de kalıyordu; giden faturalar çoğunlukla işlenmiş olduğundan liste boş görünüyordu. Gelen ↔ Giden geçişinde artık yalnız tarih aralığı kalıyor, diğer süzgeçler sıfırlanıyor; sayfa açılışında da durum süzgeci hatırlanmıyor.
