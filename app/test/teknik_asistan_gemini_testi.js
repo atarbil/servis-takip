@@ -1,0 +1,68 @@
+// Teknik asistan + Gemini (taklit sunucu): Ayarlar'dan anahtar, aramalı yanıt, kodların stokta aranması,
+// aramasız hesaba düşme, hatalı anahtar, anahtarın geri gösterilmemesi. Sunucu GEMINI_ADRES=http://127.0.0.1:3198 ile çalışmalı.
+const http = require('http');
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const ADRES = process.env.ADRES || 'http://localhost:3100';
+let hata = 0; const kontrol = (ad, k) => { console.log(`${k ? '✓' : '✗'} ${ad}`); if (!k) hata++; };
+const istekler = [];
+const mock = http.createServer((req, res) => {
+  let g = ''; req.on('data', (c) => { g += c; }); req.on('end', () => {
+    const b = JSON.parse(g || '{}'); const key = req.headers['x-goog-api-key'];
+    istekler.push({ yol: req.url, key, arama: !!b.tools, soru: b.contents?.[0]?.parts?.[0]?.text });
+    const yaz = (d, j) => { res.writeHead(d, { 'content-type': 'application/json' }); res.end(JSON.stringify(j)); };
+    if (key === 'AIzaGECERSIZ_ANAHTAR_000000000000') return yaz(400, { error: { code: 400, message: 'API key not valid. Please pass a valid API key.' } });
+    if (key === 'AIzaARAMASIZ_HESAP_00000000000000' && b.tools) return yaz(400, { error: { code: 400, message: 'Search Grounding is not supported for this tier.' } });
+    yaz(200, { candidates: [{ content: { parts: [{ text: '**Samsung M2070** için uyumlu toner:\n- Orijinal: **MLT-D111S** (1.000 sayfa)\n- Yüksek kapasite: MLT-D111L\n\nKODLAR: MLT-D111S, MLT-D111L' }] },
+      ...(b.tools ? { groundingMetadata: { groundingChunks: [{ web: { uri: 'https://www.samsung.com/toner', title: 'samsung.com' } }] } } : {}) }] });
+  });
+}).listen(3198);
+(async () => {
+  const b = await chromium.launch();
+  const p = await (await b.newContext({ viewport: { width: 1500, height: 950 } })).newPage();
+  const hatalar = []; p.on('pageerror', (e) => hatalar.push(e.message));
+  await p.goto(ADRES + '/'); await p.fill('[name=kullanici_adi]', 'patron'); await p.fill('[name=sifre]', '12345678'); await p.click('#giris-form button');
+  await p.waitForTimeout(1200);
+  const y = (m, yol, g) => p.evaluate(async ([m, yol, g]) => { const r = await fetch('/api' + yol, { method: m, headers: { 'content-type': 'application/json', 'x-istek': '1' }, body: g ? JSON.stringify(g) : undefined }); return { s: r.status, j: await r.json().catch(() => null) }; }, [m, yol, g]);
+  await y('POST', '/urunler', { ad: 'Samsung MLT-D111S Muadil Toner', kod: 'TNR-111S', marka: 'Samsung' });
+  await y('POST', '/urunler', { ad: 'Samsung MLT-D111L Yüksek Kapasite Toner', kod: 'TNR-111L', marka: 'Samsung' });
+  kontrol('anahtar yokken sor → açıklayıcı hata', (await y('POST', '/asistan/sor', { soru: 'deneme sorusu' })).j?.hata?.includes('Ayarlar'));
+  // Ayarlar → Yapay zekâ
+  await p.goto(ADRES + '/#/ayarlar/yapay-zeka'); await p.waitForTimeout(1000);
+  await p.fill('#ai-form [name=anahtar]', 'AIzaGECERSIZ_ANAHTAR_000000000000'); await p.click('#ai-form button.birincil'); await p.waitForTimeout(1500);
+  kontrol('geçersiz anahtar: deneme uyarı veriyor', /geçersiz/.test(await p.textContent('#ai-sonuc')));
+  await p.fill('#ai-form [name=anahtar]', 'AIzaGECERLI_ANAHTAR_1234567890abcd'); await p.click('#ai-form button.birincil'); await p.waitForTimeout(1500);
+  kontrol('geçerli anahtar: bağlantı çalışıyor, arama açık', /Bağlantı çalışıyor/.test(await p.textContent('#ai-sonuc')) && /Google araması açık/.test(await p.textContent('#ai-sonuc')));
+  const durum = await y('GET', '/asistan/durum');
+  kontrol('anahtar geri gönderilmiyor', !JSON.stringify(durum.j).includes('AIza'));
+  kontrol('Gemini\'ye anahtar başlıkta, arama aracıyla gitti', istekler.at(-1).key === 'AIzaGECERLI_ANAHTAR_1234567890abcd' && istekler.at(-1).arama);
+  await p.screenshot({ path: '/tmp/ai_ayar.png' });
+  // Widget
+  await p.goto(ADRES + '/#/panel'); await p.waitForTimeout(1200);
+  await p.fill('#ta-panel textarea', 'Samsung M2070 hangi toner?'); await p.press('#ta-panel textarea', 'Enter'); await p.waitForTimeout(2000);
+  const t = await p.textContent('#ta-panel .ta-yanit');
+  kontrol('yanıt kutuda, Google aramalı', /MLT-D111S/.test(t) && /Google aramalı/.test(t));
+  kontrol('KODLAR satırı metinden çıkarıldı, çip oldu', !/KODLAR:/.test(await p.textContent('#ta-panel .ta-metin')) && (await p.$$('#ta-panel .ta-kod')).length === 2);
+  kontrol('kaynak bağlantısı', (await p.getAttribute('#ta-panel .ta-kaynak a', 'href')) === 'https://www.samsung.com/toner');
+  kontrol('yanıttaki kodlar stokta bulundu', /MLT-D111S/.test(await p.textContent('#ta-panel .ta-liste')) && /MLT-D111L/.test(await p.textContent('#ta-panel .ta-liste')));
+  await p.screenshot({ path: '/tmp/ai_widget.png' });
+  const once = istekler.length;
+  await p.fill('#ta-panel textarea', 'samsung m2070 hangi toner'); await p.press('#ta-panel textarea', 'Enter'); await p.waitForTimeout(1500);
+  kontrol('aynı soru tekrar: Gemini\'ye gitmedi (kota harcanmadı)', istekler.length === once && /daha önce soruldu/.test(await p.textContent('#ta-panel .ta-yanit')));
+  // Aramasız hesap
+  await y('POST', '/asistan/ayar', { anahtar: 'AIzaARAMASIZ_HESAP_00000000000000' });
+  const r2 = await y('POST', '/asistan/sor', { soru: 'Brother DCP-L2550 drum' });
+  kontrol('arama desteklenmeyen hesapta aramasız yanıta düşüyor', r2.s === 200 && r2.j.arama === false);
+  const n = istekler.length;
+  await y('POST', '/asistan/sor', { soru: 'HP M404 toner' });
+  kontrol('sonraki soruda arama boşuna denenmiyor', istekler.length === n + 1 && !istekler.at(-1).arama);
+  // Teknisyen de sorabilir ama ayar yapamaz
+  const ekip = await y('POST', '/ekipler', { ad: 'Saha 1' });
+  await y('POST', '/kullanicilar', { ad_soyad: 'Tek Nisyen', kullanici_adi: 'tek1', sifre: '12345678', rol: 'teknisyen', ekip_id: ekip.j?.id });
+  const p2 = await (await b.newContext()).newPage();
+  await p2.goto(ADRES + '/'); await p2.fill('[name=kullanici_adi]', 'tek1'); await p2.fill('[name=sifre]', '12345678'); await p2.click('#giris-form button'); await p2.waitForTimeout(1200);
+  const yt = (m, yol, g) => p2.evaluate(async ([m, yol, g]) => { const r = await fetch('/api' + yol, { method: m, headers: { 'content-type': 'application/json', 'x-istek': '1' }, body: g ? JSON.stringify(g) : undefined }); return { s: r.status, j: await r.json().catch(() => null) }; }, [m, yol, g]);
+  kontrol('teknisyen soru sorabiliyor', (await yt('POST', '/asistan/sor', { soru: 'Canon 725 toner hangi yazıcı' })).s === 200);
+  kontrol('teknisyen anahtarı değiştiremiyor', (await yt('POST', '/asistan/ayar', { sil: true })).s === 403);
+  kontrol('sayfa hatası yok', !hatalar.length); if (hatalar.length) console.log(hatalar);
+  await b.close(); mock.close(); process.exit(hata ? 1 : 0);
+})();

@@ -51,6 +51,13 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 18.12.2026 — 111: Teknik asistana Google Gemini (ücretsiz AI Studio anahtarı)
+- İstek: "ücretsiz çalışan yapay zeka motorlarına bağlayabilir misin gemini deepseek gibi" → "API KEYİ GİREBİLECEĞİM HALE GETİR". DeepSeek API ücretli olduğundan Gemini seçildi.
+- Ayarlar → Yapay zekâ: Gemini API anahtarı (şifreli, geri gösterilmez, eşitlenmez), model (varsayılan gemini-flash-latest), Bağlantıyı dene, Anahtarı kaldır, anahtar alma adımları.
+- lib/gemini.js + routes/asistan.js: POST /asistan/sor (tüm kullanıcılar), ayar yalnız yönetici. Google araması (grounding) açık; ücretsiz hesapta desteklenmezse aramasız yanıta düşer ve sonra boşuna denemez. Aynı soru önbellekten (kota harcanmaz), günlük 200 soru sınırı. Yalnız soru metni gider.
+- Widget: yanıt kutunun içinde (kaynaklar, "KODLAR" çipleri); yanıttaki kodlar otomatik stokta aranır. Claude / Google düğmeleri yedek olarak duruyor.
+- Test: teknik_asistan_gemini_testi.js (taklit Gemini sunucusu).
+
 ### 18.12.2026 — 110: Teknik asistan widget'ı (saat widget'ının yerinde)
 - İstek: "saat widgetinin olduğu yere hangi toner hangi makina ile uyumlu, bilgisayarın ram desteği ... gibi araştırma; Opus ya da başka motor + Google web arama". Kullanıcı seçimi: ücretli API yok ("senin ücretsiz versiyonunda arasın"), stok kartlarını tarayıp uyumluları önersin, tüm kullanıcılar.
 - public/js/teknikAsistan.js: soru kutusu + 🎤 + Sor. Stok kartlarında sorudaki model/parça kodlarına göre puanlı arama (stok adedi; satış fiyatı yalnız yönetici). "Claude'a sor" claude.ai'yi soru hazır yazılı açar (soru panoya da kopyalanır), "Google'da ara". Büyüt penceresi.

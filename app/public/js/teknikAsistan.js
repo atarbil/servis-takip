@@ -28,11 +28,12 @@ const claudeAdres = (soru) => `https://claude.ai/new?q=${encodeURIComponent(clau
 const googleAdres = (soru) => `https://www.google.com/search?q=${encodeURIComponent(soru)}`;
 
 // Stokta arama: her kod ve tüm soru için ayrı istek, sonuçları puanla
-async function stokAra(soru) {
-  const { kod, soz } = aramaParcalari(soru);
+async function stokAra(soru, ekKod = []) {
+  const ap = aramaParcalari(soru); const soz = ap.soz;
+  const kod = [...new Set([...ap.kod, ...ekKod.filter((k) => /\d/.test(k) && k.length >= 3)])].slice(0, 10);
   const sorgular = [...kod, ...(kod.length ? kod.flatMap((k) => soz.slice(0, 2).map((s) => `${s} ${k}`)) : soz.length ? [soz.join(' ')] : []), soru.trim()];
   const puan = new Map();
-  const sonuc = await Promise.all([...new Set(sorgular)].slice(0, 10).map((q) => api.get(`/urunler?q=${encodeURIComponent(q)}&limit=25`).catch(() => [])));
+  const sonuc = await Promise.all([...new Set(sorgular)].slice(0, 14).map((q) => api.get(`/urunler?q=${encodeURIComponent(q)}&limit=25`).catch(() => [])));
   sonuc.forEach((liste, i) => {
     const q = [...new Set(sorgular)][i];
     const agirlik = q === soru.trim() ? 3 : kod.includes(q) ? 2 : 1;
@@ -46,21 +47,48 @@ async function stokAra(soru) {
 }
 
 // kap: widget'ın konacağı öğe. secenek: { saat: true } → sağ üstte küçük saat; { buyuk: true } → pencere içi
+let durumSoz = null; // /asistan/durum bir kez
+const durumAl = () => (durumSoz ||= api.get('/asistan/durum').catch(() => ({ hazir: false })));
+export const asistanDurumSifirla = () => { durumSoz = null; };
+// Gemini yanıtı (sade markdown) → güvenli HTML: önce kaçır, sonra **kalın**, madde, satır
+const kacir = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+function mdHtml(t) {
+  const satirlar = kacir(t).split(/\n/);
+  let cikti = ''; let liste = false;
+  for (let l of satirlar) {
+    l = l.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/^#{1,4}\s*(.*)$/, '<b>$1</b>');
+    const m = l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
+    if (m) { if (!liste) { cikti += '<ul>'; liste = true; } cikti += `<li>${m[1]}</li>`; continue; }
+    if (liste) { cikti += '</ul>'; liste = false; }
+    if (l.trim()) cikti += `<p>${l}</p>`;
+  }
+  return cikti + (liste ? '</ul>' : '');
+}
 const hafiza = {}; // panel yeniden çizilince soru ve sonuç kaybolmasın
 export function teknikAsistan(kap, ctx, secenek = {}) {
   const h = secenek.buyuk ? {} : (hafiza[secenek.saat ? 'ikon' : 'panel'] ||= {});
   let soru = secenek.soru ?? h.soru ?? ''; let sonuclar = secenek.sonuclar ?? h.sonuclar ?? null; let yukleniyor = false;
-  const sakla = () => { h.soru = soru; h.sonuclar = sonuclar; };
+  let yanit = secenek.yanit ?? h.yanit ?? null; let yanitHata = h.yanitHata || ''; let yanitBekle = false; let hazir = false;
+  const sakla = () => { h.soru = soru; h.sonuclar = sonuclar; h.yanit = yanit; h.yanitHata = yanitHata; };
   const saatHtml = () => { const d = new Date(); return `${d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}<small>${d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })}</small>`; };
   const fiyat = (u) => (u.onerilen_satis != null && ctx.yonetici ? `${para(u.onerilen_satis)}${u.satis_doviz && u.satis_doviz !== 'TRY' ? ` ${u.satis_doviz}` : ''}` : '');
   const sonucHtml = () => {
-    if (yukleniyor) return html`<div class="ta-bos">Stok kartlarında aranıyor…</div>`;
+    if (yukleniyor && !yanit && !yanitBekle) return html`<div class="ta-bos">Stok kartlarında aranıyor…</div>`;
     if (!sonuclar) return '';
+    const yanitBlok = yanitBekle ? html`<div class="ta-yanit bekliyor"><span class="ta-nokta"></span> Gemini araştırıyor…</div>`
+      : yanit ? html`<div class="ta-yanit">
+          <div class="ta-yanit-ust">✦ Gemini${yanit.arama ? ' · Google aramalı' : ' · arama yapılmadı, kodları teyit edin'}${yanit.onbellekten ? ' · daha önce soruldu' : ''}</div>
+          <div class="ta-metin">${ham(mdHtml(yanit.metin))}</div>
+          ${yanit.kodlar?.length ? html`<div class="ta-kodlar">${yanit.kodlar.map((k) => html`<button type="button" class="ta-kod" data-ta-kod="${k}" title="Stokta ara">${k}</button>`)}</div>` : ''}
+          ${yanit.kaynaklar?.length ? html`<div class="ta-kaynak">Kaynaklar: ${yanit.kaynaklar.map((k, i) => html`<a href="${k.adres}" target="_blank" rel="noopener noreferrer">${i + 1}. ${k.baslik}</a>`)}</div>` : ''}
+        </div>`
+      : yanitHata ? html`<div class="ta-yanit hata">${yanitHata}</div>` : '';
     return html`<div class="ta-sonuc">
+      ${yanitBlok}
       <div class="ta-web">
-        <a class="btn birincil kucuk" href="${claudeAdres(soru)}" target="_blank" rel="noopener" data-ta-claude>✦ Claude'a sor</a>
+        <a class="btn ${hazir ? 'ikincil' : 'birincil'} kucuk" href="${claudeAdres(soru)}" target="_blank" rel="noopener" data-ta-claude>✦ Claude'a sor</a>
         <a class="btn ikincil kucuk" href="${googleAdres(soru)}" target="_blank" rel="noopener">Google'da ara</a>
-        <small class="soluk">Yeni sekmede, soru hazır yazılı açılır. Bulunan parça kodunu buraya yazıp stokta arayabilirsiniz.</small>
+        <small class="soluk">${hazir ? 'Başka kaynakta da bakmak için.' : html`Yeni sekmede, soru hazır yazılı açılır. Bulunan parça kodunu buraya yazıp stokta arayabilirsiniz.${ctx.yonetici ? html` <a href="#/ayarlar/yapay-zeka">Gemini anahtarı girilirse yanıt burada gelir →</a>` : ''}`}</small>
       </div>
       <div class="ta-stok-bas">Stokta uyumlu olabilecekler ${sonuclar.length ? html`<small>(${sonuclar.length})</small>` : ''}</div>
       ${sonuclar.length ? html`<ul class="ta-liste">${sonuclar.slice(0, secenek.buyuk ? 12 : 5).map(({ u, eslesen }) => html`<li data-urun="${u.id}" data-ta-urun="${u.id}">
@@ -90,22 +118,33 @@ export function teknikAsistan(kap, ctx, secenek = {}) {
   async function sor() {
     soru = kap.querySelector('textarea').value.trim();
     if (!soru) return;
-    yukleniyor = true; ciz();
-    try { sonuclar = await stokAra(soru); } catch (err) { sonuclar = []; bildir(err.message, 'hata'); }
+    hazir = !!(await durumAl()).hazir;
+    yukleniyor = true; yanit = null; yanitHata = ''; yanitBekle = hazir; ciz();
+    const stokSoz = stokAra(soru).catch(() => []);
+    if (hazir) {
+      api.post('/asistan/sor', { soru }).then(async (y) => {
+        yanit = y; yanitBekle = false; ciz();
+        if (y.kodlar?.length) { sonuclar = await stokAra(soru, y.kodlar).catch(() => sonuclar); sakla(); ciz(); }
+      }).catch((err) => { yanitBekle = false; yanitHata = err.message; sakla(); ciz(); });
+    }
+    sonuclar = await stokSoz;
     yukleniyor = false; sakla(); ciz();
   }
   kap.addEventListener('keydown', (e) => { if (e.target.name === 'ta-soru' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sor(); } });
   kap.addEventListener('click', (e) => {
     if (e.target.closest('[data-ta-sor]')) return sor();
+    const kb = e.target.closest('[data-ta-kod]');
+    if (kb) { yukleniyor = true; ciz(); stokAra(kb.dataset.taKod).then((l) => { sonuclar = l; yukleniyor = false; sakla(); ciz(); }); return; }
     // Claude sorunun hazır yazılı açılmadığı durumda yapıştırılabilsin diye panoya da kopyala
     if (e.target.closest('[data-ta-claude]')) { navigator.clipboard?.writeText(claudeMetin(soru)).then(() => bildir('Soru panoya da kopyalandı; Claude boş açılırsa yapıştırın (Ctrl+V).', 'basari', 5000)).catch(() => {}); return; }
-    if (e.target.closest('[data-ta-kapat]')) { sonuclar = null; soru = ''; sakla(); return ciz(); }
+    if (e.target.closest('[data-ta-kapat]')) { sonuclar = null; soru = ''; yanit = null; yanitHata = ''; sakla(); return ciz(); }
     if (e.target.closest('[data-ta-buyut]')) {
-      return pencere({ baslik: 'Teknik asistan', icerik: ham('<div class="ta-pencere"></div>'), kaydetMetin: '', iptalMetin: 'Kapat', genis: true, acildi: (d) => teknikAsistan(d.querySelector('.ta-pencere'), ctx, { buyuk: true, soru, sonuclar }) });
+      return pencere({ baslik: 'Teknik asistan', icerik: ham('<div class="ta-pencere"></div>'), kaydetMetin: '', iptalMetin: 'Kapat', genis: true, acildi: (d) => teknikAsistan(d.querySelector('.ta-pencere'), ctx, { buyuk: true, soru, sonuclar, yanit }) });
     }
     const li = e.target.closest('[data-ta-urun]');
     if (li && ctx.yonetici && !e.target.closest('a,button')) location.hash = `#/urun/${li.dataset.taUrun}`;
   });
+  durumAl().then((d) => { if (hazir !== !!d.hazir) { hazir = !!d.hazir; ciz(); } });
   ciz();
   return { saatYenile: () => { const s = kap.querySelector('.ta-saat'); if (s) s.innerHTML = saatHtml(); } };
 }
