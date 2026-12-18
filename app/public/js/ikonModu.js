@@ -2,6 +2,7 @@
 // Duvar kâğıdı + sayfa simgeleri (sürükle-bırak sıralama, bekleyen rozetleri), sağda canlı kutucuklar,
 // açık sayfa bir pencere (küçült / büyüt / kapat, normal boyutta başlıktan taşınır), altta görev çubuğu ve logo = Başlat menüsü.
 // Program içi sekmeler aynen kullanılır: her açık sekme görev çubuğunda bir düğmedir.
+import { teknikAsistan } from './teknikAsistan.js';
 import { api } from './api.js';
 import { html, $, $$, pencere, bildir } from './ui.js';
 
@@ -217,11 +218,15 @@ export function ikonModuKur(k) {
   ctx.masaustuSimgeleri = simgeSecPenceresi;
 
   // ---------- Masaüstüne gömülü widget'lar (Panel'in kartları; "+ Widget" / "⚙ Düzenle" ile seçilir, kişiye özel) ----------
+  let asistan = null;
   const saatYaz = () => {
     const d = new Date();
     const s = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
     $('#im-saat').innerHTML = `${s}<br>${d.toLocaleDateString('tr-TR')}`;
-    const ks = $('#im-k-saat'); if (ks) ks.innerHTML = String(html`<div class="im-saat-b">${s}</div><div class="im-tarih">${d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}</div>`);
+    // Saat widget'ı yerine teknik asistan (saat sağ üstünde küçük)
+    const ks = $('#im-k-saat');
+    if (ks && !ks.dataset.ta) { ks.dataset.ta = '1'; ks.classList.add('im-ta-w'); asistan = teknikAsistan(ks, ctx, { saat: true }); }
+    asistan?.saatYenile();
   };
   saatYaz(); setInterval(saatYaz, 15000);
   let panelYukleniyor = false;

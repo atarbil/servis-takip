@@ -51,6 +51,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 18.12.2026 — 110: Teknik asistan widget'ı (saat widget'ının yerinde)
+- İstek: "saat widgetinin olduğu yere hangi toner hangi makina ile uyumlu, bilgisayarın ram desteği ... gibi araştırma; Opus ya da başka motor + Google web arama". Kullanıcı seçimi: ücretli API yok ("senin ücretsiz versiyonunda arasın"), stok kartlarını tarayıp uyumluları önersin, tüm kullanıcılar.
+- public/js/teknikAsistan.js: soru kutusu + 🎤 + Sor. Stok kartlarında sorudaki model/parça kodlarına göre puanlı arama (stok adedi; satış fiyatı yalnız yönetici). "Claude'a sor" claude.ai'yi soru hazır yazılı açar (soru panoya da kopyalanır), "Google'da ara". Büyüt penceresi.
+- İkon modunda saat widget'ının yerine (saat sağ üstte küçük); normal modda ve telefonda Panel'in en üstünde.
+- Test: teknik_asistan_testi.js.
+
 ### 17.12.2026 — 109: Mikrofon her seferinde izin istiyordu
 - Kullanıcı: "Mikrofon her seferinde izin istiyor istemesin".
 - Neden: iPhone, ana ekrana "web uygulaması" olarak eklenen sitelerde mikrofon iznini saklamıyor (WebKit kısıtı; sayfa değişince de yeniden soruyor). Safari'de site ayarı "İzin Ver" kalıcı.

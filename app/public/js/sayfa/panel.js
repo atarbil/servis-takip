@@ -1,3 +1,4 @@
+import { teknikAsistan } from '../teknikAsistan.js';
 import { api } from '../api.js';
 import { html, $, $$, para, saat, tarih, durumRozet, sureMetni, bildir, pencere } from '../ui.js';
 import { planlaPenceresi, kurAl, dovizCeviriciHtml, dovizCeviriciBagla } from '../bilesen.js';
@@ -154,12 +155,14 @@ export default async function (el, _p, ctx) {
           : html`<button class="btn birincil kucuk pk-arti" id="pk-ekle" title="Panele widget ekle" aria-label="Panele widget ekle">＋ Widget</button><button class="btn ikincil kucuk" id="pk-duzenle" title="Kartları taşı veya kaldır">⚙ ${ctx.masaustu ? 'Widget\'ları düzenle' : 'Paneli düzenle'}</button>`}</div>
       ${duzenleme ? html`<div class="pk-bilgi">Kartları başlığından tutup sürükleyin (telefonda ↑ ↓). ✕ ile kaldırdıklarınız aşağıdan geri eklenir.
         ${duzen.gizli.length ? html`<div class="pk-gizli"><b>Gizlenen kartlar:</b>${duzen.gizli.map((x) => html`<button type="button" class="btn ikincil kucuk" data-goster="${x}">+ ${KART[x].ad}</button>`)}</div>` : ''}</div>` : ''}
+      ${ctx.masaustu ? '' : html`<div id="ta-panel" class="ta-panel"></div>`}
       ${!ustGizli ? kartSar('sayilar') : ''}
       ${ctx.mobil ? '' : uyarilar}
       <div class="izgara uc panel-izgara ${duzenleme ? 'duzenleniyor' : ''}">
         ${duzen.sutunlar.map((l, i) => html`<div class="panel-sutun" data-sutun="${i}">${l.map(kartSar)}${duzenleme && !l.length ? html`<div class="pk-bos">Kartı buraya bırakın</div>` : ''}</div>`)}
       </div>
       ${ctx.mobil ? html`<div class="panel-uyarilar-alt">${uyarilar}</div>` : ''}`);
+    if ($('#ta-panel', el)) teknikAsistan($('#ta-panel', el), ctx);
     if ($('[data-cevirici]', el)) dovizCeviriciBagla(el);
     if (duzenleme) suruklemeBagla();
   }

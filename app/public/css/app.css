@@ -2787,3 +2787,39 @@ body.mobil-kabuk:has(#not-form) #bildirimler { bottom: calc(var(--mk-alt) + env(
 .dv-kamu { white-space: normal; font-size: .8rem; }
 .dv-baslik { margin: .3rem 0 -.3rem; }
 @media (max-width: 760px) { .dv-ozet { grid-template-columns: 1fr 1fr; } .dv-ozet .bekle { grid-column: span 2; } }
+/* Teknik asistan widget'ı */
+.ta { display: grid; gap: .5rem; }
+.ta-panel { background: #fff; border: 1px solid var(--cizgi); border-radius: 12px; padding: .7rem .8rem; margin-bottom: .8rem; }
+.ta-ust { display: flex; align-items: center; gap: .5rem; }
+.ta-baslik { font-weight: 800; font-size: .92rem; color: #e6490a; }
+.ta-saat { margin-left: auto; font-size: 1.35rem; font-weight: 300; line-height: 1; text-align: right; color: #1f2937; font-variant-numeric: tabular-nums; }
+.ta-saat small { display: block; font-size: .7rem; color: var(--soluk); font-weight: 500; margin-top: .15rem; }
+.ta-ust .ta-ikon { border: 0; background: #f1f5f9; border-radius: 6px; width: 26px; height: 26px; cursor: pointer; color: #475569; }
+.ta-ust .ta-saat + .ta-ikon { margin-left: .4rem; } .ta-ust .ta-baslik + .ta-ikon { margin-left: auto; }
+.ta-form { display: flex; gap: .45rem; align-items: stretch; }
+.ta-form .ses-kap { flex: 1; min-width: 0; }
+.ta-form textarea { width: 100%; resize: none; min-height: 44px; height: 44px; line-height: 1.35; padding-top: .6rem; overflow: hidden; }
+.ta-form .ses-btn { width: 34px; height: 34px; bottom: 5px; right: 5px; }
+.ta-form .ses-btn svg { width: 18px; height: 18px; }
+.ta-form .ses-kap > textarea { padding-right: 2.8rem; }
+.ta-sonuc { display: grid; gap: .45rem; }
+.ta-web { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.ta-web small { flex-basis: 100%; font-size: .74rem; }
+.ta-stok-bas { font-size: .8rem; font-weight: 700; color: #334155; }
+.ta-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 260px; overflow: auto; }
+.ta.buyuk .ta-liste { max-height: 60vh; }
+.ta-liste li { display: flex; align-items: center; gap: .6rem; padding: .4rem .5rem; border-radius: 8px; background: #f8fafc; cursor: pointer; }
+.ta-liste li:hover { background: #eef3fd; }
+.ta-ad { flex: 1; min-width: 0; display: grid; }
+.ta-ad b { font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ta-ad small { font-size: .74rem; color: var(--soluk); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ta-ad em { font-style: normal; color: #e6490a; font-weight: 700; }
+.ta-stok { font-size: .74rem; font-weight: 700; padding: .12rem .45rem; border-radius: 999px; white-space: nowrap; }
+.ta-stok.var { background: #dcfce7; color: #15803d; } .ta-stok.yok { background: #f1f5f9; color: #64748b; }
+.ta-fiyat { font-size: .82rem; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ta-bos { font-size: .82rem; color: var(--soluk); padding: .3rem 0; }
+.ta-tumu { justify-self: start; }
+.ikon-modu .im-ta-w { padding: .75rem .85rem !important; }
+.ikon-modu .im-ta-w .ta-saat { font-size: 1.9rem; }
+.ta-pencere { min-width: min(640px, 90vw); }
+body.mobil-kabuk .ta-form .ses-btn { width: 36px; height: 36px; bottom: 4px; right: 4px; } body.mobil-kabuk .ta-form .ses-kap > textarea { padding-right: 2.9rem; }
