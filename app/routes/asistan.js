@@ -14,8 +14,11 @@ module.exports = (r, { db, web, G, Y }) => {
     if (b.sil) { await gm.ayarKaydet(db, { sil: true }); return { tamam: true }; }
     const a = await gm.ayarlar(db);
     if (!a.tanimli && !b.anahtar) throw web.hata(400, 'API anahtarını girin.');
-    if (b.anahtar && !/^[A-Za-z0-9_\-]{20,120}$/.test(String(b.anahtar).trim())) throw web.hata(400, 'Anahtar biçimi hatalı (AI Studio → Get API key ekranındaki anahtarı kopyalayın).');
-    await gm.ayarKaydet(db, { anahtar: b.anahtar, model: b.model });
+    // Kopyalarken araya giren boşluk / satır sonu / tırnak temizlenir; biçim katı denetlenmez
+    // (Google anahtar biçimini değiştirebiliyor), geçerliliğini "Bağlantıyı dene" gösterir
+    const anahtar = b.anahtar ? String(b.anahtar).replace(/[\s"'`“”‘’]/g, '') : '';
+    if (b.anahtar && !/^[\x21-\x7e]{10,300}$/.test(anahtar)) throw web.hata(400, 'Anahtar okunamadı: yalnız anahtarın kendisini kopyalayıp yapıştırın (Türkçe harf / açıklama olmadan).');
+    await gm.ayarKaydet(db, { anahtar, model: b.model });
     return { tamam: true };
   });
   r.post('/asistan/sor', G, async (req) => {

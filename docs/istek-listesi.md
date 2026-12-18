@@ -51,6 +51,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 18.12.2026 — 112: Gemini anahtarı "biçimi hatalı" diyordu
+- Kullanıcı: "anahtar biçimi hatalı diyor".
+- Katı biçim denetimi (yalnız harf-rakam-_-, 20–120) kaldırıldı: kopyalarken gelen boşluk / satır sonu / tırnak temizleniyor, Google'ın yeni biçimli (noktalı vb.) anahtarları kabul ediliyor; yalnız Türkçe harf / açıklama içeren metin reddediliyor. Geçerliliği "Bağlantıyı dene" gösteriyor.
+
 ### 18.12.2026 — 111: Teknik asistana Google Gemini (ücretsiz AI Studio anahtarı)
 - İstek: "ücretsiz çalışan yapay zeka motorlarına bağlayabilir misin gemini deepseek gibi" → "API KEYİ GİREBİLECEĞİM HALE GETİR". DeepSeek API ücretli olduğundan Gemini seçildi.
 - Ayarlar → Yapay zekâ: Gemini API anahtarı (şifreli, geri gösterilmez, eşitlenmez), model (varsayılan gemini-flash-latest), Bağlantıyı dene, Anahtarı kaldır, anahtar alma adımları.

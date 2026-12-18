@@ -36,6 +36,13 @@ const mock = http.createServer((req, res) => {
   kontrol('anahtar geri gönderilmiyor', !JSON.stringify(durum.j).includes('AIza'));
   kontrol('Gemini\'ye anahtar başlıkta, arama aracıyla gitti', istekler.at(-1).key === 'AIzaGECERLI_ANAHTAR_1234567890abcd' && istekler.at(-1).arama);
   await p.screenshot({ path: '/tmp/ai_ayar.png' });
+  // Biçim esnekliği: boşluk / satır sonu / tırnakla yapıştırılan ve yeni biçimli anahtarlar kabul edilir
+  kontrol('başında-sonunda boşluk, tırnak, satır sonu olan anahtar kabul', (await y('POST', '/asistan/ayar', { anahtar: ' "AIzaGECERLI_ANAHTAR_1234567890abcd"\n' })).s === 200);
+  await y('POST', '/asistan/sor', { soru: 'temizlenen anahtar denemesi' });
+  kontrol('temizlenmiş anahtar gönderildi', istekler.at(-1).key === 'AIzaGECERLI_ANAHTAR_1234567890abcd');
+  kontrol('yeni biçimli (noktalı) anahtar kabul', (await y('POST', '/asistan/ayar', { anahtar: 'AQ.Ab8RN6Kx-yz_0123456789.abcDEF' })).s === 200);
+  kontrol('Türkçe harfli metin reddediliyor', (await y('POST', '/asistan/ayar', { anahtar: 'anahtarım şudur' })).s === 400);
+  await y('POST', '/asistan/ayar', { anahtar: 'AIzaGECERLI_ANAHTAR_1234567890abcd' });
   // Widget
   await p.goto(ADRES + '/#/panel'); await p.waitForTimeout(1200);
   await p.fill('#ta-panel textarea', 'Samsung M2070 hangi toner?'); await p.press('#ta-panel textarea', 'Enter'); await p.waitForTimeout(2000);
