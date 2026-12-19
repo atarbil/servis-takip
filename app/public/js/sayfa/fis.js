@@ -1,15 +1,12 @@
 // Satış fişi düzenleyici
 import { urunGuncellenince } from '../urunSagTik.js';
 import { api } from '../api.js';
-import { html, $, $$, para, paraSade, dovizPara, miktar, tarih, zaman, durumRozet, bildir, onayla, sayiCoz, sayiGiris, esc } from '../ui.js';
+import { html, $, $$, para, paraSade, dovizPara, miktar, tarih, zaman, durumRozet, bildir, onayla, sayiCoz, sayiGiris, esc, r2, r4 } from '../ui.js';
 import { cariSecici, urunSecici, finansPenceresi, kurAl, kurDegeri, urunFiyati, silOnay } from '../bilesen.js';
 import { fisYazdir, tutarYaziyla } from '../belgeler.js';
 import { izgaraBagla, KISAYOL_YARDIM, urunDegistirBasla, urunDegistirGeriAl, urunDegistirKoru, tutardanFiyat } from '../izgara.js';
 import { taslakKoru, taslakSor } from '../taslak.js';
 import * as FY from '../fiyatlandir.js';
-
-const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
-const r4 = (n) => Math.round((n + Number.EPSILON) * 10000) / 10000; // KDV hariç birim fiyat 4 ondalık (KDV dahil girişte kuruş kaymasın)
 const kdvDahilOku = () => { try { return localStorage.getItem('kdvDahil') === '1'; } catch { return false; } };
 
 export default async function (el, [id], ctx) {

@@ -1,6 +1,6 @@
 import { goz } from '../belgeGoz.js';
 import { api } from '../api.js';
-import { html, $, $$, para, paraSade, tarih, bakiyeHucre, bakiyeAciklama, durumRozet, telLink, csvIndir, pencere, bildir, sayiCoz, bugunStr, onayla } from '../ui.js';
+import { html, $, $$, para, paraSade, tarih, bakiyeHucre, bakiyeAciklama, durumRozet, telLink, csvIndir, pencere, bildir, sayiCoz, bugunStr, onayla, r2 } from '../ui.js';
 import { cariFormu, finansPenceresi, yeniIsPenceresi, silOnay } from '../bilesen.js';
 import { ekstreYazdir, BELGE, detayliEkstreHtml, detayliEkstreYazdir } from '../belgeler.js';
 import { resmiTablo, resmiDetay, elleKayit } from '../resmi.js';
@@ -195,7 +195,6 @@ export default async function (el, [id], ctx) {
       const liste = resmiTip === 'tum' ? hepsi : hepsi.filter((x) => (resmiTip === 'satis' ? x.tur === 'satis' : x.tur !== 'satis'));
       const yillar = Array.from({ length: 6 }, (_, i) => String(new Date().getFullYear() - i));
       const top = liste.reduce((t, x) => { t.m += x.matrah; t.k += x.kdv; t.t += x.toplam; return t; }, { m: 0, k: 0, t: 0 });
-      const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
       const TIP = { satis: 'Satış faturası', stoklu: 'Alış faturası', gider: 'Alış faturası' };
       k.innerHTML = String(html`<div class="rf-cari-ust">
           <label>İşlem tipi <select id="rf-tip"><option value="tum" ${resmiTip === 'tum' ? 'selected' : ''}>Tümü</option><option value="alis" ${resmiTip === 'alis' ? 'selected' : ''}>Alış faturası</option><option value="satis" ${resmiTip === 'satis' ? 'selected' : ''}>Satış faturası</option></select></label>

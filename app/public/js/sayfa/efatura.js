@@ -4,14 +4,13 @@
 //                          "Yalnız KDV (gider)" → stok / cari olmadan yalnız KDV kaydı.
 // Yüklenen dosya saklanmaz.
 import { api } from '../api.js';
-import { html, $, $$, para, paraSade, dovizPara, bildir, sayiCoz, sayiGiris } from '../ui.js';
+import { html, $, $$, para, paraSade, dovizPara, bildir, sayiCoz, sayiGiris, r2 } from '../ui.js';
 import { cariSecici, urunSecici, kurAl, kurDegeri } from '../bilesen.js';
 import { eflisteKur } from './efliste.js';
 
 const NEDEN = { barkod: 'Barkod', hafiza: 'Daha önce eşleştirildi', kod: 'Ürün kodu', model: 'Model kodu', ad: 'Ad benzerliği' };
 // %85 ve üstü yeşil; %60–85 turuncu "kontrol edin"
 const guvenRenk = (u) => (!['ad', 'model'].includes(u.neden) || u.guven >= 85 ? 'yesil' : 'turuncu');
-const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const tarihYaz = (t) => (t ? t.split('-').reverse().join('.') : '—');
 
 function dosyaOku(f) {

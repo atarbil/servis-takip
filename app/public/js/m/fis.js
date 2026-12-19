@@ -2,15 +2,12 @@
 // Kayıt / onay / iptal / yazdırma kuralları bilgisayar sayfasıyla aynı API'yi kullanır.
 import { urunGuncellenince } from '../urunSagTik.js';
 import { api } from '../api.js';
-import { html, ham, $, para, paraSade, dovizPara, miktar, tarih, zaman, durumRozet, bildir, onayla, pencere, sayiCoz, sayiGiris, esc, secici, vurgula } from '../ui.js';
+import { html, ham, $, para, paraSade, dovizPara, miktar, tarih, zaman, durumRozet, bildir, onayla, pencere, sayiCoz, sayiGiris, esc, secici, vurgula, r2, r4 } from '../ui.js';
 import { cariSecici, finansPenceresi, kurAl, kurDegeri, urunFiyati, silOnay, urunBulunamadi } from '../bilesen.js';
 import { fisYazdir } from '../belgeler.js';
 import { islemListesi, ustDugme, satirKaydir } from './ortak.js';
 import { taslakKoru, taslakSor } from '../taslak.js';
 import * as FY from '../fiyatlandir.js';
-
-const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
-const r4 = (n) => Math.round((n + Number.EPSILON) * 10000) / 10000; // KDV hariç birim fiyat 4 ondalık (KDV dahil girişte kuruş kaymasın)
 const yerel = { al: (k, v) => { try { return localStorage.getItem(k) ?? v; } catch { return v; } }, yaz: (k, v) => { try { localStorage.setItem(k, v); } catch { /* */ } } };
 const STOKSUZ = { iscilik: 'İşçilik', egitim: 'Eğitim', hizmet: 'Hizmet' };
 

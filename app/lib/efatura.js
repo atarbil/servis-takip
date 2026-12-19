@@ -1,4 +1,5 @@
 'use strict';
+const { r2, r4 } = require('./yardim');
 // e-Fatura / e-Arşiv (UBL-TR 1.2) XML'ini sade bir nesneye çevirir.
 const { xmlOku, bul, hepsi, yazi } = require('./xml');
 
@@ -11,8 +12,6 @@ const BIRIM = {
   KWH: 'kWh', D61: 'dakika', '26': 'ton',
 };
 const sayi = (v) => { const n = Number(String(v ?? '').trim()); return Number.isFinite(n) ? n : 0; };
-const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
-const r4 = (n) => Math.round((n + Number.EPSILON) * 10000) / 10000;
 
 function taraf(p) {
   if (!p) return null;

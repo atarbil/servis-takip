@@ -54,6 +54,9 @@ export function sayiCoz(v) {
   const n = Number(t);
   return Number.isFinite(n) ? n : null;
 }
+// Para yuvarlama (tek yerden): r2 kuruş, r4 KDV hariç birim fiyat
+export const r2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+export const r4 = (n) => Math.round((Number(n) + Number.EPSILON) * 10000) / 10000;
 export const sayiGiris = (n) => (n === null || n === undefined || n === '' ? '' : String(Number(n)).replace('.', ','));
 
 export const DURUM = {

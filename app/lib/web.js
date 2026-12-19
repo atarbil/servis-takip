@@ -93,4 +93,9 @@ function guvenliYol(kok, istenen) {
   return tam.startsWith(path.resolve(kok) + path.sep) ? tam : null;
 }
 
-module.exports = { Yonlendirici, IstekHatasi, hata, govdeOku, cerezler, json, dosyaGonder, guvenliYol };
+// Değiştiren her istekte artar: kısa süreli ön bellekler (panel özeti) bununla geçersizlenir
+let yazma = 0;
+const yazmaOldu = () => { yazma++; };
+const yazmaSayaci = () => yazma;
+
+module.exports = { yazmaOldu, yazmaSayaci, Yonlendirici, IstekHatasi, hata, govdeOku, cerezler, json, dosyaGonder, guvenliYol };

@@ -1,6 +1,6 @@
 // Sayfalar arası ortak parçalar
 import { api } from './api.js';
-import { html, ham, $, pencere, secici, vurgula, bildir, para, dovizPara, miktar, sayiCoz, sayiGiris, yerelDT, bugunStr, bakiyeHucre, esc, debounce } from './ui.js';
+import { html, ham, $, pencere, secici, vurgula, bildir, para, dovizPara, miktar, sayiCoz, sayiGiris, yerelDT, bugunStr, bakiyeHucre, esc, debounce, r2 } from './ui.js';
 
 // ---------- Cari seçici ----------
 // input'a bağlanır, seçilen cari {id, unvan, ...} sec() ile döner. yeniIzin: listede "Yeni cari oluştur" seçeneği
@@ -86,7 +86,6 @@ export async function kurAl(ctx) {
   try { const k = await api.get('/kur'); if (ctx) ctx.kur = k; return k; } catch { return null; }
 }
 export const kurDegeri = (kur, d) => (d === 'USD' ? kur?.usd?.satis : d === 'EUR' ? kur?.eur?.satis : 1) || null;
-const r2 = (n) => Math.round(n * 100) / 100;
 
 // Ürünün satış fiyatını hedef para birimine çevirir. hedef TRY ise (fiş) döviz kaynağı da döner.
 export function urunFiyati(u, kur, hedef = 'TRY') {

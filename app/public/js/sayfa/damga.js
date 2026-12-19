@@ -1,11 +1,10 @@
 // Damga vergisi hesapla: kamu kurumlarına kesilen faturalarda kurum ödemeden damga vergisi (KDV hariç tutarın binde 9,48'i)
 // ve varsa KDV tevkifatını keser. Hesaba gelen tutardan faturaya yazılması gereken tutarı bulur (ya da tersini).
-import { html, para, sayiCoz, sayiGiris, bildir, tarih as tarihYaz } from '../ui.js';
+import { html, para, sayiCoz, sayiGiris, bildir, tarih as tarihYaz, r2 } from '../ui.js';
 import { api } from '../api.js';
 import { goz } from '../belgeGoz.js';
 
 const TEVKIFAT = [['0', 'Yok'], ['0.2', '2/10'], ['0.3', '3/10'], ['0.4', '4/10'], ['0.5', '5/10'], ['0.7', '7/10'], ['0.9', '9/10']];
-const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const AYAR = 'damga-hesap';
 const TOLERANS = 1; // TL: hesaba gelen ile net arasında kabul edilen fark
 // Kamu kurumu tahmini (unvandan): damga vergisi yalnız bunlarda düşülür

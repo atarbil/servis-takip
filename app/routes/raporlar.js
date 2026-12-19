@@ -2,7 +2,7 @@
 const { tarih } = require('../lib/yardim');
 const { kurGetir } = require('../lib/kur');
 
-module.exports = (r, { db, G, Y }) => {
+module.exports = (r, { db, web, G, Y }) => {
   // Üst çubuktaki döviz kuru
   r.get('/kur', G, async () => (await kurGetir()) || { usd: null, eur: null });
 
@@ -13,12 +13,30 @@ module.exports = (r, { db, G, Y }) => {
       (SELECT count(*)::int FROM dis_servis WHERE durum = 'dis_serviste') AS dis_servis,
       (SELECT count(*)::int FROM notlar WHERE NOT yapildi) AS notlar`)).rows[0]);
 
-  r.get('/fiyatlandirma', Y, async () => (await db.query(`
-    SELECT *, extract(epoch FROM bekleme)::int AS bekleme_sn FROM v_fiyatlandirma_bekleyen ORDER BY bitis_zamani`)).rows);
+  // Sayfa sayfa (en eski bekleyen önce); toplam sayı başlıkta
+  r.get('/fiyatlandirma', Y, async (req) => {
+    const limit = Math.min(Math.max(Number(req.query.limit) || 200, 1), 1000);
+    const offset = Math.max(0, Math.floor(Number(req.query.offset) || 0));
+    const [l, n] = await Promise.all([
+      db.query(`SELECT *, extract(epoch FROM bekleme)::int AS bekleme_sn FROM v_fiyatlandirma_bekleyen ORDER BY bitis_zamani LIMIT ${limit} OFFSET ${offset}`),
+      req.query.sayfali ? db.query(`SELECT count(*)::int AS n, count(taslak_fis_id)::int AS taslak, coalesce(sum(malzeme_maliyeti), 0) AS maliyet,
+        bool_or(onaysiz_urun > 0) AS onaysiz FROM v_fiyatlandirma_bekleyen`) : null,
+    ]);
+    return req.query.sayfali ? { satirlar: l.rows, toplam: n.rows[0].n, taslak: n.rows[0].taslak, maliyet: Number(n.rows[0].maliyet), onaysiz: !!n.rows[0].onaysiz } : l.rows;
+  });
 
   // Ana panel
+  // Panel özeti: 30 sn ön bellek (araya kayıt değiştiren bir istek girerse yeniden hesaplanır)
+  let ozetOnbellek = null;
   r.get('/ozet', Y, async () => {
-    const [sayilar, hesaplar, ay, uyari] = await Promise.all([
+    if (ozetOnbellek && Date.now() - ozetOnbellek.zaman < 30000 && ozetOnbellek.yazma === web.yazmaSayaci()) return ozetOnbellek.veri;
+    const yazmaBas = web.yazmaSayaci();
+    const veri = await ozetHesapla();
+    ozetOnbellek = { zaman: Date.now(), yazma: yazmaBas, veri };
+    return veri;
+  });
+  async function ozetHesapla() {
+    const [sayilar, hesaplar, ay, uyari, vadeli] = await Promise.all([
       db.query(`SELECT
           count(*) FILTER (WHERE durum = 'havuz')::int AS havuz,
           count(*) FILTER (WHERE durum = 'planlandi' AND plan_baslangic::date = current_date)::int AS bugun,
@@ -27,37 +45,40 @@ module.exports = (r, { db, G, Y }) => {
           count(*) FILTER (WHERE durum = 'planlandi' AND plan_baslangic < now() - interval '1 day')::int AS geciken
         FROM isler`),
       db.query('SELECT h.id, h.ad, h.tip, b.bakiye FROM hesaplar h JOIN v_hesap_bakiye b ON b.id = h.id WHERE h.aktif ORDER BY h.id'),
+      // Ay başı / sonu aralığı: tarih indeksini kullanır
       db.query(`SELECT coalesce(sum(ara_toplam), 0) AS ciro, coalesce(sum(ara_toplam - maliyet_toplam), 0) AS kar, count(*)::int AS fis
-                FROM satis_fisleri WHERE durum = 'onaylandi' AND date_trunc('month', tarih) = date_trunc('month', current_date)`),
-      db.query(`SELECT
-          (SELECT coalesce(sum(bakiye), 0) FROM v_cari_bakiye WHERE bakiye > 0) AS toplam_alacak,
-          (SELECT coalesce(sum(-bakiye), 0) FROM v_cari_bakiye WHERE bakiye < 0) AS toplam_borc,
-          (SELECT coalesce(sum(gecikmis_tutar), 0) FROM v_vadesi_gecen) AS vadesi_gecen,
+                FROM satis_fisleri WHERE durum = 'onaylandi' AND tarih >= date_trunc('month', current_date)::date
+                  AND tarih < (date_trunc('month', current_date) + interval '1 month')::date`),
+      // Cari bakiyeleri tek geçişte (eskiden alacak ve borç için iki kez hesaplanıyordu)
+      db.query(`SELECT coalesce(sum(bakiye) FILTER (WHERE bakiye > 0), 0) AS toplam_alacak,
+          coalesce(sum(-bakiye) FILTER (WHERE bakiye < 0), 0) AS toplam_borc,
           (SELECT count(*)::int FROM urunler WHERE onay_bekliyor AND aktif) AS onay_bekleyen_urun,
-          (SELECT count(*)::int FROM v_stok_uyari WHERE uyari <> 'onay_bekliyor') AS stok_uyari`),
+          (SELECT count(*)::int FROM v_stok_uyari WHERE uyari <> 'onay_bekliyor') AS stok_uyari
+        FROM v_cari_bakiye`),
+      // Vadesi geçenler tek geçişte: toplam + en büyük 6
+      db.query('SELECT cari_id, unvan, telefon, gecikmis_tutar, gecikme_gun FROM v_vadesi_gecen ORDER BY gecikmis_tutar DESC'),
     ]);
+    uyari.rows[0].vadesi_gecen = vadeli.rows.reduce((t, x) => t + Number(x.gecikmis_tutar || 0), 0);
     const bugunIsler = (await db.query(`
       SELECT i.id, i.baslik, i.durum, i.plan_baslangic, e.ad AS ekip_ad, e.renk AS ekip_renk, c.unvan AS cari_unvan
       FROM isler i LEFT JOIN ekipler e ON e.id = i.ekip_id LEFT JOIN cariler c ON c.id = i.cari_id
       WHERE i.plan_baslangic::date = current_date AND i.durum <> 'iptal' ORDER BY i.plan_baslangic`)).rows;
-    const [yarin, havuz, fiyat, tahsilat, vade, sahada] = await Promise.all([
+    const [yarin, fiyat, tahsilat, sahada] = await Promise.all([
       db.query(`SELECT i.id, i.baslik, i.durum, i.plan_baslangic, e.ad AS ekip_ad, e.renk AS ekip_renk, c.unvan AS cari_unvan
         FROM isler i LEFT JOIN ekipler e ON e.id = i.ekip_id LEFT JOIN cariler c ON c.id = i.cari_id
         WHERE i.plan_baslangic::date = current_date + 1 AND i.durum <> 'iptal' ORDER BY i.plan_baslangic`),
-      db.query('SELECT id, baslik, unvan, oncelik, extract(epoch FROM bekleme)::int AS bekleme_sn FROM v_is_havuzu LIMIT 6'),
       db.query('SELECT id, baslik, unvan, ekip, ekip_renk, bitis_zamani, malzeme_maliyeti, taslak_fis_id FROM v_fiyatlandirma_bekleyen ORDER BY bitis_zamani LIMIT 6'),
       db.query(`SELECT f.id, f.tarih, f.tutar, c.unvan, c.id AS cari_id, h.ad AS hesap FROM finans_hareketleri f
         JOIN cariler c ON c.id = f.cari_id JOIN hesaplar h ON h.id = f.hesap_id
         WHERE f.tip = 'tahsilat' AND NOT f.iptal ORDER BY f.tarih DESC, f.id DESC LIMIT 6`),
-      db.query('SELECT cari_id, unvan, telefon, gecikmis_tutar, gecikme_gun FROM v_vadesi_gecen ORDER BY gecikmis_tutar DESC LIMIT 6'),
       db.query(`SELECT i.id, i.baslik, i.baslama_zamani, e.ad AS ekip_ad, e.renk AS ekip_renk, c.unvan AS cari_unvan
         FROM isler i LEFT JOIN ekipler e ON e.id = i.ekip_id LEFT JOIN cariler c ON c.id = i.cari_id
         WHERE i.durum = 'sahada' ORDER BY i.baslama_zamani`),
     ]);
     return { ...sayilar.rows[0], hesaplar: hesaplar.rows, bu_ay: ay.rows[0], ...uyari.rows[0], bugun_isler: bugunIsler,
-      yarin_isler: yarin.rows, havuz_isler: havuz.rows, fiyat_bekleyen: fiyat.rows, son_tahsilatlar: tahsilat.rows,
-      vadesi_gecenler: vade.rows, sahada_isler: sahada.rows };
-  });
+      yarin_isler: yarin.rows, fiyat_bekleyen: fiyat.rows, son_tahsilatlar: tahsilat.rows,
+      vadesi_gecenler: vadeli.rows.slice(0, 6), sahada_isler: sahada.rows };
+  }
 
   r.get('/rapor/cari-bakiye', Y, async (req) => (await db.query(`
     SELECT b.*, c.il, c.ilce FROM v_cari_bakiye b JOIN cariler c ON c.id = b.id

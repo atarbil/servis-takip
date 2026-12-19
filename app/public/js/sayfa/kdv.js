@@ -2,10 +2,8 @@
 // Alış: onaylı alış faturaları (stoklu, yeşil) + yalnız KDV gider kayıtları (açık mavi). Satış: resmi satış faturaları.
 import { goz } from '../belgeGoz.js';
 import { api } from '../api.js';
-import { html, $, para, bildir, sayiCoz, sayiGiris, bugunStr, pencere } from '../ui.js';
+import { html, $, para, bildir, sayiCoz, sayiGiris, bugunStr, pencere, r2 } from '../ui.js';
 import { resmiDetay, elleKayit, tarihYaz } from '../resmi.js';
-
-const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const ayAdi = (ay) => `${AYLAR[Number(ay.slice(5, 7)) - 1]} ${ay.slice(0, 4)}`;
 const dahil = (l) => l.filter((x) => !x.kdv_haric);

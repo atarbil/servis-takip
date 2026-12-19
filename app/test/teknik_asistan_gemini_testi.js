@@ -56,33 +56,25 @@ const mock = http.createServer((req, res) => {
   kontrol('yeni biçimli (noktalı) anahtar kabul', (await y('POST', '/asistan/ayar', { anahtar: 'AQ.Ab8RN6Kx-yz_0123456789.abcDEF' })).s === 200);
   kontrol('Türkçe harfli metin reddediliyor', (await y('POST', '/asistan/ayar', { anahtar: 'anahtarım şudur' })).s === 400);
   await y('POST', '/asistan/ayar', { anahtar: 'AIzaGECERLI_ANAHTAR_1234567890abcd' });
-  // Groq anahtarı
-  await p.fill('#gq-form [name=anahtar]', 'gsk_YANLIS_ANAHTAR_00000000000000'); await p.click('#gq-form button.birincil'); await p.waitForTimeout(1200);
-  kontrol('Groq yanlış anahtar uyarısı', /geçersiz/.test(await p.textContent('#gq-sonuc')));
-  await p.fill('#gq-form [name=anahtar]', 'gsk_GECERLI_ANAHTAR_123456789012'); await p.click('#gq-form button.birincil'); await p.waitForTimeout(1200);
-  kontrol('Groq çalışıyor', /Groq çalışıyor/.test(await p.textContent('#gq-sonuc')));
-  kontrol('Groq gpt-oss düşük akıl yürütmeyle', istekler.at(-1).groq && istekler.at(-1).model === 'openai/gpt-oss-120b' && istekler.at(-1).reasoning === 'low');
-  kontrol('Groq anahtarı geri gönderilmiyor', !JSON.stringify((await y('GET', '/asistan/durum')).j).includes('gsk_'));
   await p.screenshot({ path: '/tmp/ai_ayar2.png', fullPage: true });
   // Widget
   await p.goto(ADRES + '/#/panel'); await p.waitForTimeout(1200);
   await p.fill('#ta-panel textarea', 'Samsung M2070 hangi toner?'); await p.press('#ta-panel textarea', 'Enter'); await p.waitForTimeout(2000);
   const t = await p.textContent('#ta-panel .ta-yanit');
   kontrol('yanıt kutuda, Google aramalı', /MLT-D111S/.test(t) && /Google aramalı/.test(t));
-  kontrol('Groq ön yanıtı da aynı anda geldi', /hızlı ön yanıt/.test(await p.textContent('#ta-panel .ta-yanit.groq')) && /teyit/.test(await p.textContent('#ta-panel .ta-yanit.groq')));
+  kontrol('Groq kaldırıldı: ön yanıt kartı yok, istek yok', !(await p.$('#ta-panel .ta-yanit.groq')) && !istekler.some((x) => x.groq));
+  kontrol('Groq uç noktası yok', (await y('POST', '/asistan/sor-hizli', { soru: 'deneme' })).s === 404);
   kontrol('KODLAR satırı metinden çıkarıldı, çip oldu', !/KODLAR:/.test(await p.textContent('#ta-panel .ta-metin')) && (await p.$$('#ta-panel .ta-yanit.gemini .ta-kod')).length === 2);
   kontrol('kaynak bağlantısı', (await p.getAttribute('#ta-panel .ta-kaynak a', 'href')) === 'https://www.samsung.com/toner');
   kontrol('yanıttaki kodlar stokta bulundu', /MLT-D111S/.test(await p.textContent('#ta-panel .ta-liste')) && /MLT-D111L/.test(await p.textContent('#ta-panel .ta-liste')));
   await p.screenshot({ path: '/tmp/ai_widget.png' });
   // Fotoğrafla sor (soru boş)
   await p.click('#ta-panel [data-ta-kapat]'); await p.waitForTimeout(200);
-  const groqOnce = istekler.filter((x) => x.groq).length;
   await p.setInputFiles('#ta-panel [data-ta-dosya]', '/tmp/etiket.png'); await p.waitForTimeout(600);
   kontrol('fotoğraf önizlemesi', await p.isVisible('#ta-panel .ta-ek img'));
   await p.click('#ta-panel [data-ta-sor]'); await p.waitForTimeout(2000);
   const rq = istekler.filter((x) => !x.groq).at(-1);
 kontrol('fotoğraf Gemini\'ye JPEG olarak gitti', rq.resimli && rq.mime === 'image/jpeg' && /Fotoğraftaki cihaz/.test(rq.soru));
-  kontrol('Groq fotoğraflı soruda çağrılmadı', istekler.filter((x) => x.groq).length === groqOnce);
   kontrol('tanınan cihaz gösteriliyor', /Samsung Xpress M2070/.test(await p.textContent('#ta-panel .ta-cihaz')));
   kontrol('tanınan cihaza göre stokta toner bulundu', /MLT-D111S/.test(await p.textContent('#ta-panel .ta-liste')));
   await p.screenshot({ path: '/tmp/ai_foto.png' });

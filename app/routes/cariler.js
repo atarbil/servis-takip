@@ -1,6 +1,6 @@
 'use strict';
 const yazim = require('../lib/yazim');
-const { bugun, zorunlu, metin, sayi, tarih, sec, setIfadesi } = require('../lib/yardim');
+const { bugun, zorunlu, metin, sayi, tarih, sec, setIfadesi, r2 } = require('../lib/yardim');
 
 const ALANLAR = ['kod', 'tip', 'unvan', 'yetkili', 'telefon', 'telefon2', 'eposta', 'adres', 'il', 'ilce',
   'vergi_dairesi', 'vergi_no', 'notlar', 'aktif'];
@@ -150,7 +150,6 @@ module.exports = (r, { db, web, Y, G }) => {
         }),
       };
     });
-    const r2 = (n) => Math.round(n * 100) / 100;
     return { cari, bas, bit, devir: r2(devir), satirlar, toplam: { borc: r2(borc), alacak: r2(alacak), bakiye: r2(bakiye) } };
   });
 

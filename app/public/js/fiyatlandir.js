@@ -1,8 +1,7 @@
+import { r2, r4 } from './ui.js';
 // Satış fişi "Fiyatlandır": ortalama kâr % ya da hedef fiş tutarı ile ürün fiyatlarını toplu hesaplar; kuruş yuvarlama.
 // Kapsam: maliyeti bilinen stok kartlı ürün satırları. Stoksuz (işçilik / eğitim / hizmet) ve elle fiyatı yazılıp kilitlenen (_kilit) satırlar değişmez.
 // Yuvarlama KDV dahil birim fiyata uygulanır (müşterinin gördüğü rakam yuvarlak olur). Fiş birim fiyatı KDV hariç, 2 basamak saklanır.
-const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
-const r4 = (n) => Math.round((n + Number.EPSILON) * 10000) / 10000; // KDV hariç birim fiyat 4 ondalık (KDV dahil girişte kuruş kaymasın)
 const KAYIT = 'fiyatlandir';
 
 export const ADIMLAR = [[0, 'Yok'], [0.1, '0,10'], [0.5, '0,50'], [1, '1 ₺'], [5, '5 ₺'], [10, '10 ₺']];

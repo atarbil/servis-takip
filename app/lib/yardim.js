@@ -89,4 +89,8 @@ function setIfadesi(alanlar, baslangic = 1) {
 const DOVIZLER = ['TRY', 'USD', 'EUR'];
 const doviz = (d, varsayilan = 'TRY') => (DOVIZLER.includes(d) ? d : varsayilan);
 
-module.exports = { bugun, doviz, DOVIZLER, zorunlu, bos, metin, sayi, sayiCoz, pozitif, tarih, gorselKaydet, mesajCoz, sec, setIfadesi };
+// Para yuvarlama (tek yerden): r2 kuruş, r4 KDV hariç birim fiyat
+const r2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+const r4 = (n) => Math.round((Number(n) + Number.EPSILON) * 10000) / 10000;
+
+module.exports = { r2, r4, bugun, doviz, DOVIZLER, zorunlu, bos, metin, sayi, sayiCoz, pozitif, tarih, gorselKaydet, mesajCoz, sec, setIfadesi };

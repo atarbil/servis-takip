@@ -29,9 +29,9 @@ module.exports = (r, { db, G, Y, AYAR }) => {
     if (q) {
       const kelimeler = q.split(/\s+/).filter(Boolean).slice(0, 6);
       // Her sözcük adda / kodda / markada geçmeli; boşluk, tire, nokta farkı yok sayılır ("cat6" = "Cat 6", "4mp" = "4 MP")
-      const kosul = kelimeler.map((w) => { p.push(w); const n = p.length; return `(urun_arama_metni(u) LIKE '%' || arama_metni($${n}) || '%' OR arama_sikisik(concat_ws(' ', u.ad, u.kod, u.marka, u.model)) LIKE '%' || arama_sikisik($${n}) || '%')`; });
+      const kosul = kelimeler.map((w) => { p.push(w); const n = p.length; return `(u.arama LIKE '%' || arama_metni($${n}) || '%' OR u.arama_sik LIKE '%' || arama_sikisik($${n}) || '%')`; }); // hazır sütunlar (db/049) + trigram indeksi
       p.push(q);
-      const tumu = `arama_sikisik(concat_ws(' ', u.ad, u.kod, u.marka, u.model)) LIKE '%' || arama_sikisik($${p.length}) || '%'`;
+      const tumu = `u.arama_sik LIKE '%' || arama_sikisik($${p.length}) || '%'`;
       k.push(`((${kosul.join(' AND ')}) OR ${tumu} OR EXISTS (SELECT 1 FROM urun_barkodlari b WHERE b.urun_id = u.id AND b.barkod = $${p.length}))`);
     }
     if (req.query.onay_bekliyor === '1') k.push('u.onay_bekliyor');
@@ -40,6 +40,12 @@ module.exports = (r, { db, G, Y, AYAR }) => {
     }
     if (req.query.kategori) { p.push(req.query.kategori); k.push(`u.ana_grup = $${p.length}`); }
     if (req.query.stokta === '1') k.push('u.stok_miktari > 0');
+    // Ürünler sayfası: toplam ürün sayısı ve stok değeri (liste sayfa sayfa geldiği için ayrı)
+    if (req.query.ozet === '1') {
+      const o = (await db.query(`SELECT count(*)::int AS toplam, coalesce(sum(greatest(u.stok_miktari, 0) * u.ort_maliyet), 0) AS deger
+        FROM urunler u WHERE ${k.join(' AND ')}`, p)).rows[0];
+      return yon(req) ? { toplam: o.toplam, deger: Number(o.deger) } : { toplam: o.toplam };
+    }
     const alan = yon(req)
       ? 'u.*, (SELECT string_agg(barkod, \', \') FROM urun_barkodlari b WHERE b.urun_id = u.id) AS barkodlar'
       : 'u.id, u.kod, u.ad, u.marka, u.model, u.ana_grup, u.alt_grup, u.birim, u.tur, u.stok_miktari, u.onay_bekliyor';
@@ -47,8 +53,10 @@ module.exports = (r, { db, G, Y, AYAR }) => {
     let sira = 'u.ad';
     if (q) { p.push(q); sira = `(arama_metni(u.ad) LIKE arama_metni($${p.length}) || '%') DESC, u.ad`; }
     else if (!yon(req)) sira = '(SELECT count(*) FROM is_malzemeleri m WHERE m.urun_id = u.id AND m.zaman > now() - interval \'90 days\') DESC, u.ad';
-    return (await db.query(`SELECT ${alan} FROM urunler u WHERE ${k.join(' AND ')} ORDER BY ${sira}
-      LIMIT ${Math.min(Number(req.query.limit) || 300, 2000)}`, p)).rows;
+    const satirlar = (await db.query(`SELECT ${alan} FROM urunler u WHERE ${k.join(' AND ')} ORDER BY ${sira}
+      LIMIT ${Math.min(Number(req.query.limit) || 300, 2000)} OFFSET ${Math.max(0, Math.floor(Number(req.query.offset) || 0))}`, p)).rows;
+    for (const x of satirlar) { delete x.arama; delete x.arama_sik; } // arama için hazır sütunlar istemciye gitmesin
+    return satirlar;
   });
 
   // Filtre seçenekleri: markalar ve ana grup -> alt gruplar
@@ -72,6 +80,7 @@ module.exports = (r, { db, G, Y, AYAR }) => {
 
   r.get('/urunler/:id', Y, async (req) => {
     const u = (await db.query('SELECT * FROM urunler WHERE id = $1', [req.params.id])).rows[0];
+    if (u) { delete u.arama; delete u.arama_sik; }
     if (!u) throw web.hata(404, 'Ürün bulunamadı.');
     const [barkodlar, hareketler] = await Promise.all([
       db.query('SELECT barkod FROM urun_barkodlari WHERE urun_id = $1 ORDER BY barkod', [u.id]),

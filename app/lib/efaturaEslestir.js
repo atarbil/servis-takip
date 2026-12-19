@@ -1,7 +1,6 @@
 'use strict';
+const { r2, r4 } = require('./yardim');
 // e-Fatura alış eşleştirme: tedarikçi (cari) ve ürün (stok kartı) önerileri, uyarılar, mükerrer kontrolü.
-const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
-const r4 = (n) => Math.round((n + Number.EPSILON) * 10000) / 10000;
 const DOVIZ = ['TRY', 'USD', 'EUR'];
 
 // Türkçe küçük harf, noktalama atılır

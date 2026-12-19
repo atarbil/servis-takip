@@ -1,12 +1,11 @@
 // Resmi faturalar: ortak tablo, ayrıntı penceresi, elle KDV kaydı (liste, cari ekranı ve KDV durumu kullanır)
 import { api } from './api.js';
 import { goz } from './belgeGoz.js';
-import { html, $, pencere, onayla, para, sayiGiris, sayiCoz, bildir, bugunStr } from './ui.js';
+import { html, $, pencere, onayla, para, sayiGiris, sayiCoz, bildir, bugunStr, r2 } from './ui.js';
 import { cariSecici } from './bilesen.js';
 
 export const GIDER_TURLERI = ['Akaryakıt', 'Telefon / internet', 'Kira', 'Kargo', 'Yemek', 'Elektrik / su / doğalgaz', 'Kırtasiye', 'Diğer'];
 export const tarihYaz = (t) => (t ? String(t).slice(0, 10).split('-').reverse().join('.') : '');
-const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 
 // Resmi fatura satırları için tablo (yon: 'satis' | 'alis')
 export function resmiTablo(liste, { yon, cariGoster = true, bos = 'Kayıt yok.' } = {}) {

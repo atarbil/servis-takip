@@ -15,20 +15,11 @@ export async function fiyatlandir(ctx, isId) {
 
 export default async function (el, _p, ctx) {
   ctx.baslik('Fiyatlandırma');
-  const liste = await api.get('/fiyatlandirma');
+  const SAYFA = 200;
+  const ilk = await api.get('/fiyatlandirma', { sayfali: 1, limit: SAYFA });
+  const liste = ilk.satirlar;
   ctx.sayacYenile?.();
-  const toplamMaliyet = liste.reduce((a, i) => a + Number(i.malzeme_maliyeti), 0);
-  el.innerHTML = String(html`
-    <div class="sayfa-ust"><h2>Fiyatlandırma bekleyen işler</h2><span class="alt">Tamamlanmış, satış fişi henüz onaylanmamış işler</span></div>
-    <div class="istatistik">
-      <div class="ist ${liste.length ? 'tehlike' : ''}"><small>Bekleyen iş</small><b>${liste.length}</b></div>
-      <div class="ist"><small>Taslak fişi açılmış</small><b>${liste.filter((i) => i.taslak_fis_id).length}</b></div>
-      <div class="ist"><small>Toplam malzeme maliyeti</small><b>${para(toplamMaliyet)}</b></div>
-    </div>
-    ${liste.some((i) => i.onaysiz_urun) ? html`<div class="uyari-kutu">Bazı işlerde maliyeti girilmemiş (sahada eklenen) ürün var. Fiş onaylanmadan önce bu ürünler onaylanmalı.</div>` : ''}
-    <div class="kart"><div class="tablo-kap"><table class="tablo mobil-kart"><thead><tr>
-      <th>İş</th><th>Cari</th><th>Ekip</th><th>Tamamlandı</th><th class="sayi">Malzeme</th><th class="sayi">Maliyet</th><th>Fiş</th><th></th></tr></thead><tbody>
-      ${liste.length ? liste.map((i) => html`<tr>
+  const satir = (i) => html`<tr>
         <td class="ana-hucre" data-et=""><a href="#/is/${i.id}">#${i.id} ${i.baslik}</a></td>
         <td data-et="Cari">${i.unvan ? html`<a href="#/cari/${i.cari_id}">${i.unvan}</a>` : html`<span style="color:var(--turuncu)">bağlı değil</span>`}</td>
         <td data-et="Ekip">${i.ekip ? html`<span class="nokta" style="background:${i.ekip_renk}"></span>${i.ekip}` : '-'}</td>
@@ -36,8 +27,30 @@ export default async function (el, _p, ctx) {
         <td class="sayi" data-et="Malzeme">${i.malzeme_kalem} kalem${i.onaysiz_urun ? html`<div class="alt-satir" style="color:var(--turuncu)">${i.onaysiz_urun} onaysız</div>` : ''}</td>
         <td class="sayi" data-et="Maliyet">${para(i.malzeme_maliyeti)}</td>
         <td data-et="Fiş">${i.taslak_fis_id ? html`<span class="rozet">Taslak ${i.taslak_fis_no}</span>` : html`<span class="soluk">yok</span>`}</td>
-        <td data-et=""><button class="btn birincil kucuk" data-fiyat="${i.id}" data-fis="${i.taslak_fis_id || ''}">${i.taslak_fis_id ? 'Fişe devam et' : 'Fiyatlandır'}</button></td></tr>`)
-        : html`<tr><td colspan="8" class="bos-durum"><b>Bekleyen iş yok</b>Tamamlanan işler burada listelenir.</td></tr>`}</tbody></table></div></div>`);
+        <td data-et=""><button class="btn birincil kucuk" data-fiyat="${i.id}" data-fis="${i.taslak_fis_id || ''}">${i.taslak_fis_id ? 'Fişe devam et' : 'Fiyatlandır'}</button></td></tr>`;
+  const dahaHtml = () => (liste.length < ilk.toplam ? html`<div class="daha-kap"><button type="button" class="btn ikincil" data-daha>Daha fazla göster (${ilk.toplam - liste.length} iş daha)</button></div>` : '');
+  el.innerHTML = String(html`
+    <div class="sayfa-ust"><h2>Fiyatlandırma bekleyen işler</h2><span class="alt">Tamamlanmış, satış fişi henüz onaylanmamış işler</span></div>
+    <div class="istatistik">
+      <div class="ist ${ilk.toplam ? 'tehlike' : ''}"><small>Bekleyen iş</small><b>${ilk.toplam}</b></div>
+      <div class="ist"><small>Taslak fişi açılmış</small><b>${ilk.taslak}</b></div>
+      <div class="ist"><small>Toplam malzeme maliyeti</small><b>${para(ilk.maliyet)}</b></div>
+    </div>
+    ${ilk.onaysiz ? html`<div class="uyari-kutu">Bazı işlerde maliyeti girilmemiş (sahada eklenen) ürün var. Fiş onaylanmadan önce bu ürünler onaylanmalı.</div>` : ''}
+    <div class="kart"><div class="tablo-kap"><table class="tablo mobil-kart"><thead><tr>
+      <th>İş</th><th>Cari</th><th>Ekip</th><th>Tamamlandı</th><th class="sayi">Malzeme</th><th class="sayi">Maliyet</th><th>Fiş</th><th></th></tr></thead><tbody>
+      ${liste.length ? liste.map(satir)
+        : html`<tr><td colspan="8" class="bos-durum"><b>Bekleyen iş yok</b>Tamamlanan işler burada listelenir.</td></tr>`}</tbody></table></div>
+      <div data-daha-yer>${dahaHtml()}</div></div>`);
+  // Daha fazla: sonraki sayfayı tabloya ekle (eskiden 2.700 iş tek seferde, ~800 KB geliyordu)
+  el.addEventListener('click', async (e) => {
+    const d = e.target.closest('[data-daha]'); if (!d) return;
+    d.disabled = true;
+    const yeni = await api.get('/fiyatlandirma', { limit: SAYFA, offset: liste.length });
+    liste.push(...yeni);
+    $('tbody', el).insertAdjacentHTML('beforeend', yeni.map((i) => String(satir(i))).join(''));
+    $('[data-daha-yer]', el).innerHTML = String(dahaHtml());
+  });
   el.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-fiyat]');
     if (!b) return;

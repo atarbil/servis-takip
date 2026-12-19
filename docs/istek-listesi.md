@@ -51,6 +51,21 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 19.12.2026 — 125: Sistem taraması ve optimizasyon (11 madde)
+- İstek: "Sistemi genel olarak tarayıp tekrarlayan işlemleri, gereksiz noktaları ve daha hızlı çalışmasını sağlayacak optimizasyonu önce bana aktar" → "Yukarıda yazdığın tüm maddeleri yap".
+- Ölçüm verisi: 3.000 cari, 6.000 ürün, 8.000 fiş (32.000 satır), 3.000 iş, 30.000 iş malzemesi.
+- 1–2 db/049: is_malzemeleri (urun_id, zaman) indeksi → teknisyen ürün listesi 8,5 sn → ~45 ms; satış fişi / teklif / alış satırlarında urun_id indeksleri.
+- 3 Ürün araması: urunler.arama / arama_sik saklı (generated) sütunlar + pg_trgm GIN indeksleri → seçici aramalar ~75 ms → ~10 ms. Sütunlar istemciye gönderilmiyor; masaüstü eşitleme üretilen sütunları zaten atlıyor.
+- 4 Panel özeti: cari bakiye ve vadesi geçenler tek geçişte; ay cirosu tarih aralığıyla (indeksli); 30 sn ön bellek, kayıt değiştiren her istekte geçersizlenir (web.yazmaOldu). Kullanılmayan havuz_isler sorgusu kaldırıldı.
+- 5 Fiyatlandırma: ?sayfali=1 ile 200'er iş + toplam / taslak / maliyet özeti; sayfada "Daha fazla göster" (790 KB → 58 KB).
+- 6 Ürünler sayfası: 300'er ürün, aşağı kaydırdıkça devamı (offset); toplam ve stok değeri ?ozet=1 ile; Excel'e aktar tümünü çeker (1 MB → 150 KB ilk yük).
+- 7 Panel iş havuzu widget'ı ilk 40 işi çeker (/havuz?limit=40), sayı özetten.
+- 8 r2 / r4 yuvarlama tek yerde (ui.js, lib/yardim.js); 14 dosyadaki kopyalar kaldırıldı (bilesen.js ve cariler.js'teki EPSILON'suz sürüm de düzeldi); teknikAsistan kendi kaçırma işlevi yerine ui.esc.
+- 9 CSS: hiçbir kaynakta geçmeyen sınıflara ait 137 kural ve 3 özdeş tekrar silindi (257 → 246 KB); 23 ekranın önce / sonra ekran görüntüsü karşılaştırması aynı.
+- 10 PC toplama (menüde gizli) bayi listelerinin her sabah arka planda Chrome ile çekilmesi varsayılan kapalı (PC_ZAMANLAYICI=1 ile açılır).
+- 11 Groq bağlantısı kaldırıldı (lib/groq.js, /asistan/groq-ayar, /asistan/sor-hizli, Ayarlar kartı, widget); kayıtlı Groq anahtarı db/049 ile silinir. Gemini kalıyor.
+- Test: hiz_optimizasyon_testi.js (yeni) + 30 mevcut test.
+
 ### 19.12.2026 — 124: Yapay zekâ menüsü geri getirildi
 - İstek: "YAPAY ZEKA MENÜSÜNÜ GERİ GETİR".
 - 118. maddedeki kaldırma geri alındı: Ayarlar → Yapay zekâ (Gemini + isteğe bağlı Groq), /asistan/* uç noktaları, widget'ta yanıt kartları ve fotoğrafla sorma. Kaldırırken silinen anahtarlar yeniden girilmeli (db/046 bir kez çalıştı, yeniden silmez).

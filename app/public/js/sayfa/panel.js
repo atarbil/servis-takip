@@ -21,7 +21,7 @@ function isListesi(liste, bosMetin) {
 export default async function (el, _p, ctx) {
   ctx.baslik('Panel');
   const [o, ds, dsSay, havuzTum, nv] = await Promise.all([api.get('/ozet'), api.get('/dis-servis', { durum: 'acik', limit: 5 }), api.get('/dis-servis/sayilar'),
-    api.get('/havuz').catch(() => []), api.get('/not-defteri', { durum: 'acik' }).catch(() => ({ satirlar: [], sayi: { acik: 0 } }))]);
+    api.get('/havuz', { limit: 40 }).catch(() => []) /* widget için ilk 40; sayı özetten */, api.get('/not-defteri', { durum: 'acik' }).catch(() => ({ satirlar: [], sayi: { acik: 0 } }))]);
   let notlar = nv.satirlar; let notSayi = nv.sayi?.acik ?? notlar.length;
   const dsAcik = dsSay.dis_serviste + dsSay.geldi;
   const gun = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -49,7 +49,7 @@ export default async function (el, _p, ctx) {
         <div class="ana-metin" data-git="is/${i.id}" style="cursor:pointer"><b>${i.oncelik === 1 ? '🔴 ' : ''}${i.baslik}</b><small>${i.unvan || 'Cari bağlı değil'} · ${sureMetni(i.bekleme_sn)} önce</small></div>
         <div class="btn-grup" style="flex-wrap:nowrap"><button class="btn ikincil kucuk" data-planla="${i.id}">📅 Planla</button>
           <button class="btn ikincil kucuk" data-teslim="${i.id}" title="Teslim et / Tamamla">✓</button></div></li>`)}</ul>` : bos('Havuz boş. 👍'),
-      { sayi: havuzTum.length, sag: html`<button type="button" class="btn birincil kucuk wg-arti" data-havuz-ekle title="Havuza iş ekle" aria-label="Havuza iş ekle">＋</button><a href="#/havuz" class="btn ikincil kucuk">Havuz</a>` }) },
+      { sayi: o.havuz, sag: html`<button type="button" class="btn birincil kucuk wg-arti" data-havuz-ekle title="Havuza iş ekle" aria-label="Havuza iş ekle">＋</button><a href="#/havuz" class="btn ikincil kucuk">Havuz</a>` }) },
     notlar: { ad: 'Notlar', ikon: '📝', html: () => kart('📝 Notlar', html`<form class="py-not-form" id="py-not-form"><input name="metin" placeholder="Not yaz, Enter ile ekle…" autocomplete="off" maxlength="2000"></form>
       ${notlar.length ? html`<ul class="mini-liste wg-kaydir py-liste">${notlar.map((n) => html`<li>
         <input type="checkbox" class="py-not-tik" data-not-tik="${n.id}" title="Yapıldı" aria-label="Yapıldı">
@@ -234,7 +234,7 @@ export default async function (el, _p, ctx) {
     if (te) { const { teslimEtPenceresi } = await import('./havuz.js'); await teslimEtPenceresi(ctx, { id: Number(te.dataset.teslim) }); return; }
     const p = e.target.closest('[data-planla]');
     if (p) {
-      const is = havuzTum.find((x) => x.id === Number(p.dataset.planla)) || o.havuz_isler.find((x) => x.id === Number(p.dataset.planla));
+      const is = havuzTum.find((x) => x.id === Number(p.dataset.planla));
       if (await planlaPenceresi(ctx, is)) ctx.yenile();
       return;
     }

@@ -111,6 +111,7 @@ async function isle(req, res) {
     req.params = bulunan.params;
     req.query = Object.fromEntries(url.searchParams);
     req.body = req.method === 'GET' ? {} : await web.govdeOku(req, AYAR.govdeSiniri);
+    if (req.method !== 'GET') web.yazmaOldu(); // panel özeti gibi kısa ön bellekler geçersizlensin
     // Çevrimdışı kuyruk: aynı işlem kimliği ikinci kez gelirse yeniden işlenmez, ilk yanıt döner
     const kimlik = req.method !== 'GET' && req.kullanici ? String(req.headers['x-istek-kimligi'] || '').slice(0, 80) : '';
     if (kimlik) {
@@ -220,7 +221,8 @@ async function basla() {
   // Ürün / cari adlarını ve birimleri bir kez standart yazıma çevir (36. derleme)
   // PC toplama: tedarikçi listeleri her gün 08:00'den sonra bir kez güncellenir
   require('./lib/kur').maliyetZamanlayici(db); // dövizli alış maliyetleri güncel kurla TL'ye
-  if (process.env.PC_ZAMANLAYICI !== '0') require('./lib/b2b').zamanlayiciBaslat(db, (m) => console.log(m));
+  // PC toplama menüsü gizli olduğundan bayi listelerinin her sabah (arka planda Chrome ile) çekilmesi kapalı; açmak için PC_ZAMANLAYICI=1
+  if (process.env.PC_ZAMANLAYICI === '1') require('./lib/b2b').zamanlayiciBaslat(db, (m) => console.log(m));
   require('./lib/bildirim').kuyrukZamanlayici(db, (m) => console.log(m)); // mesai dışı bildirimler sabah gönderilir
   if (process.env.MYSOFT_ZAMANLAYICI !== '0') require('./lib/mysoft').zamanlayiciBaslat(db, (m) => console.log(m)); // yeni gelen e-fatura bildirimi
   await require('./lib/yazim').mevcutDuzelt(db)

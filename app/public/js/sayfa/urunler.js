@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { html, $, para, dovizPara, miktar, debounce, csvIndir, gorunumAnahtari, parcaliCiz } from '../ui.js';
+import { html, $, para, dovizPara, miktar, debounce, csvIndir, gorunumAnahtari } from '../ui.js';
 import { urunFormu } from '../bilesen.js';
 
 export default async function (el, _p, ctx) {
@@ -18,15 +18,36 @@ export default async function (el, _p, ctx) {
       <label class="kutu-sec" style="margin:0"><input type="checkbox" id="onay" ${f.onay_bekliyor ? 'checked' : ''}> Sadece onay bekleyenler</label></div>
     <div class="kart"><div class="tablo-kap" id="liste"></div></div>`);
   gorunumAnahtari($('#gorunum', el), $('#liste', el), 'urunler');
-  let veri = [];
+  // Sayfa sayfa: ilk 300 ürün, aşağı kaydırdıkça 300'er daha (eskiden 2.000 ürün / ~1 MB tek seferde geliyordu)
+  const SAYFA = 300;
+  let veri = []; let toplam = 0; let istekNo = 0; let yukleniyor = false;
+  const altBilgi = (deger) => html`<tr><td colspan="4" data-et="">${veri.length < toplam ? `${veri.length} / ${toplam} ürün gösteriliyor` : `${toplam} ürün`}</td>
+    <td colspan="3" class="sayi kar-bilgi" data-et="Stok değeri">${deger != null ? `Stok değeri: ${para(deger)}` : ''}</td></tr>`;
   const ciz = async () => {
-    veri = await api.get('/urunler', { ...f, limit: 2000 });
-    const deger = veri.reduce((a, u) => a + Math.max(0, Number(u.stok_miktari)) * Number(u.ort_maliyet), 0);
+    const no = ++istekNo;
+    const [l, o] = await Promise.all([api.get('/urunler', { ...f, limit: SAYFA }), api.get('/urunler', { ...f, ozet: '1' })]);
+    if (no !== istekNo) return; // daha yeni bir arama başladı
+    veri = l; toplam = o.toplam;
     $('#liste', el).innerHTML = String(html`<table class="tablo mobil-kart"><thead><tr><th>Ürün</th><th>Marka / model</th><th>Grup</th><th class="sayi">Stok</th><th class="sayi kar-bilgi">Ort. maliyet</th><th class="sayi">Satış fiyatı</th><th>Barkod</th></tr></thead><tbody>
       ${veri.length ? '' : html`<tr><td colspan="7" class="bos-durum">Ürün bulunamadı</td></tr>`}</tbody>
-      ${veri.length ? html`<tfoot><tr><td colspan="4" data-et="">${veri.length} ürün</td><td colspan="3" class="sayi kar-bilgi" data-et="Stok değeri">Stok değeri: ${para(deger)}</td></tr></tfoot>` : ''}</table>`);
-    parcaliCiz($('#liste tbody', el), veri, satirHtml);
+      ${veri.length ? html`<tfoot data-deger="${o.deger ?? ''}">${altBilgi(o.deger)}</tfoot>` : ''}</table><div class="liste-sonu" aria-hidden="true"></div>`);
+    $('#liste tbody', el).insertAdjacentHTML('beforeend', veri.map((u) => String(satirHtml(u))).join(''));
+    gozcu.disconnect(); const son = $('.liste-sonu', el); if (son) gozcu.observe(son);
   };
+  const dahaYukle = async () => {
+    if (yukleniyor || veri.length >= toplam) return;
+    yukleniyor = true; const no = istekNo;
+    try {
+      const l = await api.get('/urunler', { ...f, limit: SAYFA, offset: veri.length });
+      if (no !== istekNo) return;
+      veri.push(...l);
+      $('#liste tbody', el).insertAdjacentHTML('beforeend', l.map((u) => String(satirHtml(u))).join(''));
+      const tf = $('#liste tfoot', el); if (tf) tf.innerHTML = String(altBilgi(tf.dataset.deger === '' ? null : Number(tf.dataset.deger)));
+    } finally { yukleniyor = false; }
+    // Hâlâ listenin sonu görünüyorsa (uzun ekran) bir sayfa daha
+    requestAnimationFrame(() => { const son = $('.liste-sonu', el); if (son?.isConnected && son.getBoundingClientRect().top < innerHeight + 600) dahaYukle(); });
+  };
+  const gozcu = new IntersectionObserver((g) => { if (g.some((x) => x.isIntersecting)) dahaYukle(); }, { rootMargin: '600px' });
   const satirHtml = (u) => html`<tr class="tikla" data-git="urun/${u.id}">
         <td class="ana-hucre" data-et="">${u.ad}${u.onay_bekliyor ? html` <span class="rozet turuncu">Onay bekliyor</span>` : ''}${u.kod ? html`<div class="alt-satir">${u.kod}</div>` : ''}</td>
         <td data-et="Marka / model">${[u.marka, u.model].filter(Boolean).join(' · ')}</td>
@@ -50,8 +71,12 @@ export default async function (el, _p, ctx) {
     $('#q', el).value = b; f.q = b; ciz();
   };
   $('#yeni', el).onclick = async () => { const u = await urunFormu(); if (u) ctx.git(`urun/${u.id}`); };
-  $('#csv', el).onclick = () => csvIndir('urunler', ['Kod', 'Ürün', 'Marka', 'Model', 'Ana grup', 'Alt grup', 'Birim', 'Stok', 'Ort. maliyet', 'Satış fiyatı', 'Para birimi', 'KDV', 'Barkodlar'],
+  $('#csv', el).onclick = async () => {
+    // Excel'e tümü: ekranda henüz yüklenmemişleri de çek
+    while (veri.length < toplam) { const l = await api.get('/urunler', { ...f, limit: 2000, offset: veri.length }); if (!l.length) break; veri.push(...l); }
+    csvIndir('urunler', ['Kod', 'Ürün', 'Marka', 'Model', 'Ana grup', 'Alt grup', 'Birim', 'Stok', 'Ort. maliyet', 'Satış fiyatı', 'Para birimi', 'KDV', 'Barkodlar'],
     veri.map((u) => [u.kod, u.ad, u.marka, u.model, u.ana_grup, u.alt_grup, u.birim, Number(u.stok_miktari), Number(u.ort_maliyet), u.onerilen_satis != null ? Number(u.onerilen_satis) : '', u.satis_doviz || 'TRY', Number(u.kdv_orani), u.barkodlar]));
+  };
   el.addEventListener('click', (e) => { const t = e.target.closest('[data-git]'); if (t) ctx.git(t.dataset.git); });
   await ciz();
 }

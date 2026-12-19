@@ -65,8 +65,9 @@ module.exports = (r, { db, web, AYAR, G, Y, telegram }) => {
   });
 
   // Havuz: yönetici, muhasebe ve teknisyen görür
-  r.get('/havuz', G, async () => (await db.query(`
-    SELECT h.*, extract(epoch FROM h.bekleme)::int AS bekleme_sn FROM v_is_havuzu h`)).rows);
+  r.get('/havuz', G, async (req) => (await db.query(`
+    SELECT h.*, extract(epoch FROM h.bekleme)::int AS bekleme_sn FROM v_is_havuzu h
+    ${Number(req.query.limit) > 0 ? `LIMIT ${Math.min(Math.floor(Number(req.query.limit)), 1000)}` : ''}`)).rows);
 
   // Teknisyen ana ekranı: ekibin planlı/sahadaki işleri + bugün tamamlananlar
   r.get('/islerim', G, async (req) => {
