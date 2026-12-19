@@ -51,6 +51,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 19.12.2026 — 120: iPhone "kaydedilmiş geçiş anahtarınız yok" penceresi
+- Kullanıcı ekran görüntüsü: cihaz eklenmeden yüz tanıma düğmesine basınca iOS "QR kodunu tara / güvenlik anahtarı" penceresi çıkıyordu.
+- Bu cihazda kayıt yoksa düğme önce yol gösteriyor (şifreyle gir → 🙂 Aç / kişisel menü → Bu cihazı ekle); "Daha önce açtım, dene" ile yine de denenebilir (ör. Safari'de açılıp ana ekran simgesinden girilen durum).
+
 ### 19.12.2026 — 119: Yüz tanıma / parmak izi ile giriş (WebAuthn geçiş anahtarı)
 - İstek: "ilk girişte yüz tanıma ile girebilir miyiz?"
 - Telefonun Face ID / Touch ID / Android biyometrisi ya da bilgisayarın Windows Hello'su ile şifresiz giriş. Biyometri cihazdan çıkmaz; sunucuda yalnız cihazın açık anahtarı (db/047 webauthn_anahtar, masaüstüne eşitlenmez).

@@ -14,7 +14,9 @@ let hata = 0; const kontrol = (ad, k) => { console.log(`${k ? '✓' : '✗'} ${a
   const { authenticatorId } = await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
   await p.goto(ADRES + '/'); await p.waitForTimeout(800);
   kontrol('giriş ekranında yüz tanıma düğmesi', await p.isVisible('[data-yuz-giris]'));
-  kontrol('kayıt yokken yüzle giriş açıklayıcı hata', await (async () => { await p.click('[data-yuz-giris]'); await p.waitForTimeout(1200); return /kayd|iptal|bulunamad/i.test(await p.textContent('.form-hata')); })());
+  kontrol('kayıt yokken yüzle giriş açıklayıcı hata', await (async () => { await p.click('[data-yuz-giris]'); await p.waitForTimeout(1200); return /açılmamış/.test(await p.textContent('.form-hata')) && /şifrenizle girin/.test(await p.textContent('.form-hata')); })());
+  await p.click('[data-yuz-yine]'); await p.waitForTimeout(1200);
+  kontrol('"Daha önce açtım, dene" ile yine de denenebiliyor (kayıt yoksa açıklama)', /bulunamadı|iptal/i.test(await p.textContent('.form-hata')));
   await p.fill('[name=kullanici_adi]', 'patron'); await p.fill('[name=sifre]', '12345678'); await p.click('#giris-form button:not([type])');
   await p.waitForTimeout(2500);
   kontrol('şifreyle girince yüz tanıma teklifi', /yüz tanıma/i.test(await p.textContent('body')));

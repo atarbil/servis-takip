@@ -385,6 +385,15 @@ function girisEkrani() {
       }
     } catch { /* */ }
     yb.onclick = async () => {
+      // Bu cihazda henüz açılmadıysa iPhone "kayıtlı geçiş anahtarı yok" penceresini göstermesin: önce yol göster
+      if (!yz.yuzKayitli() && !yb.dataset.dene) {
+        const h = $('.form-hata', f);
+        h.innerHTML = 'Bu cihazda yüz tanıma henüz açılmamış. Önce <b>şifrenizle girin</b>; girişten sonra çıkan <b>🙂 Aç</b> ile ya da kişisel menü → <b>Yüz tanıma ile giriş</b> → <b>Bu cihazı ekle</b> ile açılır. <button type="button" class="baglanti" data-yuz-yine>Daha önce açtım, dene</button>';
+        h.hidden = false;
+        $('[data-yuz-yine]', h).onclick = () => { yb.dataset.dene = '1'; h.hidden = true; yb.click(); };
+        f.kullanici_adi.focus();
+        return;
+      }
       kosullu?.abort(); kosullu = null;
       yb.disabled = true;
       try { await yz.yuzGirisYap(); yuzBasarili(); } catch (err) {
