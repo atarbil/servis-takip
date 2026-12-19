@@ -16,24 +16,24 @@ let hata = 0; const kontrol = (ad, k) => { console.log(`${k ? '✓' : '✗'} ${a
   await p.goto(ADRES + '/'); await p.fill('[name=kullanici_adi]', 'patron'); await p.fill('[name=sifre]', '12345678'); await p.click('#giris-form button');
   await p.waitForTimeout(1500);
   await p.goto(ADRES + '/kisayol/is'); await p.waitForTimeout(1500);
-  kontrol('🎤 düğmesi var', await p.isVisible('.ses-btn'));
-  const btn = await p.$('.ses-btn'); const kutu = await btn.boundingBox();
+  kontrol('🎤 düğmesi var', await p.isVisible('dialog[open] .ses-btn'));
+  const btn = await p.$('dialog[open] .ses-btn'); const kutu = await btn.boundingBox();
   const x = kutu.x + kutu.width / 2; const y = kutu.y + kutu.height / 2;
   // Kısa dokunuş
   await p.mouse.move(x, y); await p.mouse.down(); await p.waitForTimeout(80); await p.mouse.up(); await p.waitForTimeout(200);
-  kontrol('dokununca dinliyor', await p.$('.ses-btn.dinliyor') && await p.evaluate(() => window.__tan.at(-1).acik));
+  kontrol('dokununca dinliyor', await p.$('dialog[open] .ses-btn.dinliyor') && await p.evaluate(() => window.__tan.at(-1).acik));
   await p.evaluate(() => window.__tan.at(-1).soyle('Ahmet Bey Kadıköy'));
   await p.evaluate(() => window.__tan.at(-1).soyle('kamera görüntü yok', false));
   kontrol('konuşma yazıya döküldü (geçici dahil)', (await p.inputValue('textarea[name=mesaj]')) === 'Ahmet Bey Kadıköy kamera görüntü yok');
   await p.screenshot({ path: '/tmp/ses_acik.png' });
   await p.mouse.down(); await p.waitForTimeout(80); await p.mouse.up(); await p.waitForTimeout(200);
-  kontrol('tekrar dokununca durdu', !(await p.$('.ses-btn.dinliyor')));
+  kontrol('tekrar dokununca durdu', !(await p.$('dialog[open] .ses-btn.dinliyor')));
   // Basılı tut
   await p.mouse.down(); await p.waitForTimeout(500);
-  kontrol('basılı tutarken dinliyor', /bırakınca/.test(await p.textContent('.ses-durum')));
+  kontrol('basılı tutarken dinliyor', /bırakınca/.test(await p.textContent('dialog[open] .ses-durum')));
   await p.evaluate(() => window.__tan.at(-1).soyle('acil'));
   await p.mouse.up(); await p.waitForTimeout(200);
-  kontrol('bırakınca durdu', !(await p.$('.ses-btn.dinliyor')));
+  kontrol('bırakınca durdu', !(await p.$('dialog[open] .ses-btn.dinliyor')));
   kontrol('eklenen metin sona yazıldı', /görüntü yok acil$/.test(await p.inputValue('textarea[name=mesaj]')));
   await p.screenshot({ path: '/tmp/ses_is.png' });
   // Not ekleme: 🎤 var, kutu altta; sesle yazıp Ekle → kutu boş kalır
