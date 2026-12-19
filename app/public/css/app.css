@@ -2834,3 +2834,88 @@ body.mobil-kabuk .ta-form .ses-btn { width: 36px; height: 36px; bottom: 3px; rig
 }
 @media (min-width: 1025px) { .umk .umk-cikis, .umk .umk-cikis span, .umk .umk-cikis .ikon { color: #b91c1c !important; } }
 .daha-kap { display: flex; justify-content: center; padding: .8rem; }
+/* ===== 126: Açılış ekranı — ⋯ menü, asistan çubuğu, hızlı işlemler, özet, Bugün akışı ===== */
+.pk-menu { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--cizgi); background: #fff; color: #475569; font-size: 1.3rem; line-height: 1;
+  display: grid; place-items: center; cursor: pointer; flex: none; padding-bottom: .35rem; }
+.pk-menu:hover { border-color: var(--ana); color: var(--ana); }
+.pk-menu-liste { display: grid; gap: .45rem; }
+.pk-menu-liste button { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: .7rem; align-items: center; text-align: left;
+  border: 1px solid var(--cizgi); background: #fff; border-radius: 12px; padding: .7rem .8rem; font: inherit; cursor: pointer; color: inherit; }
+.pk-menu-liste button:hover { border-color: var(--ana); background: #f7faff; }
+.pk-menu-liste span { grid-row: span 2; width: 40px; height: 40px; border-radius: 10px; background: #f1f5f9; display: grid; place-items: center; font-size: 1.15rem; }
+.pk-menu-liste small { color: var(--soluk); font-size: .78rem; }
+/* Asistan: bilgisayarda ince */
+.ta-panel.ince { padding: .5rem .7rem; }
+.ta-panel.ince .ta:not(.dolu) .ta-ust { display: none; }
+.ta-panel.ince .ta-logo { width: 26px; height: 26px; border-radius: 8px; }
+.ta-panel.ince .ta-oneri { margin-top: -.1rem; }
+/* Asistan: telefonda tek satır çubuk */
+.ta-panel.kompakt { padding: 0; border: 0; background: none; box-shadow: none; margin-bottom: .7rem; }
+.ta-cubuk { display: flex; align-items: center; gap: .3rem; background: #fff; border: 1.5px solid #d8dee8; border-radius: 16px; padding: 5px 5px 5px .8rem;
+  box-shadow: 0 2px 8px rgba(15,23,42,.06); cursor: text; min-height: 52px; }
+.ta-cubuk:active { border-color: #e6490a; }
+.ta-cubuk-ikon { color: #e6490a; display: grid; place-items: center; }
+.ta-cubuk-metin { flex: 1; min-width: 0; color: #94a3b8; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ta-cubuk-metin b { color: #0f172a; font-weight: 600; }
+.ta-cubuk-btn { width: 40px; height: 40px; border: 0; border-radius: 12px; background: #fff1ea; color: #e6490a; display: grid; place-items: center; cursor: pointer; flex: none; }
+/* Asistan: tam ekran pencere */
+dialog.pencere.ta-tam .pencere-govde { padding: .8rem; background: #f8fafc; }
+dialog.pencere.ta-tam footer { display: none; }
+.ta.buyuk:not(.dolu) .ta-ust { display: none; }
+.ta.buyuk .ta-ust .ta-logo, .ta.buyuk .ta-ust .ta-baslik-kap { display: none; }
+.ta-son { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.ta-son small { width: 100%; color: var(--soluk); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.ta-cip.son { background: #f8fafc; }
+.ta-cip.cihaz { border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8; }
+/* Asistan: stok satırı ve eylemleri */
+.ta-liste li { display: block; padding: 0; }
+.ta-satir { display: flex; align-items: center; gap: .6rem; padding: .45rem .55rem; }
+.ta-liste li.acik { border-color: #e6490a; background: #fffaf7; }
+.ta-liste li.kayitli { border-color: #86efac; background: #f0fdf4; }
+.ta-kayitli-bas { color: #15803d; }
+.ta-eylem { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0 .55rem .55rem; }
+.ta-eylem button { border: 1px solid #e2e8f0; background: #fff; border-radius: 8px; padding: .4rem .65rem; font: inherit; font-size: .82rem; font-weight: 600; color: #334155; cursor: pointer; min-height: 36px; }
+.ta-eylem button:hover { border-color: #e6490a; color: #c2410c; }
+.ta-eylem button.yesil { border-color: #86efac; color: #15803d; background: #f0fdf4; }
+.ta-hedefler { display: grid; gap: .4rem; }
+.ta-hedef { display: grid; text-align: left; border: 1px solid var(--cizgi); background: #fff; border-radius: 10px; padding: .6rem .75rem; font: inherit; color: inherit; cursor: pointer; }
+.ta-hedef:hover { border-color: var(--ana); background: #f7faff; }
+.ta-hedef small { color: var(--soluk); font-size: .78rem; }
+.ta-hedef-yeni { display: grid; gap: .3rem; border: 1px dashed var(--cizgi); border-radius: 10px; padding: .6rem .75rem; }
+/* Telefon: hızlı işlemler */
+.mh-eylem { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-bottom: .7rem; }
+.mh-btn { display: grid; justify-items: center; gap: .3rem; border: 0; background: #fff; border-radius: 14px; padding: .65rem .2rem .55rem; font: inherit; font-size: .76rem; font-weight: 700;
+  color: #334155; box-shadow: 0 1px 3px rgba(15,23,42,.08); cursor: pointer; }
+.mh-btn:active { transform: scale(.97); }
+.mh-ik { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: #fff; }
+.mh-ik svg { width: 22px; height: 22px; }
+.mh-btn.is .mh-ik { background: linear-gradient(135deg, #ff7a3d, #e6490a); }
+.mh-btn.fis .mh-ik { background: linear-gradient(135deg, #60a5fa, #2563eb); }
+.mh-btn.tahsilat .mh-ik { background: linear-gradient(135deg, #34d399, #059669); }
+.mh-btn.not .mh-ik { background: linear-gradient(135deg, #fbbf24, #d97706); }
+/* Telefon: özet kartları 3'lü */
+.mh-ozet { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; margin-bottom: .7rem; }
+.mh-ozet-k { display: grid; gap: .05rem; background: #fff; border-radius: 12px; padding: .55rem .6rem; text-decoration: none; color: inherit; box-shadow: 0 1px 3px rgba(15,23,42,.07);
+  border-left: 3px solid #cbd5e1; min-width: 0; }
+.mh-ozet-k b { font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-ozet-k small { color: var(--soluk); font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-oz-ik { font-size: .95rem; }
+.mh-ozet-k.mavi { border-left-color: #2563eb; } .mh-ozet-k.turuncu { border-left-color: #f59e0b; } .mh-ozet-k.kirmizi { border-left-color: #dc2626; }
+.mh-ozet-k.kirmizi b { color: #dc2626; }
+/* Telefon: Bugün akışı */
+.mh-akis { margin-bottom: .8rem; }
+.ak-ikon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; font-size: .9rem; background: #f1f5f9; }
+.ak-ikon.turuncu { background: #fef3c7; } .ak-ikon.mavi { background: #dbeafe; } .ak-ikon.kirmizi { background: #fee2e2; }
+/* Alttan açılan küçük pencere (telefonda) */
+@media (max-width: 860px) {
+  dialog.pencere.alt-pencere { height: auto; max-height: 85dvh; inset: auto 0 0 0; border-radius: 18px 18px 0 0; }
+  dialog.pencere.alt-pencere form { height: auto; max-height: 85dvh; }
+  dialog.pencere.alt-pencere header { padding-top: .75rem; }
+  .panel-ust .alt { display: none; }
+}
+body.mobil-kabuk dialog.pencere.alt-pencere { height: auto; max-height: 85dvh; inset: auto 0 0 0; border-radius: 18px 18px 0 0; }
+body.mobil-kabuk dialog.pencere.alt-pencere form { height: auto; max-height: 85dvh; }
+body.mobil-kabuk dialog.pencere.ta-tam { height: calc(100dvh - env(safe-area-inset-top) - 28px); }
+body.mobil-kabuk dialog.pencere.ta-tam form { height: 100%; }
+body.mobil-kabuk dialog.pencere.ta-tam .pencere-govde { flex: 1; overflow-y: auto; }
+.ta.buyuk .ta-ust { justify-content: flex-end; margin-bottom: -.3rem; }

@@ -26,7 +26,7 @@ const kontrol = (ad, ok, ek) => { console.log(ok ? 'OK  ' : 'HATA', ad, ok ? '' 
   await p.waitForFunction((n) => document.querySelectorAll('[data-kart="notlar"] .py-liste li').length === n - 1, once, { timeout: 6000 }).catch(() => {});
   kontrol('Tik atılan not düştü', (await p.$$eval('[data-kart="notlar"] .py-liste li', (l) => l.length)) === once - 1);
   // + Widget: kaldır ve geri ekle
-  await p.click('#pk-ekle'); const d = p.locator('dialog[open]').last();
+  await p.click('#pk-menu'); await p.click('dialog[open] [data-pm="ekle"]'); const d = p.locator('dialog[open]').last();
   kontrol('+ Widget penceresi tüm widget\'ları listeler', await d.locator('[data-widget]').count() >= 12);
   await d.locator('[data-widget="notlar"]').click();
   kontrol('Kaldırınca panelden gider', !(await p.$('[data-kart="notlar"]')));
@@ -51,7 +51,7 @@ const kontrol = (ad, ok, ek) => { console.log(ok ? 'OK  ' : 'HATA', ad, ok ? '' 
   kontrol('Eklenen iş havuz widget\'ında göründü', (await p.$$eval('[data-kart="havuz"] .mini-liste li', (l) => l.length)) === hOnce + 1 && (await p.textContent('[data-kart="havuz"]')).includes('Panelden + ile eklenen iş'));
   await p.screenshot({ path: '/tmp/panel_arti.png', clip: { x: 540, y: 380, width: 520, height: 330 } });
   const m = await gir('muhasebe', 'muhasebe1');
-  kontrol('Muhasebe de notlar ve havuz widget\'ını görür', !!(await m.$('[data-kart="notlar"]')) && !!(await m.$('[data-kart="havuz"]')) && !!(await m.$('#pk-ekle')));
+  kontrol('Muhasebe de notlar ve havuz widget\'ını görür', !!(await m.$('[data-kart="notlar"]')) && !!(await m.$('[data-kart="havuz"]')) && !!(await m.$('#pk-menu')));
   kontrol('Sayfa hatası yok', !hatalar.length, hatalar);
   await b.close();
   console.log(hata ? `\n${hata} KONTROL BAŞARISIZ` : '\nTÜM KONTROLLER BAŞARILI'); process.exit(hata ? 1 : 0);

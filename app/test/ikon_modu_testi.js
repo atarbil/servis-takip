@@ -25,7 +25,7 @@ const ok = (k, m) => { if (!k) { console.error('HATA:', m); process.exitCode = 1
   await p.screenshot({ path: '/tmp/im5.png' });
   await p.keyboard.down('Control'); for (let i = 0; i < 3; i++) await p.mouse.wheel(0, 100); await p.keyboard.up('Control'); await p.waitForTimeout(200);
   // Widget ekle / kaldır
-  await p.click('#im-panel #pk-ekle'); await p.waitForSelector('dialog[open] .widget-liste');
+  await p.click('#im-panel #pk-menu'); await p.click('dialog[open] [data-pm="ekle"]'); await p.waitForSelector('dialog[open] .widget-liste');
   ok((await p.$$('dialog[open] [data-widget]')).length >= 8, 'widget seçme penceresi');
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   await p.screenshot({ path: '/tmp/im1.png' });

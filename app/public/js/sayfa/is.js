@@ -1,6 +1,6 @@
 // Yönetici iş detayı
 import { api } from '../api.js';
-import { html, $, bildir, pencere, sor, onayla, para, saat, tarih, zaman, durumRozet, telLink, haritaLink, ONCELIK, DURUM } from '../ui.js';
+import { html, ham, $, bildir, pencere, sor, onayla, para, saat, tarih, zaman, durumRozet, telLink, haritaLink, ONCELIK, DURUM } from '../ui.js';
 import { planlaPenceresi, cariSecici, cariYeniYakala, cariFormu, silOnay } from '../bilesen.js';
 import { malzemeListesi, listedenAkisi, barkodAkisi, tanimsizAkisi, fotoAkisi } from './saha.js';
 import { teslimFormuYazdir } from '../belgeler.js';
@@ -56,7 +56,7 @@ export default async function (el, [id], ctx) {
         </div></div>
 
         <div class="kart"><div class="kart-ust"><h3>Malzemeler</h3><span class="bosluk"></span>
-          ${malzemeAcik ? html`<button class="btn ikincil kucuk" data-akis="liste">+ Ekle</button><button class="btn ikincil kucuk" data-akis="barkod">📷 Barkod</button><button class="btn ikincil kucuk" data-akis="tanimsiz">Tanımsız</button>` : ''}</div>
+          ${malzemeAcik ? html`<button class="btn ikincil kucuk" data-akis="liste">+ Ekle</button><button class="btn ikincil kucuk" data-akis="barkod">📷 Barkod</button><button class="btn ikincil kucuk" data-akis="tanimsiz">Tanımsız</button><button class="btn ikincil kucuk" data-parca-bul title="Teknik asistanla uyumlu parça bul">🔍 Parça bul</button>` : ''}</div>
           <div>${malzemeListesi(is, { silinebilir: malzemeAcik, maliyet: !ctx.muhasebe })}</div></div>
 
         <div class="kart"><div class="kart-ust"><h3>Fotoğraflar</h3><span class="bosluk"></span><button class="btn ikincil kucuk" data-akis="foto">+ Fotoğraf</button></div>
@@ -97,6 +97,15 @@ export function isOlaylari(el, is, ctx) {
   el.addEventListener('click', async (e) => {
     const g = e.target.closest('[data-git]');
     if (g) return ctx.git(g.dataset.git);
+    if (e.target.closest('[data-parca-bul]')) {
+      const { teknikAsistan } = await import('../teknikAsistan.js');
+      const cihaz = [is.cihaz?.marka, is.cihaz?.model].filter(Boolean).join(' ');
+      let eklendi = false;
+      await pencere({ baslik: 'Parça bul', icerik: ham('<div class="ta-pencere"></div>'), kaydetMetin: '', iptalMetin: '', genis: true, sinif: 'ta-tam',
+        acildi: (d) => teknikAsistan(d.querySelector('.ta-pencere'), ctx, { buyuk: true, tam: true, soru: cihaz, cari_id: is.cari_id || null, is_id: is.id, eklendi: () => { eklendi = true; } }) });
+      if (eklendi) yenile();
+      return;
+    }
     const ak = e.target.closest('[data-akis]');
     if (ak) {
       const t = ak.dataset.akis;

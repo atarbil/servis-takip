@@ -51,6 +51,16 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 20.12.2026 — 126: Açılış ekranı yenilendi
+- **⋯ düğmesi:** "＋ Widget" ve "⚙ Paneli düzenle" kalktı; selamlamanın sağında tek ⋯ düğmesi → Widget ekle / Paneli düzenle / Görünüm (telefonda alttan açılır).
+- **Telefon:** en üstte tek satır asistan çubuğu (📷 / 🎤); dokununca tam ekran asistan. Altında İş ekle · Satış fişi · Tahsilat · Not hızlı düğmeleri, 3'lü renkli özet kartları (dokununca ilgili liste), "Bugün" akışı (sahadakiler, bugün planlılar, vadesi geçen tahsilatlar). Bugünkü işler / sahada widget'ları telefonda akışa taşındı.
+- **Bilgisayar:** asistan daha ince (başlık yalnız sonuç varken).
+- **Asistan sonuçları:** satıra dokununca ＋ Fişe (taslak fiş ya da yeni fiş) / ＋ İşe (planlı-sahadaki iş) / ＋ Teklife (taslak teklif), ✓ Uyumlu, stokta yoksa 📝 Sipariş notu (Notlar'a), Kartı aç.
+- **Kendi uyumluluk listemiz** (db/050 urun_uyumluluk): "✓ Uyumlu" denen kart, o cihaz sorulunca yapay zekâya sorulmadan en üstte yeşil gelir; listeden çıkarılabilir. Parça koduyla aranıp işaretlenirse cihaz adı bir önceki aramadan önerilir.
+- **Son aramalar** (bu cihazda, kullanıcıya özel son 8) ve **Müşteri cihazından sor** (envanterdeki marka/model çipleri).
+- **İş detayında 🔍 Parça bul:** müşterinin cihazıyla hemen arar, "＋ Bu işe" ile malzeme olarak ekler.
+- Test: acilis_ekrani_testi (37/37).
+
 ### 19.12.2026 — 125: Sistem taraması ve optimizasyon (11 madde)
 - İstek: "Sistemi genel olarak tarayıp tekrarlayan işlemleri, gereksiz noktaları ve daha hızlı çalışmasını sağlayacak optimizasyonu önce bana aktar" → "Yukarıda yazdığın tüm maddeleri yap".
 - Ölçüm verisi: 3.000 cari, 6.000 ürün, 8.000 fiş (32.000 satır), 3.000 iş, 30.000 iş malzemesi.
