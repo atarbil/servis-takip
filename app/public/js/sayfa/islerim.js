@@ -110,6 +110,7 @@ export default async function (el, _p, ctx) {
         ${ctx.yonetici || ctx.mobil ? '' : html`<button class="btn birincil kucuk" id="tek-is-ekle">+ İş ekle</button>`}
         <button class="btn ikincil kucuk" id="yenile">↻ Yenile</button></div>
       ${bolumHtml(havuzSayi)}
+      ${ctx.yonetici ? '' : html`<div id="em-islerim" class="em-panel"></div>`}
       ${ctx.teknisyenModu ? html`<div class="bilgi-kutu">Teknisyen modundasınız: ${ctx.kullanici.ekip_id ? 'ekibinizin işleri' : 'tüm ekiplerin saha işleri'} görünüyor. Yönetici ekranına sağ üstteki "↩ Yönetici modu" ile dönersiniz.</div>`
         : !ctx.yonetici && !ctx.kullanici.ekip_id ? html`<div class="uyari-kutu">Hesabınız bir ekibe bağlı değil. Yöneticinizden ekip atamasını isteyin.</div>` : ''}
       ${gruplar.length ? gruplar.map(([ad, l]) => html`<div class="grup-baslik">${ad} (${l.length})</div>
@@ -122,6 +123,7 @@ export default async function (el, _p, ctx) {
           ${i.adres ? html`<div class="is-bilgi">📍 ${i.adres}</div>` : ''}</a>`)}`)
         : html`<div class="bos-durum"><b>Planlanmış işiniz yok</b>Yeni iş atandığında burada görünür.</div>`}`);
     $('#yenile', el).onclick = ciz;
+    if ($('#em-islerim', el)) import('../ekipMesaj.js').then((m) => m.ekipMesajKutusu($('#em-islerim', el), ctx, { sinir: 3 }));
     const te = $('#tek-is-ekle', el); if (te) te.onclick = async () => { if (await teknisyenIsEkle(ctx)) ciz(); };
     const s = $('#ekip', el);
     if (s) s.onchange = () => { ekipId = s.value; ciz(); };

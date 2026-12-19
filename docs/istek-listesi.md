@@ -51,6 +51,13 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 20.12.2026 — 127: Ekip mesajları (kim okudu bilgili)
+- Telefonda asistanın altındaki hızlı işlem düğmeleri (alt çubukta zaten olanlar) kalktı; yerine **ekip mesaj kutusu** geldi. Bilgisayarda panelde "Ekip mesajları" widget'ı, teknisyenlerde İşlerim ekranının üstünde.
+- Mesaj herkese gider, telefon bildirimi düşer (mesai dışıysa sabah). Her mesajın altında "✓✓ Herkes okudu" / "1 okudu · 2 okumadı · Mehmet"; dokununca kim hangi saatte okudu, kim okumadı listesi.
+- Kutu ekranda görünce okundu sayılır; okunmamışlar kırmızı çizgi ve "N yeni" rozetiyle 2 dk vurgulu kalır. 30 sn'de bir yenilenir. 🎤 ile sesle yazılabilir.
+- Kendi mesajını gönderen, herkesinkini yönetici silebilir. "Tümü" ile son 100 mesaj.
+- db/051 ekip_mesaj + ekip_mesaj_okuma; routes/mesaj.js. Test: ekip_mesaj_testi (16/16).
+
 ### 20.12.2026 — 126: Açılış ekranı yenilendi
 - **⋯ düğmesi:** "＋ Widget" ve "⚙ Paneli düzenle" kalktı; selamlamanın sağında tek ⋯ düğmesi → Widget ekle / Paneli düzenle / Görünüm (telefonda alttan açılır).
 - **Telefon:** en üstte tek satır asistan çubuğu (📷 / 🎤); dokununca tam ekran asistan. Altında İş ekle · Satış fişi · Tahsilat · Not hızlı düğmeleri, 3'lü renkli özet kartları (dokununca ilgili liste), "Bugün" akışı (sahadakiler, bugün planlılar, vadesi geçen tahsilatlar). Bugünkü işler / sahada widget'ları telefonda akışa taşındı.

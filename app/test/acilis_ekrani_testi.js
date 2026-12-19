@@ -102,11 +102,11 @@ let hata = 0; const kontrol = (ad, k, ek) => { console.log(`${k ? '✓' : '✗'}
   const m = await giris(await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'tr-TR' }));
   await m.goto(ADRES + '/#/panel'); await m.waitForTimeout(1500);
   kontrol('telefonda tek satır asistan çubuğu', await m.isVisible('#ta-panel .ta-cubuk') && !(await m.isVisible('#ta-panel textarea')));
-  kontrol('hızlı işlemler: İş ekle · Satış fişi · Tahsilat · Not', (await m.$$eval('.mh-btn', (x) => x.map((e) => e.textContent.trim()).join('|'))) === 'İş ekle|Satış fişi|Tahsilat|Not');
+  kontrol('hızlı işlem düğmeleri kalktı, yerinde ekip mesaj kutusu', !(await m.$('.mh-btn')) && await m.isVisible('#em-panel .em-form textarea'));
   kontrol('özet kartları 3\'lü (6 adet)', (await m.$$('.mh-ozet-k')).length === 6 && (await m.$eval('.mh-ozet', (e) => getComputedStyle(e).gridTemplateColumns.split(' ').length)) === 3);
   kontrol('Bugün akışı var', await m.isVisible('.mh-akis'));
   kontrol('telefonda büyük özet kartı tekrar yok', !(await m.$('[data-kart="sayilar"]')));
-  kontrol('Bugünkü işler / sahada widget tekrar yok', !(await m.$('[data-kart="bugun"]')) && !(await m.$('[data-kart="sahada"]')));
+  kontrol('Bugünkü işler / sahada / mesaj widget tekrar yok', !(await m.$('[data-kart="bugun"]')) && !(await m.$('[data-kart="sahada"]')) && !(await m.$('[data-kart="mesaj"]')));
   kontrol('telefonda yatay taşma yok', (await m.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 1);
   await m.screenshot({ path: '/tmp/acilis_mobil.png', fullPage: false });
   // Asistan tam ekran
@@ -126,13 +126,6 @@ let hata = 0; const kontrol = (ad, k, ek) => { console.log(`${k ? '✓' : '✗'}
   kontrol('⋯ menüsü telefonda alttan açılıyor', kutu.alt <= 1 && kutu.y > 200, kutu);
   await m.screenshot({ path: '/tmp/acilis_menu.png' });
   await m.click('dialog[open] .kapat');
-  // Not hızlı işlemi
-  await m.tap('#mh-not'); await m.waitForSelector('dialog[open] textarea');
-  await m.fill('dialog[open] textarea', 'Telefondan hızlı not'); await m.click('dialog[open] button[type=submit]'); await m.waitForTimeout(600);
-  kontrol('Not düğmesiyle not eklendi', (await y('GET', '/not-defteri?durum=acik')).j.satirlar.some((n) => n.metin === 'Telefondan hızlı not'));
-  await m.tap('#mh-is'); await m.waitForTimeout(500);
-  kontrol('İş ekle penceresi açılıyor', await m.isVisible('dialog[open]'));
-
   kontrol('sayfa hatası yok', !hatalar.length, hatalar);
   await b.close(); process.exit(hata ? 1 : 0);
 })();
