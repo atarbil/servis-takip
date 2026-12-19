@@ -6,6 +6,8 @@ const { sifrele, coz } = require('./sifre');
 
 const ADRES = process.env.GEMINI_ADRES || 'https://generativelanguage.googleapis.com';
 const VARSAYILAN_MODEL = 'gemini-flash-latest'; // Google'ın güncel Flash modeline yönlenen takma ad (model adı değişince bozulmasın)
+// Ana model yoğunsa sırayla denenecek yedekler (ücretsiz hesapta da açık Flash / Flash-Lite modelleri)
+const YEDEK_MODELLER = ['gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'];
 const GUNLUK_SINIR = Number(process.env.ASISTAN_GUNLUK) || 200; // tüm kullanıcılar toplamı (ücretsiz kotayı korumak için)
 
 class AsistanHata extends Error {}
@@ -72,26 +74,41 @@ async function sor(db, soru) {
   if (gun !== bugun) { gun = bugun; sayac = 0; }
   if (sayac >= GUNLUK_SINIR) throw new AsistanHata(`Bugünkü soru sınırı (${GUNLUK_SINIR}) doldu; yarın yeniden açılır.`);
   sayac++;
-  let arama = a.arama;
-  let { durum, j, zamanAsimi } = await istek(a, soru, arama);
-  // Google aramalı yanıt çok uzun sürdüyse aramasız hızlı yanıt iste
-  if (zamanAsimi && arama) { ({ durum, j, zamanAsimi } = await istek(a, soru, false)); if (durum === 200) arama = false; }
-  if (zamanAsimi) throw new AsistanHata('Gemini zamanında yanıt vermedi (zaman aşımı). Biraz sonra yeniden deneyin.');
-  // Ücretsiz hesapta Google araması kapalı / kotası dolu olabilir: aramasız dene
-  if (arama && (durum === 429 || durum === 400 || durum === 403) && !/API key/i.test(j?.error?.message || '')) {
-    const ilkHata = JSON.stringify(j?.error || '');
-    const ikinci = await istek(a, soru, false);
-    ({ durum, j } = ikinci);
-    if (durum === 200) {
-      arama = false;
-      // Arama ücretsiz hesapta hiç yoksa sonraki sorularda boşuna denenmesin (anahtar yeniden girilince sıfırlanır)
-      if (/search|grounding|tool/i.test(ilkHata) && !/quota|rate|exhausted/i.test(ilkHata)) await yaz(db, 'gemini_arama', 'kapali');
+  // Bir modelle dene (arama → gerekirse aramasız)
+  async function modelle(model) {
+    const am = { ...a, model };
+    let arama = a.arama;
+    let { durum, j, zamanAsimi } = await istek(am, soru, arama);
+    // Google aramalı yanıt çok uzun sürdüyse aramasız hızlı yanıt iste
+    if (zamanAsimi && arama) { ({ durum, j, zamanAsimi } = await istek(am, soru, false)); if (durum === 200) arama = false; }
+    if (zamanAsimi) return { durum: 0, j: {}, arama };
+    // Ücretsiz hesapta Google araması kapalı / kotası dolu olabilir: aramasız dene
+    if (arama && (durum === 429 || durum === 400 || durum === 403) && !/API key/i.test(j?.error?.message || '')) {
+      const ilkHata = JSON.stringify(j?.error || '');
+      ({ durum, j } = await istek(am, soru, false));
+      if (durum === 200) {
+        arama = false;
+        // Arama ücretsiz hesapta hiç yoksa sonraki sorularda boşuna denenmesin (anahtar yeniden girilince sıfırlanır)
+        if (/search|grounding|tool/i.test(ilkHata) && !/quota|rate|exhausted/i.test(ilkHata)) await yaz(db, 'gemini_arama', 'kapali');
+      }
     }
+    return { durum, j, arama };
+  }
+  // Model yoğun / geçici hata (503 "high demand", 500, 502, 504) ya da yedek model yoksa (404): sıradaki modele geç
+  const modeller = [...new Set([a.model, ...YEDEK_MODELLER])];
+  let durum; let j; let arama; let kullanilan = a.model;
+  for (let i = 0; i < modeller.length; i++) {
+    kullanilan = modeller[i];
+    ({ durum, j, arama } = await modelle(kullanilan));
+    const gecici = [500, 502, 503, 504].includes(durum) || /high demand|overloaded|UNAVAILABLE/i.test(j?.error?.message || j?.error?.status || '');
+    if (durum === 200 || !(gecici || durum === 404 || (durum === 429 && i < modeller.length - 1))) break;
+    console.warn(`[asistan] ${kullanilan}: ${durum} ${String(j?.error?.message || '').slice(0, 80)} → sıradaki model`);
   }
   if (durum !== 200) {
     const m = j?.error?.message || `HTTP ${durum}`;
     if (durum === 0) throw new AsistanHata('Gemini zamanında yanıt vermedi (zaman aşımı). Biraz sonra yeniden deneyin.');
     if (durum === 429) throw new AsistanHata('Gemini ücretsiz kullanım sınırı doldu; biraz sonra yeniden deneyin.');
+    if ([500, 502, 503, 504].includes(durum) || /high demand|overloaded/i.test(m)) throw new AsistanHata('Gemini şu an çok yoğun (Google tarafı, geçici). Birkaç dakika sonra yeniden deneyin; bu arada Claude / Google düğmelerini kullanabilirsiniz.');
     if (/API key/i.test(m) || durum === 401 || durum === 403) throw new AsistanHata('Gemini anahtarı geçersiz. Ayarlar → Yapay zekâ ekranından yeniden girin.');
     if (durum === 404) throw new AsistanHata(`Model bulunamadı (${a.model}). Ayarlar → Yapay zekâ ekranından model adını değiştirin.`);
     throw new AsistanHata(`Gemini yanıt vermedi: ${m.slice(0, 200)}`);
@@ -106,7 +123,7 @@ async function sor(db, soru) {
   for (const c of aday?.groundingMetadata?.groundingChunks || []) {
     const u = c.web?.uri; if (u && !kaynaklar.some((k) => k.adres === u) && /^https?:\/\//.test(u)) kaynaklar.push({ adres: u, baslik: c.web?.title || u });
   }
-  const sonuc = { metin, kodlar, kaynaklar: kaynaklar.slice(0, 6), arama: !!aday?.groundingMetadata || (arama && kaynaklar.length > 0), model: a.model };
+  const sonuc = { metin, kodlar, kaynaklar: kaynaklar.slice(0, 6), arama: !!aday?.groundingMetadata || (arama && kaynaklar.length > 0), model: kullanilan };
   onbellek.set(n, sonuc); if (onbellek.size > 300) onbellek.delete(onbellek.keys().next().value);
   return sonuc;
 }

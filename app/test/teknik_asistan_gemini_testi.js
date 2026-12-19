@@ -11,6 +11,8 @@ const mock = http.createServer((req, res) => {
     istekler.push({ yol: req.url, key, arama: !!b.tools, soru: b.contents?.[0]?.parts?.[0]?.text });
     const yaz = (d, j) => { res.writeHead(d, { 'content-type': 'application/json' }); res.end(JSON.stringify(j)); };
     if (key === 'AIzaYAVAS_ARAMA_000000000000000000' && b.tools) return setTimeout(() => { try { yaz(200, {}); } catch { /* */ } }, 4000);
+    if (key === 'AIzaYOGUN_MODEL_00000000000000000000' && /flash-latest/.test(req.url)) return yaz(503, { error: { code: 503, status: 'UNAVAILABLE', message: 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.' } });
+    if (key === 'AIzaHEP_YOGUN_0000000000000000000000') return yaz(503, { error: { code: 503, status: 'UNAVAILABLE', message: 'This model is currently experiencing high demand.' } });
     if (key === 'AIzaGECERSIZ_ANAHTAR_000000000000') return yaz(400, { error: { code: 400, message: 'API key not valid. Please pass a valid API key.' } });
     if (key === 'AIzaARAMASIZ_HESAP_00000000000000' && b.tools) return yaz(400, { error: { code: 400, message: 'Search Grounding is not supported for this tier.' } });
     yaz(200, { candidates: [{ content: { parts: [{ text: '**Samsung M2070** için uyumlu toner:\n- Orijinal: **MLT-D111S** (1.000 sayfa)\n- Yüksek kapasite: MLT-D111L\n\nKODLAR: MLT-D111S, MLT-D111L' }] },
@@ -67,6 +69,14 @@ const mock = http.createServer((req, res) => {
   await y('POST', '/asistan/ayar', { anahtar: 'AIzaYAVAS_ARAMA_000000000000000000' });
   const ry = await y('POST', '/asistan/sor', { soru: 'Kyocera 2040 toner' });
   kontrol('arama zaman aşımında aramasız yanıt geliyor', ry.s === 200 && ry.j.arama === false && /MLT-D111S/.test(ry.j.metin));
+  // Model yoğun (503): yedek modele geçer
+  await y('POST', '/asistan/ayar', { anahtar: 'AIzaYOGUN_MODEL_00000000000000000000' });
+  const rm = await y('POST', '/asistan/sor', { soru: 'Lexmark MX722 hangi toner' });
+  kontrol('yoğun modelde yedek modelle yanıt (aramalı)', rm.s === 200 && rm.j.model === 'gemini-2.5-flash' && rm.j.arama === true);
+  await y('POST', '/asistan/ayar', { anahtar: 'AIzaHEP_YOGUN_0000000000000000000000' });
+  const rh = await y('POST', '/asistan/sor', { soru: 'Lexmark MX 711 toner' });
+  kontrol('hepsi yoğunsa Türkçe açıklama', rh.s === 400 && /çok yoğun/.test(rh.j.hata));
+  await y('POST', '/asistan/ayar', { anahtar: 'AIzaGECERLI_ANAHTAR_1234567890abcd' });
   // Teknisyen de sorabilir ama ayar yapamaz
   const ekip = await y('POST', '/ekipler', { ad: 'Saha 1' });
   await y('POST', '/kullanicilar', { ad_soyad: 'Tek Nisyen', kullanici_adi: 'tek1', sifre: '12345678', rol: 'teknisyen', ekip_id: ekip.j?.id });

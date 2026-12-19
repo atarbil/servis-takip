@@ -51,6 +51,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 19.12.2026 — 115: Gemini "high demand" (503) — yedek modele geçiş
+- Kullanıcı ekran görüntüsü: "This model is currently experiencing high demand…" / "arama yapmıyor".
+- Ana model yoğun ya da geçici hata verirse (500/502/503/504, ya da model yok 404) sırayla gemini-2.5-flash → gemini-flash-lite-latest → gemini-2.5-flash-lite deneniyor; her birinde önce Google aramalı. Yanıtın üstünde kullanılan model yazıyor. Hepsi yoğunsa Türkçe açıklama.
+- Test: teknik_asistan_gemini_testi.js (yoğun model, hepsi yoğun).
+
 ### 19.12.2026 — 114: "Gemini'ye ulaşılamadı (internet / zaman aşımı)"
 - Kullanıcı ekran görüntüsü: "hp 1102 hangi toneri kullanır?" sorusunda bağlantı hatası.
 - Büyük olasılıkla Google aramalı yanıt 45 sn sınırını aştı. Aramalı istek 60 sn bekliyor; aşarsa aramasız hızlı yanıt isteniyor (35 sn). Anlık bağlantı kopmasında bir kez yeniden deneniyor.
