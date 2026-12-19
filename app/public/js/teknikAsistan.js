@@ -75,7 +75,7 @@ export function teknikAsistan(kap, ctx, secenek = {}) {
   const sonucHtml = () => {
     if (yukleniyor && !yanit && !yanitBekle) return html`<div class="ta-bos">Stok kartlarında aranıyor…</div>`;
     if (!sonuclar) return '';
-    const yanitBlok = yanitBekle ? html`<div class="ta-yanit bekliyor"><span class="ta-nokta"></span> Gemini araştırıyor…</div>`
+    const yanitBlok = yanitBekle ? html`<div class="ta-yanit bekliyor"><span class="ta-nokta"></span> Gemini Google'da araştırıyor… <small class="soluk">(20–40 sn sürebilir)</small></div>`
       : yanit ? html`<div class="ta-yanit">
           <div class="ta-yanit-ust">✦ Gemini${yanit.arama ? ' · Google aramalı' : ' · arama yapılmadı, kodları teyit edin'}${yanit.onbellekten ? ' · daha önce soruldu' : ''}</div>
           <div class="ta-metin">${ham(mdHtml(yanit.metin))}</div>

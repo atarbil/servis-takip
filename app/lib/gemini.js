@@ -44,10 +44,21 @@ async function istek(a, soru, arama) {
     ...(arama ? { tools: [{ google_search: {} }] } : {}),
   };
   let r;
-  try {
-    r = await fetch(`${ADRES}/v1beta/models/${encodeURIComponent(a.model)}:generateContent`, {
-      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': a.anahtar }, body: JSON.stringify(govde), signal: AbortSignal.timeout(45000) });
-  } catch { throw new AsistanHata('Gemini\'ye ulaşılamadı (internet / zaman aşımı).'); }
+  const sure = arama ? (Number(process.env.GEMINI_ARAMA_SURE) || 60000) : (Number(process.env.GEMINI_SURE) || 35000);
+  for (let deneme = 1; ; deneme++) {
+    try {
+      r = await fetch(`${ADRES}/v1beta/models/${encodeURIComponent(a.model)}:generateContent`, {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': a.anahtar }, body: JSON.stringify(govde), signal: AbortSignal.timeout(sure) });
+      break;
+    } catch (e) {
+      const zaman = e?.name === 'TimeoutError' || e?.name === 'AbortError';
+      const kod = e?.cause?.code || e?.cause?.name || e?.code || e?.name || 'bilinmiyor';
+      console.warn(`[asistan] Gemini isteği başarısız (deneme ${deneme}, arama ${arama ? 'açık' : 'kapalı'}): ${kod}`);
+      if (zaman) return { durum: 0, zamanAsimi: true, j: {} };
+      if (deneme < 2) { await new Promise((ok) => setTimeout(ok, 800)); continue; } // anlık bağlantı kopması: bir kez daha
+      throw new AsistanHata(`Gemini'ye ulaşılamadı (ağ hatası: ${kod}). Sunucunun internet / DNS bağlantısını kontrol edin.`);
+    }
+  }
   const j = await r.json().catch(() => ({}));
   return { durum: r.status, j };
 }
@@ -62,7 +73,10 @@ async function sor(db, soru) {
   if (sayac >= GUNLUK_SINIR) throw new AsistanHata(`Bugünkü soru sınırı (${GUNLUK_SINIR}) doldu; yarın yeniden açılır.`);
   sayac++;
   let arama = a.arama;
-  let { durum, j } = await istek(a, soru, arama);
+  let { durum, j, zamanAsimi } = await istek(a, soru, arama);
+  // Google aramalı yanıt çok uzun sürdüyse aramasız hızlı yanıt iste
+  if (zamanAsimi && arama) { ({ durum, j, zamanAsimi } = await istek(a, soru, false)); if (durum === 200) arama = false; }
+  if (zamanAsimi) throw new AsistanHata('Gemini zamanında yanıt vermedi (zaman aşımı). Biraz sonra yeniden deneyin.');
   // Ücretsiz hesapta Google araması kapalı / kotası dolu olabilir: aramasız dene
   if (arama && (durum === 429 || durum === 400 || durum === 403) && !/API key/i.test(j?.error?.message || '')) {
     const ilkHata = JSON.stringify(j?.error || '');
@@ -76,6 +90,7 @@ async function sor(db, soru) {
   }
   if (durum !== 200) {
     const m = j?.error?.message || `HTTP ${durum}`;
+    if (durum === 0) throw new AsistanHata('Gemini zamanında yanıt vermedi (zaman aşımı). Biraz sonra yeniden deneyin.');
     if (durum === 429) throw new AsistanHata('Gemini ücretsiz kullanım sınırı doldu; biraz sonra yeniden deneyin.');
     if (/API key/i.test(m) || durum === 401 || durum === 403) throw new AsistanHata('Gemini anahtarı geçersiz. Ayarlar → Yapay zekâ ekranından yeniden girin.');
     if (durum === 404) throw new AsistanHata(`Model bulunamadı (${a.model}). Ayarlar → Yapay zekâ ekranından model adını değiştirin.`);

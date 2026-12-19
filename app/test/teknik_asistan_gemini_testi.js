@@ -10,6 +10,7 @@ const mock = http.createServer((req, res) => {
     const b = JSON.parse(g || '{}'); const key = req.headers['x-goog-api-key'];
     istekler.push({ yol: req.url, key, arama: !!b.tools, soru: b.contents?.[0]?.parts?.[0]?.text });
     const yaz = (d, j) => { res.writeHead(d, { 'content-type': 'application/json' }); res.end(JSON.stringify(j)); };
+    if (key === 'AIzaYAVAS_ARAMA_000000000000000000' && b.tools) return setTimeout(() => { try { yaz(200, {}); } catch { /* */ } }, 4000);
     if (key === 'AIzaGECERSIZ_ANAHTAR_000000000000') return yaz(400, { error: { code: 400, message: 'API key not valid. Please pass a valid API key.' } });
     if (key === 'AIzaARAMASIZ_HESAP_00000000000000' && b.tools) return yaz(400, { error: { code: 400, message: 'Search Grounding is not supported for this tier.' } });
     yaz(200, { candidates: [{ content: { parts: [{ text: '**Samsung M2070** için uyumlu toner:\n- Orijinal: **MLT-D111S** (1.000 sayfa)\n- Yüksek kapasite: MLT-D111L\n\nKODLAR: MLT-D111S, MLT-D111L' }] },
@@ -62,6 +63,10 @@ const mock = http.createServer((req, res) => {
   const n = istekler.length;
   await y('POST', '/asistan/sor', { soru: 'HP M404 toner' });
   kontrol('sonraki soruda arama boşuna denenmiyor', istekler.length === n + 1 && !istekler.at(-1).arama);
+  // Aramalı yanıt gecikirse aramasız yanıta düşer
+  await y('POST', '/asistan/ayar', { anahtar: 'AIzaYAVAS_ARAMA_000000000000000000' });
+  const ry = await y('POST', '/asistan/sor', { soru: 'Kyocera 2040 toner' });
+  kontrol('arama zaman aşımında aramasız yanıt geliyor', ry.s === 200 && ry.j.arama === false && /MLT-D111S/.test(ry.j.metin));
   // Teknisyen de sorabilir ama ayar yapamaz
   const ekip = await y('POST', '/ekipler', { ad: 'Saha 1' });
   await y('POST', '/kullanicilar', { ad_soyad: 'Tek Nisyen', kullanici_adi: 'tek1', sifre: '12345678', rol: 'teknisyen', ekip_id: ekip.j?.id });

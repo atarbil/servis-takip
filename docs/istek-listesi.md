@@ -51,6 +51,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 19.12.2026 — 114: "Gemini'ye ulaşılamadı (internet / zaman aşımı)"
+- Kullanıcı ekran görüntüsü: "hp 1102 hangi toneri kullanır?" sorusunda bağlantı hatası.
+- Büyük olasılıkla Google aramalı yanıt 45 sn sınırını aştı. Aramalı istek 60 sn bekliyor; aşarsa aramasız hızlı yanıt isteniyor (35 sn). Anlık bağlantı kopmasında bir kez yeniden deneniyor.
+- Hata mesajı artık nedeni ayırıyor: zaman aşımı / ağ hatası (kodla: ENOTFOUND, ECONNRESET…); sunucu günlüğüne de yazılıyor. Bekleme yazısı "20–40 sn sürebilir".
+- Test: teknik_asistan_gemini_testi.js (yavaş arama senaryosu).
+
 ### 19.12.2026 — 113: Teknik asistan görünümü yenilendi
 - İstek: "teknik asistanı güzelleştirelim" (ikon modunda kutu daralmış, soru alanı küçük kalıyordu).
 - Turuncu logo rozeti + başlık + alt satır (Gemini / stok), sağda büyük saat; tam genişlik arama çubuğu (büyüteç, içte 🎤, turuncu Sor), odakta turuncu halka.
