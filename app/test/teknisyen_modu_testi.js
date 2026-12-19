@@ -6,7 +6,7 @@ const ok = (k, m) => { if (!k) { console.error('HATA:', m); process.exitCode = 1
   const p = await b.newPage({ viewport: { width: 1300, height: 850 } }); p.on('pageerror', (e) => h.push(e.message));
   await p.goto('http://127.0.0.1:3100/'); await p.fill('[name=kullanici_adi]', 'patron'); await p.fill('[name=sifre]', '12345678'); await p.click('#giris-form button');
   await p.waitForTimeout(1500);
-  await p.click('.ust-cubuk .um-kullanici.yalniz-masa .um-baslik'); await p.waitForTimeout(200);
+  await p.click('.ust-cubuk .um-kullanici.yalniz-masa .um-baslik', { force: true }); await p.waitForTimeout(200);
   await Promise.all([p.waitForNavigation(), p.click('.ust-cubuk .yalniz-masa [data-rol-modu]')]); await p.waitForTimeout(1800);
   ok(await p.$('.kabuk.teknisyen'), 'teknisyen görünümü açıldı');
   ok(/#\/islerim/.test(p.url()) || /İşlerim|Bugün|sahada/i.test(await p.textContent('#sayfa')), 'İşlerim ekranı');

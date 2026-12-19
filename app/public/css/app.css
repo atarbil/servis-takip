@@ -2496,7 +2496,7 @@ body.im-suruklen { user-select: none; } body.im-suruklen #im-pencere iframe { po
 .im-sag { display: flex; align-items: center; gap: 4px; margin-left: auto; height: 100%; flex: none; }
 .im-sag .um-kullanici .um-baslik { height: 42px; border-radius: 7px; }
 .im-sag .um-kullanici .um-ad { display: none; }
-.im-sag .um-acilir { top: auto !important; bottom: calc(100% + 8px); }
+.im-sag .um-acilir:not(.umk) { top: auto !important; bottom: calc(100% + 8px); }
 .im-saat { font-size: 12px; text-align: right; line-height: 1.25; padding: 0 8px; color: #0f172a; font-variant-numeric: tabular-nums; }
 .im-masa-goster { width: 10px; height: 100%; border: 0; border-left: 1px solid #cbd5e1; background: none; cursor: pointer; }
 .im-masa-goster:hover { background: rgba(255,255,255,.8); }
@@ -2895,3 +2895,37 @@ body.mobil-kabuk .ta-form .ses-btn { width: 36px; height: 36px; bottom: 3px; rig
 .yuz-satir { display: flex; align-items: center; gap: .6rem; border: 1px solid var(--cizgi); border-radius: 10px; padding: .5rem .7rem; }
 .yuz-satir span { flex: 1; display: grid; } .yuz-satir small { color: var(--soluk); font-size: .75rem; }
 .form-hata .baglanti { display: inline; border: 0; background: none; padding: 0; color: #2563eb; text-decoration: underline; font: inherit; cursor: pointer; }
+/* Kişisel menü: sağdan boydan açılan panel (bilgisayar) */
+.umk-ust, .umk-bolum, .umk-kapat { display: none; }
+@media (min-width: 1025px) {
+  .um-kullanici .um-acilir.umk { position: fixed; top: 0; right: 0; bottom: auto; height: 100vh; height: 100dvh; left: auto; width: 320px; max-width: 92vw; border-radius: 16px 0 0 16px; padding: 0;
+    display: none; flex-direction: column; border: 0; border-left: 1px solid var(--cizgi); box-shadow: -18px 0 50px rgb(15 23 42 / .25); z-index: 200; }
+  .um-kullanici.acik .um-acilir.umk { display: flex !important; animation: umk-ac .2s ease-out; }
+  @keyframes umk-ac { from { opacity: 0; clip-path: inset(0 0 0 30%); } to { opacity: 1; clip-path: inset(0); } }
+  .umk .umk-ust { display: flex; align-items: center; gap: .75rem; padding: 1.1rem 1rem 1rem; border-bottom: 1px solid var(--cizgi);
+    background: linear-gradient(135deg, #2b333d, #23292f); color: #fff; border-radius: 16px 0 0 0; }
+  .umk .avatar.buyuk { width: 46px; height: 46px; font-size: 1rem; flex: none; background: #e6490a; color: #fff; }
+  .umk-kim { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+  .umk-kim b { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .umk-kim small { color: #cbd5e1; font-size: .78rem; }
+  .umk .umk-kapat { display: grid; place-items: center; width: 32px !important; height: 32px; padding: 0 !important; border-radius: 8px !important; color: #fff !important; background: rgba(255,255,255,.12) !important; }
+  .umk .umk-kapat:hover { background: rgba(255,255,255,.22) !important; }
+  .umk-govde { flex: 1; overflow-y: auto; padding: .5rem .6rem; display: flex; flex-direction: column; gap: 1px; }
+  .umk .umk-bolum { display: flex; align-items: center; gap: .4rem; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--soluk); padding: .5rem .7rem .3rem; }
+  .umk-ayar { border-top: 1px solid var(--cizgi); background: #f8fafc; padding: .4rem .6rem calc(.6rem + env(safe-area-inset-bottom)); border-radius: 0 0 0 16px; }
+  .umk-ayar .umk-bolum { color: #475569; }
+  .umk-cark { color: #e6490a; }
+  .umk .umk-cikis { margin-top: .3rem; color: #b91c1c; }
+  .umk .umk-cikis .ikon { color: #b91c1c; }
+  .umk a, .umk button { font-size: .92rem; }
+  .im-sag .um-kullanici .um-acilir.umk { bottom: auto !important; }
+}
+@media (min-width: 1025px) { .umk .umk-ust { text-align: left; } .umk-kim b, .umk-kim small { text-align: left; } }
+@media (min-width: 1025px) {
+  html.kurumsal body .ust-duzen .ust-cubuk .um-kullanici .um-acilir.umk, html.kurumsal body .um-kullanici .um-acilir.umk {
+    position: fixed !important; padding: 0 !important; min-width: 0 !important; width: 320px !important; border: 0 !important; border-left: 1px solid var(--cizgi) !important;
+    border-radius: 14px 0 0 14px !important; box-shadow: -18px 0 50px rgb(15 23 42 / .25) !important; background: #fff !important; }
+  html.kurumsal body .ust-duzen .ust-cubuk .um-kullanici.acik .um-acilir.umk, html.kurumsal body .um-kullanici.acik .um-acilir.umk { display: flex !important; }
+  html.kurumsal .umk .umk-ust { border-radius: 16px 0 0 0 !important; }
+}
+@media (min-width: 1025px) { .umk .umk-cikis, .umk .umk-cikis span, .umk .umk-cikis .ikon { color: #b91c1c !important; } }

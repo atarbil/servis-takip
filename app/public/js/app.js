@@ -74,17 +74,26 @@ let ikonModuAcik = false; let ikonApi = null;
 const kullaniciGrup = (ek) => html`<div class="um-grup um-kullanici ${ek}" data-grup="kullanici">
     <button type="button" class="um-baslik" aria-haspopup="true" aria-expanded="false"><span class="avatar">${(ctx.kullanici.ad_soyad || '?').split(' ').map((x) => x[0]).slice(0, 2).join('')}</span>
       <span class="um-ad">${ctx.kullanici.ad_soyad}</span><span class="um-ok">${ikon('asagi', 16)}</span></button>
-    <div class="um-acilir sag" role="menu">${KULLANICI_MENU.filter(menuIzinli).map(menuLink)}
-      <hr>${uygulamaKurulu() ? '' : html`<button type="button" role="menuitem" data-uygulama>📱<span>Telefona uygulama olarak ekle</span></button>`}
-      ${matchMedia('(max-width: 860px)').matches && !MASAUSTU_UYG ? html`<button type="button" role="menuitem" data-mobil-gorunum>📱<span>Mobil görünüme dön</span></button>` : ''}
-      ${ek === 'yalniz-mobil' ? '' : html`<button type="button" role="menuitem" data-calisma-modu>🗔<span>Çalışma modu: <b>${ikonModuAcik ? 'İkon' : 'Menü'}</b> → ${ikonModuAcik ? 'Menü' : 'İkon'}</span></button>`}
-      ${ctx.patron ? html`<button type="button" role="menuitem" data-rol-modu>🔧<span>Teknisyen moduna geç</span></button>` : ''}
-      <button type="button" role="menuitem" data-tema-degis>🎨<span>Görünüm: <b>${document.body.classList.contains('kurumsal') ? 'Kurumsal' : 'Klasik'}</b> → ${document.body.classList.contains('kurumsal') ? 'Klasik' : 'Kurumsal'}</span></button>
-      <button type="button" role="menuitem" data-masaustu hidden>🖥<span>Masaüstü uygulaması</span></button>
-      <button type="button" role="menuitem" data-bildirim>🔔<span>Bildirimler</span></button>
-      <button type="button" role="menuitem" data-sifre>${ikon('anahtar')}<span>Şifre değiştir</span></button>
-      <button type="button" role="menuitem" data-yuz-ayar>🙂<span>Yüz tanıma ile giriş</span></button>
-      <button type="button" role="menuitem" data-cikis>${ikon('cikis')}<span>Çıkış</span></button></div></div>`;
+    <div class="um-acilir sag umk" role="menu">
+      <div class="umk-ust"><span class="avatar buyuk">${(ctx.kullanici.ad_soyad || '?').split(' ').map((x) => x[0]).slice(0, 2).join('')}</span>
+        <span class="umk-kim"><b>${ctx.kullanici.ad_soyad}</b><small>${ctx.patron ? 'Patron' : ctx.muhasebe ? 'Muhasebe' : ctx.kullanici.rol === 'teknisyen' ? 'Teknisyen' : 'Yönetici'} · ${ctx.kullanici.kullanici_adi}</small></span>
+        <button type="button" class="umk-kapat" data-umk-kapat aria-label="Kapat">✕</button></div>
+      <div class="umk-govde">
+        <div class="umk-bolum">Kişisel</div>
+        ${uygulamaKurulu() ? '' : html`<button type="button" role="menuitem" data-uygulama>📱<span>Telefona uygulama olarak ekle</span></button>`}
+        ${matchMedia('(max-width: 860px)').matches && !MASAUSTU_UYG ? html`<button type="button" role="menuitem" data-mobil-gorunum>📱<span>Mobil görünüme dön</span></button>` : ''}
+        ${ek === 'yalniz-mobil' ? '' : html`<button type="button" role="menuitem" data-calisma-modu>🗔<span>Çalışma modu: <b>${ikonModuAcik ? 'İkon' : 'Menü'}</b> → ${ikonModuAcik ? 'Menü' : 'İkon'}</span></button>`}
+        ${ctx.patron ? html`<button type="button" role="menuitem" data-rol-modu>🔧<span>Teknisyen moduna geç</span></button>` : ''}
+        <button type="button" role="menuitem" data-tema-degis>🎨<span>Görünüm: <b>${document.body.classList.contains('kurumsal') ? 'Kurumsal' : 'Klasik'}</b> → ${document.body.classList.contains('kurumsal') ? 'Klasik' : 'Kurumsal'}</span></button>
+        <button type="button" role="menuitem" data-masaustu hidden>🖥<span>Masaüstü uygulaması</span></button>
+        <button type="button" role="menuitem" data-bildirim>🔔<span>Bildirimler</span></button>
+        <button type="button" role="menuitem" data-sifre>${ikon('anahtar')}<span>Şifre değiştir</span></button>
+        <button type="button" role="menuitem" data-yuz-ayar>🙂<span>Yüz tanıma ile giriş</span></button>
+        <button type="button" role="menuitem" data-cikis class="umk-cikis">${ikon('cikis')}<span>Çıkış</span></button>
+      </div>
+      ${KULLANICI_MENU.filter(menuIzinli).length ? html`<div class="umk-ayar"><div class="umk-bolum"><svg class="umk-cark" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg> Ayarlar</div>
+        ${KULLANICI_MENU.filter(menuIzinli).map(menuLink)}</div>` : ''}
+    </div></div>`;
 const menuHtml = () => html`${MASAUSTU_MENU.filter(menuIzinli).map((m) => (m.alt ? grupHtml(m) : menuLink(m)))}${kullaniciGrup('yalniz-mobil')}`;
 
 const IKON = {
@@ -507,6 +516,21 @@ function grupAc(g, ac, odak = false) {
   if (!cekmeceMi() && ac) menuKapat(g);
   g.classList.toggle('acik', ac);
   $('.um-baslik', g).setAttribute('aria-expanded', ac ? 'true' : 'false');
+  // Kişisel panel ekranın sağına boydan yapışsın: dönüşüm (transform / filtre) olan bir üst öğe "fixed" konumu
+  // kendine göre yapıyorsa (üst çubuk, ikon modu görev çubuğu) kaydırmayı geri al
+  const umk = ac && !cekmeceMi() && $('.umk', g);
+  if (umk) {
+    umk.style.top = ''; umk.style.right = ''; umk.style.height = '';
+    // Açan düğmeyi örtmesin: üst çubuktaysa çubuğun altından, ikon modunda görev çubuğunun üstüne kadar
+    const cubuk = g.closest('#im-gorev, .ust-cubuk')?.getBoundingClientRect();
+    const altta = !!g.closest('#im-gorev');
+    const ust = cubuk && !altta ? Math.max(0, cubuk.bottom) : 0;
+    const alt = cubuk && altta ? cubuk.top : innerHeight;
+    const r = umk.getBoundingClientRect(); // "fixed" bir üst öğeye göre kaymışsa düzelt
+    umk.style.top = `${ust - r.top}px`;
+    umk.style.right = `${-(innerWidth - r.right)}px`;
+    umk.style.height = `${alt - ust}px`;
+  }
   if (ac && odak) $('.um-acilir [role=menuitem]', g)?.focus();
 }
 function menuBagla() {
@@ -552,7 +576,7 @@ function menuBagla() {
     const acik = $('.um-grup.acik');
     if (acik) { menuKapat(); $('.um-baslik', acik).focus(); } else if ($('#ust-menu.acik')) cekmece(false);
   });
-  document.addEventListener('click', (e) => { if (!e.target.closest('.um-grup')) menuKapat(); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.um-grup') || e.target.closest('[data-umk-kapat]')) menuKapat(); });
   $$('.ust-cubuk a[data-yol], .ust-cubuk .ust-logo').forEach((a) => a.addEventListener('click', () => { menuKapat(); cekmece(false); }));
   $('#btn-menu').onclick = () => cekmece(true);
   $('#btn-menu-kapat').onclick = () => cekmece(false);

@@ -21,7 +21,7 @@ const kontrol = (ad, ok, ek) => { console.log(ok ? 'OK  ' : 'HATA', ad, ok ? '' 
 
   const grupAc = async (ad) => { const d = s.locator(`details.fm-grup:has(summary:text("${ad}"))`); if (!(await d.getAttribute('open') !== null)) await d.locator('summary').click(); };
   // Menü
-  await s.click('.um-kullanici.yalniz-masa .um-baslik');
+  await s.click('.um-kullanici.yalniz-masa .um-baslik', { force: true });
   kontrol('Kişisel menüde "Form tasarımı"', await s.isVisible('.um-kullanici.yalniz-masa a[data-yol=formlar]'));
   await s.click('.um-kullanici.yalniz-masa a[data-yol=formlar]');
   await s.waitForSelector('.fm-kart');

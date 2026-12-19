@@ -51,6 +51,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 19.12.2026 — 122: Kişisel menü sağdan boydan açılan panel
+- İstek: "bu menü isim üzerine gelince boydan açılsın sağ tarafta harici bir pencere gibi; ayarlar kısmı en altta çark simgesi olsun, kişisel menüler en üstte olsun".
+- Bilgisayarda (≥1025 px) isim üzerine gelince sağda tam boy panel: üstte avatar + ad + rol + ✕; "Kişisel" bölümü (çalışma modu, teknisyen modu, görünüm, masaüstü, bildirimler, şifre, yüz tanıma, Çıkış); en altta çarklı "Ayarlar" bölümü (Ayarlar, Form tasarımı, Silinenler, Programı güncelle).
+- Üst çubuktaysa çubuğun altından, ikon modunda görev çubuğunun üstüne kadar açılır (açan ismi örtmez); dönüşümlü üst öğelerin "fixed" kaymasını düzeltir. Kurumsal tema kurallarıyla uyumlu. Telefon / dar ekran eski akordeon menü.
+
 ### 19.12.2026 — 121: Yüz tanıma: telefon menüsünde yoktu, teklif bir kez çıkıyordu
 - Kullanıcı: "kaçırdım daha da gelmiyor soru".
 - Telefon menüsüne (Menü → Hesap) "🙂 Yüz tanıma ile giriş" eklendi. Teklif bu cihaz eklenene kadar şifreyle girişlerde en çok 3 kez çıkıyor, 20 sn ekranda kalıyor ve menü yolunu da söylüyor.

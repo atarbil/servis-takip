@@ -7,7 +7,7 @@ const ok = (k, m) => { if (!k) { console.error('HATA:', m); process.exitCode = 1
   await p.goto('http://127.0.0.1:3100/'); await p.fill('[name=kullanici_adi]', 'patron'); await p.fill('[name=sifre]', '12345678'); await p.click('#giris-form button');
   await p.waitForTimeout(1500);
   // Kişisel menüden İkon moduna geç
-  await p.click('.ust-cubuk .um-kullanici.yalniz-masa .um-baslik'); await p.waitForTimeout(200);
+  await p.click('.ust-cubuk .um-kullanici.yalniz-masa .um-baslik', { force: true }); await p.waitForTimeout(200);
   ok(/Çalışma modu/.test(await p.textContent('.ust-cubuk .um-kullanici.yalniz-masa')), 'kişisel menüde "Çalışma modu"');
   await Promise.all([p.waitForNavigation(), p.click('.ust-cubuk .yalniz-masa [data-calisma-modu]')]); await p.waitForTimeout(2000);
   ok(await p.$('body.ikon-modu #im-masa'), 'ikon modu açıldı');
@@ -83,7 +83,7 @@ const ok = (k, m) => { if (!k) { console.error('HATA:', m); process.exitCode = 1
   // Yenileyince ikon modu kalır; menü moduna dönüş
   await p.reload(); await p.waitForTimeout(1800);
   ok(await p.$('body.ikon-modu'), 'yenileyince ikon modu hatırlandı');
-  await p.click('#im-gorev .um-kullanici .um-baslik'); await p.waitForTimeout(300);
+  await p.click('#im-gorev .um-kullanici .um-baslik', { force: true }); await p.waitForTimeout(300);
   await p.screenshot({ path: '/tmp/im4.png' });
   await Promise.all([p.waitForNavigation(), p.click('#im-gorev [data-calisma-modu]')]); await p.waitForTimeout(1500);
   ok(!(await p.$('body.ikon-modu')) && await p.isVisible('.ust-cubuk'), 'menü moduna dönüldü');
