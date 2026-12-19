@@ -2837,3 +2837,37 @@ body.mobil-kabuk .ta-form .ses-btn { width: 36px; height: 36px; bottom: 4px; rig
 .ta-kaynak { font-size: .74rem; color: var(--soluk); display: flex; flex-wrap: wrap; gap: .2rem .6rem; }
 .ta-kaynak a { color: #2563eb; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ai-adim { margin: 0 0 .6rem; padding-left: 1.2rem; display: grid; gap: .3rem; }
+/* Teknik asistan — yeni görünüm */
+.im-saat-w.im-ta-w { display: block; }
+.ta { width: 100%; gap: .6rem; }
+.ta-ust { gap: .6rem; align-items: center; }
+.ta-logo { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; flex: none;
+  background: linear-gradient(135deg, #ff7a3d, #e6490a 55%, #b8360a); box-shadow: 0 4px 10px rgba(230,73,10,.3); }
+.ta-baslik-kap { display: grid; line-height: 1.15; min-width: 0; }
+.ta-baslik { color: #0f172a; font-size: .98rem; font-weight: 800; }
+.ta-alt { font-size: .72rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ta-ust-eylem { display: flex; gap: 4px; margin-left: auto; }
+.ta-ust .ta-ust-eylem + .ta-saat { margin-left: .8rem; }
+.ta-ust .ta-ust-eylem .ta-ikon { margin: 0; }
+.ta-saat { font-size: 2.1rem; font-weight: 250; letter-spacing: -.02em; color: #0f172a; }
+.ta-saat small { font-size: .72rem; letter-spacing: 0; color: #64748b; }
+.ta-form { position: relative; display: flex; align-items: center; gap: 0; background: #fff; border: 1.5px solid #d8dee8; border-radius: 14px;
+  padding: 4px 4px 4px 0; box-shadow: 0 1px 2px rgba(15,23,42,.06); transition: border-color .15s, box-shadow .15s; }
+.ta-form:focus-within { border-color: #e6490a; box-shadow: 0 0 0 4px rgba(230,73,10,.12); }
+.ta-ara-ikon { color: #94a3b8; display: grid; place-items: center; padding: 0 .35rem 0 .75rem; flex: none; }
+.ta-form .ses-kap { flex: 1; min-width: 0; }
+.ta-form textarea, .ta-form .ses-kap > textarea { border: 0 !important; box-shadow: none !important; background: transparent; outline: none; height: 42px; min-height: 42px;
+  padding: .7rem 3rem .5rem .1rem; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ta-form .ses-btn { width: 36px; height: 36px; right: 6px; bottom: 3px; background: #fff1ea; color: #e6490a; box-shadow: none; }
+.ta-form .ses-btn.dinliyor { background: #dc2626; color: #fff; }
+.ta-sor { flex: none; border: 0; border-radius: 10px; padding: 0 1.15rem; height: 42px; font: inherit; font-weight: 800; color: #fff; cursor: pointer;
+  background: linear-gradient(135deg, #ff6a2b, #e6490a); box-shadow: 0 3px 8px rgba(230,73,10,.28); }
+.ta-sor:hover { filter: brightness(1.06); } .ta-sor:active { transform: translateY(1px); }
+.ta-oneri { display: flex; flex-wrap: wrap; gap: .4rem; }
+.ta-cip { border: 1px solid #e2e8f0; background: rgba(255,255,255,.75); border-radius: 999px; padding: .28rem .7rem; font: inherit; font-size: .8rem; color: #334155; cursor: pointer; }
+.ta-cip:hover { border-color: #e6490a; color: #c2410c; background: #fff7f2; }
+.ta-yanit { background: #fff; border-color: #e2e8f0; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+.ta-liste li { background: #fff; border: 1px solid #eef2f7; }
+.ta-panel { background: linear-gradient(180deg, #fff, #fbfcfe); }
+body.mobil-kabuk .ta-form .ses-btn { width: 36px; height: 36px; bottom: 3px; right: 6px; }
+@media (max-width: 760px) { .ta-alt { display: none; } .ta-oneri { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .ta-cip { white-space: nowrap; } }

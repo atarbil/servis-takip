@@ -51,6 +51,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 19.12.2026 — 113: Teknik asistan görünümü yenilendi
+- İstek: "teknik asistanı güzelleştirelim" (ikon modunda kutu daralmış, soru alanı küçük kalıyordu).
+- Turuncu logo rozeti + başlık + alt satır (Gemini / stok), sağda büyük saat; tam genişlik arama çubuğu (büyüteç, içte 🎤, turuncu Sor), odakta turuncu halka.
+- Boşken hızlı şablon çipleri: Toner uyumu / RAM desteği / Adaptör / Disk-SSD (model adını yazmak için imleç başa gelir). Yanıt ve stok satırları beyaz kart.
+
 ### 18.12.2026 — 112: Gemini anahtarı "biçimi hatalı" diyordu
 - Kullanıcı: "anahtar biçimi hatalı diyor".
 - Katı biçim denetimi (yalnız harf-rakam-_-, 20–120) kaldırıldı: kopyalarken gelen boşluk / satır sonu / tırnak temizleniyor, Google'ın yeni biçimli (noktalı vb.) anahtarları kabul ediliyor; yalnız Türkçe harf / açıklama içeren metin reddediliyor. Geçerliliği "Bağlantıyı dene" gösteriyor.

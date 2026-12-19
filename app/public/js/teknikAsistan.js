@@ -101,14 +101,19 @@ export function teknikAsistan(kap, ctx, secenek = {}) {
   };
   const ciz = () => {
     const odak = document.activeElement?.name === 'ta-soru' && kap.contains(document.activeElement);
-    kap.innerHTML = String(html`<div class="ta ${secenek.buyuk ? 'buyuk' : ''}">
-      <div class="ta-ust"><span class="ta-baslik">✦ Teknik asistan</span>
+    kap.innerHTML = String(html`<div class="ta ${secenek.buyuk ? 'buyuk' : ''} ${sonuclar || yanitBekle || yanit ? 'dolu' : ''}">
+      <div class="ta-ust">
+        <span class="ta-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg></span>
+        <span class="ta-baslik-kap"><span class="ta-baslik">Teknik asistan</span><small class="ta-alt">${hazir ? 'Gemini + Google araması · stok kartları' : 'Stok kartları · Claude · Google'}</small></span>
+        ${!secenek.buyuk && sonuclar ? html`<span class="ta-ust-eylem"><button type="button" class="ta-ikon" data-ta-buyut title="Büyüt" aria-label="Büyüt">⤢</button><button type="button" class="ta-ikon" data-ta-kapat title="Temizle" aria-label="Sonucu temizle">✕</button></span>` : ''}
         ${secenek.saat ? html`<span class="ta-saat">${ham(saatHtml())}</span>` : ''}
-        ${!secenek.buyuk && sonuclar ? html`<button type="button" class="ta-ikon" data-ta-buyut title="Büyüt" aria-label="Büyüt">⤢</button><button type="button" class="ta-ikon" data-ta-kapat title="Kapat" aria-label="Sonucu kapat">✕</button>` : ''}</div>
-      <div class="ta-form">
-        <textarea name="ta-soru" rows="1" placeholder="Ör. Samsung M2070 hangi toner? · Lenovo V15 G2 kaç GB RAM alır?" aria-label="Teknik soru">${soru}</textarea>
-        <button type="button" class="btn birincil" data-ta-sor>Sor</button>
       </div>
+      <div class="ta-form">
+        <span class="ta-ara-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+        <textarea name="ta-soru" rows="1" placeholder="Model ya da parça kodu yazın… ör. Samsung M2070 hangi toner?" aria-label="Teknik soru">${soru}</textarea>
+        <button type="button" class="ta-sor" data-ta-sor>Sor</button>
+      </div>
+      ${!sonuclar && !yanitBekle && !yanit ? html`<div class="ta-oneri">${[['🖨', 'Toner uyumu', ' hangi toneri kullanır?'], ['💾', 'RAM desteği', ' en fazla kaç GB RAM destekler, hangi tip?'], ['🔌', 'Adaptör', ' için uyumlu adaptör (volt / amper / uç)'], ['💽', 'Disk / SSD', ' hangi SSD takılır (M.2 / SATA)?']].map(([i, ad, ek]) => html`<button type="button" class="ta-cip" data-ta-sablon="${ek}">${i} ${ad}</button>`)}</div>` : ''}
       ${sonucHtml()}
     </div>`);
     const alan = kap.querySelector('textarea');
@@ -133,6 +138,12 @@ export function teknikAsistan(kap, ctx, secenek = {}) {
   kap.addEventListener('keydown', (e) => { if (e.target.name === 'ta-soru' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sor(); } });
   kap.addEventListener('click', (e) => {
     if (e.target.closest('[data-ta-sor]')) return sor();
+    const sb = e.target.closest('[data-ta-sablon]');
+    if (sb) { // Şablon: model adı başa yazılsın diye imleç başta
+      const a = kap.querySelector('textarea'); const ek = sb.dataset.taSablon;
+      const govde = a.value.trim().replace(/\s+(hangi toneri|en fazla kaç|için uyumlu adaptör|hangi SSD).*$/i, '');
+      a.value = govde + ek; a.focus(); a.setSelectionRange(govde.length, govde.length); return;
+    }
     const kb = e.target.closest('[data-ta-kod]');
     if (kb) { yukleniyor = true; ciz(); stokAra(kb.dataset.taKod).then((l) => { sonuclar = l; yukleniyor = false; sakla(); ciz(); }); return; }
     // Claude sorunun hazır yazılı açılmadığı durumda yapıştırılabilsin diye panoya da kopyala
