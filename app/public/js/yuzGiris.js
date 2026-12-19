@@ -71,10 +71,12 @@ export async function yuzTeklif() {
   try {
     if (localStorage.getItem('yuz-teklif') !== '1') return;
     localStorage.removeItem('yuz-teklif');
-    if (yuzKayitli() || localStorage.getItem('yuz-teklif-hayir') || !(await yuzDestek())) return;
-    localStorage.setItem('yuz-teklif-hayir', '1'); // yalnız bir kez sor
+    // Bu cihaz eklenene kadar şifreyle girişlerde en çok 3 kez sor
+    const n = Number(localStorage.getItem('yuz-teklif-sayi')) || 0;
+    if (yuzKayitli() || n >= 3 || !(await yuzDestek())) return;
+    localStorage.setItem('yuz-teklif-sayi', String(n + 1));
   } catch { return; }
-  bildir('Bir dahaki sefere şifre yazmadan, yüz tanıma / parmak iziyle girmek ister misiniz?', 'bilgi', 15000, { eylem: { metin: '🙂 Aç', fn: async () => {
+  bildir('Bir dahaki sefere şifre yazmadan, yüz tanıma / parmak iziyle girmek ister misiniz? (Sonra da Menü → Hesap → Yüz tanıma ile giriş)', 'bilgi', 20000, { eylem: { metin: '🙂 Aç', fn: async () => {
     try { await yuzKaydet(); bildir('Yüz tanımayla giriş açıldı.', 'basari'); } catch (err) { bildir(hataMetni(err), 'hata', 6000); }
   } } });
 }

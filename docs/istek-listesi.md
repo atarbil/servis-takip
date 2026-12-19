@@ -51,6 +51,10 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 19.12.2026 — 121: Yüz tanıma: telefon menüsünde yoktu, teklif bir kez çıkıyordu
+- Kullanıcı: "kaçırdım daha da gelmiyor soru".
+- Telefon menüsüne (Menü → Hesap) "🙂 Yüz tanıma ile giriş" eklendi. Teklif bu cihaz eklenene kadar şifreyle girişlerde en çok 3 kez çıkıyor, 20 sn ekranda kalıyor ve menü yolunu da söylüyor.
+
 ### 19.12.2026 — 120: iPhone "kaydedilmiş geçiş anahtarınız yok" penceresi
 - Kullanıcı ekran görüntüsü: cihaz eklenmeden yüz tanıma düğmesine basınca iOS "QR kodunu tara / güvenlik anahtarı" penceresi çıkıyordu.
 - Bu cihazda kayıt yoksa düğme önce yol gösteriyor (şifreyle gir → 🙂 Aç / kişisel menü → Bu cihazı ekle); "Daha önce açtım, dene" ile yine de denenebilir (ör. Safari'de açılıp ana ekran simgesinden girilen durum).

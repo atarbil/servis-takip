@@ -55,6 +55,16 @@ let hata = 0; const kontrol = (ad, k) => { console.log(`${k ? '✓' : '✗'} ${a
   await p.click('[data-yuz-giris]'); await p.waitForTimeout(2000);
   kontrol('kaldırılan cihazla giriş yok, açıklama var', (await y('GET', '/ben')).s === 401 && /bulunamadı/.test(await p.textContent('.form-hata')));
   kontrol('şifreyle giriş hâlâ çalışıyor', (await y('POST', '/giris', { kullanici_adi: 'patron', sifre: '12345678' })).s === 200);
+  // Telefon: Menü → Hesap → Yüz tanıma ile giriş
+  const { devices } = require('/opt/npm-tools/node_modules/playwright');
+  const ct = await b.newContext({ ...devices['iPhone 13'] });
+  const pt = await ct.newPage(); pt.on('pageerror', (e) => hatalar.push(e.message));
+  await pt.goto(ADRES + '/'); await pt.fill('[name=kullanici_adi]', 'patron'); await pt.fill('[name=sifre]', '12345678'); await pt.click('#giris-form button:not([type])'); await pt.waitForTimeout(2000);
+  await pt.click('#mk-alt [data-menu]'); await pt.waitForTimeout(500);
+  if (!(await pt.isVisible('[data-m="yuz"]'))) await pt.click('[data-grup="hesap"] .mk-grup-bas'); await pt.waitForTimeout(400);
+  await pt.click('[data-m="yuz"]'); await pt.waitForTimeout(1000);
+  kontrol('telefon menüsünden yüz tanıma penceresi açılıyor', /Yüz tanıma \/ parmak izi ile giriş/.test(await pt.textContent('dialog[open]')));
+  await pt.screenshot({ path: '/tmp/yuz_mobil.png' });
   kontrol('sayfa hatası yok', !hatalar.length); if (hatalar.length) console.log(hatalar);
   await b.close(); process.exit(hata ? 1 : 0);
 })();

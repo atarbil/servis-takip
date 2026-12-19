@@ -83,6 +83,7 @@ export async function mobilKabuk(ctx, a) {
           <button type="button" data-m="masa"><i class="mk-emo">🖥</i><span>Bilgisayar görünümü</span></button>
           ${ctx.patron ? html`<button type="button" data-m="kar"></button>` : ''}
           <button type="button" data-m="bildirim"><i class="mk-emo">🔔</i><span>Bildirimler</span></button>
+          <button type="button" data-m="yuz"><i class="mk-emo">🙂</i><span>Yüz tanıma ile giriş</span></button>
           <button type="button" data-m="sifre">${ikon('anahtar', 24)}<span>Şifre değiştir</span></button>
           <button type="button" data-m="cikis" class="tehlike">${ikon('cikis', 24)}<span>Çıkış</span></button>`)}
       </div>`);
@@ -108,6 +109,7 @@ export async function mobilKabuk(ctx, a) {
       else if (m === 'kar') import('../app.js').then((x) => x.karDegistir());
       else if (m === 'bildirim') import('../bildirim.js').then((x) => x.bildirimPenceresi());
       else if (m === 'sifre') sifreDegistir();
+      else if (m === 'yuz') import('../yuzGiris.js').then((y) => y.yuzPenceresi());
       else if (m === 'cikis') cikis();
       else if (m === 'uygulama') uygulamaEkle();
     });
