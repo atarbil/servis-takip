@@ -15,13 +15,15 @@ const mock = http.createServer((req, res) => {
       return res.end(JSON.stringify(k === 'gsk_GECERLI_ANAHTAR_123456789012'
         ? { choices: [{ message: { content: 'Samsung M2070: **MLT-D111S** toner kullanır.\nKODLAR: MLT-D111S' } }] } : { error: { message: 'Invalid API Key' } }));
     }
-    istekler.push({ yol: req.url, key, arama: !!b.tools, soru: b.contents?.[0]?.parts?.[0]?.text, dusunmeKapali: b.generationConfig?.thinkingConfig?.thinkingBudget === 0 });
+    const resimli = (b.contents?.[0]?.parts || []).some((x) => x.inline_data);
+    istekler.push({ resimli, mime: (b.contents?.[0]?.parts || []).find((x) => x.inline_data)?.inline_data.mime_type, yol: req.url, key, arama: !!b.tools, soru: (b.contents?.[0]?.parts || []).find((x) => x.text)?.text, dusunmeKapali: b.generationConfig?.thinkingConfig?.thinkingBudget === 0 });
     const yaz = (d, j) => { res.writeHead(d, { 'content-type': 'application/json' }); res.end(JSON.stringify(j)); };
     if (key === 'AIzaYAVAS_ARAMA_000000000000000000' && b.tools) return setTimeout(() => { try { yaz(200, {}); } catch { /* */ } }, 4000);
     if (key === 'AIzaYOGUN_MODEL_00000000000000000000' && /flash-lite-latest/.test(req.url)) return yaz(503, { error: { code: 503, status: 'UNAVAILABLE', message: 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.' } });
     if (key === 'AIzaHEP_YOGUN_0000000000000000000000') return yaz(503, { error: { code: 503, status: 'UNAVAILABLE', message: 'This model is currently experiencing high demand.' } });
     if (key === 'AIzaGECERSIZ_ANAHTAR_000000000000') return yaz(400, { error: { code: 400, message: 'API key not valid. Please pass a valid API key.' } });
     if (key === 'AIzaARAMASIZ_HESAP_00000000000000' && b.tools) return yaz(400, { error: { code: 400, message: 'Search Grounding is not supported for this tier.' } });
+    if (resimli) return yaz(200, { candidates: [{ content: { parts: [{ text: 'Cihaz: **Samsung Xpress M2070**\nBu yazıcı **MLT-D111S** toner kullanır.\nKODLAR: MLT-D111S, M2070' }] }, groundingMetadata: { groundingChunks: [] } }] });
     yaz(200, { candidates: [{ content: { parts: [{ text: '**Samsung M2070** için uyumlu toner:\n- Orijinal: **MLT-D111S** (1.000 sayfa)\n- Yüksek kapasite: MLT-D111L\n\nKODLAR: MLT-D111S, MLT-D111L' }] },
       ...(b.tools ? { groundingMetadata: { groundingChunks: [{ web: { uri: 'https://www.samsung.com/toner', title: 'samsung.com' } }] } } : {}) }] });
   });
@@ -72,6 +74,22 @@ const mock = http.createServer((req, res) => {
   kontrol('kaynak bağlantısı', (await p.getAttribute('#ta-panel .ta-kaynak a', 'href')) === 'https://www.samsung.com/toner');
   kontrol('yanıttaki kodlar stokta bulundu', /MLT-D111S/.test(await p.textContent('#ta-panel .ta-liste')) && /MLT-D111L/.test(await p.textContent('#ta-panel .ta-liste')));
   await p.screenshot({ path: '/tmp/ai_widget.png' });
+  // Fotoğrafla sor (soru boş)
+  await p.click('#ta-panel [data-ta-kapat]'); await p.waitForTimeout(200);
+  const groqOnce = istekler.filter((x) => x.groq).length;
+  await p.setInputFiles('#ta-panel [data-ta-dosya]', '/tmp/etiket.png'); await p.waitForTimeout(600);
+  kontrol('fotoğraf önizlemesi', await p.isVisible('#ta-panel .ta-ek img'));
+  await p.click('#ta-panel [data-ta-sor]'); await p.waitForTimeout(2000);
+  const rq = istekler.filter((x) => !x.groq).at(-1);
+kontrol('fotoğraf Gemini\'ye JPEG olarak gitti', rq.resimli && rq.mime === 'image/jpeg' && /Fotoğraftaki cihaz/.test(rq.soru));
+  kontrol('Groq fotoğraflı soruda çağrılmadı', istekler.filter((x) => x.groq).length === groqOnce);
+  kontrol('tanınan cihaz gösteriliyor', /Samsung Xpress M2070/.test(await p.textContent('#ta-panel .ta-cihaz')));
+  kontrol('tanınan cihaza göre stokta toner bulundu', /MLT-D111S/.test(await p.textContent('#ta-panel .ta-liste')));
+  await p.screenshot({ path: '/tmp/ai_foto.png' });
+  await p.click('#ta-panel [data-ta-foto-sil]'); await p.waitForTimeout(200);
+  kontrol('fotoğraf kaldırılabiliyor', !(await p.$('#ta-panel .ta-ek')));
+  kontrol('desteklenmeyen biçim reddediliyor', (await y('POST', '/asistan/sor', { soru: 'x', resim: { mime: 'application/pdf', veri: 'AAAA' } })).s === 400);
+  await p.fill('#ta-panel textarea', 'Samsung M2070 hangi toner?'); await p.press('#ta-panel textarea', 'Enter'); await p.waitForTimeout(1500);
   const once = istekler.length;
   await p.fill('#ta-panel textarea', 'samsung m2070 hangi toner'); await p.press('#ta-panel textarea', 'Enter'); await p.waitForTimeout(1500);
   kontrol('aynı soru tekrar: Gemini\'ye gitmedi (kota harcanmadı)', istekler.length === once && /daha önce soruldu/.test(await p.textContent('#ta-panel .ta-yanit')));

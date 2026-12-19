@@ -51,6 +51,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 19.12.2026 — 117: Teknik asistana fotoğrafla soru
+- İstek: "soruyu resimle de sorabileyim, makinanın modelini resimden de bulup bana öneride bulunabilsin".
+- Widget'ta 📷 düğmesi (telefonda kamera / galeri), masaüstünde Ctrl+V ile yapıştırma ve sürükle-bırak. Fotoğraf tarayıcıda küçültülüp (1600 px JPEG) Gemini'ye gider; soru boşsa "cihazın marka-modelini bul, uyumlu sarf/parça öner".
+- Gemini yanıtında "Cihaz: …" ayrı gösterilir; tanınan model ve kodlar stokta aranır. Groq fotoğraf görmediği için fotoğraflı soruda çağrılmaz. Fotoğraflı sorular fotoğraf özetine göre önbelleğe alınır.
+- Test: teknik_asistan_gemini_testi.js (fotoğraflı soru).
+
 ### 19.12.2026 — 116: Teknik asistan: Gemini hızlandı + Groq aynı anda
 - İstek: "başka ücretsiz daha hızlı model var mı" → "ikisinde de aynı anda arasın".
 - Gemini: varsayılan hafif model gemini-flash-lite-latest (eski varsayılan flash-latest buna çevrilir), "düşünme" kapalı (thinkingBudget 0; desteklemeyen modelde açık haliyle yeniden denenir). Yedek sırası: 2.5-flash-lite → 2.5-flash → flash-latest.

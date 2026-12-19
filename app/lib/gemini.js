@@ -47,10 +47,14 @@ function kodlariAyir(metin) {
   return { metin: metin.slice(0, km.index).trim(), kodlar: km[1].split(/[,;]/).map((x) => x.replace(/[*`]/g, '').trim()).filter((x) => x && x !== '-' && x.length <= 40).slice(0, 12) };
 }
 
-async function istek(a, soru, arama, dusunme = false) {
+const SISTEM_RESIM = ' Kullanıcı bir fotoğraf eklediyse: önce fotoğraftaki cihazın (etiket, ön panel, logo, model plakası) marka ve modelini oku/tanı; ' +
+  'yanıtın İLK satırına "Cihaz: <marka model>" yaz (okuyamadıysan "Cihaz: okunamadı" yaz ve ne görmen gerektiğini söyle), sonra o cihaz için soruyu yanıtla; ' +
+  'soru yoksa uyumlu sarf malzemesi / yedek parçaları öner. Fotoğrafta parça (toner, RAM, adaptör) varsa üzerindeki kodu oku ve uyumlu cihazları söyle. ' +
+  'Bulduğun cihaz modelini de KODLAR satırına ekle.';
+async function istek(a, soru, arama, dusunme = false, resim = null) {
   const govde = {
-    systemInstruction: { parts: [{ text: SISTEM }] },
-    contents: [{ role: 'user', parts: [{ text: soru }] }],
+    systemInstruction: { parts: [{ text: SISTEM + (resim ? SISTEM_RESIM : '') }] },
+    contents: [{ role: 'user', parts: [...(resim ? [{ inline_data: { mime_type: resim.mime, data: resim.veri } }] : []), { text: soru }] }],
     // Kısa teknik soru: "düşünme" adımı kapalı (yanıt saniyeler içinde); model desteklemezse açık haliyle yeniden denenir
     generationConfig: { temperature: 0.2, maxOutputTokens: 1200, ...(dusunme ? {} : { thinkingConfig: { thinkingBudget: 0 } }) },
     ...(arama ? { tools: [{ google_search: {} }] } : {}),
@@ -75,10 +79,11 @@ async function istek(a, soru, arama, dusunme = false) {
   return { durum: r.status, j };
 }
 
-async function sor(db, soru) {
+async function sor(db, soru, resim = null) {
   const a = await ayarlar(db);
   if (!a.tanimli) throw new AsistanHata('Gemini anahtarı girilmemiş (Ayarlar → Yapay zekâ).');
-  const n = normal(soru);
+  // Fotoğraflı soruda önbellek anahtarı fotoğrafın özeti
+  const n = normal(soru) + (resim ? `#${require('crypto').createHash('sha1').update(resim.veri).digest('hex')}` : '');
   if (onbellek.has(n)) return { ...onbellek.get(n), onbellekten: true };
   const bugun = new Date().toISOString().slice(0, 10);
   if (gun !== bugun) { gun = bugun; sayac = 0; }
@@ -89,15 +94,15 @@ async function sor(db, soru) {
     const am = { ...a, model };
     let arama = a.arama;
     let dusunme = false;
-    let { durum, j, zamanAsimi } = await istek(am, soru, arama);
-    if (durum === 400 && /thinking/i.test(j?.error?.message || '')) { dusunme = true; ({ durum, j, zamanAsimi } = await istek(am, soru, arama, true)); }
+    let { durum, j, zamanAsimi } = await istek(am, soru, arama, false, resim);
+    if (durum === 400 && /thinking/i.test(j?.error?.message || '')) { dusunme = true; ({ durum, j, zamanAsimi } = await istek(am, soru, arama, true, resim)); }
     // Google aramalı yanıt çok uzun sürdüyse aramasız hızlı yanıt iste
-    if (zamanAsimi && arama) { ({ durum, j, zamanAsimi } = await istek(am, soru, false, dusunme)); if (durum === 200) arama = false; }
+    if (zamanAsimi && arama) { ({ durum, j, zamanAsimi } = await istek(am, soru, false, dusunme, resim)); if (durum === 200) arama = false; }
     if (zamanAsimi) return { durum: 0, j: {}, arama };
     // Ücretsiz hesapta Google araması kapalı / kotası dolu olabilir: aramasız dene
     if (arama && (durum === 429 || durum === 400 || durum === 403) && !/API key/i.test(j?.error?.message || '')) {
       const ilkHata = JSON.stringify(j?.error || '');
-      ({ durum, j } = await istek(am, soru, false, dusunme));
+      ({ durum, j } = await istek(am, soru, false, dusunme, resim));
       if (durum === 200) {
         arama = false;
         // Arama ücretsiz hesapta hiç yoksa sonraki sorularda boşuna denenmesin (anahtar yeniden girilince sıfırlanır)
@@ -130,11 +135,14 @@ async function sor(db, soru) {
   if (!metin) throw new AsistanHata('Gemini boş yanıt döndürdü; soruyu farklı yazmayı deneyin.');
   let kodlar;
   ({ metin, kodlar } = kodlariAyir(metin));
+  const cm = metin.match(/^\s*\**Cihaz\**\s*:\s*\**(.+?)\**\s*$/im);
+  const cihaz = cm && !/okunamad/i.test(cm[1]) ? cm[1].replace(/[*`]/g, '').trim().slice(0, 80) : null;
+  if (cihaz) metin = metin.replace(cm[0], '').trim(); // ekranda ayrıca gösteriliyor
   const kaynaklar = [];
   for (const c of aday?.groundingMetadata?.groundingChunks || []) {
     const u = c.web?.uri; if (u && !kaynaklar.some((k) => k.adres === u) && /^https?:\/\//.test(u)) kaynaklar.push({ adres: u, baslik: c.web?.title || u });
   }
-  const sonuc = { metin, kodlar, kaynaklar: kaynaklar.slice(0, 6), arama: !!aday?.groundingMetadata || (arama && kaynaklar.length > 0), model: kullanilan };
+  const sonuc = { metin, kodlar, cihaz, resimli: !!resim, kaynaklar: kaynaklar.slice(0, 6), arama: !!aday?.groundingMetadata || (arama && kaynaklar.length > 0), model: kullanilan };
   onbellek.set(n, sonuc); if (onbellek.size > 300) onbellek.delete(onbellek.keys().next().value);
   return sonuc;
 }

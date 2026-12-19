@@ -40,8 +40,18 @@ module.exports = (r, { db, web, G, Y }) => {
     try { return await gq.sor(db, soru); } catch (e) { return cevir(e); }
   });
   r.post('/asistan/sor', G, async (req) => {
-    const soru = String(req.body?.soru || '').trim().slice(0, 500);
+    let soru = String(req.body?.soru || '').trim().slice(0, 500);
+    // İsteğe bağlı fotoğraf (cihaz etiketi vb.): { mime, veri(base64) }, en çok ~6 MB
+    const rs = req.body?.resim;
+    let resim = null;
+    if (rs) {
+      const mime = String(rs.mime || ''); const veri = String(rs.veri || '').replace(/^data:[^,]+,/, '');
+      if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(mime)) throw web.hata(400, 'Fotoğraf biçimi desteklenmiyor (JPEG / PNG / WEBP).');
+      if (!/^[A-Za-z0-9+/=]+$/.test(veri) || veri.length > 8 * 1024 * 1024) throw web.hata(400, 'Fotoğraf okunamadı ya da çok büyük.');
+      resim = { mime, veri };
+      if (!soru) soru = 'Fotoğraftaki cihazın marka ve modeli nedir? Uyumlu sarf malzemesi / yedek parçaları öner.';
+    }
     if (soru.length < 3) throw web.hata(400, 'Soruyu yazın.');
-    try { return await gm.sor(db, soru); } catch (e) { return cevir(e); }
+    try { return await gm.sor(db, soru, resim); } catch (e) { return cevir(e); }
   });
 };
