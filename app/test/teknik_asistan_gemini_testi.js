@@ -8,10 +8,17 @@ const istekler = [];
 const mock = http.createServer((req, res) => {
   let g = ''; req.on('data', (c) => { g += c; }); req.on('end', () => {
     const b = JSON.parse(g || '{}'); const key = req.headers['x-goog-api-key'];
-    istekler.push({ yol: req.url, key, arama: !!b.tools, soru: b.contents?.[0]?.parts?.[0]?.text });
+    if (req.url.startsWith('/openai/')) { // Groq taklidi
+      const k = String(req.headers.authorization || '').replace('Bearer ', '');
+      istekler.push({ yol: req.url, groq: true, key: k, model: b.model, reasoning: b.reasoning_effort });
+      res.writeHead(k === 'gsk_GECERLI_ANAHTAR_123456789012' ? 200 : 401, { 'content-type': 'application/json' });
+      return res.end(JSON.stringify(k === 'gsk_GECERLI_ANAHTAR_123456789012'
+        ? { choices: [{ message: { content: 'Samsung M2070: **MLT-D111S** toner kullanır.\nKODLAR: MLT-D111S' } }] } : { error: { message: 'Invalid API Key' } }));
+    }
+    istekler.push({ yol: req.url, key, arama: !!b.tools, soru: b.contents?.[0]?.parts?.[0]?.text, dusunmeKapali: b.generationConfig?.thinkingConfig?.thinkingBudget === 0 });
     const yaz = (d, j) => { res.writeHead(d, { 'content-type': 'application/json' }); res.end(JSON.stringify(j)); };
     if (key === 'AIzaYAVAS_ARAMA_000000000000000000' && b.tools) return setTimeout(() => { try { yaz(200, {}); } catch { /* */ } }, 4000);
-    if (key === 'AIzaYOGUN_MODEL_00000000000000000000' && /flash-latest/.test(req.url)) return yaz(503, { error: { code: 503, status: 'UNAVAILABLE', message: 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.' } });
+    if (key === 'AIzaYOGUN_MODEL_00000000000000000000' && /flash-lite-latest/.test(req.url)) return yaz(503, { error: { code: 503, status: 'UNAVAILABLE', message: 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.' } });
     if (key === 'AIzaHEP_YOGUN_0000000000000000000000') return yaz(503, { error: { code: 503, status: 'UNAVAILABLE', message: 'This model is currently experiencing high demand.' } });
     if (key === 'AIzaGECERSIZ_ANAHTAR_000000000000') return yaz(400, { error: { code: 400, message: 'API key not valid. Please pass a valid API key.' } });
     if (key === 'AIzaARAMASIZ_HESAP_00000000000000' && b.tools) return yaz(400, { error: { code: 400, message: 'Search Grounding is not supported for this tier.' } });
@@ -38,6 +45,7 @@ const mock = http.createServer((req, res) => {
   const durum = await y('GET', '/asistan/durum');
   kontrol('anahtar geri gönderilmiyor', !JSON.stringify(durum.j).includes('AIza'));
   kontrol('Gemini\'ye anahtar başlıkta, arama aracıyla gitti', istekler.at(-1).key === 'AIzaGECERLI_ANAHTAR_1234567890abcd' && istekler.at(-1).arama);
+  kontrol('hafif model ve düşünme kapalı (hızlı)', /flash-lite-latest/.test(istekler.at(-1).yol) && istekler.at(-1).dusunmeKapali);
   await p.screenshot({ path: '/tmp/ai_ayar.png' });
   // Biçim esnekliği: boşluk / satır sonu / tırnakla yapıştırılan ve yeni biçimli anahtarlar kabul edilir
   kontrol('başında-sonunda boşluk, tırnak, satır sonu olan anahtar kabul', (await y('POST', '/asistan/ayar', { anahtar: ' "AIzaGECERLI_ANAHTAR_1234567890abcd"\n' })).s === 200);
@@ -46,12 +54,21 @@ const mock = http.createServer((req, res) => {
   kontrol('yeni biçimli (noktalı) anahtar kabul', (await y('POST', '/asistan/ayar', { anahtar: 'AQ.Ab8RN6Kx-yz_0123456789.abcDEF' })).s === 200);
   kontrol('Türkçe harfli metin reddediliyor', (await y('POST', '/asistan/ayar', { anahtar: 'anahtarım şudur' })).s === 400);
   await y('POST', '/asistan/ayar', { anahtar: 'AIzaGECERLI_ANAHTAR_1234567890abcd' });
+  // Groq anahtarı
+  await p.fill('#gq-form [name=anahtar]', 'gsk_YANLIS_ANAHTAR_00000000000000'); await p.click('#gq-form button.birincil'); await p.waitForTimeout(1200);
+  kontrol('Groq yanlış anahtar uyarısı', /geçersiz/.test(await p.textContent('#gq-sonuc')));
+  await p.fill('#gq-form [name=anahtar]', 'gsk_GECERLI_ANAHTAR_123456789012'); await p.click('#gq-form button.birincil'); await p.waitForTimeout(1200);
+  kontrol('Groq çalışıyor', /Groq çalışıyor/.test(await p.textContent('#gq-sonuc')));
+  kontrol('Groq gpt-oss düşük akıl yürütmeyle', istekler.at(-1).groq && istekler.at(-1).model === 'openai/gpt-oss-120b' && istekler.at(-1).reasoning === 'low');
+  kontrol('Groq anahtarı geri gönderilmiyor', !JSON.stringify((await y('GET', '/asistan/durum')).j).includes('gsk_'));
+  await p.screenshot({ path: '/tmp/ai_ayar2.png', fullPage: true });
   // Widget
   await p.goto(ADRES + '/#/panel'); await p.waitForTimeout(1200);
   await p.fill('#ta-panel textarea', 'Samsung M2070 hangi toner?'); await p.press('#ta-panel textarea', 'Enter'); await p.waitForTimeout(2000);
   const t = await p.textContent('#ta-panel .ta-yanit');
   kontrol('yanıt kutuda, Google aramalı', /MLT-D111S/.test(t) && /Google aramalı/.test(t));
-  kontrol('KODLAR satırı metinden çıkarıldı, çip oldu', !/KODLAR:/.test(await p.textContent('#ta-panel .ta-metin')) && (await p.$$('#ta-panel .ta-kod')).length === 2);
+  kontrol('Groq ön yanıtı da aynı anda geldi', /hızlı ön yanıt/.test(await p.textContent('#ta-panel .ta-yanit.groq')) && /teyit/.test(await p.textContent('#ta-panel .ta-yanit.groq')));
+  kontrol('KODLAR satırı metinden çıkarıldı, çip oldu', !/KODLAR:/.test(await p.textContent('#ta-panel .ta-metin')) && (await p.$$('#ta-panel .ta-yanit.gemini .ta-kod')).length === 2);
   kontrol('kaynak bağlantısı', (await p.getAttribute('#ta-panel .ta-kaynak a', 'href')) === 'https://www.samsung.com/toner');
   kontrol('yanıttaki kodlar stokta bulundu', /MLT-D111S/.test(await p.textContent('#ta-panel .ta-liste')) && /MLT-D111L/.test(await p.textContent('#ta-panel .ta-liste')));
   await p.screenshot({ path: '/tmp/ai_widget.png' });
@@ -72,7 +89,7 @@ const mock = http.createServer((req, res) => {
   // Model yoğun (503): yedek modele geçer
   await y('POST', '/asistan/ayar', { anahtar: 'AIzaYOGUN_MODEL_00000000000000000000' });
   const rm = await y('POST', '/asistan/sor', { soru: 'Lexmark MX722 hangi toner' });
-  kontrol('yoğun modelde yedek modelle yanıt (aramalı)', rm.s === 200 && rm.j.model === 'gemini-2.5-flash' && rm.j.arama === true);
+  kontrol('yoğun modelde yedek modelle yanıt (aramalı)', rm.s === 200 && rm.j.model === 'gemini-2.5-flash-lite' && rm.j.arama === true);
   await y('POST', '/asistan/ayar', { anahtar: 'AIzaHEP_YOGUN_0000000000000000000000' });
   const rh = await y('POST', '/asistan/sor', { soru: 'Lexmark MX 711 toner' });
   kontrol('hepsi yoğunsa Türkçe açıklama', rh.s === 400 && /çok yoğun/.test(rh.j.hata));

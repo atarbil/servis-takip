@@ -69,26 +69,31 @@ export function teknikAsistan(kap, ctx, secenek = {}) {
   const h = secenek.buyuk ? {} : (hafiza[secenek.saat ? 'ikon' : 'panel'] ||= {});
   let soru = secenek.soru ?? h.soru ?? ''; let sonuclar = secenek.sonuclar ?? h.sonuclar ?? null; let yukleniyor = false;
   let yanit = secenek.yanit ?? h.yanit ?? null; let yanitHata = h.yanitHata || ''; let yanitBekle = false; let hazir = false;
-  const sakla = () => { h.soru = soru; h.sonuclar = sonuclar; h.yanit = yanit; h.yanitHata = yanitHata; };
+  let hizli = secenek.hizli ?? h.hizli ?? null; let hizliHata = h.hizliHata || ''; let hizliBekle = false; let hizliHazir = false;
+  const sakla = () => { h.soru = soru; h.sonuclar = sonuclar; h.yanit = yanit; h.yanitHata = yanitHata; h.hizli = hizli; h.hizliHata = hizliHata; };
   const saatHtml = () => { const d = new Date(); return `${d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}<small>${d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })}</small>`; };
   const fiyat = (u) => (u.onerilen_satis != null && ctx.yonetici ? `${para(u.onerilen_satis)}${u.satis_doviz && u.satis_doviz !== 'TRY' ? ` ${u.satis_doviz}` : ''}` : '');
   const sonucHtml = () => {
-    if (yukleniyor && !yanit && !yanitBekle) return html`<div class="ta-bos">Stok kartlarında aranıyor…</div>`;
+    if (yukleniyor && !yanit && !yanitBekle && !hizli && !hizliBekle) return html`<div class="ta-bos">Stok kartlarında aranıyor…</div>`;
     if (!sonuclar) return '';
-    const yanitBlok = yanitBekle ? html`<div class="ta-yanit bekliyor"><span class="ta-nokta"></span> Gemini Google'da araştırıyor… <small class="soluk">(20–40 sn sürebilir)</small></div>`
-      : yanit ? html`<div class="ta-yanit">
-          <div class="ta-yanit-ust">✦ Gemini${yanit.model && !/flash-latest$/.test(yanit.model) ? ` (${yanit.model})` : ''}${yanit.arama ? ' · Google aramalı' : ' · arama yapılmadı, kodları teyit edin'}${yanit.onbellekten ? ' · daha önce soruldu' : ''}</div>
-          <div class="ta-metin">${ham(mdHtml(yanit.metin))}</div>
-          ${yanit.kodlar?.length ? html`<div class="ta-kodlar">${yanit.kodlar.map((k) => html`<button type="button" class="ta-kod" data-ta-kod="${k}" title="Stokta ara">${k}</button>`)}</div>` : ''}
-          ${yanit.kaynaklar?.length ? html`<div class="ta-kaynak">Kaynaklar: ${yanit.kaynaklar.map((k, i) => html`<a href="${k.adres}" target="_blank" rel="noopener noreferrer">${i + 1}. ${k.baslik}</a>`)}</div>` : ''}
-        </div>`
-      : yanitHata ? html`<div class="ta-yanit hata">${yanitHata}</div>` : '';
+    const kart = (y, motor) => html`<div class="ta-yanit ${motor}">
+          <div class="ta-yanit-ust">${motor === 'groq' ? html`⚡ Groq · hızlı ön yanıt · <span class="ta-uyari">hafızadan, web araması yok — kodları teyit edin</span>`
+            : html`✦ Gemini${y.arama ? ' · Google aramalı' : html` · <span class="ta-uyari">arama yapılmadı, kodları teyit edin</span>`}`}<span class="ta-model">${y.model || ''}${y.onbellekten ? ' · daha önce soruldu' : ''}</span></div>
+          <div class="ta-metin">${ham(mdHtml(y.metin))}</div>
+          ${y.kodlar?.length ? html`<div class="ta-kodlar">${y.kodlar.map((k) => html`<button type="button" class="ta-kod" data-ta-kod="${k}" title="Stokta ara">${k}</button>`)}</div>` : ''}
+          ${y.kaynaklar?.length ? html`<div class="ta-kaynak">Kaynaklar: ${y.kaynaklar.map((k, i) => html`<a href="${k.adres}" target="_blank" rel="noopener noreferrer">${i + 1}. ${k.baslik}</a>`)}</div>` : ''}
+        </div>`;
+    const gBlok = yanitBekle ? html`<div class="ta-yanit bekliyor"><span class="ta-nokta"></span> Gemini Google'da araştırıyor… <small class="soluk">(birkaç saniye)</small></div>`
+      : yanit ? kart(yanit, 'gemini') : yanitHata ? html`<div class="ta-yanit hata">✦ Gemini: ${yanitHata}</div>` : '';
+    const qBlok = hizliBekle ? html`<div class="ta-yanit bekliyor groq"><span class="ta-nokta"></span> Groq yanıtlıyor…</div>`
+      : hizli ? kart(hizli, 'groq') : hizliHata ? html`<div class="ta-yanit hata">⚡ Groq: ${hizliHata}</div>` : '';
+    const yanitBlok = html`${gBlok}${qBlok}`;
     return html`<div class="ta-sonuc">
       ${yanitBlok}
       <div class="ta-web">
-        <a class="btn ${hazir ? 'ikincil' : 'birincil'} kucuk" href="${claudeAdres(soru)}" target="_blank" rel="noopener" data-ta-claude>✦ Claude'a sor</a>
+        <a class="btn ${hazir || hizliHazir ? 'ikincil' : 'birincil'} kucuk" href="${claudeAdres(soru)}" target="_blank" rel="noopener" data-ta-claude>✦ Claude'a sor</a>
         <a class="btn ikincil kucuk" href="${googleAdres(soru)}" target="_blank" rel="noopener">Google'da ara</a>
-        <small class="soluk">${hazir ? 'Başka kaynakta da bakmak için.' : html`Yeni sekmede, soru hazır yazılı açılır. Bulunan parça kodunu buraya yazıp stokta arayabilirsiniz.${ctx.yonetici ? html` <a href="#/ayarlar/yapay-zeka">Gemini anahtarı girilirse yanıt burada gelir →</a>` : ''}`}</small>
+        <small class="soluk">${hazir || hizliHazir ? 'Başka kaynakta da bakmak için.' : html`Yeni sekmede, soru hazır yazılı açılır. Bulunan parça kodunu buraya yazıp stokta arayabilirsiniz.${ctx.yonetici ? html` <a href="#/ayarlar/yapay-zeka">Gemini anahtarı girilirse yanıt burada gelir →</a>` : ''}`}</small>
       </div>
       <div class="ta-stok-bas">Stokta uyumlu olabilecekler ${sonuclar.length ? html`<small>(${sonuclar.length})</small>` : ''}</div>
       ${sonuclar.length ? html`<ul class="ta-liste">${sonuclar.slice(0, secenek.buyuk ? 12 : 5).map(({ u, eslesen }) => html`<li data-urun="${u.id}" data-ta-urun="${u.id}">
@@ -101,10 +106,10 @@ export function teknikAsistan(kap, ctx, secenek = {}) {
   };
   const ciz = () => {
     const odak = document.activeElement?.name === 'ta-soru' && kap.contains(document.activeElement);
-    kap.innerHTML = String(html`<div class="ta ${secenek.buyuk ? 'buyuk' : ''} ${sonuclar || yanitBekle || yanit ? 'dolu' : ''}">
+    kap.innerHTML = String(html`<div class="ta ${secenek.buyuk ? 'buyuk' : ''} ${sonuclar || yanitBekle || yanit || hizli || hizliBekle ? 'dolu' : ''}">
       <div class="ta-ust">
         <span class="ta-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg></span>
-        <span class="ta-baslik-kap"><span class="ta-baslik">Teknik asistan</span><small class="ta-alt">${hazir ? 'Gemini + Google araması · stok kartları' : 'Stok kartları · Claude · Google'}</small></span>
+        <span class="ta-baslik-kap"><span class="ta-baslik">Teknik asistan</span><small class="ta-alt">${[hazir && 'Gemini + Google', hizliHazir && 'Groq', 'stok kartları'].filter(Boolean).join(' · ')}</small></span>
         ${!secenek.buyuk && sonuclar ? html`<span class="ta-ust-eylem"><button type="button" class="ta-ikon" data-ta-buyut title="Büyüt" aria-label="Büyüt">⤢</button><button type="button" class="ta-ikon" data-ta-kapat title="Temizle" aria-label="Sonucu temizle">✕</button></span>` : ''}
         ${secenek.saat ? html`<span class="ta-saat">${ham(saatHtml())}</span>` : ''}
       </div>
@@ -113,25 +118,27 @@ export function teknikAsistan(kap, ctx, secenek = {}) {
         <textarea name="ta-soru" rows="1" placeholder="Model ya da parça kodu yazın… ör. Samsung M2070 hangi toner?" aria-label="Teknik soru">${soru}</textarea>
         <button type="button" class="ta-sor" data-ta-sor>Sor</button>
       </div>
-      ${!sonuclar && !yanitBekle && !yanit ? html`<div class="ta-oneri">${[['🖨', 'Toner uyumu', ' hangi toneri kullanır?'], ['💾', 'RAM desteği', ' en fazla kaç GB RAM destekler, hangi tip?'], ['🔌', 'Adaptör', ' için uyumlu adaptör (volt / amper / uç)'], ['💽', 'Disk / SSD', ' hangi SSD takılır (M.2 / SATA)?']].map(([i, ad, ek]) => html`<button type="button" class="ta-cip" data-ta-sablon="${ek}">${i} ${ad}</button>`)}</div>` : ''}
+      ${!sonuclar && !yanitBekle && !yanit && !hizli && !hizliBekle ? html`<div class="ta-oneri">${[['🖨', 'Toner uyumu', ' hangi toneri kullanır?'], ['💾', 'RAM desteği', ' en fazla kaç GB RAM destekler, hangi tip?'], ['🔌', 'Adaptör', ' için uyumlu adaptör (volt / amper / uç)'], ['💽', 'Disk / SSD', ' hangi SSD takılır (M.2 / SATA)?']].map(([i, ad, ek]) => html`<button type="button" class="ta-cip" data-ta-sablon="${ek}">${i} ${ad}</button>`)}</div>` : ''}
       ${sonucHtml()}
     </div>`);
     const alan = kap.querySelector('textarea');
     sesliYaz(alan);
     if (odak) { alan.focus(); alan.setSelectionRange(alan.value.length, alan.value.length); }
   };
+  // Yanıtlardaki kodlar (önce Gemini'ninkiler) stokta aransın
+  const kodlarIleAra = async () => { const k = [...(yanit?.kodlar || []), ...(hizli?.kodlar || [])]; if (!k.length) return; sonuclar = await stokAra(soru, [...new Set(k)]).catch(() => sonuclar); sakla(); ciz(); };
   async function sor() {
     soru = kap.querySelector('textarea').value.trim();
     if (!soru) return;
-    hazir = !!(await durumAl()).hazir;
-    yukleniyor = true; yanit = null; yanitHata = ''; yanitBekle = hazir; ciz();
+    const d = await durumAl(); hazir = !!d.hazir; hizliHazir = !!d.hizli_hazir;
+    yukleniyor = true; yanit = null; yanitHata = ''; hizli = null; hizliHata = ''; yanitBekle = hazir; hizliBekle = hizliHazir; ciz();
     const stokSoz = stokAra(soru).catch(() => []);
-    if (hazir) {
-      api.post('/asistan/sor', { soru }).then(async (y) => {
-        yanit = y; yanitBekle = false; ciz();
-        if (y.kodlar?.length) { sonuclar = await stokAra(soru, y.kodlar).catch(() => sonuclar); sakla(); ciz(); }
-      }).catch((err) => { yanitBekle = false; yanitHata = err.message; sakla(); ciz(); });
-    }
+    const istenen = soru;
+    // Gemini (Google aramalı) ve Groq (hızlı, aramasız) aynı anda
+    if (hazir) api.post('/asistan/sor', { soru }).then((y) => { if (istenen !== soru) return; yanit = y; yanitBekle = false; ciz(); kodlarIleAra(); })
+      .catch((err) => { yanitBekle = false; yanitHata = err.message; sakla(); ciz(); });
+    if (hizliHazir) api.post('/asistan/sor-hizli', { soru }).then((y) => { if (istenen !== soru) return; hizli = y; hizliBekle = false; ciz(); kodlarIleAra(); })
+      .catch((err) => { hizliBekle = false; hizliHata = err.message; sakla(); ciz(); });
     sonuclar = await stokSoz;
     yukleniyor = false; sakla(); ciz();
   }
@@ -148,14 +155,14 @@ export function teknikAsistan(kap, ctx, secenek = {}) {
     if (kb) { yukleniyor = true; ciz(); stokAra(kb.dataset.taKod).then((l) => { sonuclar = l; yukleniyor = false; sakla(); ciz(); }); return; }
     // Claude sorunun hazır yazılı açılmadığı durumda yapıştırılabilsin diye panoya da kopyala
     if (e.target.closest('[data-ta-claude]')) { navigator.clipboard?.writeText(claudeMetin(soru)).then(() => bildir('Soru panoya da kopyalandı; Claude boş açılırsa yapıştırın (Ctrl+V).', 'basari', 5000)).catch(() => {}); return; }
-    if (e.target.closest('[data-ta-kapat]')) { sonuclar = null; soru = ''; yanit = null; yanitHata = ''; sakla(); return ciz(); }
+    if (e.target.closest('[data-ta-kapat]')) { sonuclar = null; soru = ''; yanit = null; yanitHata = ''; hizli = null; hizliHata = ''; sakla(); return ciz(); }
     if (e.target.closest('[data-ta-buyut]')) {
-      return pencere({ baslik: 'Teknik asistan', icerik: ham('<div class="ta-pencere"></div>'), kaydetMetin: '', iptalMetin: 'Kapat', genis: true, acildi: (d) => teknikAsistan(d.querySelector('.ta-pencere'), ctx, { buyuk: true, soru, sonuclar, yanit }) });
+      return pencere({ baslik: 'Teknik asistan', icerik: ham('<div class="ta-pencere"></div>'), kaydetMetin: '', iptalMetin: 'Kapat', genis: true, acildi: (d) => teknikAsistan(d.querySelector('.ta-pencere'), ctx, { buyuk: true, soru, sonuclar, yanit, hizli }) });
     }
     const li = e.target.closest('[data-ta-urun]');
     if (li && ctx.yonetici && !e.target.closest('a,button')) location.hash = `#/urun/${li.dataset.taUrun}`;
   });
-  durumAl().then((d) => { if (hazir !== !!d.hazir) { hazir = !!d.hazir; ciz(); } });
+  durumAl().then((d) => { if (hazir !== !!d.hazir || hizliHazir !== !!d.hizli_hazir) { hazir = !!d.hazir; hizliHazir = !!d.hizli_hazir; ciz(); } });
   ciz();
   return { saatYenile: () => { const s = kap.querySelector('.ta-saat'); if (s) s.innerHTML = saatHtml(); } };
 }

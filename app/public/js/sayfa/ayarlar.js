@@ -196,6 +196,21 @@ export default async function (el, [secili], ctx) {
           </form>
           <div id="ai-sonuc"></div>
         </div></div>
+        <div class="kart"><div class="kart-ust"><h3>Hızlı ön yanıt · Groq <small class="soluk">(isteğe bağlı)</small></h3></div><div class="kart-govde">
+          ${d.hizli_hazir ? html`<div class="basari-kutu">Anahtar kayıtlı · model <b>${d.groq_model}</b></div>` : ''}
+          <p class="soluk">Groq çok hızlı yanıt verir (1–2 sn) ama <b>web araması yapmaz</b>, hafızasından cevaplar. Gemini ile aynı anda sorulur;
+            ekranda "teyit edin" uyarısıyla Gemini'nin aramalı yanıtının altında görünür.
+            Anahtar: <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> → <b>Create API Key</b> (kart gerekmez).</p>
+          <form id="gq-form" autocomplete="off">
+            <label class="alan"><span>Groq API anahtarı</span><input name="anahtar" type="password" autocomplete="new-password" spellcheck="false"
+              placeholder="${d.hizli_hazir ? '•••••••• (değiştirmek için yenisini yapıştırın)' : 'gsk_… ile başlayan anahtar'}" ${d.hizli_hazir ? '' : 'required'}></label>
+            <label class="alan"><span>Model</span><input name="model" value="${d.groq_model || d.groq_varsayilan}" spellcheck="false"></label>
+            <div class="btn-grup"><button class="btn birincil">Kaydet</button>
+              ${d.hizli_hazir ? html`<button type="button" class="btn ikincil" id="gq-dene">Bağlantıyı dene</button>
+              <button type="button" class="btn tehlike-cizgi" id="gq-sil">Anahtarı kaldır</button>` : ''}</div>
+          </form>
+          <div id="gq-sonuc"></div>
+        </div></div>
         <div class="kart"><div class="kart-ust"><h3>Anahtar nasıl alınır?</h3></div><div class="kart-govde">
           <ol class="ai-adim">
             <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> adresine Google hesabınızla girin.</li>
@@ -215,6 +230,32 @@ export default async function (el, [secili], ctx) {
           bildir('Gemini anahtarı kaydedildi.', 'basari');
           await ciz(); $('#ai-dene', el)?.click();
         } catch (er) { bildir(er.message, 'hata', 6000); }
+      };
+      $('#gq-form', k).onsubmit = async (e) => {
+        e.preventDefault();
+        const v = Object.fromEntries(new FormData(e.target));
+        try {
+          await api.post('/asistan/groq-ayar', { model: v.model, ...(v.anahtar ? { anahtar: v.anahtar.trim() } : {}) });
+          (await import('../teknikAsistan.js')).asistanDurumSifirla();
+          bildir('Groq anahtarı kaydedildi.', 'basari');
+          await ciz(); $('#gq-dene', el)?.click();
+        } catch (er) { bildir(er.message, 'hata', 6000); }
+      };
+      const gqDene = $('#gq-dene', k);
+      if (gqDene) gqDene.onclick = async () => {
+        const s = $('#gq-sonuc', k);
+        s.innerHTML = '<p class="soluk">Groq\'a soruluyor…</p>';
+        const t0 = performance.now();
+        try {
+          const r = await api.post('/asistan/sor-hizli', { soru: 'HP LaserJet P1102 hangi toneri kullanır?' });
+          s.innerHTML = String(html`<div class="basari-kutu" style="margin-top:.8rem"><b>✓ Groq çalışıyor</b> (${((performance.now() - t0) / 1000).toFixed(1)} sn, ${r.model}).
+            <div class="soluk" style="margin-top:.3rem">Örnek: ${r.metin.slice(0, 160)}…</div></div>`);
+        } catch (er) { s.innerHTML = String(html`<div class="uyari-kutu" style="margin-top:.8rem"><b>Olmadı.</b> ${er.message}</div>`); }
+      };
+      const gqSil = $('#gq-sil', k);
+      if (gqSil) gqSil.onclick = async () => {
+        if (!(await onayla('Groq anahtarı programdan silinsin mi?'))) return;
+        await api.post('/asistan/groq-ayar', { sil: true }); (await import('../teknikAsistan.js')).asistanDurumSifirla(); bildir('Anahtar kaldırıldı.', 'basari'); ciz();
       };
       const aiDene = $('#ai-dene', k);
       if (aiDene) aiDene.onclick = async () => {

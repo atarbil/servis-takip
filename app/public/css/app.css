@@ -2871,3 +2871,9 @@ body.mobil-kabuk .ta-form .ses-btn { width: 36px; height: 36px; bottom: 4px; rig
 .ta-panel { background: linear-gradient(180deg, #fff, #fbfcfe); }
 body.mobil-kabuk .ta-form .ses-btn { width: 36px; height: 36px; bottom: 3px; right: 6px; }
 @media (max-width: 760px) { .ta-alt { display: none; } .ta-oneri { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .ta-cip { white-space: nowrap; } }
+.ta-yanit.groq { background: #fbfaff; border-color: #e4defc; }
+.ta-yanit.groq .ta-yanit-ust { color: #6d28d9; }
+.ta-yanit.bekliyor.groq .ta-nokta { background: #7c3aed; }
+.ta-yanit-ust { display: flex; flex-wrap: wrap; gap: .25rem; align-items: baseline; }
+.ta-uyari { color: #b45309; font-weight: 600; }
+.ta-model { margin-left: auto; font-weight: 500; color: #94a3b8; font-size: .7rem; }

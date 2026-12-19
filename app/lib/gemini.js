@@ -5,9 +5,11 @@
 const { sifrele, coz } = require('./sifre');
 
 const ADRES = process.env.GEMINI_ADRES || 'https://generativelanguage.googleapis.com';
-const VARSAYILAN_MODEL = 'gemini-flash-latest'; // Google'ın güncel Flash modeline yönlenen takma ad (model adı değişince bozulmasın)
+// Hız için hafif model (Flash-Lite) önce; takma ad, model adı değişince bozulmasın. Eski varsayılan (flash-latest) de buna çevrilir.
+const VARSAYILAN_MODEL = 'gemini-flash-lite-latest';
+const ESKI_VARSAYILAN = 'gemini-flash-latest';
 // Ana model yoğunsa sırayla denenecek yedekler (ücretsiz hesapta da açık Flash / Flash-Lite modelleri)
-const YEDEK_MODELLER = ['gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'];
+const YEDEK_MODELLER = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest'];
 const GUNLUK_SINIR = Number(process.env.ASISTAN_GUNLUK) || 200; // tüm kullanıcılar toplamı (ücretsiz kotayı korumak için)
 
 class AsistanHata extends Error {}
@@ -17,7 +19,7 @@ async function ayarlar(db) {
   const a = Object.fromEntries(r.map((x) => [x.anahtar, x.deger]));
   let anahtar = '';
   if (a.gemini_anahtar) { try { anahtar = coz(a.gemini_anahtar); } catch { anahtar = ''; } }
-  return { anahtar, tanimli: !!anahtar, model: a.gemini_model || VARSAYILAN_MODEL, arama: a.gemini_arama !== 'kapali' };
+  return { anahtar, tanimli: !!anahtar, model: !a.gemini_model || a.gemini_model === ESKI_VARSAYILAN ? VARSAYILAN_MODEL : a.gemini_model, arama: a.gemini_arama !== 'kapali' };
 }
 const yaz = (db, k, v) => (v === null ? db.query('DELETE FROM sistem_gizli WHERE anahtar = $1', [k])
   : db.query('INSERT INTO sistem_gizli (anahtar, deger) VALUES ($1, $2) ON CONFLICT (anahtar) DO UPDATE SET deger = EXCLUDED.deger', [k, String(v)]));
@@ -38,11 +40,19 @@ const SISTEM = 'Sen bir bilişim/teknik servis firmasının teknik asistanısın
   'Uyumlu orijinal ve muadil parça kodlarını madde madde yaz (varsa sayfa kapasitesi). Yanıtın EN SONUNA tek satır olarak ' +
   '"KODLAR: kod1, kod2, ..." yaz (yalnız parça/model kodları; yoksa "KODLAR: -").';
 
-async function istek(a, soru, arama) {
+// Yanıtın sonundaki "KODLAR: a, b" satırını ayır
+function kodlariAyir(metin) {
+  const km = metin.match(/\n?\s*\**KODLAR\**\s*:\s*(.*)\s*$/i);
+  if (!km) return { metin, kodlar: [] };
+  return { metin: metin.slice(0, km.index).trim(), kodlar: km[1].split(/[,;]/).map((x) => x.replace(/[*`]/g, '').trim()).filter((x) => x && x !== '-' && x.length <= 40).slice(0, 12) };
+}
+
+async function istek(a, soru, arama, dusunme = false) {
   const govde = {
     systemInstruction: { parts: [{ text: SISTEM }] },
     contents: [{ role: 'user', parts: [{ text: soru }] }],
-    generationConfig: { temperature: 0.2, maxOutputTokens: 1200 },
+    // Kısa teknik soru: "düşünme" adımı kapalı (yanıt saniyeler içinde); model desteklemezse açık haliyle yeniden denenir
+    generationConfig: { temperature: 0.2, maxOutputTokens: 1200, ...(dusunme ? {} : { thinkingConfig: { thinkingBudget: 0 } }) },
     ...(arama ? { tools: [{ google_search: {} }] } : {}),
   };
   let r;
@@ -78,14 +88,16 @@ async function sor(db, soru) {
   async function modelle(model) {
     const am = { ...a, model };
     let arama = a.arama;
+    let dusunme = false;
     let { durum, j, zamanAsimi } = await istek(am, soru, arama);
+    if (durum === 400 && /thinking/i.test(j?.error?.message || '')) { dusunme = true; ({ durum, j, zamanAsimi } = await istek(am, soru, arama, true)); }
     // Google aramalı yanıt çok uzun sürdüyse aramasız hızlı yanıt iste
-    if (zamanAsimi && arama) { ({ durum, j, zamanAsimi } = await istek(am, soru, false)); if (durum === 200) arama = false; }
+    if (zamanAsimi && arama) { ({ durum, j, zamanAsimi } = await istek(am, soru, false, dusunme)); if (durum === 200) arama = false; }
     if (zamanAsimi) return { durum: 0, j: {}, arama };
     // Ücretsiz hesapta Google araması kapalı / kotası dolu olabilir: aramasız dene
     if (arama && (durum === 429 || durum === 400 || durum === 403) && !/API key/i.test(j?.error?.message || '')) {
       const ilkHata = JSON.stringify(j?.error || '');
-      ({ durum, j } = await istek(am, soru, false));
+      ({ durum, j } = await istek(am, soru, false, dusunme));
       if (durum === 200) {
         arama = false;
         // Arama ücretsiz hesapta hiç yoksa sonraki sorularda boşuna denenmesin (anahtar yeniden girilince sıfırlanır)
@@ -116,9 +128,8 @@ async function sor(db, soru) {
   const aday = j.candidates?.[0];
   let metin = (aday?.content?.parts || []).map((p) => p.text || '').join('').trim();
   if (!metin) throw new AsistanHata('Gemini boş yanıt döndürdü; soruyu farklı yazmayı deneyin.');
-  let kodlar = [];
-  const km = metin.match(/\n?\s*\**KODLAR\**\s*:\s*(.*)\s*$/i);
-  if (km) { metin = metin.slice(0, km.index).trim(); kodlar = km[1].split(/[,;]/).map((x) => x.replace(/[*`]/g, '').trim()).filter((x) => x && x !== '-' && x.length <= 40).slice(0, 12); }
+  let kodlar;
+  ({ metin, kodlar } = kodlariAyir(metin));
   const kaynaklar = [];
   for (const c of aday?.groundingMetadata?.groundingChunks || []) {
     const u = c.web?.uri; if (u && !kaynaklar.some((k) => k.adres === u) && /^https?:\/\//.test(u)) kaynaklar.push({ adres: u, baslik: c.web?.title || u });
@@ -128,4 +139,4 @@ async function sor(db, soru) {
   return sonuc;
 }
 
-module.exports = { ayarlar, ayarKaydet, sor, AsistanHata, VARSAYILAN_MODEL, sayacBilgi: () => ({ gun, sayac, sinir: GUNLUK_SINIR }) };
+module.exports = { SISTEM, kodlariAyir, normal, ayarlar, ayarKaydet, sor, AsistanHata, VARSAYILAN_MODEL, sayacBilgi: () => ({ gun, sayac, sinir: GUNLUK_SINIR }) };

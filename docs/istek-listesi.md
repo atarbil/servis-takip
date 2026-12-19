@@ -51,6 +51,13 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 19.12.2026 — 116: Teknik asistan: Gemini hızlandı + Groq aynı anda
+- İstek: "başka ücretsiz daha hızlı model var mı" → "ikisinde de aynı anda arasın".
+- Gemini: varsayılan hafif model gemini-flash-lite-latest (eski varsayılan flash-latest buna çevrilir), "düşünme" kapalı (thinkingBudget 0; desteklemeyen modelde açık haliyle yeniden denenir). Yedek sırası: 2.5-flash-lite → 2.5-flash → flash-latest.
+- Groq (lib/groq.js, isteğe bağlı ücretsiz anahtar): Ayarlar → Yapay zekâ'da ayrı kart (anahtar şifreli, model, dene, kaldır). POST /asistan/sor-hizli. Web araması yok; ekranda "hafızadan — kodları teyit edin" uyarısıyla mor kart. Model kaldırılır/yoğunsa gpt-oss-20b → llama-3.3-70b → qwen3-32b.
+- Widget iki motoru aynı anda sorar; iki yanıttaki kodlar birlikte stokta aranır.
+- Test: teknik_asistan_gemini_testi.js (Groq taklidi, hafif model + düşünme kapalı).
+
 ### 19.12.2026 — 115: Gemini "high demand" (503) — yedek modele geçiş
 - Kullanıcı ekran görüntüsü: "This model is currently experiencing high demand…" / "arama yapmıyor".
 - Ana model yoğun ya da geçici hata verirse (500/502/503/504, ya da model yok 404) sırayla gemini-2.5-flash → gemini-flash-lite-latest → gemini-2.5-flash-lite deneniyor; her birinde önce Google aramalı. Yanıtın üstünde kullanılan model yazıyor. Hepsi yoğunsa Türkçe açıklama.
