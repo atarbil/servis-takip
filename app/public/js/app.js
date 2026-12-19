@@ -83,6 +83,7 @@ const kullaniciGrup = (ek) => html`<div class="um-grup um-kullanici ${ek}" data-
       <button type="button" role="menuitem" data-masaustu hidden>🖥<span>Masaüstü uygulaması</span></button>
       <button type="button" role="menuitem" data-bildirim>🔔<span>Bildirimler</span></button>
       <button type="button" role="menuitem" data-sifre>${ikon('anahtar')}<span>Şifre değiştir</span></button>
+      <button type="button" role="menuitem" data-yuz-ayar>🙂<span>Yüz tanıma ile giriş</span></button>
       <button type="button" role="menuitem" data-cikis>${ikon('cikis')}<span>Çıkış</span></button></div></div>`;
 const menuHtml = () => html`${MASAUSTU_MENU.filter(menuIzinli).map((m) => (m.alt ? grupHtml(m) : menuLink(m)))}${kullaniciGrup('yalniz-mobil')}`;
 
@@ -170,6 +171,7 @@ async function basla() {
       uygulamaEkle: () => uygulamaEkle(pencere, html), uygulamaKurulu, mobilBaslat });
     cevrimdisiBaslat({ yenile: () => ctx.yenile?.() });
     kisayolCalistir();
+    setTimeout(() => import('./yuzGiris.js').then((m) => m.yuzTeklif()), 1500);
     return sonuc;
   }
   try { ctx.teknisyenModu = ctx.kullanici.rol === 'yonetici' && localStorage.getItem(`rol-modu-${ctx.kullanici.id}`) === 'teknisyen'; } catch { /* */ }
@@ -183,6 +185,7 @@ async function basla() {
   window.addEventListener('hashchange', yonlendir);
   yonlendir();
   kisayolCalistir();
+  setTimeout(() => import('./yuzGiris.js').then((m) => m.yuzTeklif()), 1500);
 }
 
 // Ana ekran kısayolu ile açıldıysa (/kisayol/is, /kisayol/not) doğrudan o ekran.
@@ -340,10 +343,12 @@ function girisEkrani() {
     <img class="giris-logo" src="/logo" alt="" onerror="this.remove()" onload="if (this.naturalWidth < 3) this.remove()">
     <h1>Hoş geldiniz</h1>
     <p class="alt-yazi">${firma ? `${firma} · ` : ''}Servis Takip</p>
-    <label class="alan"><span>Kullanıcı adı</span><input name="kullanici_adi" autocomplete="username" autocapitalize="none" required></label>
+    <label class="alan"><span>Kullanıcı adı</span><input name="kullanici_adi" autocomplete="username webauthn" autocapitalize="none" required></label>
     <label class="alan"><span>Şifre</span><input name="sifre" type="password" autocomplete="current-password" required></label>
     <div class="form-hata" hidden></div>
-    <button class="btn birincil tam">Giriş yap</button></form></div>`);
+    <button class="btn birincil tam">Giriş yap</button>
+    <div class="yuz-ayrac" data-yuz-ayrac hidden><span>ya da</span></div>
+    <button type="button" class="btn yuz-btn tam" data-yuz-giris hidden><span aria-hidden="true">🙂</span> Yüz tanıma / parmak izi ile giriş</button></form></div>`);
   const f = $('#giris-form');
   // Telefonda sahne ortalanmış kadrajla (bina + usta + switch), bilgisayarda tam görünüm
   const sahne = $('.giris-sahne');
@@ -360,11 +365,39 @@ function girisEkrani() {
   const saatZ = setInterval(saatYaz, 1000); saatYaz();
   // Telefonda klavye açılınca otomatik odak sahneyi örtmesin: yalnız bilgisayarda kendiliğinden odaklan
   if (!matchMedia('(max-width: 860px)').matches) setTimeout(() => $('input', f).focus(), 400);
+  // Yüz tanıma / parmak izi (geçiş anahtarı)
+  const yuzBasarili = () => { f.style.transition = 'opacity .3s, transform .3s'; f.style.opacity = '0'; f.style.transform = 'scale(.97)'; setTimeout(() => { location.hash = ''; location.reload(); }, 250); };
+  (async () => {
+    const yz = await import('./yuzGiris.js');
+    if (!(await yz.yuzDestek())) return;
+    const yb = $('[data-yuz-giris]', f); yb.hidden = false; $('[data-yuz-ayrac]', f).hidden = false;
+    if (yz.yuzKayitli()) { // bu cihaz kayıtlı: yüz tanıma üstte ve öne çıkmış, şifre altta
+      const ilk = $('label.alan', f); const ay = $('[data-yuz-ayrac]', f);
+      yb.classList.add('birincil'); f.insertBefore(yb, ilk); f.insertBefore(ay, ilk); ay.querySelector('span').textContent = 'ya da şifreyle';
+      const gb = $('button:not([type])', f); gb.classList.remove('birincil'); gb.classList.add('ikincil');
+    }
+    // Kullanıcı adı kutusunun önerilerinde de çıksın (destekleyen tarayıcılarda)
+    let kosullu = null;
+    try {
+      if (await PublicKeyCredential.isConditionalMediationAvailable?.()) {
+        kosullu = new AbortController();
+        yz.yuzGirisYap({ mediation: 'conditional', sinyal: kosullu.signal }).then(yuzBasarili).catch(() => {});
+      }
+    } catch { /* */ }
+    yb.onclick = async () => {
+      kosullu?.abort(); kosullu = null;
+      yb.disabled = true;
+      try { await yz.yuzGirisYap(); yuzBasarili(); } catch (err) {
+        const h = $('.form-hata', f); h.textContent = yz.yuzHataMetni(err); h.hidden = false; yb.disabled = false;
+      }
+    };
+  })();
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const btn = $('button', f); btn.disabled = true; btn.textContent = 'Giriş yapılıyor…';
+    const btn = $('button:not([type])', f); btn.disabled = true; btn.textContent = 'Giriş yapılıyor…';
     try {
       await api.post('/giris', { kullanici_adi: f.kullanici_adi.value, sifre: f.sifre.value });
+      try { localStorage.setItem('yuz-teklif', '1'); } catch { /* */ }
       f.style.transition = 'opacity .3s, transform .3s'; f.style.opacity = '0'; f.style.transform = 'scale(.97)';
       setTimeout(() => { location.hash = ''; location.reload(); }, 250);
     } catch (err) {
@@ -589,6 +622,10 @@ function kabukCiz() {
     if (!e.target.closest('[data-rol-modu]')) return;
     try { localStorage.setItem(`rol-modu-${ctx.kullanici.id}`, ctx.teknisyenModu ? 'yonetici' : 'teknisyen'); } catch { /* */ }
     location.hash = ''; location.reload();
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-yuz-ayar]')) return;
+    import('./yuzGiris.js').then((m) => m.yuzPenceresi());
   });
   document.addEventListener('click', (e) => {
     if (!e.target.closest('[data-tema-degis]')) return;

@@ -2886,3 +2886,11 @@ body.mobil-kabuk .ta-form .ses-btn { width: 36px; height: 36px; bottom: 3px; rig
 .ta-cihaz { font-size: .84rem; background: #fff7ed; border-radius: 8px; padding: .3rem .5rem; color: #9a3412; }
 .ta-surukle .ta-form { border-color: #e6490a; border-style: dashed; background: #fff7f2; }
 .ta-ek img { border: 1px solid #e2e8f0; background: #f8fafc; }
+/* Yüz tanıma ile giriş */
+.yuz-btn { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-bottom: .2rem; border: 1.5px solid var(--cizgi); background: #fff; font-weight: 700; }
+.yuz-btn span { font-size: 1.15rem; }
+.yuz-ayrac { display: flex; align-items: center; gap: .6rem; color: var(--soluk); font-size: .78rem; margin: .5rem 0 .2rem; }
+.yuz-ayrac::before, .yuz-ayrac::after { content: ''; flex: 1; height: 1px; background: var(--cizgi); }
+.yuz-liste { display: grid; gap: .4rem; margin-top: .8rem; }
+.yuz-satir { display: flex; align-items: center; gap: .6rem; border: 1px solid var(--cizgi); border-radius: 10px; padding: .5rem .7rem; }
+.yuz-satir span { flex: 1; display: grid; } .yuz-satir small { color: var(--soluk); font-size: .75rem; }

@@ -51,6 +51,13 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 19.12.2026 — 119: Yüz tanıma / parmak izi ile giriş (WebAuthn geçiş anahtarı)
+- İstek: "ilk girişte yüz tanıma ile girebilir miyiz?"
+- Telefonun Face ID / Touch ID / Android biyometrisi ya da bilgisayarın Windows Hello'su ile şifresiz giriş. Biyometri cihazdan çıkmaz; sunucuda yalnız cihazın açık anahtarı (db/047 webauthn_anahtar, masaüstüne eşitlenmez).
+- lib/webauthn.js: bağımlılıksız doğrulama (CBOR, COSE → ES256 / EdDSA / RS256), tek kullanımlık 5 dk meydan okuma, köken + alan adı özeti, kullanıcı doğrulaması (UV) zorunlu, imza sayacı. routes/webauthn.js: kayıt (oturum açıkken), giriş (hatalı denemede 15 dk kilit), kendi cihazlarını listele / kaldır.
+- Giriş ekranı: "🙂 Yüz tanıma / parmak izi ile giriş" (bu cihaz kayıtlıysa en üstte, şifre altta); kullanıcı adı kutusunun önerilerinde de çıkar. Şifreyle girince bir kez "Aç" teklifi; kişisel menü → "Yüz tanıma ile giriş" penceresi. Masaüstü uygulamasında (127.0.0.1) tarayıcı izin vermediği için gizli. Şifreyle giriş her zaman açık.
+- Test: yuz_giris_testi.js (Chromium sanal doğrulayıcı).
+
 ### 19.12.2026 — 118: Gemini ve Groq bağlantısı tamamen kaldırıldı
 - Kullanıcı: "ikisi de düzgün çalışmıyor … hem gemini hem grok kaldır, hiçbir bağlantısı kalmasın sisteme" (Groq: DCP-8060 için TN-1050, MF752Cdw için 125A gibi yanlış kodlar).
 - Silindi: lib/gemini.js, lib/groq.js, routes/asistan.js (/asistan/* uç noktaları), Ayarlar → Yapay zekâ sekmesi, widget'taki yanıt kartları ve fotoğrafla sorma. db/046 kayıtlı Gemini/Groq anahtar ve ayarlarını siler.
