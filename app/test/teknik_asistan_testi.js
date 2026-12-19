@@ -7,6 +7,7 @@ let hata = 0; const kontrol = (ad, k) => { console.log(`${k ? '✓' : '✗'} ${a
   const c = await b.newContext({ viewport: { width: 1600, height: 900 } });
   const p = await c.newPage();
   const hatalar = []; p.on('pageerror', (e) => hatalar.push(e.message));
+  const aiIstek = []; p.on('request', (r) => { if (/\/api\/asistan|googleapis|groq\.com/.test(r.url())) aiIstek.push(r.url()); });
   await p.goto(ADRES + '/'); await p.fill('[name=kullanici_adi]', 'patron'); await p.fill('[name=sifre]', '12345678'); await p.click('#giris-form button');
   await p.waitForTimeout(1200);
   const y = (m, yol, g) => p.evaluate(async ([m, yol, g]) => { const r = await fetch('/api' + yol, { method: m, headers: { 'content-type': 'application/json', 'x-istek': '1' }, body: g ? JSON.stringify(g) : undefined }); return { s: r.status, j: await r.json().catch(() => null) }; }, [m, yol, g]);
@@ -36,6 +37,9 @@ let hata = 0; const kontrol = (ad, k) => { console.log(`${k ? '✓' : '✗'} ${a
   await p.screenshot({ path: '/tmp/ta_ikon.png' });
   await p.click('#im-k-saat [data-ta-buyut]'); await p.waitForTimeout(400);
   kontrol('Büyüt penceresi', /MLT-D111S/.test(await p.textContent('dialog[open] .ta-liste')));
+  kontrol('hiçbir yapay zekâ servisine istek yok', !aiIstek.length);
+  kontrol('asistan uç noktası kaldırıldı', (await y('GET', '/asistan/durum')).s === 404);
+  kontrol('Ayarlar\'da Yapay zekâ sekmesi yok', await (async () => { await p.goto(ADRES + '/#/ayarlar'); await p.waitForTimeout(800); return !(await p.$('[data-s="yapay-zeka"]')); })());
   kontrol('sayfa hatası yok', !hatalar.length); if (hatalar.length) console.log(hatalar);
   await b.close(); process.exit(hata ? 1 : 0);
 })();

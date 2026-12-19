@@ -51,6 +51,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 19.12.2026 — 118: Gemini ve Groq bağlantısı tamamen kaldırıldı
+- Kullanıcı: "ikisi de düzgün çalışmıyor … hem gemini hem grok kaldır, hiçbir bağlantısı kalmasın sisteme" (Groq: DCP-8060 için TN-1050, MF752Cdw için 125A gibi yanlış kodlar).
+- Silindi: lib/gemini.js, lib/groq.js, routes/asistan.js (/asistan/* uç noktaları), Ayarlar → Yapay zekâ sekmesi, widget'taki yanıt kartları ve fotoğrafla sorma. db/046 kayıtlı Gemini/Groq anahtar ve ayarlarını siler.
+- Teknik asistan yalnız stok kartı araması + "Claude'a sor" / "Google'da ara" bağlantılarıyla çalışıyor (sunucudan hiçbir yapay zekâ servisine istek gitmiyor).
+- Test: teknik_asistan_testi.js (yapay zekâ isteği yok, uç nokta 404, sekme yok).
+
 ### 19.12.2026 — 117: Teknik asistana fotoğrafla soru
 - İstek: "soruyu resimle de sorabileyim, makinanın modelini resimden de bulup bana öneride bulunabilsin".
 - Widget'ta 📷 düğmesi (telefonda kamera / galeri), masaüstünde Ctrl+V ile yapıştırma ve sürükle-bırak. Fotoğraf tarayıcıda küçültülüp (1600 px JPEG) Gemini'ye gider; soru boşsa "cihazın marka-modelini bul, uyumlu sarf/parça öner".
