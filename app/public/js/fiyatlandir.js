@@ -2,6 +2,7 @@
 // Kapsam: maliyeti bilinen stok kartlı ürün satırları. Stoksuz (işçilik / eğitim / hizmet) ve elle fiyatı yazılıp kilitlenen (_kilit) satırlar değişmez.
 // Yuvarlama KDV dahil birim fiyata uygulanır (müşterinin gördüğü rakam yuvarlak olur). Fiş birim fiyatı KDV hariç, 2 basamak saklanır.
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+const r4 = (n) => Math.round((n + Number.EPSILON) * 10000) / 10000; // KDV hariç birim fiyat 4 ondalık (KDV dahil girişte kuruş kaymasın)
 const KAYIT = 'fiyatlandir';
 
 export const ADIMLAR = [[0, 'Yok'], [0.1, '0,10'], [0.5, '0,50'], [1, '1 ₺'], [5, '5 ₺'], [10, '10 ₺']];
@@ -27,7 +28,7 @@ export function yuvarla(x, adim, yon) {
 function fiyatKoy(s, dahil, adim, yon) {
   const kdv = 1 + Number(s.kdv_orani || 0) / 100;
   const g = yuvarla(dahil, adim, yon);
-  s.birim_fiyat = r2(g / kdv);
+  s.birim_fiyat = r4(g / kdv);
   if (s.doviz) { s.doviz = null; s.doviz_fiyat = null; s.kur = null; }
 }
 const genelTutar = (s) => {

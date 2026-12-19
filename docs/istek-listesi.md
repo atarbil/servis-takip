@@ -51,6 +51,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 19.12.2026 — 123: KDV dahil fiyatla satırda kuruşlu tutar (4.999,99)
+- Kullanıcı ekran görüntüsü: 2 × 2.500 → 4.999,99; 50 × 25 → 1.249,8 ("NEDEN KÜSÜRATLI ÇIKIYOR").
+- Neden: KDV dahil girilen fiyat KDV hariç birim fiyata çevrilirken 2 ondalığa yuvarlanıyordu (2.500 / 1,20 = 2.083,33 → 2 × 2.083,33 + KDV = 4.999,99).
+- db/048: satis_fisi_satirlari ve teklif_satirlari birim_fiyat numeric(14,4). KDV dahil giriş, tutardan fiyat ve Fiyatlandır artık 4 ondalık saklıyor (bilgisayar, telefon, teklif); satır/fiş toplamları yine 2 ondalık.
+- Test: kdv_dahil_kurus_testi.js.
+
 ### 19.12.2026 — 122: Kişisel menü sağdan boydan açılan panel
 - İstek: "bu menü isim üzerine gelince boydan açılsın sağ tarafta harici bir pencere gibi; ayarlar kısmı en altta çark simgesi olsun, kişisel menüler en üstte olsun".
 - Bilgisayarda (≥1025 px) isim üzerine gelince sağda tam boy panel: üstte avatar + ad + rol + ✕; "Kişisel" bölümü (çalışma modu, teknisyen modu, görünüm, masaüstü, bildirimler, şifre, yüz tanıma, Çıkış); en altta çarklı "Ayarlar" bölümü (Ayarlar, Form tasarımı, Silinenler, Programı güncelle).

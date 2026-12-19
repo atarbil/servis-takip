@@ -9,6 +9,7 @@ import { taslakKoru, taslakSor } from '../taslak.js';
 import * as FY from '../fiyatlandir.js';
 
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+const r4 = (n) => Math.round((n + Number.EPSILON) * 10000) / 10000; // KDV hariç birim fiyat 4 ondalık (KDV dahil girişte kuruş kaymasın)
 const kdvDahilOku = () => { try { return localStorage.getItem('kdvDahil') === '1'; } catch { return false; } };
 
 export default async function (el, [id], ctx) {
@@ -291,14 +292,14 @@ export default async function (el, [id], ctx) {
     if (k === 'birim_fiyat' || k === 'tutar') {
       if (k === 'tutar') {
         const bf = tutardanFiyat(s, v, kdvDahil); if (bf == null) return;
-        s.birim_fiyat = r2(bf);
+        s.birim_fiyat = r4(bf);
         const m = $('[data-k=miktar]', tr); if (m && document.activeElement !== m) m.value = sayiGiris(s.miktar);
         $('[data-k=birim_fiyat]', tr).value = sayiGiris(gosterFiyat(s));
-      } else s.birim_fiyat = kdvDahil ? r2(v / (1 + Number(s.kdv_orani) / 100)) : v;
+      } else s.birim_fiyat = kdvDahil ? r4(v / (1 + Number(s.kdv_orani) / 100)) : v;
       if (s.doviz) { s.doviz = null; s.doviz_fiyat = null; s.kur = null; $('.doviz-not', tr)?.remove(); }
       if (s.urun_id && !s._kilit) { s._kilit = true; delete s._fyOnceki; $('[data-k=birim_fiyat]', tr).closest('td').classList.add('fy-kilitli'); $('[data-k=birim_fiyat]', tr).insertAdjacentHTML('afterend', `<button type="button" class="fy-kilit" data-fy-kilit="${tr.dataset.i}" tabindex="-1" title="Fiyatı elle yazdınız; Fiyatlandır bu satıra dokunmaz. Kilidi açmak için tıklayın.">🔒</button>`); }
     }
-    else if (k === 'kdv_orani') { const dahil = gosterFiyat(s); s.kdv_orani = v; if (kdvDahil) s.birim_fiyat = r2(dahil / (1 + v / 100)); }
+    else if (k === 'kdv_orani') { const dahil = gosterFiyat(s); s.kdv_orani = v; if (kdvDahil) s.birim_fiyat = r4(dahil / (1 + v / 100)); }
     else s[k] = v;
     const h = hesap(s);
     tutarYaz(tr, s);

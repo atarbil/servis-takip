@@ -10,6 +10,7 @@ import { taslakKoru, taslakSor } from '../taslak.js';
 import * as FY from '../fiyatlandir.js';
 
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+const r4 = (n) => Math.round((n + Number.EPSILON) * 10000) / 10000; // KDV hariç birim fiyat 4 ondalık (KDV dahil girişte kuruş kaymasın)
 const yerel = { al: (k, v) => { try { return localStorage.getItem(k) ?? v; } catch { return v; } }, yaz: (k, v) => { try { localStorage.setItem(k, v); } catch { /* */ } } };
 const STOKSUZ = { iscilik: 'İşçilik', egitim: 'Eğitim', hizmet: 'Hizmet' };
 
@@ -259,7 +260,7 @@ export default async function (el, [id], ctx) {
     if (!r) { if (yeni) { satirlar.splice(i, 1); ciz(); } return; }
     const kdv = sayiCoz(r.kdv_orani) ?? Number(s.kdv_orani);
     const fiyat = sayiCoz(r.birim_fiyat) ?? 0;
-    const yeniFiyat = kdvDahil ? r2(fiyat / (1 + kdv / 100)) : fiyat;
+    const yeniFiyat = kdvDahil ? r4(fiyat / (1 + kdv / 100)) : fiyat;
     if (Math.abs(yeniFiyat - Number(s.birim_fiyat)) > 0.004 && s.doviz) { s.doviz = null; s.doviz_fiyat = null; s.kur = null; }
     if (Math.abs(yeniFiyat - Number(s.birim_fiyat)) > 0.004 && s.urun_id) s._kilit = true; // elle fiyat: Fiyatlandır dokunmaz
     Object.assign(s, { miktar: sayiCoz(r.miktar), birim_fiyat: yeniFiyat, kdv_orani: kdv, iskonto_orani: sayiCoz(r.iskonto_orani) ?? 0, birim: r.birim || s.birim, notu: r.notu || null });

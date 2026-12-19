@@ -9,6 +9,7 @@ import { TEKLIF_DURUM, teklifRozet, TUR_AD } from './teklifler.js';
 import { taslakKoru, taslakSor } from '../taslak.js';
 
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+const r4 = (n) => Math.round((n + Number.EPSILON) * 10000) / 10000; // KDV hariç birim fiyat 4 ondalık (KDV dahil girişte kuruş kaymasın)
 const kdvDahilOku = () => { try { return localStorage.getItem('kdvDahil') === '1'; } catch { return false; } };
 
 export default async function (el, [id], ctx) {
@@ -255,14 +256,14 @@ export default async function (el, [id], ctx) {
     degisti = true;
     if (k === 'aciklama' || k === 'notu' || k === 'birim') { s[k] = e.target.value; return; }
     const v = sayiCoz(e.target.value) ?? 0;
-    if (k === 'birim_fiyat') s.birim_fiyat = kdvDahil ? r2(v / (1 + Number(s.kdv_orani) / 100)) : v;
+    if (k === 'birim_fiyat') s.birim_fiyat = kdvDahil ? r4(v / (1 + Number(s.kdv_orani) / 100)) : v;
     else if (k === 'tutar') {
       const bf = tutardanFiyat(s, v, kdvDahil); if (bf == null) return;
-      s.birim_fiyat = r2(bf);
+      s.birim_fiyat = r4(bf);
       const m = $('[data-k=miktar]', tr); if (m) m.value = sayiGiris(s.miktar);
       $('[data-k=birim_fiyat]', tr).value = sayiGiris(goster(s));
     }
-    else if (k === 'kdv_orani') { const d = goster(s); s.kdv_orani = v; if (kdvDahil) s.birim_fiyat = r2(d / (1 + v / 100)); }
+    else if (k === 'kdv_orani') { const d = goster(s); s.kdv_orani = v; if (kdvDahil) s.birim_fiyat = r4(d / (1 + v / 100)); }
     else s[k] = v;
     tutarYaz(tr, s);
     toplamCiz();
