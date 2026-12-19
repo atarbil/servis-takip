@@ -51,6 +51,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 19.12.2026 — 124: Yapay zekâ menüsü geri getirildi
+- İstek: "YAPAY ZEKA MENÜSÜNÜ GERİ GETİR".
+- 118. maddedeki kaldırma geri alındı: Ayarlar → Yapay zekâ (Gemini + isteğe bağlı Groq), /asistan/* uç noktaları, widget'ta yanıt kartları ve fotoğrafla sorma. Kaldırırken silinen anahtarlar yeniden girilmeli (db/046 bir kez çalıştı, yeniden silmez).
+- Test: teknik_asistan_gemini_testi.js, teknik_asistan_testi.js.
+
 ### 19.12.2026 — 123: KDV dahil fiyatla satırda kuruşlu tutar (4.999,99)
 - Kullanıcı ekran görüntüsü: 2 × 2.500 → 4.999,99; 50 × 25 → 1.249,8 ("NEDEN KÜSÜRATLI ÇIKIYOR").
 - Neden: KDV dahil girilen fiyat KDV hariç birim fiyata çevrilirken 2 ondalığa yuvarlanıyordu (2.500 / 1,20 = 2.083,33 → 2 × 2.083,33 + KDV = 4.999,99).
