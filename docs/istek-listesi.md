@@ -51,6 +51,13 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 20.12.2026 — 128: Teklif çalışma (iç hesap)
+- Finans → **Teklif çalışma**: stok listesinden ayrı, elle ürün adı girilen bir liste (ürün, miktar, birim).
+- Üç fiyat sütunu: A (bizim firma) elle girilir; B ve C, A'nın üzerine ayardaki aralıkta (varsayılan %3–15) rastgele, birbirinden farklı oranla sistemce konur. Fiyatlar doğal yuvarlanır (≥1000 tam lira, ≥100 yarım lira).
+- B / C elle değiştirilebilir (sarı, "elle" yazar, yeniden karıştırmada korunur); silinirse yeniden otomatik olur. A değişince otomatik olanlar yeniden hesaplanır.
+- 🎲 Yeniden karıştır (tümü / tek satır), ⚙ Firma adları ve oran aralığı, toplamlar ve A'ya göre fark yüzdesi, CSV, listeyi temizle. Telefonda kart görünümü.
+- İç hesap içindir (kullanıcı teyit etti). db/052 teklif_calisma; routes/teklifCalisma.js. Test: teklif_calisma_testi (22/22).
+
 ### 20.12.2026 — 127: Ekip mesajları (kim okudu bilgili)
 - Telefonda asistanın altındaki hızlı işlem düğmeleri (alt çubukta zaten olanlar) kalktı; yerine **ekip mesaj kutusu** geldi. Bilgisayarda panelde "Ekip mesajları" widget'ı, teknisyenlerde İşlerim ekranının üstünde.
 - Mesaj herkese gider, telefon bildirimi düşer (mesai dışıysa sabah). Her mesajın altında "✓✓ Herkes okudu" / "1 okudu · 2 okumadı · Mehmet"; dokununca kim hangi saatte okudu, kim okumadı listesi.

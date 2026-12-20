@@ -13,7 +13,7 @@ export const calismaModuYaz = (id, m) => { try { localStorage.setItem(ANAHTAR(id
 const RENK = {
   panel: '#334155', havuz: '#f59e0b', takvim: '#2563eb', isler: '#475569', 'dis-servis': '#7c3aed', 'ekip-konum': '#0891b2',
   fiyatlandirma: '#db2777', fisler: '#16a34a', teklifler: '#0891b2', cariler: '#0d9488', envanter: '#475569', urunler: '#b45309',
-  alislar: '#dc2626', kasa: '#15803d', 'resmi-yukle': '#1d4ed8', 'resmi-faturalar': '#4f46e5', kdv: '#9333ea', 'damga-vergisi': '#64748b',
+  alislar: '#dc2626', kasa: '#15803d', 'resmi-yukle': '#1d4ed8', 'resmi-faturalar': '#4f46e5', kdv: '#9333ea', 'damga-vergisi': '#64748b', 'teklif-calisma': '#0d9488',
   raporlar: '#1e293b', notlar: '#ca8a04', ayarlar: '#475569', formlar: '#0369a1', silinenler: '#64748b', guncelleme: '#0f766e', 'is-takip': '#f59e0b',
 };
 const KISA_AD = { 'resmi-yukle': 'Faturalar', 'damga-vergisi': 'Damga vergisi', 'teklifler': 'Teklif / Proforma' };

@@ -40,6 +40,7 @@ export const YONETICI_MENU = [
     { yol: 'resmi-faturalar', ad: 'Resmi faturalar', ikon: 'belge' },
     { yol: 'kdv', ad: 'KDV durumu', ikon: 'rapor' },
     { yol: 'damga-vergisi', ad: 'Damga vergisi hesapla', ikon: 'hesap' },
+    { yol: 'teklif-calisma', ad: 'Teklif çalışma', ikon: 'hesap' },
     { yol: 'raporlar', ad: 'Raporlar', ikon: 'rapor' },
   ] },
 ];
@@ -711,7 +712,7 @@ const SAYFALAR = {
   panel: 'panel', 'is-takip': 'istakip', havuz: 'havuz', takvim: 'takvim', isler: 'isler', is: 'is', saha: 'saha', islerim: 'islerim',
   cariler: 'cariler', cari: 'cari', fisler: 'fisler', fis: 'fis', alislar: 'alislar', alis: 'alis',
   fiyatlandirma: 'fiyatlandirma', teklifler: 'teklifler', teklif: 'teklif', envanter: 'envanter',
-  urunler: 'urunler', urun: 'urun', kasa: 'kasa', raporlar: 'raporlar', ayarlar: 'ayarlar', silinenler: 'silinenler', 'dis-servis': 'disservis', guncelleme: 'guncelleme', formlar: 'formlar', form: 'form', efatura: 'efatura', 'resmi-yukle': 'efatura', 'resmi-faturalar': 'resmifaturalar', kdv: 'kdv', 'damga-vergisi': 'damga', 'ekip-konum': 'konum', 'pc-toplama': 'pctoplama', notlar: 'notlar',
+  urunler: 'urunler', urun: 'urun', kasa: 'kasa', raporlar: 'raporlar', ayarlar: 'ayarlar', silinenler: 'silinenler', 'dis-servis': 'disservis', guncelleme: 'guncelleme', formlar: 'formlar', form: 'form', efatura: 'efatura', 'resmi-yukle': 'efatura', 'resmi-faturalar': 'resmifaturalar', kdv: 'kdv', 'damga-vergisi': 'damga', 'teklif-calisma': 'teklifCalisma', 'ekip-konum': 'konum', 'pc-toplama': 'pctoplama', notlar: 'notlar',
 };
 const TEKNISYEN_IZINLI = new Set(['islerim', 'saha', 'notlar']);
 // Her girişte yeniden yüklenen sayfalar (canlı döngüsü olanlar)

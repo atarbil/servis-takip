@@ -2950,3 +2950,42 @@ body.mobil-kabuk .em-form .ses-kap > textarea { padding-right: 3rem; }
 .em-pencere .em-kart { border: 0; box-shadow: none; }
 .em-pencere .em-kart .kart-ust { display: none; }
 .em-kart .kart-ust h3 { white-space: nowrap; }
+/* ===== 128: Teklif çalışma (iç hesap) ===== */
+.tc-bilgi { background: #f0fdfa; border: 1px solid #99f6e4; color: #115e59; border-radius: 10px; padding: .55rem .8rem; font-size: .86rem; margin-bottom: .7rem; }
+.tc-ekle { display: grid; grid-template-columns: minmax(200px, 1fr) 90px 110px 150px auto; gap: .45rem; padding: .6rem; margin-bottom: .7rem; }
+.tc-ekle input { min-width: 0; }
+.tc-tablo td { vertical-align: top; padding-top: .3rem; padding-bottom: .3rem; }
+.tc-tablo .tc-no { width: 34px; color: var(--soluk); padding-top: .65rem; }
+.tc-giris { width: 100%; border: 1px solid transparent; background: transparent; border-radius: 6px; padding: .35rem .45rem; font: inherit; text-align: right; }
+.tc-giris.metin { text-align: left; }
+.tc-giris:hover { border-color: var(--cizgi); }
+.tc-giris:focus { border-color: var(--ana); background: #fff; outline: none; box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+.tc-ad { min-width: 220px; }
+.tc-m { width: 90px; } .tc-b { width: 100px; }
+.tc-f { width: 150px; text-align: right; }
+.tc-giris.bizim { font-weight: 700; background: #eff6ff; border-color: #bfdbfe; }
+.tc-giris.oto { color: #334155; background: #f8fafc; }
+.tc-giris.elle { font-weight: 600; background: #fffbeb; border-color: #fde68a; }
+.tc-oran { display: block; font-size: .72rem; color: #0d9488; padding-right: .45rem; }
+.tc-bas-a { color: #1d4ed8; }
+.tc-eylem { white-space: nowrap; width: 72px; padding-top: .45rem !important; }
+.tc-tablo tfoot td { border-top: 2px solid var(--cizgi); padding-top: .55rem; }
+.tc-top-a b { color: #1d4ed8; }
+@media (max-width: 760px) {
+  .tc-ekle { grid-template-columns: 1fr 1fr; }
+  .tc-ekle [name=ad] { grid-column: 1 / -1; }
+  .tc-ekle button { grid-column: 1 / -1; }
+  .tc-tablo thead { display: none; }
+  .tc-tablo, .tc-tablo tbody, .tc-tablo tfoot { display: block; }
+  .tc-tablo tr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .2rem .4rem; padding: .55rem .5rem; border-bottom: 1px solid var(--cizgi); position: relative; }
+  .tc-tablo td { display: block; border: 0 !important; padding: 0 !important; width: auto !important; min-width: 0 !important; }
+  .tc-tablo td[data-etiket]::before { content: attr(data-etiket); display: block; font-size: .68rem; color: var(--soluk); font-weight: 700; padding-left: .45rem; }
+  .tc-tablo .tc-no { display: none; }
+  .tc-tablo .tc-ad { grid-column: 1 / -1; padding-right: 4.5rem !important; }
+  .tc-tablo .tc-eylem { position: absolute; top: .5rem; right: .3rem; }
+  .tc-tablo .tc-m, .tc-tablo .tc-b { grid-column: span 1; }
+  .tc-tablo .tc-m + .tc-b { grid-column: span 2; }
+  .tc-tablo tfoot tr td:empty { display: none; }
+  .tc-tablo tfoot tr td[colspan] { grid-column: 1 / -1; }
+  .tc-tablo tfoot td { text-align: left; }
+}
