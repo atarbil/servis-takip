@@ -49,6 +49,17 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Bekleyenler
 
+### 21.12.2026 — Tarama sonucu, kullanıcı "şimdilik kalsın" dedi
+- Eksik: güncelleme şifre onayı kapalı (SIFRE_ONAYI = false) — açılması önerildi.
+- Eksik: uzak yedek kopyası yalnız UZAK_YEDEK_HEDEF ayarlıysa; sunucuda ayar ve geri yükleme denemesi kontrol edilmeli.
+- Eksik: 8 eski test başarısız (borc_alacak, kdv_testi, stoksuz, panel_widget, panel_uyari, mobil_kabuk, mobil_testi, rol_testi).
+- Eksik: teknisyen saha ekranında "Parça bul" / müşteri cihazından sorma yok.
+- Öneri: toner/sarf tüketim tahmini ve hatırlatma (envanter + uyumluluk listesi → tek dokunuşla fiş).
+- Öneri: sözleşmeli müşteriye periyodik bakım işi otomatik havuza.
+- Öneri: iş bitince müşteriye WhatsApp özet + imzalı form linki.
+- Öneri: vadesi geçenlere hazır WhatsApp tahsilat mesajı.
+- Öneri: B2B alış fiyatı artınca satış fiyatı / kâr uyarısı.
+
 ## Tamamlananlar
 
 ### 20.12.2026 — 129: Teklif çalışmada 3 firmanın ortalaması
