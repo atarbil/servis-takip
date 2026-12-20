@@ -23,7 +23,7 @@ export default async function (el, _p, ctx) {
 
   function ciz() {
     const { ayar, satirlar } = veri;
-    const tA = toplam('a'); const tB = toplam('b'); const tC = toplam('c');
+    const tA = toplam('a'); const tB = toplam('b'); const tC = toplam('c'); const tOrt = r2((tA + tB + tC) / 3);
     el.innerHTML = String(html`
       <div class="sayfa-ust"><h2>Teklif çalışma</h2><span class="alt">İç hesap · stoktan bağımsız liste</span><span class="bosluk"></span>
         <button class="btn ikincil" id="tc-karistir" title="Sistemin verdiği B / C fiyatlarını yeniden üret">🎲 Yeniden karıştır</button>
@@ -55,7 +55,9 @@ export default async function (el, _p, ctx) {
           <tfoot><tr><td></td><td colspan="3"><b>Toplam</b> <small class="soluk">(miktar × fiyat, KDV hariç)</small></td>
             <td class="sag tc-top-a" data-etiket="${ayar.a}"><b>${para(tA)}</b></td>
             <td class="sag" data-etiket="${ayar.b}"><b>${para(tB)}</b>${tA > 0 ? html`<small class="tc-oran">${yuzdeYaz(yuzde(tA, tB))}</small>` : ''}</td>
-            <td class="sag" data-etiket="${ayar.c}"><b>${para(tC)}</b>${tA > 0 ? html`<small class="tc-oran">${yuzdeYaz(yuzde(tA, tC))}</small>` : ''}</td><td></td></tr></tfoot>
+            <td class="sag" data-etiket="${ayar.c}"><b>${para(tC)}</b>${tA > 0 ? html`<small class="tc-oran">${yuzdeYaz(yuzde(tA, tC))}</small>` : ''}</td><td></td></tr>
+            <tr class="tc-ort"><td></td><td colspan="3"><b>3 firmanın ortalaması</b> <small class="soluk">(${ayar.a} + ${ayar.b} + ${ayar.c}) ÷ 3</small></td>
+              <td colspan="3" class="sag" data-etiket="Ortalama"><b>${para(tOrt)}</b>${tA > 0 ? html`<small class="tc-oran">${ayar.a} fiyatına göre ${yuzdeYaz(yuzde(tA, tOrt))}</small>` : ''}</td><td></td></tr></tfoot>
         </table></div>` : html`<div class="bos-durum">Henüz ürün yok. Üstteki satırdan ürün adını ve ${ayar.a} fiyatını yazıp ekleyin.</div>`}
       </div>`);
     el.querySelector('#tc-ekle [name=ad]').focus();
@@ -136,7 +138,9 @@ export default async function (el, _p, ctx) {
       const { ayar } = veri;
       csvIndir('teklif-calisma.csv', ['Ürün', 'Miktar', 'Birim', `${ayar.a} birim`, `${ayar.b} birim`, `${ayar.c} birim`, `${ayar.a} tutar`, `${ayar.b} tutar`, `${ayar.c} tutar`],
         veri.satirlar.map((s) => [s.ad, Number(s.miktar), s.birim, ...['a', 'b', 'c'].map((k) => (s[`${k}_fiyat`] == null ? '' : Number(s[`${k}_fiyat`]))),
-          ...['a', 'b', 'c'].map((k) => (s[`${k}_fiyat`] == null ? '' : r2(Number(s[`${k}_fiyat`]) * Number(s.miktar))))]));
+          ...['a', 'b', 'c'].map((k) => (s[`${k}_fiyat`] == null ? '' : r2(Number(s[`${k}_fiyat`]) * Number(s.miktar))))])
+          .concat([['Toplam', '', '', '', '', '', toplam('a'), toplam('b'), toplam('c')],
+            ['3 firmanın ortalaması', '', '', '', '', '', r2((toplam('a') + toplam('b') + toplam('c')) / 3), '', '']]));
     }
   });
   ciz();

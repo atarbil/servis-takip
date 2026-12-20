@@ -2989,3 +2989,6 @@ body.mobil-kabuk .em-form .ses-kap > textarea { padding-right: 3rem; }
   .tc-tablo tfoot tr td[colspan] { grid-column: 1 / -1; }
   .tc-tablo tfoot td { text-align: left; }
 }
+.tc-tablo tr.tc-ort td { border-top: 1px dashed var(--cizgi); background: #f0fdfa; padding-top: .5rem; padding-bottom: .5rem; }
+.tc-tablo tr.tc-ort b { color: #115e59; }
+@media (max-width: 760px) { .tc-tablo tr.tc-ort td[data-etiket] { grid-column: 1 / -1; } }

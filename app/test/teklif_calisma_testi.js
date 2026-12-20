@@ -26,6 +26,11 @@ let hata = 0; const kontrol = (ad, k, ek) => { console.log(`${k ? '✓' : '✗'}
   kontrol('stok listesine dokunulmadı', ((await y('GET', '/urunler')).j.length ?? (await y('GET', '/urunler')).j.satirlar?.length) === urunOnce);
   // Toplam
   kontrol('A toplamı', (await p.textContent('.tc-top-a')).includes('53.999,00'), await p.textContent('.tc-top-a'));
+  v = (await y('GET', '/teklif-calisma')).j;
+  const T = (k) => v.satirlar.reduce((t, s) => t + +s[k + '_fiyat'] * +s.miktar, 0);
+  const ort = Math.round((T('a') + T('b') + T('c')) / 3 * 100) / 100;
+  kontrol('en altta 3 firmanın ortalaması', /3 firmanın ortalaması/.test(await p.textContent('.tc-ort'))
+    && (await p.textContent('.tc-ort')).includes(ort.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })), [await p.textContent('.tc-ort'), ort]);
   // B elle
   const id0 = v.satirlar[0].id;
   await p.fill(`tr[data-id="${id0}"] [data-alan="b_fiyat"]`, '26.900'); await p.press(`tr[data-id="${id0}"] [data-alan="b_fiyat"]`, 'Enter'); await p.waitForTimeout(500);
@@ -63,7 +68,7 @@ let hata = 0; const kontrol = (ad, k, ek) => { console.log(`${k ? '✓' : '✗'}
   // CSV
   const [ind] = await Promise.all([p.waitForEvent('download'), p.click('#tc-csv')]);
   const csv = require('fs').readFileSync(await ind.path(), 'utf8');
-  kontrol('CSV başlık ve satırlar', /Atar Bilişim birim/.test(csv) && /Kablosuz mouse;10;Adet;249,9/.test(csv), csv.slice(0, 200));
+  kontrol('CSV başlık ve satırlar', /Atar Bilişim birim/.test(csv) && /Kablosuz mouse;10;Adet;249,9/.test(csv) && /3 firmanın ortalaması/.test(csv), csv.slice(0, 200));
   // Sil
   await p.click(`[data-tc-sil="${v.satirlar[3].id}"]`); await p.waitForTimeout(400);
   kontrol('satır silindi', (await y('GET', '/teklif-calisma')).j.satirlar.length === 3);

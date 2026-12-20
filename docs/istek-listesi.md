@@ -51,6 +51,9 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 20.12.2026 — 129: Teklif çalışmada 3 firmanın ortalaması
+- Tablonun en altına "3 firmanın ortalaması" satırı eklendi: (A + B + C toplamı) ÷ 3 ve A fiyatına göre farkı. CSV'de de Toplam ve Ortalama satırları var.
+
 ### 20.12.2026 — 128: Teklif çalışma (iç hesap)
 - Finans → **Teklif çalışma**: stok listesinden ayrı, elle ürün adı girilen bir liste (ürün, miktar, birim).
 - Üç fiyat sütunu: A (bizim firma) elle girilir; B ve C, A'nın üzerine ayardaki aralıkta (varsayılan %3–15) rastgele, birbirinden farklı oranla sistemce konur. Fiyatlar doğal yuvarlanır (≥1000 tam lira, ≥100 yarım lira).
