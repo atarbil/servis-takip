@@ -21,7 +21,15 @@ let hata = 0; const kontrol = (ad, k, ek) => { console.log(`${k ? '✓' : '✗'}
   kontrol('fotoğraf eklendi', (await y('POST', `/not-defteri/${n2.id}/foto`, { veri })).s === 200);
   await y('POST', `/not-defteri/${n2.id}/foto`, { veri });
 
+  // Eski tarihli notlar (gün gün ayrılmadan tarih sırasıyla dizilmeli)
+  require('child_process').execSync(`psql -h /tmp -p 5544 -U postgres -d servis -qc "UPDATE notlar SET olusturma = now() - interval '2 days' WHERE id = ${n3.id}; UPDATE notlar SET olusturma = now() - interval '1 day' WHERE id = ${n2.id}"`);
   await p.goto(ADRES + '/#/notlar'); await p.waitForSelector('.not-izgara .not-kart');
+  kontrol('gün başlıkları yok, tek ızgara', !(await p.$('.not-grup h4')) && (await p.$$('.not-izgara')).length === 1);
+  const sira = await p.$$eval('.not-izgara .not-kart', (l) => l.map((k) => Number(k.dataset.not)));
+  kontrol('tarih sırası: en yeni başta, eski sonda', sira[sira.length - 1] === n3.id && sira[sira.length - 2] === n2.id, sira);
+  const etiket = await p.textContent(`[data-not="${n2.id}"] .not-bilgi`);
+  kontrol('kartta tarih (Dün …)', /Dün \d{2}:\d{2}/.test(etiket), etiket);
+  kontrol('eski notta gün.ay', /\d{2}\.\d{2} \d{2}:\d{2}/.test(await p.textContent(`[data-not="${n3.id}"] .not-bilgi`)));
   const kutular = await p.$$eval('.not-izgara .not-kart', (l) => l.map((k) => { const r = k.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; }));
   const ayniSatir = kutular.filter((k) => k.y === kutular[0].y).length;
   kontrol('küp küp: bir satırda birden fazla not', ayniSatir >= 4, kutular.slice(0, 6));

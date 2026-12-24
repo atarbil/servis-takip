@@ -62,6 +62,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 24.12.2026 — 131: Notlar gün gün ayrılmadan yan yana
+- Gün başlıkları kalktı; tüm notlar tek ızgarada tarih sırasıyla (en yeni başta) yan yana diziliyor. Yapıldı sekmesinde yapılma zamanına göre.
+- Tarih kartın altında: bugün → saat, dün → "Dün 17:57", bu yıl → "22.12 12:19", eski yıllar → tam tarih.
+- Test: notlar_kup_testi (32/32).
+
 ### 24.12.2026 — 130: Notlar küp küp, üzerine gelince ayrıntı, tıklayınca düzenleme balonu
 - Notlar artık ızgarada eşit boy kutular (bilgisayarda satırda 5–6, telefonda 2). Kartta yalnız metin (kısaltılmış), kapak fotoğrafı (+N), saat, yazan, 📷 / 🔗 İş rozetleri ve yapıldı kutucuğu; düğme kalabalığı kalktı.
 - Fareyle üzerine gelince ayrıntı balonu: tam metin, fotoğraflar, yazıldığı/düzenlendiği zaman, yazan, bağlı iş, yapan.

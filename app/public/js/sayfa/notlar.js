@@ -2,7 +2,7 @@
 // Her not yazıldığı tarih/saat ve yazan kişiyle görünür; "yapıldı" işaretlenir ya da iş olarak eklenip o işe bağlanır.
 import { api } from '../api.js';
 import { sesliYaz } from '../sesliYaz.js';
-import { html, $, bildir, pencere, onayla, saat, tarih, gunAdi, bugunStr, gorselKucult } from '../ui.js';
+import { html, $, bildir, onayla, saat, tarih, bugunStr, gorselKucult } from '../ui.js';
 
 const EN_COK_FOTO = 10;
 // Anlık fotoğraf: galeri yok, doğrudan arka kamera açılır (bir çekim). Çekilen dosya ya da null döner.
@@ -18,13 +18,14 @@ function fotoCek() {
 
 const BOLUMLER = [{ k: 'acik', ad: 'Açık' }, { k: 'yapildi', ad: 'Yapıldı' }, { k: 'hepsi', ad: 'Tümü' }];
 
-function gunBasligi(t) {
-  const d = new Date(t);
-  const gun = bugunStr(d);
+// Kart altındaki kısa tarih: bugün → saat, dün → "Dün 17:57", bu yıl → "22.12 12:19", eski → "22.12.2025"
+function kisaZaman(t) {
+  const d = new Date(t); const gun = bugunStr(d);
   const dun = new Date(); dun.setDate(dun.getDate() - 1);
-  if (gun === bugunStr()) return 'Bugün';
-  if (gun === bugunStr(dun)) return 'Dün';
-  return `${tarih(t)} ${gunAdi(t)}`;
+  if (gun === bugunStr()) return saat(t);
+  if (gun === bugunStr(dun)) return `Dün ${saat(t)}`;
+  if (d.getFullYear() === new Date().getFullYear()) return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')} ${saat(t)}`;
+  return tarih(t);
 }
 
 export default async function (el, _p, ctx) {
@@ -94,22 +95,16 @@ export default async function (el, _p, ctx) {
         <p>${bolum === 'yapildi' ? 'İşaretlenen notlar burada görünür.' : 'Gün içinde aklınıza gelenleri yukarıya yazın.'}</p></div>`);
       return;
     }
-    // Yazıldığı güne göre gruplar
-    const gruplar = [];
-    for (const n of satirlar) {
-      const g = gunBasligi(bolum === 'yapildi' ? (n.yapildi_zamani || n.olusturma) : n.olusturma);
-      if (!gruplar.length || gruplar[gruplar.length - 1].g !== g) gruplar.push({ g, l: [] });
-      gruplar[gruplar.length - 1].l.push(n);
-    }
-    $('#not-liste', el).innerHTML = String(html`${gruplar.map((gr) => html`<section class="not-grup"><h4>${gr.g}</h4><div class="not-izgara">
-      ${gr.l.map((n) => html`<article class="not-kart kart ${n.yapildi ? 'yapildi' : ''} ${String(n.id) === String(vurgula) ? 'yeni' : ''}" data-not="${n.id}" tabindex="0" aria-label="Notu aç">
+    // Gün gün ayırmadan, tarih sırasıyla yan yana (en yeni başta); tarih kartın altında
+    $('#not-liste', el).innerHTML = String(html`<div class="not-izgara">
+      ${satirlar.map((n) => html`<article class="not-kart kart ${n.yapildi ? 'yapildi' : ''} ${String(n.id) === String(vurgula) ? 'yeni' : ''}" data-not="${n.id}" tabindex="0" aria-label="Notu aç">
         <label class="not-tik" title="${n.yapildi ? 'Yapılmadı olarak işaretle' : 'Yapıldı olarak işaretle'}">
           <input type="checkbox" data-tik ${n.yapildi ? 'checked' : ''} aria-label="Yapıldı"></label>
         ${n.metin ? html`<p class="not-metin">${n.metin}</p>` : html`<p class="not-metin soluk">(yalnız fotoğraf)</p>`}
         ${n.fotograflar.length ? html`<div class="not-kapak"><img src="/dosya/${n.fotograflar[0].dosya_yolu}" loading="lazy" alt="">${n.fotograflar.length > 1 ? html`<b>+${n.fotograflar.length - 1}</b>` : ''}</div>` : ''}
-        <div class="not-bilgi"><span>${saat(n.olusturma)}</span><span class="not-yazan">${(n.olusturan_ad || '—').split(' ')[0]}</span>
+        <div class="not-bilgi"><span title="${tarih(n.olusturma)} ${saat(n.olusturma)}">${kisaZaman(bolum === 'yapildi' ? (n.yapildi_zamani || n.olusturma) : n.olusturma)}</span><span class="not-yazan">${(n.olusturan_ad || '—').split(' ')[0]}</span>
           ${n.fotograflar.length ? html`<span class="not-foto-sayi">📷 ${n.fotograflar.length}</span>` : ''}${n.is_id ? html`<span class="not-is-rozet">🔗 İş</span>` : ''}</div>
-      </article>`)}</div></section>`)}`);
+      </article>`)}</div>`);
     if (balonId) { const k = el.querySelector(`[data-not="${balonId}"]`); if (k) balonAc(k, true); else balonKapat(); }
   }
 
