@@ -66,7 +66,7 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 - Stok kartında birim artık yazılamıyor: listeden seçiliyor (Adet, Metre, Kutu…); yanındaki ＋ ile listeye yeni birim eklenir (standart yazıma çevrilir). Sunucu da listede olmayan birimi reddeder (eski kartın mevcut birimi korunur). Liste: ayarlar "birimler"; ilk açılışta varsayılanlar + kartlarda kullanılanlar.
 - Satış fişi, teklif, proforma (bilgisayar ve telefon): stoklu kalemin birimi yalnız gösterilir, değiştirilemez; değiştirmek için satıra sağ tık → Stok kartını düzenle (değişiklik açık belgeye hemen yansır). Stoksuz işçilik / eğitim / hizmet satırlarında birim listeden seçilir.
 - Miktar yazıp Enter → birim fiyat (bilgisayarda zaten böyleydi; telefonda kalem penceresi kapanıyordu, artık fiyata geçiyor).
-- Test: birim_testi (20/20).
+- Test: birim_testi (19/19).
 
 ### 24.12.2026 — 131: Notlar gün gün ayrılmadan yan yana
 - Gün başlıkları kalktı; tüm notlar tek ızgarada tarih sırasıyla (en yeni başta) yan yana diziliyor. Yapıldı sekmesinde yapılma zamanına göre.
