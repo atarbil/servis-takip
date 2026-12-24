@@ -3,13 +3,14 @@ import { urunGuncellenince } from '../urunSagTik.js';
 import { api } from '../api.js';
 import { izgaraBagla, KISAYOL_YARDIM, urunDegistirBasla, urunDegistirGeriAl, urunDegistirKoru, tutardanFiyat } from '../izgara.js';
 import { html, $, $$, para, paraSade, dovizPara, pencere, bildir, onayla, sayiCoz, sayiGiris, bugunStr, zaman, esc, r2, r4 } from '../ui.js';
-import { cariSecici, urunSecici, kurAl, kurDegeri, urunFiyati, silOnay } from '../bilesen.js';
+import { birimSecHtml, birimleriAl, cariSecici, urunSecici, kurAl, kurDegeri, urunFiyati, silOnay } from '../bilesen.js';
 import { teklifYazdir, proformaYazdir, tutarYaziyla } from '../belgeler.js';
 import { TEKLIF_DURUM, teklifRozet, TUR_AD } from './teklifler.js';
 import { taslakKoru, taslakSor } from '../taslak.js';
 const kdvDahilOku = () => { try { return localStorage.getItem('kdvDahil') === '1'; } catch { return false; } };
 
 export default async function (el, [id], ctx) {
+  await birimleriAl(); // stoksuz satırlarda birim listeden seçilir
   let t;
   if (id === 'yeni') {
     const tur = ctx.sorgu.tur === 'proforma' ? 'proforma' : 'teklif';
@@ -102,7 +103,7 @@ export default async function (el, [id], ctx) {
             <input data-k="notu" class="not-giris" value="${x.notu || ''}" placeholder="not: model, garanti, teslim süresi…">`
           : html`<input data-k="aciklama" value="${x.aciklama || ''}" placeholder="Ürün / hizmet ara… (ad, kod, model)" class="urun-ara">`}</td>
       <td data-et="Miktar"><input class="sayi" data-k="miktar" inputmode="decimal" value="${sayiGiris(x.miktar)}"></td>
-      <td data-et="Birim"><input data-k="birim" value="${x.birim || 'Adet'}" list="birim-liste" data-yazim="birim"></td>
+      <td class="brm" data-et="Birim">${x.urun_id ? html`<span class="brm-yazi" title="Birim stok kartından gelir. Değiştirmek için satıra sağ tıklayıp “Stok kartını düzenle”.">${x.birim || 'Adet'}</span>` : birimSecHtml(x.birim || 'Adet', 'birim', false, 'data-k')}</td>
       <td data-et="Birim fiyat"><input class="sayi" data-k="birim_fiyat" inputmode="decimal" value="${sayiGiris(goster(x))}" placeholder="0,00"></td>
       <td data-et="İsk. %"><input class="sayi" data-k="iskonto_orani" inputmode="decimal" value="${Number(x.iskonto_orani) ? sayiGiris(x.iskonto_orani) : ''}" placeholder="0"></td>
       <td data-et="KDV %"><input class="sayi" data-k="kdv_orani" inputmode="decimal" value="${sayiGiris(x.kdv_orani)}"></td>
@@ -306,7 +307,7 @@ export default async function (el, [id], ctx) {
   // Stok kartı düzenlenince maliyet (kâr) ve kod anında güncellenir
   urunGuncellenince(el, (u) => {
     let d = false;
-    for (const x of satirlar) if (Number(x.urun_id) === Number(u.id)) { x.urun_maliyet = Number(u.ort_maliyet || 0); x.urun_kod = u.kod; x._kod = u.kod; d = true; }
+    for (const x of satirlar) if (Number(x.urun_id) === Number(u.id)) { x.urun_maliyet = Number(u.ort_maliyet || 0); x.urun_kod = u.kod; x._kod = u.kod; if (u.birim) x.birim = u.birim; d = true; }
     if (d) ciz();
   });
   urunDegistirKoru(el, () => satirlar, () => ciz());

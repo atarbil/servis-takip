@@ -293,10 +293,41 @@ export function maliyetAlaniBagla(d, { ad = 'alis_fiyat', dvzAd = 'alis_doviz' }
   guncelle();
 }
 
+// ---- Birim listesi: stok kartında yalnız buradan seçilir, "＋" ile yenisi eklenir ----
+let birimOnbellek = null;
+export async function birimleriAl(yenile = false) {
+  if (!birimOnbellek || yenile) birimOnbellek = await api.get('/birimler').catch(() => birimOnbellek || ['Adet', 'Metre', 'Paket', 'Kutu', 'Takım', 'Saat', 'Rulo', 'Set', 'Kg', 'Litre']);
+  const dl = document.getElementById('birim-liste');
+  if (dl) dl.innerHTML = birimOnbellek.map((b) => `<option value="${esc(b)}">`).join('');
+  return birimOnbellek;
+}
+export function birimSecHtml(secili, ad = 'birim', ekleme = true, nitelik = 'name') {
+  const l = birimOnbellek || ['Adet'];
+  const hepsi = secili && !l.includes(secili) ? [...l, secili] : l;
+  return html`<div class="birim-sec">${ham(`<select ${nitelik}="${esc(ad)}" aria-label="Birim">`)}${hepsi.map((b) => html`<option value="${b}" ${b === (secili || 'Adet') ? 'selected' : ''}>${b}</option>`)}${ham('</select>')}${ekleme ? html`<button type="button" class="btn ikincil birim-ekle" title="Listeye yeni birim ekle" aria-label="Yeni birim ekle">＋</button>` : ''}</div>`;
+}
+// "＋" düğmesi: yeni birim adı sorulur, listeye eklenir ve seçilir
+export function birimSecBagla(kok) {
+  kok.querySelectorAll('.birim-sec .birim-ekle').forEach((b) => {
+    b.onclick = async () => {
+      const sel = b.parentElement.querySelector('select');
+      const r = await pencere({ baslik: 'Yeni birim', kaydetMetin: 'Ekle',
+        icerik: html`<label class="alan"><span>Birim adı</span><input name="ad" maxlength="20" placeholder="ör. Koli, Düzine, Gün" required autofocus></label>
+          <p class="soluk" style="margin:.3rem 0 0">Mevcut: ${(birimOnbellek || []).join(', ')}</p>`,
+        kaydet: (v) => api.post('/birimler', { ad: v.ad }) });
+      if (!r) return;
+      birimOnbellek = r.liste; await birimleriAl();
+      if (![...sel.options].some((o) => o.value === r.ad)) sel.add(new Option(r.ad, r.ad));
+      sel.value = r.ad; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      bildir(`"${r.ad}" birimi eklendi.`, 'basari', 2000);
+    };
+  });
+}
+
 export async function urunFormu(urun, varsayilan = {}) {
   const u = { birim: 'Adet', kdv_orani: 20, ...varsayilan, ...(urun || {}) };
   const barkodlar = [...(u.barkodlar || [])];
-  const gruplar = await api.get('/urun-gruplari').catch(() => ({ markalar: [], gruplar: [] }));
+  const [gruplar] = await Promise.all([api.get('/urun-gruplari').catch(() => ({ markalar: [], gruplar: [] })), birimleriAl(true)]);
   const altlar = [...new Set(gruplar.gruplar.flatMap((g) => g.altlar))];
   // Alış maliyeti: yeni kartta Dolar seçili gelir; var olan kartta kayıtlı para birimi
   const ilkFiyat = urun ? (u.alis_fiyat ?? (u.ort_maliyet || null)) : null;
@@ -316,7 +347,7 @@ export async function urunFormu(urun, varsayilan = {}) {
           <datalist id="ana-liste">${gruplar.gruplar.map((g) => html`<option value="${g.ana}">`)}</datalist></label>
         <label class="alan"><span>Alt grup</span><input name="alt_grup" value="${u.alt_grup || ''}" list="alt-liste" placeholder="Örn: IP Kamera">
           <datalist id="alt-liste">${altlar.map((k) => html`<option value="${k}">`)}</datalist></label>
-        <label class="alan"><span>Birim</span><input name="birim" value="${u.birim || 'Adet'}" list="birim-liste" data-yazim="birim"></label>
+        <div class="alan"><span>Birim</span>${birimSecHtml(u.birim || 'Adet')}</div>
         <label class="alan"><span>Satış fiyatı (KDV hariç)</span><div class="fiyat-doviz"><input name="onerilen_satis" inputmode="decimal" value="${u.onerilen_satis ?? ''}">
           <select name="satis_doviz" title="Fiyatın para birimi">${['TRY', 'USD', 'EUR'].map((d) => html`<option value="${d}" ${(u.satis_doviz || 'TRY') === d ? 'selected' : ''}>${d === 'TRY' ? '₺ TL' : d}</option>`)}</select></div>
           <small>Dolar/Euro seçilirse fişte günün kuruyla TL'ye çevrilir</small></label>
@@ -333,6 +364,7 @@ export async function urunFormu(urun, varsayilan = {}) {
       </div>
       ${urun ? html`<label class="kutu-sec"><input type="checkbox" name="aktif" ${u.aktif !== false ? 'checked' : ''}> Aktif</label>` : ''}`,
     acildi: (d) => {
+      birimSecBagla(d);
       const turGuncelle = () => { const h = $('#urun-tur', d).value === 'hizmet'; d.querySelectorAll('.stoklu').forEach((x) => { x.hidden = h; }); };
       $('#urun-tur', d).addEventListener('change', (e) => { turGuncelle(); });
       turGuncelle();

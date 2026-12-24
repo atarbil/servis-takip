@@ -18,7 +18,7 @@ async function duzenle(id) {
     const u = await api.get(`/urunler/${id}`);
     const { urunFormu } = await import('./bilesen.js');
     const r = await urunFormu(u);
-    if (r) bildir(`"${r.ad}" stok kartı kaydedildi; açık belgelerde maliyet / kod güncellendi (satır adı ve satış fiyatı değişmez).`, 'basari', 5000);
+    if (r) bildir(`"${r.ad}" stok kartı kaydedildi; açık belgelerde maliyet, kod ve birim güncellendi (satır adı ve satış fiyatı değişmez).`, 'basari', 5000);
   } catch (e) { bildir(e.message, 'hata'); }
 }
 

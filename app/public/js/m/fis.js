@@ -3,7 +3,7 @@
 import { urunGuncellenince } from '../urunSagTik.js';
 import { api } from '../api.js';
 import { html, ham, $, para, paraSade, dovizPara, miktar, tarih, zaman, durumRozet, bildir, onayla, pencere, sayiCoz, sayiGiris, esc, secici, vurgula, r2, r4 } from '../ui.js';
-import { cariSecici, finansPenceresi, kurAl, kurDegeri, urunFiyati, silOnay, urunBulunamadi } from '../bilesen.js';
+import { birimSecHtml, birimleriAl, cariSecici, finansPenceresi, kurAl, kurDegeri, urunFiyati, silOnay, urunBulunamadi } from '../bilesen.js';
 import { fisYazdir } from '../belgeler.js';
 import { islemListesi, ustDugme, satirKaydir } from './ortak.js';
 import { taslakKoru, taslakSor } from '../taslak.js';
@@ -12,6 +12,7 @@ const yerel = { al: (k, v) => { try { return localStorage.getItem(k) ?? v; } cat
 const STOKSUZ = { iscilik: 'İşçilik', egitim: 'Eğitim', hizmet: 'Hizmet' };
 
 export default async function (el, [id], ctx) {
+  await birimleriAl();
   let f = await api.get(`/fisler/${id}`);
   ctx.baslik(f.fis_no);
   let kur = f.durum === 'taslak' ? await kurAl(ctx) : null;
@@ -215,7 +216,8 @@ export default async function (el, [id], ctx) {
           <div class="mf-daha-govde">
             <label class="alan"><span>İskonto %</span><input name="iskonto_orani" inputmode="decimal" value="${Number(s.iskonto_orani) ? sayiGiris(s.iskonto_orani) : ''}" placeholder="0"></label>
             <label class="alan"><span>KDV %</span><input name="kdv_orani" inputmode="decimal" value="${sayiGiris(s.kdv_orani)}"></label>
-            <label class="alan"><span>Birim</span><input name="birim" value="${s.birim || 'Adet'}" list="birim-liste" data-yazim="birim"></label>
+            ${s.urun_id ? html`<div class="alan"><span>Birim</span><div class="brm-sabit" title="Birim stok kartından gelir">${s.birim || 'Adet'} <small class="soluk">· stok kartından</small></div></div>`
+              : html`<div class="alan"><span>Birim</span>${birimSecHtml(s.birim || 'Adet', 'birim', false)}</div>`}
             <label class="alan tam"><span>Not (seri no, garanti…)</span><input name="notu" value="${s.notu || ''}"></label>
           </div></details>`,
       altBilgi: html`<button type="button" class="btn tehlike-cizgi" data-kalem-sil>Sil</button>`,
@@ -236,6 +238,11 @@ export default async function (el, [id], ctx) {
           $('[name=birim_fiyat]', d).value = sayiGiris(r2(v / m / f));
         };
         canli();
+        // Miktar yazıp Enter: pencere kapanmaz, birim fiyata geçer
+        d.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' || e.target.name !== 'miktar') return;
+          e.preventDefault(); const f = $('[name=birim_fiyat]', d); f?.focus(); f?.select();
+        });
         d.addEventListener('input', (e) => { if (e.target.name === 'tutar') tutardan(); else canli(); });
         d.addEventListener('focusout', (e) => { if (e.target.name === 'tutar') canli(); });
         d.addEventListener('click', (e) => {
@@ -298,7 +305,7 @@ export default async function (el, [id], ctx) {
   urunGuncellenince(el, (u) => {
     if (f.durum !== 'taslak') return;
     let d = false;
-    for (const s of satirlar) if (Number(s.urun_id) === Number(u.id)) { s._tahmin = Number(u.ort_maliyet || 0); s.birim_maliyet = 0; s.urun_maliyet = Number(u.ort_maliyet || 0); s._kod = u.kod; s.onay_bekliyor = u.onay_bekliyor; d = true; }
+    for (const s of satirlar) if (Number(s.urun_id) === Number(u.id)) { s._tahmin = Number(u.ort_maliyet || 0); s.birim_maliyet = 0; s.urun_maliyet = Number(u.ort_maliyet || 0); s._kod = u.kod; s.onay_bekliyor = u.onay_bekliyor; if (u.birim) s.birim = u.birim; d = true; }
     if (d) ciz();
   });
   el.addEventListener('change', (e) => { const k = e.target.dataset.baslik; if (k) { f[k] = e.target.value; isaretle(); } });

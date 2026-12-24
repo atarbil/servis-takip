@@ -18,7 +18,7 @@ async function maliyetTl(fiyat, dvz) {
 }
 const alisDoviz = (d) => (DOVIZ3.includes(d) ? d : 'TRY');
 
-module.exports = (r, { db, G, Y, AYAR }) => {
+module.exports = (r, { db, web, G, Y, AYAR }) => {
   const yon = (req) => ['yonetici', 'muhasebe'].includes(req.kullanici.rol);
 
   // Ürün arama. Her kelime ad, kod, marka, model veya gruplardan birinde geçmeli (Türkçe harf farkı yok sayılır).
@@ -126,6 +126,7 @@ module.exports = (r, { db, G, Y, AYAR }) => {
     a.ad = await yazim.urunAdi(db, metin(a.ad));
     if (a.marka) a.marka = await yazim.urunAdi(db, metin(a.marka));
     if (a.birim) a.birim = yazim.birim(a.birim);
+    if (a.birim) await birimKontrol(a.birim);
     const alisFiyat = 'alis_fiyat' in req.body ? sayi(req.body.alis_fiyat) : null;
     const alisDvz = alisDoviz(req.body.alis_doviz);
     if (alisFiyat !== null && alisFiyat < 0) throw web.hata(400, 'Alış maliyeti eksi olamaz.');
@@ -158,6 +159,11 @@ module.exports = (r, { db, G, Y, AYAR }) => {
     if ('ad' in a) a.ad = await yazim.urunAdi(db, metin(a.ad));
     if (a.marka) a.marka = await yazim.urunAdi(db, metin(a.marka));
     if (a.birim) a.birim = yazim.birim(a.birim);
+    if ('birim' in a && !a.birim) delete a.birim;
+    if (a.birim) {
+      const eski = (await db.query('SELECT birim FROM urunler WHERE id = $1', [req.params.id])).rows[0];
+      if (!eski || eski.birim !== a.birim) await birimKontrol(a.birim);
+    }
     if (a.kdv_orani === null) delete a.kdv_orani;
     if ('alis_fiyat' in req.body) {
       const f = sayi(req.body.alis_fiyat); const dv = alisDoviz(req.body.alis_doviz);
@@ -228,4 +234,32 @@ module.exports = (r, { db, G, Y, AYAR }) => {
     await db.islem(req.kullanici.id, (q) => q('SELECT stok_sayim($1, $2, $3)', [req.params.id, m, metin(req.body.aciklama) || 'Sayım']));
     return { tamam: true };
   });
+
+  // ---- Birim listesi (stok kartında yalnız buradan seçilir; "＋" ile yenisi eklenir) ----
+  const VARSAYILAN_BIRIM = ['Adet', 'Metre', 'Paket', 'Kutu', 'Takım', 'Saat', 'Rulo', 'Set', 'Kg', 'Litre'];
+  async function birimListesi() {
+    const k = (await db.query("SELECT deger FROM ayarlar WHERE anahtar = 'birimler'")).rows[0];
+    let l = null; try { l = JSON.parse(k?.deger || 'null'); } catch { /* */ }
+    if (!Array.isArray(l)) {
+      // İlk kez: varsayılanlar + kartlarda kullanılanlar
+      const kul = (await db.query("SELECT DISTINCT birim FROM urunler WHERE coalesce(birim, '') <> ''")).rows.map((x) => x.birim);
+      l = [...new Set([...VARSAYILAN_BIRIM, ...kul])];
+    }
+    return l;
+  }
+  // Stok kartında birim listede olmalı (yeni birim önce "＋" ile listeye eklenir)
+  async function birimKontrol(b) {
+    const l = await birimListesi();
+    if (!l.includes(b)) throw web.hata(400, `"${b}" birim listesinde yok. Birim kutusunun yanındaki ＋ ile ekleyin.`);
+  }
+  r.get('/birimler', G, async () => birimListesi());
+  r.post('/birimler', Y, async (req) => {
+    const ad = yazim.birim(String(req.body?.ad || '').trim().slice(0, 20));
+    if (!ad) throw web.hata(400, 'Birim adını yazın (ör. Koli).');
+    const l = await birimListesi();
+    if (!l.some((x) => x.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr'))) l.push(ad);
+    await db.query("INSERT INTO ayarlar (anahtar, deger) VALUES ('birimler', $1) ON CONFLICT (anahtar) DO UPDATE SET deger = EXCLUDED.deger", [JSON.stringify(l)]);
+    return { liste: l, ad: l.find((x) => x.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr')) };
+  });
 };
+

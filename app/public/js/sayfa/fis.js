@@ -2,7 +2,7 @@
 import { urunGuncellenince } from '../urunSagTik.js';
 import { api } from '../api.js';
 import { html, $, $$, para, paraSade, dovizPara, miktar, tarih, zaman, durumRozet, bildir, onayla, sayiCoz, sayiGiris, esc, r2, r4 } from '../ui.js';
-import { cariSecici, urunSecici, finansPenceresi, kurAl, kurDegeri, urunFiyati, silOnay } from '../bilesen.js';
+import { birimSecHtml, birimleriAl, cariSecici, urunSecici, finansPenceresi, kurAl, kurDegeri, urunFiyati, silOnay } from '../bilesen.js';
 import { fisYazdir, tutarYaziyla } from '../belgeler.js';
 import { izgaraBagla, KISAYOL_YARDIM, urunDegistirBasla, urunDegistirGeriAl, urunDegistirKoru, tutardanFiyat } from '../izgara.js';
 import { taslakKoru, taslakSor } from '../taslak.js';
@@ -10,6 +10,7 @@ import * as FY from '../fiyatlandir.js';
 const kdvDahilOku = () => { try { return localStorage.getItem('kdvDahil') === '1'; } catch { return false; } };
 
 export default async function (el, [id], ctx) {
+  await birimleriAl(); // stoksuz satırlarda birim listeden seçilir
   let f = await api.get(`/fisler/${id}`);
   ctx.baslik(f.fis_no);
   let kur = f.durum === 'taslak' ? await kurAl(ctx) : null;
@@ -200,7 +201,7 @@ export default async function (el, [id], ctx) {
           <input data-k="notu" class="not-giris" value="${s.notu || ''}" placeholder="not: seri no, garanti…">`
         : html`<input data-k="aciklama" value="${s.aciklama || ''}" placeholder="Ürün / hizmet ara… (ad, kod, model)" class="urun-ara">`}</td>
       <td data-et="Miktar"><input class="sayi" data-k="miktar" inputmode="decimal" value="${sayiGiris(s.miktar)}"></td>
-      <td data-et="Birim"><input data-k="birim" value="${s.birim || 'Adet'}" list="birim-liste" data-yazim="birim"></td>
+      <td class="brm" data-et="Birim">${s.urun_id ? html`<span class="brm-yazi" title="Birim stok kartından gelir. Değiştirmek için satıra sağ tıklayıp “Stok kartını düzenle”.">${s.birim || 'Adet'}</span>` : birimSecHtml(s.birim || 'Adet', 'birim', false, 'data-k')}</td>
       <td data-et="Birim fiyat" class="${s._kilit ? 'fy-kilitli' : ''}"><input class="sayi" data-k="birim_fiyat" inputmode="decimal" value="${sayiGiris(gosterFiyat(s))}" placeholder="0,00">${s._kilit ? html`<button type="button" class="fy-kilit" data-fy-kilit="${i}" tabindex="-1" title="Fiyatı elle yazdınız; Fiyatlandır bu satıra dokunmaz. Kilidi açmak için tıklayın.">🔒</button>` : ''}${dovizNot(s)}</td>
       <td data-et="İsk. %"><input class="sayi" data-k="iskonto_orani" inputmode="decimal" value="${Number(s.iskonto_orani) ? sayiGiris(s.iskonto_orani) : ''}" placeholder="0"></td>
       <td data-et="KDV %"><input class="sayi" data-k="kdv_orani" inputmode="decimal" value="${sayiGiris(s.kdv_orani)}"></td>
@@ -337,7 +338,7 @@ export default async function (el, [id], ctx) {
   urunGuncellenince(el, (u) => {
     if (f.durum !== 'taslak') return;
     let degisti = false;
-    for (const s of satirlar) if (Number(s.urun_id) === Number(u.id)) { s._tahmin = Number(u.ort_maliyet || 0); s.birim_maliyet = 0; s.urun_maliyet = Number(u.ort_maliyet || 0); s._kod = u.kod; s.urun_kod = u.kod; s.onay_bekliyor = u.onay_bekliyor; degisti = true; }
+    for (const s of satirlar) if (Number(s.urun_id) === Number(u.id)) { s._tahmin = Number(u.ort_maliyet || 0); s.birim_maliyet = 0; s.urun_maliyet = Number(u.ort_maliyet || 0); s._kod = u.kod; s.urun_kod = u.kod; s.onay_bekliyor = u.onay_bekliyor; if (u.birim && s.birim !== u.birim) { s.birim = u.birim; } degisti = true; }
     if (degisti) ciz();
   });
   el.addEventListener('focusout', (e) => { if (e.target.dataset?.k !== 'tutar') return; const tr = e.target.closest('tr[data-i]'); setTimeout(() => { const s = tr && satirlar[Number(tr.dataset.i)]; if (s && tr.isConnected) tutarYaz(tr, s); }, 0); });
