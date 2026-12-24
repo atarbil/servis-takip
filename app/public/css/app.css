@@ -1814,7 +1814,8 @@ tr.dek-satir.dek-vurgu > td:first-child { box-shadow: inset 4px 0 0 var(--turunc
 @media (max-width: 600px) { .pc-rakam { text-align: left; } }
 
 /* ---------- Not defteri (42. derleme) ---------- */
-.not-sayfa { max-width: 760px; }
+.not-sayfa { max-width: 1280px; }
+.not-sayfa .not-yaz, .not-sayfa .not-bolumler { max-width: 760px; }
 .not-yaz { padding: .6rem; margin-bottom: .75rem; }
 .not-yaz-satir { display: flex; gap: .5rem; align-items: flex-end; }
 
@@ -2992,3 +2993,62 @@ body.mobil-kabuk .em-form .ses-kap > textarea { padding-right: 3rem; }
 .tc-tablo tr.tc-ort td { border-top: 1px dashed var(--cizgi); background: #f0fdfa; padding-top: .5rem; padding-bottom: .5rem; }
 .tc-tablo tr.tc-ort b { color: #115e59; }
 @media (max-width: 760px) { .tc-tablo tr.tc-ort td[data-etiket] { grid-column: 1 / -1; } }
+/* ===== 130: Notlar küp küp; üzerine gelince ayrıntı, tıklayınca düzenleme balonu ===== */
+.not-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .6rem; }
+.not-izgara .not-kart { position: relative; display: flex; flex-direction: column; gap: .35rem; margin: 0; height: 190px; padding: .65rem .7rem .55rem;
+  border-left: 0; border-top: 4px solid #f59e0b; cursor: pointer; overflow: hidden; transition: box-shadow .15s, transform .15s; }
+.not-izgara .not-kart:hover { box-shadow: 0 6px 18px rgba(15,23,42,.12); transform: translateY(-1px); }
+.not-izgara .not-kart:focus-visible { outline: 2px solid var(--ana); outline-offset: 2px; }
+.not-izgara .not-kart.secili { box-shadow: 0 0 0 2px var(--ana), 0 6px 18px rgba(15,23,42,.14); }
+.not-izgara .not-kart.yapildi { border-top-color: var(--yesil); }
+.not-izgara .not-tik { position: absolute; top: .5rem; right: .5rem; padding: 0; z-index: 1; }
+.not-izgara .not-tik input { width: 22px; height: 22px; }
+.not-izgara .not-metin { flex: none; margin: 0 0 auto; padding-right: 1.7rem; font-size: .93rem; line-height: 1.38;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; white-space: pre-line; }
+.not-izgara .not-kart:has(.not-kapak) .not-metin { -webkit-line-clamp: 3; }
+.not-kapak { position: relative; height: 64px; border-radius: 8px; overflow: hidden; background: var(--cizgi2); flex: none; }
+.not-kapak img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.not-kapak b { position: absolute; right: 5px; bottom: 5px; background: rgb(15 23 42 / .7); color: #fff; font-size: .72rem; border-radius: 99px; padding: .05rem .45rem; }
+.not-izgara .not-bilgi { flex: none; gap: .15rem .5rem; font-size: .74rem; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+.not-yazan { overflow: hidden; text-overflow: ellipsis; }
+.not-is-rozet { color: var(--yesil); font-weight: 600; }
+/* Üzerine gelince ayrıntı */
+.not-detay { position: absolute; z-index: 60; width: 320px; max-width: calc(100vw - 16px); background: #fff; border: 1px solid var(--cizgi); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(15,23,42,.18); padding: .75rem .85rem; pointer-events: none; animation: not-detay-gir .12s ease-out; }
+@keyframes not-detay-gir { from { opacity: 0; transform: translateY(4px); } }
+.not-detay-metin { margin: 0 0 .5rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .93rem; max-height: 260px; overflow: hidden; }
+.not-detay .not-fotolar { margin: 0 0 .5rem; }
+.not-detay .not-foto { width: 88px; height: 88px; }
+.not-ayrinti { display: flex; flex-direction: column; gap: .15rem; font-size: .78rem; color: var(--soluk); }
+.not-ayrinti .not-is, .not-ayrinti .not-yapan { margin: 0; font-size: .8rem; }
+.not-detay-ipucu { display: block; margin-top: .45rem; color: var(--ana); font-size: .74rem; font-weight: 600; }
+/* Düzenleme balonu */
+.not-balon { position: absolute; z-index: 70; width: 400px; max-width: calc(100vw - 16px); background: #fff; border: 1px solid var(--cizgi); border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(15,23,42,.22); padding: .7rem .8rem .75rem; display: grid; gap: .55rem; --ok: 50%; }
+.not-balon::before { content: ''; position: absolute; left: calc(var(--ok) - 8px); top: -8px; width: 14px; height: 14px; background: #fff;
+  border-left: 1px solid var(--cizgi); border-top: 1px solid var(--cizgi); transform: rotate(45deg); }
+.not-balon.ustte::before { top: auto; bottom: -8px; transform: rotate(225deg); }
+.not-balon-ust { display: flex; align-items: center; gap: .6rem; }
+.not-balon-ust b { font-size: .92rem; }
+.not-balon-tik { margin-left: auto; display: flex; align-items: center; gap: .3rem; font-size: .84rem; font-weight: 600; color: var(--soluk); cursor: pointer; }
+.not-balon-tik input { width: 18px; height: 18px; accent-color: var(--yesil); margin: 0; }
+.not-balon-kapat { border: 0; background: #f1f5f9; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; color: #475569; }
+.not-balon textarea { width: 100%; min-height: 110px; max-height: 50vh; resize: vertical; padding-right: 3.2rem !important; border: 1px solid var(--cizgi); border-radius: 10px; padding: .55rem .65rem; font: inherit; line-height: 1.4; }
+.not-balon textarea:focus { outline: 2px solid var(--ana-acik); border-color: var(--ana); }
+.not-balon textarea[readonly] { background: #f8fafc; }
+.not-balon .not-fotolar { margin: 0; }
+.not-balon-eylem { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.not-balon-eylem .bosluk { flex: 1; }
+.not-balon-eylem .not-sil { color: var(--kirmizi); }
+.not-balon.alttan { position: fixed; left: 0 !important; right: 0; bottom: 0; top: auto !important; width: auto; max-width: none; border-radius: 18px 18px 0 0;
+  padding-bottom: calc(.9rem + env(safe-area-inset-bottom)); max-height: 88dvh; overflow-y: auto; animation: not-alttan .18s ease-out; }
+.not-balon.alttan::before { display: none; }
+@keyframes not-alttan { from { transform: translateY(30px); opacity: .4; } }
+.not-perde { position: fixed; inset: 0; z-index: 69; background: rgb(15 23 42 / .35); }
+@media (max-width: 760px) {
+  .not-izgara { grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+  .not-izgara .not-kart { height: 160px; padding: .55rem .6rem .5rem; }
+  .not-izgara .not-metin { -webkit-line-clamp: 5; font-size: .9rem; }
+  .not-kapak { height: 48px; }
+  .not-balon textarea { font-size: 16px; }
+}

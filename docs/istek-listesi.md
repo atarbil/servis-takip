@@ -62,6 +62,13 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 24.12.2026 — 130: Notlar küp küp, üzerine gelince ayrıntı, tıklayınca düzenleme balonu
+- Notlar artık ızgarada eşit boy kutular (bilgisayarda satırda 5–6, telefonda 2). Kartta yalnız metin (kısaltılmış), kapak fotoğrafı (+N), saat, yazan, 📷 / 🔗 İş rozetleri ve yapıldı kutucuğu; düğme kalabalığı kalktı.
+- Fareyle üzerine gelince ayrıntı balonu: tam metin, fotoğraflar, yazıldığı/düzenlendiği zaman, yazan, bağlı iş, yapan.
+- Tıklayınca sayfa açılmaz; kartın hemen altında (yer yoksa üstünde) oklu düzenleme balonu açılır: metin (🎤 ile), fotoğraflar (sil / 📷 ekle), Yapıldı, İş olarak ekle, Sil, Kaydet. Dışarı tıklayınca değişiklik kaydedilir, Esc vazgeçer, Ctrl+Enter kaydeder. Telefonda balon alttan açılır.
+- Başkasının notu teknisyen için salt okunur (fotoğraf ve iş olarak ekleme açık).
+- Test: notlar_kup_testi (28/28). Eskimiş not_testi kaldırıldı (yerini yeni test aldı).
+
 ### 20.12.2026 — 129: Teklif çalışmada 3 firmanın ortalaması
 - Tablonun en altına "3 firmanın ortalaması" satırı eklendi: (A + B + C toplamı) ÷ 3 ve A fiyatına göre farkı. CSV'de de Toplam ve Ortalama satırları var.
 
