@@ -164,6 +164,8 @@ async function basla() {
   if (durum.kurulum_gerekli) return kurulumEkrani();
   if (!durum.kullanici) return girisEkrani();
   ctx.kullanici = durum.kullanici;
+  // Yöneticinin verdiği geçici şifreyle girdiyse önce kendi şifresini belirlesin
+  if (ctx.kullanici.sifre_degistirmeli) return zorunluSifreEkrani();
   taslakKullanici(ctx.kullanici?.id);
   // Çevrimdışı: bu cihazdaki son veriler bu kullanıcıya ait olsun; başka kullanıcı girdiyse sil
   apiKullanici(ctx.kullanici?.id);
@@ -343,33 +345,47 @@ function canliOnizleme() {
   </div></div>`;
 }
 
-// Şifremi unuttum: 1) kullanıcı adı → Telegram'a kod (bağlı değilse yöneticiye haber) 2) kod + yeni şifre → giriş
+// Şifremi unuttum: istek yöneticiye gider; yönetici geçici şifre verir, ilk girişte kendi şifrenizi belirlersiniz
 async function sifreUnuttum(kadi) {
-  let adim = 1; let ad = kadi;
-  const icerik1 = () => html`<p class="soluk" style="margin:0 0 .6rem">Kullanıcı adınızı yazın. Telegram'ınız programa bağlıysa <b>6 haneli kod</b> gelir; bağlı değilse yöneticinize haber gider, size yeni şifre verir.</p>
-    <label class="alan"><span>Kullanıcı adı</span><input name="kullanici_adi" value="${ad}" autocapitalize="none" autocomplete="username" required></label>`;
-  const icerik2 = () => html`<div class="sifre-bilgi">✓ İstek alındı. <b>Telegram</b>'a kod geldiyse aşağıya yazın.<br>
-      <small>Kod gelmediyse Telegram'ınız bağlı değildir: yöneticinize bildirim gitti, size Ayarlar → Kullanıcılar'dan yeni şifre verebilir.</small></div>
-    <label class="alan"><span>Telegram'a gelen kod</span><input name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\\d{6}" placeholder="••••••" required></label>
-    <label class="alan"><span>Yeni şifre</span><input name="yeni" type="password" autocomplete="new-password" minlength="8" required></label>
-    <label class="alan"><span>Yeni şifre (tekrar)</span><input name="yeni2" type="password" autocomplete="new-password" minlength="8" required></label>`;
-  const sonuc = await pencere({ baslik: 'Şifremi unuttum', kaydetMetin: 'Kod gönder', sinif: 'sifre-pencere',
-    icerik: icerik1(),
-    kaydet: async (v, d) => {
-      if (adim === 1) {
-        ad = String(v.kullanici_adi || '').trim();
-        if (!ad) throw new Error('Kullanıcı adınızı yazın.');
-        await api.post('/sifre-unuttum', { kullanici_adi: ad });
-        adim = 2;
-        d.querySelector('.pencere-govde').innerHTML = String(icerik2());
-        const k = d.querySelector('button[type=submit]'); if (k) k.textContent = 'Şifreyi yenile ve gir';
-        setTimeout(() => d.querySelector('[name=kod]')?.focus(), 50);
-        return false; // pencere açık kalsın (2. adım)
-      }
-      if (String(v.yeni) !== String(v.yeni2)) throw new Error('Yeni şifreler aynı değil.');
-      return api.post('/sifre-sifirla', { kullanici_adi: ad, kod: v.kod, yeni: v.yeni });
+  const r = await pencere({ baslik: 'Şifremi unuttum', kaydetMetin: 'Yöneticiye bildir', sinif: 'sifre-pencere',
+    icerik: html`<p class="soluk" style="margin:0 0 .6rem">Kullanıcı adınızı yazın; yöneticinize bildirim gider. Size <b>geçici bir şifre</b> verir, onunla girince kendi şifrenizi belirlersiniz.</p>
+      <label class="alan"><span>Kullanıcı adı</span><input name="kullanici_adi" value="${kadi}" autocapitalize="none" autocomplete="username" required></label>`,
+    kaydet: async (v) => {
+      const ad = String(v.kullanici_adi || '').trim();
+      if (!ad) throw new Error('Kullanıcı adınızı yazın.');
+      await api.post('/sifre-unuttum', { kullanici_adi: ad });
+      return true;
     } });
-  if (sonuc?.tamam) { bildir('Şifreniz yenilendi, giriş yapılıyor…', 'basari', 2500); setTimeout(() => location.reload(), 600); }
+  if (r) {
+    await pencere({ baslik: 'İsteğiniz iletildi', kaydetMetin: '', iptalMetin: 'Tamam', sinif: 'sifre-pencere',
+      icerik: html`<div class="sifre-bilgi">✓ Yöneticinize bildirim gitti.</div>
+        <p style="margin:.2rem 0 0">Yöneticiniz size <b>geçici şifre</b> iletecek (yüz yüze, telefonla ya da WhatsApp'tan). O şifreyle giriş yapınca program sizden yeni şifrenizi isteyecek.</p>` });
+  }
+}
+
+// Geçici şifreyle girildi: yeni şifre belirlenmeden programa geçilmez
+function zorunluSifreEkrani() {
+  document.body.innerHTML = String(html`<div class="giris-kap">${girisZemini()}<form class="giris-kutu" id="zs-form">
+    <h1>Yeni şifrenizi belirleyin</h1>
+    <p class="alt-yazi">Merhaba ${ctx.kullanici.ad_soyad.split(' ')[0]}, yöneticinin verdiği geçici şifreyle girdiniz. Devam etmek için kendi şifrenizi belirleyin.</p>
+    <label class="alan"><span>Yeni şifre</span><input name="yeni" type="password" autocomplete="new-password" minlength="8" required autofocus></label>
+    <label class="alan"><span>Yeni şifre (tekrar)</span><input name="yeni2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div class="form-hata" hidden></div>
+    <button class="btn birincil tam">Şifreyi kaydet ve devam et</button>
+    <button type="button" class="baglanti sifre-unuttum" data-zs-cikis>Çıkış yap</button></form></div>`);
+  const f = $('#zs-form');
+  $('[data-zs-cikis]', f).onclick = async () => { await api.post('/cikis', {}).catch(() => {}); location.reload(); };
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const h = $('.form-hata', f); h.hidden = true;
+    const v = Object.fromEntries(new FormData(f));
+    try {
+      if (String(v.yeni).length < 8) throw new Error('Şifre en az 8 karakter olmalı.');
+      if (v.yeni !== v.yeni2) throw new Error('Şifreler aynı değil.');
+      await api.post('/sifre-degistir', { yeni: v.yeni });
+      location.reload();
+    } catch (err) { h.textContent = err.message; h.hidden = false; }
+  });
 }
 
 function girisEkrani() {

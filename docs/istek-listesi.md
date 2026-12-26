@@ -62,6 +62,14 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 26.12.2026 — 134: Şifremi unuttum Telegram'sız (yönetici geçici şifre verir)
+- Telegram kullanılmayacak: 133'teki kodlu yöntem kaldırıldı (db/054 sifre_sifirlama tablosunu siler).
+- Giriş ekranında "Şifremi unuttum" → kullanıcı adı → yöneticilere telefon bildirimi; yönetici panelinde turuncu uyarı ve Ayarlar → Kullanıcılar'da "🔑 Şifresini unuttu" rozeti + "Geçici şifre ver" düğmesi (Düzenle penceresinde de var).
+- Geçici şifre (xxxx-xxxx, karışan harf yok) bir kez gösterilir; Kopyala ve kullanıcının telefonu kayıtlıysa "WhatsApp ile gönder". Eski şifre ve oturumlar geçersiz olur.
+- Kullanıcı geçici şifreyle girince "Yeni şifrenizi belirleyin" ekranı çıkar; kendi şifresini (geçiciden farklı, en az 8) belirlemeden programa geçemez.
+- Yanıttan kullanıcının var olup olmadığı anlaşılmaz; aynı kişi için 30 dk içinde tekrar bildirim gitmez; IP başına 15 dk'da 10 istek.
+- Bu derlemede panelde ortaya çıkan bir yazım hatası (aynı değişken adı) da düzeltildi. Test: sifre_unuttum_testi (22/22).
+
 ### 26.12.2026 — 133: Giriş ekranında "Şifremi unuttum"
 - Giriş düğmesinin altında "Şifremi unuttum". Kullanıcı adı yazılır → Telegram'ı programa bağlıysa 6 haneli kod gelir; kod + yeni şifre (2 kez) yazılınca şifre yenilenir, eski oturumlar kapanır ve doğrudan giriş yapılır.
 - Telegram'ı bağlı değilse yöneticilere telefon bildirimi + Telegram mesajı gider ("X şifresini unuttu"); yönetici Ayarlar → Kullanıcılar'dan yeni şifre verir.

@@ -3065,4 +3065,8 @@ td.brm .birim-sec select:hover, td.brm .birim-sec select:focus { border-color: v
 .giris-kutu .sifre-unuttum { display: block; margin: .55rem auto 0; font-size: .86rem; color: var(--ana); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .sifre-bilgi { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; border-radius: 10px; padding: .55rem .7rem; margin-bottom: .6rem; font-size: .88rem; }
 .sifre-bilgi small { color: #475569; }
-.sifre-pencere [name=kod] { letter-spacing: .35em; font-size: 1.2rem; text-align: center; font-weight: 700; }
+/* 134: geçici şifre */
+.gecici-sifre { font: 700 1.7rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .08em; text-align: center; background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px; padding: .7rem; user-select: all; }
+.gs-eylem { display: flex; gap: .5rem; flex-wrap: wrap; }
+.sifre-uyari { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; border-color: #fdba74; background: #fff7ed; }
+.sifre-istedi { white-space: nowrap; }

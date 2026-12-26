@@ -66,7 +66,7 @@ module.exports = (r, { db, web, oturum, G, Y, AYAR }) => {
 
   // ---------- Kullanıcılar ----------
   r.get('/kullanicilar', Y, async () => (await db.query(`
-    SELECT k.id, k.ad_soyad, k.kullanici_adi, k.rol, k.ekip_id, e.ad AS ekip_ad, k.telefon, k.aktif, k.son_giris
+    SELECT k.id, k.ad_soyad, k.kullanici_adi, k.rol, k.ekip_id, e.ad AS ekip_ad, k.telefon, k.aktif, k.son_giris, k.sifre_istegi, k.sifre_degistirmeli
     FROM kullanicilar k LEFT JOIN ekipler e ON e.id = k.ekip_id ORDER BY k.aktif DESC, k.rol, k.ad_soyad`)).rows);
 
   r.post('/kullanicilar', Y, async (req) => {
@@ -81,6 +81,22 @@ module.exports = (r, { db, web, oturum, G, Y, AYAR }) => {
       b.ekip_id || null, metin(b.telefon)]));
   });
 
+  r.get('/sifre-istekleri', Y, async () => (await db.query(`SELECT id, ad_soyad, kullanici_adi, telefon, sifre_istegi FROM kullanicilar
+    WHERE aktif AND sifre_istegi > now() - interval '7 days' ORDER BY sifre_istegi DESC`)).rows);
+  // Geçici şifre: yönetici verir (şifremi unuttum isteğine cevap); kullanıcı ilk girişte kendi şifresini belirler
+  r.post('/kullanicilar/:id/gecici-sifre', Y, async (req) => {
+    const ABC = 'abcdefghjkmnpqrstuvwxyz23456789'; // karışan harfler yok (l, 1, o, 0, i)
+    const parca = (n) => Array.from({ length: n }, () => ABC[require('crypto').randomInt(ABC.length)]).join('');
+    const sifre = `${parca(4)}-${parca(4)}`;
+    const k = (await db.query('SELECT id, ad_soyad, telefon FROM kullanicilar WHERE id = $1', [req.params.id])).rows[0];
+    if (!k) throw web.hata(404, 'Kullanıcı bulunamadı.');
+    await db.islem(req.kullanici.id, async (q) => {
+      await q('UPDATE kullanicilar SET sifre_hash = $2, sifre_degistirmeli = true, sifre_istegi = NULL WHERE id = $1', [k.id, oturum.sifreOzet(sifre)]);
+      await q('DELETE FROM oturumlar WHERE kullanici_id = $1', [k.id]);
+    });
+    return { sifre, ad_soyad: k.ad_soyad, telefon: k.telefon };
+  });
+
   r.put('/kullanicilar/:id', Y, async (req) => {
     const b = req.body;
     if (Number(req.params.id) === req.kullanici.id && (b.aktif === false || b.rol === 'teknisyen')) {
@@ -92,7 +108,7 @@ module.exports = (r, { db, web, oturum, G, Y, AYAR }) => {
       [req.params.id, metin(b.ad_soyad), b.rol || null, b.ekip_id || null, metin(b.telefon), b.aktif ?? null]);
       if (metin(b.sifre)) {
         if (String(b.sifre).length < 8) throw web.hata(400, 'Şifre en az 8 karakter olmalı.');
-        await q('UPDATE kullanicilar SET sifre_hash = $2 WHERE id = $1', [req.params.id, oturum.sifreOzet(String(b.sifre))]);
+        await q('UPDATE kullanicilar SET sifre_hash = $2, sifre_istegi = NULL WHERE id = $1', [req.params.id, oturum.sifreOzet(String(b.sifre))]);
         await q('DELETE FROM oturumlar WHERE kullanici_id = $1', [req.params.id]);
       }
       if (b.aktif === false) await q('DELETE FROM oturumlar WHERE kullanici_id = $1', [req.params.id]);

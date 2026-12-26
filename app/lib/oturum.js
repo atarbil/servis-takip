@@ -48,7 +48,7 @@ async function oturumAc(db, kullaniciId, ip, tarayici) {
 async function oturumBul(db, token) {
   if (!token) return null;
   const r = await db.query(
-    `SELECT k.id, k.ad_soyad, k.kullanici_adi, k.rol, k.ekip_id, e.ad AS ekip_ad
+    `SELECT k.id, k.ad_soyad, k.kullanici_adi, k.rol, k.ekip_id, e.ad AS ekip_ad, k.sifre_degistirmeli
      FROM oturumlar o JOIN kullanicilar k ON k.id = o.kullanici_id
      LEFT JOIN ekipler e ON e.id = k.ekip_id
      WHERE o.token_hash = $1 AND o.son_kullanma > now() AND k.aktif`, [tokenOzet(token)]);

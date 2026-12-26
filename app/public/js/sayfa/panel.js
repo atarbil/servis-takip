@@ -23,6 +23,7 @@ export default async function (el, _p, ctx) {
   ctx.baslik('Panel');
   const [o, ds, dsSay, havuzTum, nv] = await Promise.all([api.get('/ozet'), api.get('/dis-servis', { durum: 'acik', limit: 5 }), api.get('/dis-servis/sayilar'),
     api.get('/havuz', { limit: 40 }).catch(() => []) /* widget için ilk 40; sayı özetten */, api.get('/not-defteri', { durum: 'acik' }).catch(() => ({ satirlar: [], sayi: { acik: 0 } }))]);
+  const sifreIstek = ctx.yonetici ? await api.get('/sifre-istekleri').catch(() => []) : [];
   let notlar = nv.satirlar; let notSayi = nv.sayi?.acik ?? notlar.length;
   const dsAcik = dsSay.dis_serviste + dsSay.geldi;
   const gun = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -190,7 +191,7 @@ export default async function (el, _p, ctx) {
   function ciz() {
     const ustGizli = duzen.gizli.includes('sayilar');
     // Uyarılar: bilgisayarda üstte, telefonda en altta (kartlar önce görünsün)
-    const uyarilar = html`${o.geciken ? html`<div class="uyari-kutu">Tarihi geçmiş ama başlanmamış <b>${o.geciken}</b> planlı iş var. <a href="#/isler?durum=planlandi">İşlere git →</a></div>` : ''}
+    const uyarilar = html`${sifreIstek.map((k) => html`<div class="uyari-kutu sifre-uyari">🔑 <b>${k.ad_soyad}</b> şifresini unuttu (${saat(k.sifre_istegi)}). <button type="button" class="btn birincil kucuk" data-gecici="${k.id}">Geçici şifre ver</button></div>`)}${o.geciken ? html`<div class="uyari-kutu">Tarihi geçmiş ama başlanmamış <b>${o.geciken}</b> planlı iş var. <a href="#/isler?durum=planlandi">İşlere git →</a></div>` : ''}
       ${o.onay_bekleyen_urun ? html`<div class="uyari-kutu kar-bilgi">Sahada eklenen <b>${o.onay_bekleyen_urun}</b> ürün maliyet onayı bekliyor. <a href="#/urunler?onay=1">Ürünlere git →</a></div>` : ''}
       ${o.stok_uyari ? html`<div class="uyari-kutu">Kritik seviyede veya eksi stokta <b>${o.stok_uyari}</b> ürün var. <a href="#/raporlar/stok">Stok uyarıları →</a></div>` : ''}`;
     el.innerHTML = String(html`
@@ -256,6 +257,8 @@ export default async function (el, _p, ctx) {
   el.addEventListener('click', async (e) => {
     // Düzenleme modu
     if (e.target.closest('#pk-menu')) return panelMenusu();
+    const gsb = e.target.closest('[data-gecici]');
+    if (gsb) { const { geciciSifreVer } = await import('./ayarlar.js'); await geciciSifreVer(Number(gsb.dataset.gecici)); return ctx.yenile(); }
     if (e.target.closest('[data-havuz-ekle]')) {
       const { hizliIs } = await import('./havuz.js');
       return hizliIs(ctx);

@@ -20,6 +20,22 @@ function gorselHazirla(dosya, enBuyuk) {
 }
 import { html, $, $$, zaman, pencere, bildir, para, onayla } from '../ui.js';
 
+// Geçici şifre: oluşturulur, bir kez gösterilir (kopyala / WhatsApp); kullanıcı ilk girişte kendi şifresini belirler
+export async function geciciSifreVer(id) {
+  const k = await api.get('/kullanicilar').then((l) => l.find((x) => x.id === id)).catch(() => null);
+  if (!(await onayla(`${k?.ad_soyad || 'Kullanıcı'} için geçici şifre oluşturulsun mu? Mevcut şifresi ve açık oturumları geçersiz olur.`, { baslik: 'Geçici şifre ver', evet: 'Oluştur' }))) return;
+  const r = await api.post(`/kullanicilar/${id}/gecici-sifre`, {});
+  const tel = String(r.telefon || '').replace(/\D/g, '').replace(/^0/, '90').replace(/^5/, '905');
+  const mesaj = `Merhaba ${r.ad_soyad.split(' ')[0]}, Servis Takip geçici şifren: ${r.sifre}\nGiriş yapınca kendi şifreni belirleyeceksin.`;
+  await pencere({ baslik: 'Geçici şifre', kaydetMetin: '', iptalMetin: 'Kapat', sinif: 'sifre-pencere',
+    icerik: html`<p style="margin:0 0 .5rem"><b>${r.ad_soyad}</b> için geçici şifre (bir kez gösterilir):</p>
+      <div class="gecici-sifre" data-gs>${r.sifre}</div>
+      <p class="soluk" style="margin:.5rem 0 .7rem">Bu şifreyi kişiye iletin. Girişte kendi şifresini belirlemesi istenecek.</p>
+      <div class="gs-eylem"><button type="button" class="btn ikincil" data-gs-kopya>📋 Kopyala</button>
+        ${tel.length >= 12 ? html`<a class="btn ikincil" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${encodeURIComponent(mesaj)}">WhatsApp ile gönder</a>` : ''}</div>`,
+    acildi: (d) => { d.querySelector('[data-gs-kopya]').onclick = async () => { try { await navigator.clipboard.writeText(r.sifre); bildir('Kopyalandı.', 'basari', 1500); } catch { bildir('Kopyalanamadı; şifreyi elle yazın.', 'hata'); } }; } });
+}
+
 export default async function (el, [secili], ctx) {
   ctx.baslik('Ayarlar');
   let sekme = secili || 'firma';
@@ -131,7 +147,8 @@ export default async function (el, [secili], ctx) {
         ${liste.map((u) => html`<tr class="${u.aktif ? '' : 'iptal'}"><td class="ana-hucre" data-et="">${u.ad_soyad}</td><td data-et="Kullanıcı adı">${u.kullanici_adi}</td>
           <td data-et="Rol">${u.rol === 'yonetici' ? html`<span class="rozet mavi">Yönetici</span>` : u.rol === 'muhasebe' ? html`<span class="rozet yesil">Muhasebe</span>` : html`<span class="rozet">Teknisyen</span>`}</td>
           <td data-et="Ekip">${u.ekip_ad || '-'}</td><td data-et="Son giriş">${u.son_giris ? zaman(u.son_giris) : '-'}</td>
-          <td data-et=""><button class="btn ikincil kucuk" data-k="${u.id}">Düzenle</button></td></tr>`)}</tbody></table></div></div>`);
+          <td data-et="">${u.sifre_istegi ? html`<span class="rozet turuncu sifre-istedi" title="${zaman(u.sifre_istegi)}">🔑 Şifresini unuttu</span> ` : ''}
+            ${u.sifre_istegi ? html`<button class="btn birincil kucuk" data-gecici="${u.id}">Geçici şifre ver</button> ` : ''}<button class="btn ikincil kucuk" data-k="${u.id}">Düzenle</button></td></tr>`)}</tbody></table></div></div>`);
       const form = (u) => pencere({
         baslik: u ? 'Kullanıcıyı düzenle' : 'Yeni kullanıcı',
         icerik: html`<div class="satir2"><label class="alan"><span>Ad soyad *</span><input name="ad_soyad" value="${u?.ad_soyad || ''}" required></label>
@@ -141,15 +158,21 @@ export default async function (el, [secili], ctx) {
           <label class="alan"><span>Telefon</span><input name="telefon" value="${u?.telefon || ''}"></label>
           <label class="alan"><span>${u ? 'Yeni şifre (değiştirmek için)' : 'Şifre *'}</span><input name="sifre" type="password" autocomplete="new-password" placeholder="en az 8 karakter"></label></div>
           ${u ? html`<label class="kutu-sec"><input type="checkbox" name="aktif" ${u.aktif ? 'checked' : ''}> Aktif (pasif kullanıcı giriş yapamaz)</label>` : ''}`,
-        altBilgi: u && u.id !== ctx.kullanici.id ? html`<button type="button" class="btn tehlike-cizgi" data-k-sil>🗑 Sil</button>` : '',
-        acildi: (d, kapat) => { const sb = $('[data-k-sil]', d); if (sb) sb.onclick = async () => { if (await silOnay('kullanici', u.id)) kapat({ silindi: true }); }; },
+        altBilgi: u && u.id !== ctx.kullanici.id ? html`<button type="button" class="btn tehlike-cizgi" data-k-sil>🗑 Sil</button><button type="button" class="btn ikincil" data-k-gecici>🔑 Geçici şifre ver</button>` : '',
+        acildi: (d, kapat) => {
+          const sb = $('[data-k-sil]', d); if (sb) sb.onclick = async () => { if (await silOnay('kullanici', u.id)) kapat({ silindi: true }); };
+          const gb = $('[data-k-gecici]', d); if (gb) gb.onclick = async () => { kapat(null); await geciciSifreVer(u.id); ciz(); };
+        },
         kaydet: async (v) => {
           const g = { ...v, ekip_id: v.ekip_id ? Number(v.ekip_id) : null };
           if (u) { if (!g.sifre) delete g.sifre; await api.put(`/kullanicilar/${u.id}`, g); } else await api.post('/kullanicilar', g);
         },
       }).then((r) => { if (r) { bildir('Kaydedildi.', 'basari'); ciz(); } });
       $('#k-yeni', k).onclick = () => form(null);
-      k.onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) form(liste.find((x) => x.id === Number(b.dataset.k))); };
+      k.onclick = async (e) => {
+        const g = e.target.closest('[data-gecici]'); if (g) { await geciciSifreVer(Number(g.dataset.gecici)); return ciz(); }
+        const b = e.target.closest('[data-k]'); if (b) form(liste.find((x) => x.id === Number(b.dataset.k)));
+      };
     } else if (sekme === 'ekipler') {
       const ekipler = await ctx.ekipler(true);
       k.innerHTML = String(html`<div class="sayfa-ust"><span class="soluk">Ekip rengi takvimde görünür.</span><span class="bosluk"></span><button class="btn birincil" id="e-yeni">+ Ekip ekle</button></div>
