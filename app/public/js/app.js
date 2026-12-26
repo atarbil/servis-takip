@@ -343,6 +343,35 @@ function canliOnizleme() {
   </div></div>`;
 }
 
+// Şifremi unuttum: 1) kullanıcı adı → Telegram'a kod (bağlı değilse yöneticiye haber) 2) kod + yeni şifre → giriş
+async function sifreUnuttum(kadi) {
+  let adim = 1; let ad = kadi;
+  const icerik1 = () => html`<p class="soluk" style="margin:0 0 .6rem">Kullanıcı adınızı yazın. Telegram'ınız programa bağlıysa <b>6 haneli kod</b> gelir; bağlı değilse yöneticinize haber gider, size yeni şifre verir.</p>
+    <label class="alan"><span>Kullanıcı adı</span><input name="kullanici_adi" value="${ad}" autocapitalize="none" autocomplete="username" required></label>`;
+  const icerik2 = () => html`<div class="sifre-bilgi">✓ İstek alındı. <b>Telegram</b>'a kod geldiyse aşağıya yazın.<br>
+      <small>Kod gelmediyse Telegram'ınız bağlı değildir: yöneticinize bildirim gitti, size Ayarlar → Kullanıcılar'dan yeni şifre verebilir.</small></div>
+    <label class="alan"><span>Telegram'a gelen kod</span><input name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\\d{6}" placeholder="••••••" required></label>
+    <label class="alan"><span>Yeni şifre</span><input name="yeni" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label class="alan"><span>Yeni şifre (tekrar)</span><input name="yeni2" type="password" autocomplete="new-password" minlength="8" required></label>`;
+  const sonuc = await pencere({ baslik: 'Şifremi unuttum', kaydetMetin: 'Kod gönder', sinif: 'sifre-pencere',
+    icerik: icerik1(),
+    kaydet: async (v, d) => {
+      if (adim === 1) {
+        ad = String(v.kullanici_adi || '').trim();
+        if (!ad) throw new Error('Kullanıcı adınızı yazın.');
+        await api.post('/sifre-unuttum', { kullanici_adi: ad });
+        adim = 2;
+        d.querySelector('.pencere-govde').innerHTML = String(icerik2());
+        const k = d.querySelector('button[type=submit]'); if (k) k.textContent = 'Şifreyi yenile ve gir';
+        setTimeout(() => d.querySelector('[name=kod]')?.focus(), 50);
+        return false; // pencere açık kalsın (2. adım)
+      }
+      if (String(v.yeni) !== String(v.yeni2)) throw new Error('Yeni şifreler aynı değil.');
+      return api.post('/sifre-sifirla', { kullanici_adi: ad, kod: v.kod, yeni: v.yeni });
+    } });
+  if (sonuc?.tamam) { bildir('Şifreniz yenilendi, giriş yapılıyor…', 'basari', 2500); setTimeout(() => location.reload(), 600); }
+}
+
 function girisEkrani() {
   const firma = ctx.firmaAdi && ctx.firmaAdi !== 'Firma Adı' ? ctx.firmaAdi : '';
   // Aynı gün ikinci girişte gösteri baştan oynamaz: doğrudan son haline atlanır
@@ -357,9 +386,11 @@ function girisEkrani() {
     <label class="alan"><span>Şifre</span><input name="sifre" type="password" autocomplete="current-password" required></label>
     <div class="form-hata" hidden></div>
     <button class="btn birincil tam">Giriş yap</button>
+    <button type="button" class="baglanti sifre-unuttum" data-sifre-unuttum>Şifremi unuttum</button>
     <div class="yuz-ayrac" data-yuz-ayrac hidden><span>ya da</span></div>
     <button type="button" class="btn yuz-btn tam" data-yuz-giris hidden><span aria-hidden="true">🙂</span> Yüz tanıma / parmak izi ile giriş</button></form></div>`);
   const f = $('#giris-form');
+  $('[data-sifre-unuttum]', f).onclick = () => sifreUnuttum($('[name=kullanici_adi]', f).value.trim());
   // Telefonda sahne ortalanmış kadrajla (bina + usta + switch), bilgisayarda tam görünüm
   const sahne = $('.giris-sahne');
   const kadraj = () => {

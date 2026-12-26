@@ -62,6 +62,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 26.12.2026 — 133: Giriş ekranında "Şifremi unuttum"
+- Giriş düğmesinin altında "Şifremi unuttum". Kullanıcı adı yazılır → Telegram'ı programa bağlıysa 6 haneli kod gelir; kod + yeni şifre (2 kez) yazılınca şifre yenilenir, eski oturumlar kapanır ve doğrudan giriş yapılır.
+- Telegram'ı bağlı değilse yöneticilere telefon bildirimi + Telegram mesajı gider ("X şifresini unuttu"); yönetici Ayarlar → Kullanıcılar'dan yeni şifre verir.
+- Güvenlik: kod veritabanında özet olarak durur, 10 dk geçerli, 5 yanlışta geçersiz, tek kullanımlık; kullanıcı başına saatte en çok 3 kod, IP başına 15 dk'da 10 istek; yanıttan kullanıcının var olup olmadığı anlaşılmaz. db/053 sifre_sifirlama (masaüstüne eşitlenmez).
+- Test: sifre_unuttum_testi (18/18, sahte Telegram ile).
+
 ### 24.12.2026 — 132: Birim listeden seçilir; belgelerde stoklu kalemin birimi sabit
 - Stok kartında birim artık yazılamıyor: listeden seçiliyor (Adet, Metre, Kutu…); yanındaki ＋ ile listeye yeni birim eklenir (standart yazıma çevrilir). Sunucu da listede olmayan birimi reddeder (eski kartın mevcut birimi korunur). Liste: ayarlar "birimler"; ilk açılışta varsayılanlar + kartlarda kullanılanlar.
 - Satış fişi, teklif, proforma (bilgisayar ve telefon): stoklu kalemin birimi yalnız gösterilir, değiştirilemez; değiştirmek için satıra sağ tık → Stok kartını düzenle (değişiklik açık belgeye hemen yansır). Stoksuz işçilik / eğitim / hizmet satırlarında birim listeden seçilir.
