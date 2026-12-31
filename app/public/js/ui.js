@@ -59,13 +59,14 @@ export const r2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 export const r4 = (n) => Math.round((Number(n) + Number.EPSILON) * 10000) / 10000;
 export const sayiGiris = (n) => (n === null || n === undefined || n === '' ? '' : String(Number(n)).replace('.', ','));
 
+// İş durumları renkleri: başlanmayan kırmızı, devam eden sarı, biten yeşil
 export const DURUM = {
-  havuz: { ad: 'Havuzda', renk: 'gri' },
-  planlandi: { ad: 'Planlandı', renk: 'mavi' },
-  sahada: { ad: 'Sahada', renk: 'turuncu' },
+  havuz: { ad: 'Havuzda', renk: 'kirmizi' },
+  planlandi: { ad: 'Planlandı', renk: 'kirmizi-acik' },
+  sahada: { ad: 'Sahada', renk: 'sari' },
   tamamlandi: { ad: 'Tamamlandı', renk: 'yesil' },
-  fis_kesildi: { ad: 'Fişi kesildi', renk: 'mor' },
-  iptal: { ad: 'İptal', renk: 'kirmizi' },
+  fis_kesildi: { ad: 'Fişi kesildi', renk: 'yesil-koyu' },
+  iptal: { ad: 'İptal', renk: 'iptal' },
   taslak: { ad: 'Taslak', renk: 'gri' },
   onaylandi: { ad: 'Onaylandı', renk: 'yesil' },
 };

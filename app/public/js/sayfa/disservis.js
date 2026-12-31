@@ -5,7 +5,7 @@ import { cariSecici, cariYeniYakala, silOnay } from '../bilesen.js';
 import { disServisFisYazdir } from '../belgeler.js';
 
 export const DS_DURUM = {
-  dis_serviste: { ad: 'Dış serviste', renk: 'turuncu' },
+  dis_serviste: { ad: 'Dış serviste', renk: 'sari' },
   geldi: { ad: 'Geldi (bizde)', renk: 'mavi' },
   teslim_edildi: { ad: 'Müşteriye teslim edildi', renk: 'yesil' },
 };

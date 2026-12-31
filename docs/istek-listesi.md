@@ -62,6 +62,9 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 31.12.2026 — 140: İş durum renkleri
+- Başlanmayan kırmızı (Havuzda koyu kırmızı, Planlandı açık kırmızı), devam eden sarı (Sahada; dış servisteki cihaz da sarı), biten yeşil (Tamamlandı açık yeşil, Fişi kesildi dolu yeşil). İptal gri ve üstü çizili. Durum rozetinin geçtiği her yerde (iş listeleri, iş detayı, panel, cari geçmişi).
+
 ### 31.12.2026 — 139: Satış Fişleri listesinde "Fiyat bekleyen"
 - Durum süzgecine "Fiyat bekleyen" eklendi: fiyatı girilmemiş satırı olan taslak fişler (tarih aralığından bağımsız, eski tarihliler de).
 - Bu fişlerin durumu listede kırmızı "Fiyat bekliyor · N" rozetiyle görünür; varsa listenin üstünde uyarı şeridi ve "Fiyat bekleyenleri göster" düğmesi.
