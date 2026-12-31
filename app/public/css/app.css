@@ -3141,3 +3141,11 @@ tr.fiyatsiz td[data-et="Birim fiyat"] input::placeholder { color: #dc2626; }
 .mk-fis-kalem { list-style: none; margin: 0; padding: 0 .2rem; display: grid; gap: .35rem; }
 .mk-fis-kalem li { display: grid; grid-template-columns: 1fr auto; gap: 0 .6rem; padding: .45rem 0; border-bottom: 1px solid var(--cizgi); font-size: .9rem; }
 .mk-fis-kalem li small { grid-column: 2; text-align: right; color: var(--soluk); }
+/* ===== 143: Devir düzelt / sil ===== */
+.devir-liste { display: grid; gap: .35rem; margin: .8rem 0 .4rem; }
+.devir-liste > b { font-size: .85rem; color: var(--soluk); }
+.devir-satir { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: .6rem; align-items: center; padding: .45rem .6rem; border: 1px solid var(--cizgi); border-radius: 10px; background: #fff; }
+.devir-satir.secili { border-color: var(--ana); background: #eff6ff; }
+.devir-satir .soluk { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.devir-baslik { margin: .9rem 0 .35rem; font-size: .9rem; }
+@media (max-width: 600px) { .devir-satir { grid-template-columns: 1fr auto auto auto; } .devir-satir .soluk { display: none; } }

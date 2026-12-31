@@ -1,6 +1,6 @@
 import { goz } from '../belgeGoz.js';
 import { api } from '../api.js';
-import { html, $, $$, para, paraSade, tarih, bakiyeHucre, bakiyeAciklama, durumRozet, telLink, csvIndir, pencere, bildir, sayiCoz, bugunStr, onayla, r2 } from '../ui.js';
+import { html, $, $$, para, paraSade, tarih, bakiyeHucre, bakiyeAciklama, durumRozet, telLink, csvIndir, pencere, bildir, sayiCoz, sayiGiris, bugunStr, onayla, r2 } from '../ui.js';
 import { cariFormu, finansPenceresi, yeniIsPenceresi, silOnay } from '../bilesen.js';
 import { ekstreYazdir, BELGE, detayliEkstreHtml, detayliEkstreYazdir } from '../belgeler.js';
 import { resmiTablo, resmiDetay, elleKayit } from '../resmi.js';
@@ -85,7 +85,7 @@ export default async function (el, [id], ctx) {
         <span class="bosluk"></span><button class="btn ikincil mb-kal" id="e-yazdir">🖨 Yazdır / PDF</button><button class="btn ikincil" id="e-csv">Excel</button></div>
         <div class="kart"><div class="tablo-kap"><table class="tablo"><thead><tr><th>Tarih</th><th>Belge</th><th>Açıklama</th><th>Vade</th><th class="sayi">Borç</th><th class="sayi">Alacak</th><th class="sayi">Bakiye</th></tr></thead>
         <tbody>${e.satirlar.map((s) => html`<tr class="${s.belge_tip === 'satis_fisi' || s.belge_tip === 'alis_faturasi' ? 'tikla' : ''}" data-belge="${s.belge_tip}" data-no="${s.belge_no || ''}">
-          <td class="nowrap">${tarih(s.tarih)}</td><td class="nowrap">${BELGE[s.belge_tip] || s.belge_tip}<div class="alt-satir">${s.belge_no || ''}${s.belge_tip === 'satis_fisi' && s.belge_no ? html` ${goz('fisno', s.belge_no)}` : ''}${(s.belge_tip === 'borc_fisi' || s.belge_tip === 'alacak_fisi') && s.belge_no ? html` <button type="button" class="btn-ikon kucuk" data-ba-sil="${s.belge_no}" title="Bu fişi sil" aria-label="Bu fişi sil">🗑</button>` : ''}</div></td>
+          <td class="nowrap">${tarih(s.tarih)}</td><td class="nowrap">${BELGE[s.belge_tip] || s.belge_tip}<div class="alt-satir">${s.belge_no || ''}${s.belge_tip === 'satis_fisi' && s.belge_no ? html` ${goz('fisno', s.belge_no)}` : ''}${(s.belge_tip === 'borc_fisi' || s.belge_tip === 'alacak_fisi') && s.belge_no ? html` <button type="button" class="btn-ikon kucuk" data-ba-sil="${s.belge_no}" title="Bu fişi sil" aria-label="Bu fişi sil">🗑</button>` : ''}${s.belge_tip === 'devir' ? html` <button type="button" class="btn-metin" style="color:var(--ana)" data-devir-duz="">✎ düzelt</button>` : ''}</div></td>
           <td>${s.aciklama || ''}</td><td class="nowrap">${s.vade ? tarih(s.vade) : ''}</td>
           <td class="sayi">${s.borc ? paraSade(s.borc) : ''}</td><td class="sayi">${s.alacak ? paraSade(s.alacak) : ''}</td><td class="sayi">${bakiyeHucre(s.bakiye)}</td></tr>`)}</tbody>
         <tfoot><tr><td colspan="4">Dönem toplamı</td><td class="sayi">${paraSade(tb)}</td><td class="sayi">${paraSade(ta)}</td><td class="sayi">${bakiyeHucre(e.satirlar.at(-1)?.bakiye || 0)}</td></tr></tfoot></table></div></div>`);
@@ -99,6 +99,7 @@ export default async function (el, [id], ctx) {
           if (ar === 'tumu') Object.assign(aralik, { bas: '2000-01-01', bit: `${yil + 1}-12-31` });
           return ciz();
         }
+        const dd = ev.target.closest('[data-devir-duz]'); if (dd) return devirPenceresi(dd.dataset.devirDuz);
         const satir = ev.target.closest('[data-belge]');
         if (satir?.dataset.no && satir.dataset.belge === 'satis_fisi') {
           const f = (await api.get('/fisler', { q: satir.dataset.no })).find((x) => x.fis_no === satir.dataset.no);
@@ -278,18 +279,55 @@ export default async function (el, [id], ctx) {
         });
         if (r) { bildir(`${r.belge_no} kaydedildi.`, 'basari'); ctx.yenile(); }
       }
-      else if (a === 'devir') {
-        const r = await pencere({
-          baslik: 'Devir / bakiye düzeltme',
-          icerik: html`<div class="bilgi-kutu">Eski programdan açılış bakiyesi veya bakiye düzeltmesi için. <b>+</b> tutar: cari size borçlanır, <b>−</b> tutar: cari alacaklanır.</div>
-            <div class="satir2"><label class="alan"><span>Tutar</span><input name="tutar" inputmode="decimal" placeholder="Örn: 1.500 veya -250" required></label>
-            <label class="alan"><span>Tarih</span><input type="date" name="tarih" value="${bugunStr()}"></label></div>
-            <label class="alan"><span>Açıklama</span><input name="aciklama" value="Devir bakiyesi"></label>`,
-          kaydet: async (v) => { const t = sayiCoz(v.tutar); if (!t) throw new Error('Tutar girin.'); await api.post(`/cariler/${c.id}/devir`, { ...v, tutar: t }); },
-        });
-        if (r) { bildir('Kaydedildi.', 'basari'); ctx.yenile(); }
-      }
+      else if (a === 'devir') await devirPenceresi();
     } catch (err) { bildir(err.message, 'hata'); }
   });
+
+  // Devir / düzeltme: girilmiş devirler listelenir (✎ düzelt, 🗑 sil), altta yeni devir
+  async function devirPenceresi(duzenleId = null) {
+    let liste = await api.get(`/cariler/${c.id}/devirler`);
+    let degisti = false;
+    let duzenle = duzenleId ? liste.find((x) => String(x.id) === String(duzenleId)) : null;
+    const formHtml = () => html`<div class="satir2"><label class="alan"><span>${duzenle ? 'Doğru tutar' : 'Tutar'}</span><input name="tutar" inputmode="decimal" placeholder="Örn: 1.500 veya -250" value="${duzenle ? sayiGiris(duzenle.tutar) : ''}" required></label>
+        <label class="alan"><span>Tarih</span><input type="date" name="tarih" value="${duzenle ? String(duzenle.tarih).slice(0, 10) : bugunStr()}"></label></div>
+      <label class="alan"><span>Açıklama</span><input name="aciklama" value="${duzenle ? duzenle.aciklama || '' : 'Devir bakiyesi'}"></label>`;
+    const listeHtml = () => (liste.length ? html`<div class="devir-liste"><b>Girilmiş devirler</b>${liste.map((x) => html`<div class="devir-satir ${duzenle && duzenle.id === x.id ? 'secili' : ''}">
+        <span>${tarih(x.tarih)}</span><span class="soluk">${x.aciklama || ''}</span><b class="${Number(x.tutar) >= 0 ? '' : 'negatif'}">${Number(x.tutar) >= 0 ? '+' : '−'}${paraSade(Math.abs(Number(x.tutar)))}</b>
+        <button type="button" class="btn ikincil kucuk" data-dv-duz="${x.id}" title="Düzelt">✎ Düzelt</button><button type="button" class="btn-ikon" data-dv-sil="${x.id}" title="Sil" aria-label="Sil">🗑</button></div>`)}</div>` : '');
+    const ciz2 = (d) => {
+      d.querySelector('[data-dv-liste]').innerHTML = String(listeHtml());
+      d.querySelector('[data-dv-form]').innerHTML = String(formHtml());
+      d.querySelector('[data-dv-baslik]').textContent = duzenle ? `${tarih(duzenle.tarih)} tarihli devri düzelt` : 'Yeni devir / düzeltme';
+      const k = d.querySelector('button[type=submit]'); if (k) k.textContent = duzenle ? 'Düzeltmeyi kaydet' : 'Kaydet';
+    };
+    const r = await pencere({
+      baslik: 'Devir / bakiye düzeltme', kaydetMetin: duzenle ? 'Düzeltmeyi kaydet' : 'Kaydet',
+      icerik: html`<div class="bilgi-kutu">Eski programdan açılış bakiyesi. <b>+</b> tutar: cari size borçlanır, <b>−</b> tutar: cari alacaklanır. Yanlış girdiğiniz devri listeden <b>✎ Düzelt</b> ya da <b>🗑</b> ile düzeltin.</div>
+        <div data-dv-liste>${listeHtml()}</div><h4 class="devir-baslik" data-dv-baslik>${duzenle ? 'Devri düzelt' : 'Yeni devir / düzeltme'}</h4><div data-dv-form>${formHtml()}</div>`,
+      acildi: (d) => {
+        if (duzenle) ciz2(d);
+        d.addEventListener('click', async (e) => {
+          const dz = e.target.closest('[data-dv-duz]');
+          if (dz) { duzenle = liste.find((x) => String(x.id) === dz.dataset.dvDuz); ciz2(d); d.querySelector('[name=tutar]').focus(); d.querySelector('[name=tutar]').select(); return; }
+          const sl = e.target.closest('[data-dv-sil]');
+          if (sl) {
+            const x = liste.find((y) => String(y.id) === sl.dataset.dvSil);
+            if (!(await onayla(`${tarih(x.tarih)} tarihli ${paraSade(Math.abs(Number(x.tutar)))} ₺ devir silinsin mi? Bakiye buna göre değişir.`, { evet: 'Sil', tehlike: true }))) return;
+            try { await api.del(`/cariler/${c.id}/devir/${x.id}`); degisti = true; bildir('Devir silindi.', 'basari', 2000); }
+            catch (err) { return bildir(err.message, 'hata'); }
+            liste = await api.get(`/cariler/${c.id}/devirler`); if (duzenle?.id === x.id) duzenle = null; ciz2(d);
+          }
+        });
+      },
+      kaydet: async (v) => {
+        const t = sayiCoz(v.tutar); if (!t) throw new Error('Tutar girin.');
+        if (duzenle) await api.put(`/cariler/${c.id}/devir/${duzenle.id}`, { ...v, tutar: t });
+        else await api.post(`/cariler/${c.id}/devir`, { ...v, tutar: t });
+        return true;
+      },
+    });
+    if (r) bildir(duzenle ? 'Devir düzeltildi.' : 'Kaydedildi.', 'basari');
+    if (r || degisti) ctx.yenile();
+  }
   await ciz();
 }

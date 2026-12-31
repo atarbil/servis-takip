@@ -175,6 +175,32 @@ module.exports = (r, { db, web, Y, G }) => {
     return { tamam: true };
   });
 
+  // Girilmiş devirler: düzelt / sil. Kayıt silinmez; eskisi iptal edilir (işlem kaydında görünür), düzeltmede yenisi yazılır.
+  r.get('/cariler/:id/devirler', Y, async (req) => (await db.query(`SELECT id, tarih, aciklama, borc, alacak, borc - alacak AS tutar, olusturma
+    FROM cari_hareketler WHERE cari_id = $1 AND belge_tip = 'devir' AND NOT iptal ORDER BY tarih, id`, [req.params.id])).rows);
+  const devirBul = async (q, req) => {
+    const h = await q.bir(`SELECT id FROM cari_hareketler WHERE id = $1 AND cari_id = $2 AND belge_tip = 'devir' AND NOT iptal FOR UPDATE`, [req.params.hid, req.params.id]);
+    if (!h) throw web.hata(404, 'Devir kaydı bulunamadı (silinmiş olabilir).');
+    return h;
+  };
+  r.put('/cariler/:id/devir/:hid', Y, async (req) => {
+    const tutar = sayi(req.body.tutar, 'Tutar');
+    if (!tutar) throw web.hata(400, 'Tutar sıfır olamaz. Kaydı kaldırmak için Sil\'i kullanın.');
+    await db.islem(req.kullanici.id, async (q) => {
+      const h = await devirBul(q, req);
+      await q('UPDATE cari_hareketler SET iptal = true, iptal_zamani = now() WHERE id = $1', [h.id]);
+      await q('SELECT cari_devir_ekle($1, $2, $3, $4)', [req.params.id, tutar, tarih(req.body.tarih) || bugun(), metin(req.body.aciklama) || 'Devir bakiyesi']);
+    });
+    return { tamam: true };
+  });
+  r.delete('/cariler/:id/devir/:hid', Y, async (req) => {
+    await db.islem(req.kullanici.id, async (q) => {
+      const h = await devirBul(q, req);
+      await q('UPDATE cari_hareketler SET iptal = true, iptal_zamani = now() WHERE id = $1', [h.id]);
+    });
+    return { tamam: true };
+  });
+
   r.get('/cariler/:id/fisler', Y, async (req) => (await db.query(`
     SELECT id, fis_no, tarih, vade, durum, genel_toplam, ara_toplam, maliyet_toplam, is_id, aciklama
     FROM satis_fisleri WHERE cari_id = $1 ORDER BY tarih DESC, id DESC`, [req.params.id])).rows);

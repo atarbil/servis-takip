@@ -62,6 +62,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 31.12.2026 — 143: Yanlış girilen devir düzeltilir / silinir
+- Cari → Devir / düzeltme penceresinde "Girilmiş devirler" listesi: her devirde ✎ Düzelt (doğru tutar, tarih, açıklama) ve 🗑 Sil. Ekstredeki devir satırında da "✎ düzelt" bağlantısı.
+- Kayıt fiziksel olarak silinmez: eski devir iptal edilir (işlem kayıtlarında iz kalır), düzeltmede yenisi yazılır; bakiye hemen doğru tutara iner. Yalnız yönetici / muhasebe; yalnız o carinin devir kayıtları.
+- Test: devir_duzelt_testi (13/13).
+
 ### 31.12.2026 — 142: Masaüstü uygulaması yeni sürümü kendiliğinden görür
 - Sorun: iş detayında İş özeti / fişteki malzemeler görünmüyordu. Ekran eski sürümdü: masaüstü uygulamasının sürüm numarası (masaustu/SURUM = 1.0.2) 83. derlemeden beri değişmediği için uygulama "güncel" sanıyor, yeni derlemeleri hiç indirmiyordu.
 - Sürüm artık "1.0.2+st-vNNN" (lib/surum.js; derleme numarası sw.js'ten): her derlemede değişir. Masaüstü uygulaması sunucudaki sürümü 10 dk'da bir yoklar; yeni sürüm varsa ekranda "Masaüstü uygulamasının yeni sürümü hazır — Şimdi güncelle" bildirimi çıkar.
