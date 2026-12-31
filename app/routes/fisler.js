@@ -15,14 +15,19 @@ module.exports = (r, { db, web, Y }) => {
   r.get('/fisler', Y, async (req) => {
     const p = []; const k = [];
     const ekle = (sql, v) => { p.push(v); k.push(sql.replaceAll('?', '$' + p.length)); };
-    if (req.query.durum) ekle('f.durum = ?::belge_durum', req.query.durum);
+    const FIYATSIZ = "(SELECT count(*) FROM satis_fisi_satirlari s WHERE s.fis_id = f.id AND coalesce(s.birim_fiyat, 0) <= 0)";
+    // "Fiyat bekleyen": fiyatı girilmemiş satırı olan taslaklar (tarih süzgeci uygulanmaz, hepsi görünsün)
+    const fiyatBekleyen = req.query.durum === 'fiyat_bekleyen';
+    if (fiyatBekleyen) k.push(`f.durum = 'taslak' AND ${FIYATSIZ} > 0`);
+    else if (req.query.durum) ekle('f.durum = ?::belge_durum', req.query.durum);
     if (req.query.cari_id) ekle('f.cari_id = ?', req.query.cari_id);
-    if (req.query.bas) ekle('f.tarih >= ?::date', req.query.bas);
-    if (req.query.bit) ekle('f.tarih <= ?::date', req.query.bit);
+    if (req.query.bas && !fiyatBekleyen) ekle('f.tarih >= ?::date', req.query.bas);
+    if (req.query.bit && !fiyatBekleyen) ekle('f.tarih <= ?::date', req.query.bit);
     if (req.query.q) ekle(`(f.fis_no ILIKE '%' || ? || '%' OR arama_metni(c.unvan) LIKE '%' || arama_metni(?) || '%')`, req.query.q);
     return (await db.query(`
       SELECT f.id, f.fis_no, f.tarih, f.vade, f.durum, f.ara_toplam, f.kdv_toplam, f.genel_toplam, f.maliyet_toplam,
-             f.ara_toplam - f.maliyet_toplam AS kar, f.is_id, f.cari_id, c.unvan, f.aciklama
+             f.ara_toplam - f.maliyet_toplam AS kar, f.is_id, f.cari_id, c.unvan, f.aciklama,
+             CASE WHEN f.durum = 'taslak' THEN ${FIYATSIZ} ELSE 0 END::int AS fiyatsiz
       FROM satis_fisleri f JOIN cariler c ON c.id = f.cari_id
       ${k.length ? 'WHERE ' + k.join(' AND ') : ''}
       ORDER BY f.tarih DESC, f.id DESC LIMIT 500`, p)).rows;

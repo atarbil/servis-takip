@@ -62,6 +62,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 31.12.2026 — 139: Satış Fişleri listesinde "Fiyat bekleyen"
+- Durum süzgecine "Fiyat bekleyen" eklendi: fiyatı girilmemiş satırı olan taslak fişler (tarih aralığından bağımsız, eski tarihliler de).
+- Bu fişlerin durumu listede kırmızı "Fiyat bekliyor · N" rozetiyle görünür; varsa listenin üstünde uyarı şeridi ve "Fiyat bekleyenleri göster" düğmesi.
+- Fiyat girilip fiş kapanınca listeden düşer. Test: fis_listesi_fiyat_bekleyen_testi (8/8).
+
 ### 31.12.2026 — 138: Fiyatı girilmemiş satış fişi kapanmaz, "Fiyat bekleyen"de kalır
 - İçinde fiyatı 0 olan tek bir satır bile varsa satış fişi onaylanamaz (sunucu kuralı: satis_fisi_onayla, db/056). Önceki "yine de onayla?" sorusu kalktı; bilgisayarda ilk fiyatsız satırın fiyat kutusuna, telefonda o kalemin penceresine gidilir.
 - Taslak fiş ekranında fiyatsız satırın fiyat kutusu kırmızı.
