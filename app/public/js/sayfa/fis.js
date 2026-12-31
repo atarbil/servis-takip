@@ -190,7 +190,7 @@ export default async function (el, [id], ctx) {
         <td class="sayi" data-et="İsk. %">${Number(s.iskonto_orani) ? s.iskonto_orani : ''}</td><td class="sayi" data-et="KDV %">${s.kdv_orani}</td><td class="sayi tutar" data-et="Tutar"><b>${paraSade(h.net)}</b></td>
         <td class="sayi maliyet soluk" data-et="Maliyet">${s.urun_id ? paraSade(h.maliyet) : ''}</td></tr>`;
     }
-    return html`<tr data-i="${i}" data-urun="${s.urun_id || ''}" class="${!s.urun_id && !stoksuzMu(s) ? 'eksik' : ''}">
+    return html`<tr data-i="${i}" data-urun="${s.urun_id || ''}" class="${!s.urun_id && !stoksuzMu(s) ? 'eksik' : ''} ${f.durum === 'taslak' && (s.urun_id || stoksuzMu(s)) && !(Number(s.birim_fiyat) > 0) ? 'fiyatsiz' : ''}">
       <td class="no">${i + 1}</td>
       <td class="kod">${kod}</td>
       <td class="aciklama-hucre">${stoksuzMu(s)
@@ -428,9 +428,14 @@ export default async function (el, [id], ctx) {
       else if (a === 'onayla') {
         await kaydet(); ciz();
         if (!satirlar.length) throw new Error('Fişte satır yok.');
-        const sifirFiyat = satirlar.filter((s) => !Number(s.birim_fiyat));
-        // Onay tek tıkla; yalnız fiyatı 0 olan satır varsa uyarıp sorar
-        if (sifirFiyat.length && !await onayla(html`<span style="color:var(--turuncu)"><b>${sifirFiyat.length} satırın fiyatı 0.</b></span> Yine de onaylanıp cariye işlensin mi?`, { evet: 'Onayla' })) return;
+        // Fiyatı girilmemiş (0) satır varken fiş kapanmaz: "Fiyat bekleyen"de kalır, ilk fiyatsız satıra gidilir
+        const sifirIdx = satirlar.map((s, i) => (Number(s.birim_fiyat) > 0 ? -1 : i)).filter((i) => i >= 0);
+        if (sifirIdx.length) {
+          const inp = el.querySelector(`tr[data-i="${sifirIdx[0]}"] [data-k=birim_fiyat]`);
+          inp?.focus(); inp?.select?.();
+          bildir(`Fiyatı girilmemiş ${sifirIdx.length} satır var. Tüm satırlara fiyat girilmeden fiş kapanmaz; fiş "Fiyat bekleyen"de kalır.`, 'hata', 7000);
+          return;
+        }
         f = await api.post(`/fisler/${f.id}/onayla`);
         yukle(); bildir('Fiş onaylandı ve cariye işlendi. Son kontrol için detaylı ekstre açılıyor.', 'basari'); ciz();
         // Son kontrol: cari kartı → Detaylı ekstre, işlenen fiş satırı vurgulu

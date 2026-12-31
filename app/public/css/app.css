@@ -3113,3 +3113,7 @@ td.brm .birim-sec select:hover, td.brm .birim-sec select:focus { border-color: v
   #sayfa.kup table.tablo tbody td::before { font-size: .66rem; }
   #sayfa.kup table.tablo tbody td:first-child, #sayfa.kup table.tablo tbody td.ana-hucre { font-size: .88rem; }
 }
+/* ===== 138: Fiyatı girilmemiş satır ===== */
+tr.fiyatsiz td[data-et="Birim fiyat"] input { border-color: #fca5a5 !important; background: #fef2f2 !important; }
+tr.fiyatsiz td[data-et="Birim fiyat"] input::placeholder { color: #dc2626; }
+.fy-fisler { margin-bottom: .8rem; border-top: 3px solid #f87171; }

@@ -62,6 +62,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 31.12.2026 — 138: Fiyatı girilmemiş satış fişi kapanmaz, "Fiyat bekleyen"de kalır
+- İçinde fiyatı 0 olan tek bir satır bile varsa satış fişi onaylanamaz (sunucu kuralı: satis_fisi_onayla, db/056). Önceki "yine de onayla?" sorusu kalktı; bilgisayarda ilk fiyatsız satırın fiyat kutusuna, telefonda o kalemin penceresine gidilir.
+- Taslak fiş ekranında fiyatsız satırın fiyat kutusu kırmızı.
+- Fiyatlandırma sayfasında yeni bölüm "Fiyatı girilmemiş satış fişleri" (fiş, cari, tarih, fiyatsız / toplam satır, Fiyat gir). İşten gelen fişler iş satırında kalır, tekrar listelenmez. Menü sayacı ve paneldeki "Fiyat bekleyen" bu fişleri de sayar.
+- Test: fiyatsiz_fis_testi (15/15).
+
 ### 31.12.2026 — 137: Liste sayfalarında küp görünüm
 - Liste sayfalarının başlığında ▦ düğmesi: Cariler, Ürünler / Stok, İş Havuzu, Tüm İşler, Dış Servis, Satış Fişleri, Teklif / Proforma, Alış Faturaları, Faturalar (gelen / giden), Resmi faturalar, Kasa / Banka, Envanter, Fiyatlandırma, Silinenler.
 - Basınca satırlar kart kart ızgarada (bilgisayarda satırda 4–5, telefonda 2): üstte kalın başlık, altında etiketli bilgiler, bakiye / toplam kalın. Karta tıklamak satıra tıklamakla aynı. Düğme ☰ olur, basınca listeye döner.

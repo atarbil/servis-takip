@@ -8,7 +8,7 @@ module.exports = (r, { db, web, G, Y }) => {
 
   // Menüdeki rozetler
   r.get('/sayaclar', Y, async () => (await db.query(`SELECT
-      (SELECT count(*)::int FROM isler WHERE durum = 'tamamlandi') AS fiyatlandirma,
+      ((SELECT count(*)::int FROM isler WHERE durum = 'tamamlandi') + (SELECT count(*)::int FROM v_fiyatsiz_fisler)) AS fiyatlandirma,
       (SELECT count(*)::int FROM isler WHERE durum = 'havuz') AS havuz,
       (SELECT count(*)::int FROM dis_servis WHERE durum = 'dis_serviste') AS dis_servis,
       (SELECT count(*)::int FROM notlar WHERE NOT yapildi) AS notlar`)).rows[0]);
@@ -17,12 +17,14 @@ module.exports = (r, { db, web, G, Y }) => {
   r.get('/fiyatlandirma', Y, async (req) => {
     const limit = Math.min(Math.max(Number(req.query.limit) || 200, 1), 1000);
     const offset = Math.max(0, Math.floor(Number(req.query.offset) || 0));
-    const [l, n] = await Promise.all([
+    const [l, n, fs] = await Promise.all([
       db.query(`SELECT *, extract(epoch FROM bekleme)::int AS bekleme_sn FROM v_fiyatlandirma_bekleyen ORDER BY bitis_zamani LIMIT ${limit} OFFSET ${offset}`),
       req.query.sayfali ? db.query(`SELECT count(*)::int AS n, count(taslak_fis_id)::int AS taslak, coalesce(sum(malzeme_maliyeti), 0) AS maliyet,
         bool_or(onaysiz_urun > 0) AS onaysiz FROM v_fiyatlandirma_bekleyen`) : null,
+      req.query.sayfali ? db.query('SELECT * FROM v_fiyatsiz_fisler ORDER BY olusturma') : null,
     ]);
-    return req.query.sayfali ? { satirlar: l.rows, toplam: n.rows[0].n, taslak: n.rows[0].taslak, maliyet: Number(n.rows[0].maliyet), onaysiz: !!n.rows[0].onaysiz } : l.rows;
+    return req.query.sayfali ? { satirlar: l.rows, toplam: n.rows[0].n, taslak: n.rows[0].taslak, maliyet: Number(n.rows[0].maliyet), onaysiz: !!n.rows[0].onaysiz,
+      fisler: fs.rows } : l.rows;
   });
 
   // Ana panel
@@ -41,7 +43,7 @@ module.exports = (r, { db, web, G, Y }) => {
           count(*) FILTER (WHERE durum = 'havuz')::int AS havuz,
           count(*) FILTER (WHERE durum = 'planlandi' AND plan_baslangic::date = current_date)::int AS bugun,
           count(*) FILTER (WHERE durum = 'sahada')::int AS sahada,
-          count(*) FILTER (WHERE durum = 'tamamlandi')::int AS fis_bekleyen,
+          count(*) FILTER (WHERE durum = 'tamamlandi')::int + (SELECT count(*)::int FROM v_fiyatsiz_fisler) AS fis_bekleyen,
           count(*) FILTER (WHERE durum = 'planlandi' AND plan_baslangic < now() - interval '1 day')::int AS geciken
         FROM isler`),
       db.query('SELECT h.id, h.ad, h.tip, b.bakiye FROM hesaplar h JOIN v_hesap_bakiye b ON b.id = h.id WHERE h.aktif ORDER BY h.id'),

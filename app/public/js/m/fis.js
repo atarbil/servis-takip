@@ -395,9 +395,13 @@ export default async function (el, [id], ctx) {
       else if (a === 'onayla') {
         await kaydet(); ciz();
         if (!satirlar.length) throw new Error('Fişte kalem yok.');
-        const sifir = satirlar.filter((s) => !Number(s.birim_fiyat));
-        // Onay tek tıkla; yalnız fiyatı 0 olan satır varsa uyarıp sorar
-        if (sifir.length && !await onayla(html`<span style="color:var(--turuncu)"><b>${sifir.length} satırın fiyatı 0.</b></span> Yine de onaylanıp cariye işlensin mi?`, { evet: 'Onayla' })) return;
+        // Fiyatı girilmemiş (0) kalem varken fiş kapanmaz: "Fiyat bekleyen"de kalır, ilk fiyatsız kalem açılır
+        const sifirIdx = satirlar.map((s, i) => (Number(s.birim_fiyat) > 0 ? -1 : i)).filter((i) => i >= 0);
+        if (sifirIdx.length) {
+          bildir(`Fiyatı girilmemiş ${sifirIdx.length} kalem var. Tüm kalemlere fiyat girilmeden fiş kapanmaz; fiş "Fiyat bekleyen"de kalır.`, 'hata', 7000);
+          el.querySelector(`[data-kalem="${sifirIdx[0]}"]`)?.click();
+          return;
+        }
         f = await api.post(`/fisler/${f.id}/onayla`);
         yukle(); bildir('Fiş onaylandı ve cariye işlendi. Son kontrol için detaylı ekstre açılıyor.', 'basari'); ciz();
         ctx.git(`cari/${f.cari_id}?sekme=detayli&fis=${f.id}`);
