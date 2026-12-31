@@ -3070,3 +3070,46 @@ td.brm .birim-sec select:hover, td.brm .birim-sec select:focus { border-color: v
 .gs-eylem { display: flex; gap: .5rem; flex-wrap: wrap; }
 .sifre-uyari { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; border-color: #fdba74; background: #fff7ed; }
 .sifre-istedi { white-space: nowrap; }
+/* ===== 137: Liste sayfalarında küp görünüm ===== */
+.kup-dugme { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--cizgi); background: #fff; color: #475569; display: inline-grid; place-items: center; cursor: pointer; flex: none; padding: 0; }
+.kup-dugme:hover { border-color: var(--ana); color: var(--ana); }
+.kup-dugme[aria-pressed="true"] { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+#sayfa.kup .kart:has(> .tablo-kap > table.tablo), #sayfa.kup .kart:has(> table.tablo), #sayfa.kup #liste:has(> table.tablo) { background: none; border: 0; box-shadow: none; padding: 0; }
+#sayfa.kup .tablo-kap { overflow: visible; max-height: none; }
+#sayfa.kup table.tablo { display: block; width: 100%; border: 0; background: none; }
+#sayfa.kup table.tablo thead { display: none; }
+#sayfa.kup table.tablo tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: .6rem; }
+#sayfa.kup table.tablo tbody tr { display: flex; flex-direction: column; gap: .12rem; background: #fff; border: 1px solid var(--cizgi); border-top: 3px solid #93c5fd;
+  border-radius: 12px; padding: .6rem .7rem .55rem; min-height: 130px; box-shadow: 0 1px 3px rgba(15,23,42,.06); transition: box-shadow .15s, transform .15s; }
+#sayfa.kup table.tablo tbody tr:not(.bos-satir) { flex-direction: column; flex-wrap: nowrap; align-items: stretch; column-gap: 0; }
+#sayfa.kup table.tablo tbody tr::before { display: none; }
+#sayfa.kup table.tablo tbody td, #sayfa.kup table.tablo tbody td:is([data-et="Bakiye"], [data-et="Toplam"], [data-et="Genel toplam"], [data-et="Tutar"], [data-et="Stok"], [data-mobil="sag"]) {
+  order: 0; margin-left: 0; width: auto; color: var(--yazi); line-height: 1.35; }
+#sayfa.kup table.tablo tbody td:is([data-et="Bakiye"], [data-et="Toplam"], [data-et="Genel toplam"], [data-et="Tutar"], [data-et="Stok"]) { font-weight: 700; font-size: .9rem; }
+#sayfa.kup table.tablo tbody td:is([data-et="Bakiye"], [data-et="Toplam"], [data-et="Genel toplam"], [data-et="Tutar"], [data-et="Stok"])::before { content: attr(data-et); }
+#sayfa.kup table.tablo tbody tr:hover { box-shadow: 0 6px 16px rgba(15,23,42,.12); transform: translateY(-1px); }
+#sayfa.kup table.tablo tbody td { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; border: 0; padding: .08rem 0; text-align: right;
+  font-size: .84rem; background: none; white-space: normal; min-width: 0; }
+#sayfa.kup table.tablo tbody td::before { content: attr(data-et); color: var(--soluk); font-size: .74rem; font-weight: 600; text-align: left; flex: none; }
+#sayfa.kup table.tablo tbody td[data-et=""]::before, #sayfa.kup table.tablo tbody td:not([data-et])::before { content: none; }
+#sayfa.kup table.tablo tbody td:empty { display: none; }
+#sayfa.kup table.tablo tbody td:first-child, #sayfa.kup table.tablo tbody td.ana-hucre { order: -1; display: block; text-align: left; font-size: .96rem; font-weight: 700;
+  padding-bottom: .3rem; margin-bottom: .15rem; border-bottom: 1px solid var(--cizgi2, #eef2f6); }
+#sayfa.kup table.tablo tbody td:first-child::before, #sayfa.kup table.tablo tbody td.ana-hucre::before { display: block; font-size: .7rem; margin-bottom: .1rem; }
+#sayfa.kup table.tablo tbody td.ana-hucre ~ td:first-child { order: 0; display: flex; font-size: .84rem; font-weight: 400; border: 0; padding: .08rem 0; margin: 0; text-align: right; }
+#sayfa.kup table.tablo tbody td.sayi { font-variant-numeric: tabular-nums; }
+#sayfa.kup table.tablo tbody td:last-child:not(:first-child) { margin-top: auto; }
+#sayfa.kup table.tablo tbody tr.bos-satir, #sayfa.kup table.tablo tbody tr:has(> td[colspan]) { grid-column: 1 / -1; min-height: 0; border-top-width: 1px; }
+#sayfa.kup table.tablo tbody tr:has(> td[colspan]) td { display: block; text-align: center; border: 0; font-weight: 400; }
+#sayfa.kup table.tablo tbody tr:has(> td[colspan]) td::before { content: none; }
+#sayfa.kup table.tablo tfoot { display: block; margin-top: .6rem; }
+#sayfa.kup table.tablo tfoot tr { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; justify-content: flex-end; background: #f8fafc; border: 1px solid var(--cizgi); border-radius: 12px; padding: .55rem .8rem; }
+#sayfa.kup table.tablo tfoot td { border: 0; padding: 0; }
+#sayfa.kup table.tablo tfoot td:empty { display: none; }
+@media (max-width: 860px) {
+  #sayfa.kup table.tablo tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+  #sayfa.kup table.tablo tbody tr { min-height: 120px; padding: .5rem .55rem; border-bottom: 1px solid var(--cizgi); }
+  #sayfa.kup table.tablo tbody td { font-size: .78rem; flex-direction: column; align-items: flex-start; gap: 0; text-align: left; padding: .05rem 0; }
+  #sayfa.kup table.tablo tbody td::before { font-size: .66rem; }
+  #sayfa.kup table.tablo tbody td:first-child, #sayfa.kup table.tablo tbody td.ana-hucre { font-size: .88rem; }
+}

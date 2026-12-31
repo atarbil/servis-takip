@@ -6,6 +6,7 @@ import { taslakKullanici, yarimKalanlariBildir } from './taslak.js';
 import { cevrimdisiBaslat } from './cevrimdisi.js';
 import { ikonModuKur, calismaModu, calismaModuYaz } from './ikonModu.js';
 import { kurumsalBaslat } from './kurumsal.js';
+import { kupGorunumBaslat } from './kupGorunum.js';
 try { if (localStorage.getItem('tema') !== 'klasik') kurumsalBaslat(); } catch { kurumsalBaslat(); } // varsayılan: kurumsal görünüm
 import { urunAdi, cariUnvan, birim, kisaltmaHaritasi, BIRIM_LISTESI } from './yazim.js';
 
@@ -182,6 +183,7 @@ async function basla() {
     const sonuc = await mk.mobilKabuk(ctx, { SAYFALAR, MUHASEBE_SAYFA, YONETICI_MENU, KULLANICI_MENU, menuAdi, ikon, cikis, sifreDegistir,
       uygulamaEkle: () => uygulamaEkle(pencere, html), uygulamaKurulu, mobilBaslat });
     cevrimdisiBaslat({ yenile: () => ctx.yenile?.() });
+    kupGorunumBaslat();
     kisayolCalistir();
     setTimeout(() => import('./yuzGiris.js').then((m) => m.yuzTeklif()), 1500);
     return sonuc;
@@ -196,6 +198,7 @@ async function basla() {
   konumBaslat();
   window.addEventListener('hashchange', yonlendir);
   yonlendir();
+  kupGorunumBaslat();
   kisayolCalistir();
   setTimeout(() => import('./yuzGiris.js').then((m) => m.yuzTeklif()), 1500);
 }

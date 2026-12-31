@@ -62,6 +62,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 31.12.2026 — 137: Liste sayfalarında küp görünüm
+- Liste sayfalarının başlığında ▦ düğmesi: Cariler, Ürünler / Stok, İş Havuzu, Tüm İşler, Dış Servis, Satış Fişleri, Teklif / Proforma, Alış Faturaları, Faturalar (gelen / giden), Resmi faturalar, Kasa / Banka, Envanter, Fiyatlandırma, Silinenler.
+- Basınca satırlar kart kart ızgarada (bilgisayarda satırda 4–5, telefonda 2): üstte kalın başlık, altında etiketli bilgiler, bakiye / toplam kalın. Karta tıklamak satıra tıklamakla aynı. Düğme ☰ olur, basınca listeye döner.
+- Tercih her sayfa için ayrı, bu cihazda hatırlanır. Arama / filtre / sayfa değişiminde görünüm korunur. Sayfaların kodu değişmedi (public/js/kupGorunum.js tabloyu CSS ile karta çevirir; etiketi olmayan hücreye sütun başlığı yazılır).
+- Test: kup_gorunum_testi (23/23).
+
 ### 31.12.2026 — 136: Yeni dönem temizliği düğmesiz, güncellemede bir kez
 - Kullanıcı isteği: düğme / ekran olmasın, bu bir kereye mahsus, bir daha böyle bir şey olmasın. 135'teki Ayarlar → Yeni dönem sekmesi ve /bakim/temiz-baslangic adresi tamamen kaldırıldı.
 - Temizlik db/055_yeni_donem_temizligi.sql ile "Programı güncelle"de sunucuda bir kez çalışır (sema_gecmisi; bir daha asla çalışmaz). Kalanlar / silinenler 135'tekiyle aynı.
