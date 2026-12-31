@@ -122,4 +122,93 @@ module.exports = (r, { db, web, oturum, G, Y, AYAR }) => {
     FROM denetim_kaydi d LEFT JOIN kullanicilar k ON k.id = d.kullanici_id
     WHERE ($1::text IS NULL OR d.tablo = $1) AND ($2::bigint IS NULL OR d.kayit_id = $2)
     ORDER BY d.id DESC LIMIT 500`, [req.query.tablo || null, req.query.kayit_id || null])).rows);
+
+  // ---------- Yeni döneme temiz başlangıç (tek seferlik) ----------
+  // Kalır: cari kartlar, Notlar (+ fotoğrafları), takvim notları, kullanıcılar, ekipler, firma ayarları, şablonlar,
+  //        kasa / banka hesap tanımları, tedarikçi bayi hesapları, ekip mesajları, işlem kayıtları.
+  // Silinir: stok kartları ve hareketleri, cari hareketler (bakiyeler), işler / havuz / dış servis, satış fişleri,
+  //          alış faturaları, teklif / proforma, kasa / banka hareketleri, e-Fatura listesi, müşteri cihazları, teklif çalışma.
+  // Önce silinecek her şey JSON olarak arşivlenir (dosyalar/yedek/temiz-baslangic-*.json.gz).
+  const TEMIZ_TABLOLAR = ['fatura_odeme', 'efatura_icerik', 'resmi_faturalar', 'teklif_satirlari', 'teklifler',
+    'satis_fisi_satirlari', 'alis_faturasi_satirlari', 'is_malzemeleri', 'is_fotograflari', 'teslim_onaylari', 'is_gecmisi',
+    'dis_servis', 'envanter', 'stok_hareketleri', 'finans_hareketleri', 'cari_hareketler', 'satis_fisleri', 'alis_faturalari',
+    'isler', 'urun_uyumluluk', 'urun_barkodlari', 'tedarikci_urun_eslesme', 'tedarikci_tercih', 'urunler', 'cari_fis_sayac',
+    'teklif_calisma', 'silinenler'];
+  const SAYI_SQL = `SELECT (SELECT count(*) FROM urunler) AS urun, (SELECT count(*) FROM cari_hareketler) AS cari_hareket,
+      (SELECT count(*) FROM isler) AS is, (SELECT count(*) FROM satis_fisleri) AS fis, (SELECT count(*) FROM alis_faturalari) AS alis,
+      (SELECT count(*) FROM teklifler) AS teklif, (SELECT count(*) FROM finans_hareketleri) AS finans,
+      (SELECT count(*) FROM resmi_faturalar) AS efatura, (SELECT count(*) FROM envanter) AS cihaz,
+      (SELECT count(*) FROM cariler) AS cari, (SELECT count(*) FROM notlar) AS notlar`;
+  const sadeceYonetici = (req) => { if (req.kullanici.rol !== 'yonetici') throw web.hata(403, 'Bu işlemi yalnız yönetici yapabilir.'); };
+  async function temizDurum() {
+    const a = (await db.query("SELECT deger FROM ayarlar WHERE anahtar = 'temiz_baslangic'")).rows[0];
+    try { return a ? JSON.parse(a.deger) : null; } catch { return null; }
+  }
+  r.get('/bakim/temiz-baslangic', Y, async (req) => {
+    sadeceYonetici(req);
+    const s = (await db.query(SAYI_SQL)).rows[0];
+    return { yapildi: await temizDurum(), sayilar: Object.fromEntries(Object.entries(s).map(([k, v]) => [k, Number(v)])) };
+  });
+  r.post('/bakim/temiz-baslangic', Y, async (req) => {
+    sadeceYonetici(req);
+    if (await temizDurum()) throw web.hata(400, 'Temiz başlangıç daha önce yapıldı.');
+    const onay = String(req.body?.onay || '').trim().toLocaleUpperCase('tr');
+    if (onay !== 'TEMİZLE' && onay !== 'TEMIZLE') throw web.hata(400, 'Onay için kutuya TEMİZLE yazın.');
+    const k = (await db.query('SELECT sifre_hash FROM kullanicilar WHERE id = $1', [req.kullanici.id])).rows[0];
+    if (!oturum.sifreDogru(String(req.body?.sifre || ''), k.sifre_hash)) throw web.hata(400, 'Şifreniz hatalı.');
+    const fs = require('node:fs'); const path = require('node:path'); const zlib = require('node:zlib');
+    // 1) Arşiv
+    const zamanDamgasi = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const arsivKlasor = path.join(AYAR.dosyaKlasor, 'yedek'); fs.mkdirSync(arsivKlasor, { recursive: true });
+    const arsivYol = path.join(arsivKlasor, `temiz-baslangic-${zamanDamgasi}.json.gz`);
+    const arsiv = { zaman: new Date().toISOString(), kullanici: req.kullanici.ad_soyad, tablolar: {} };
+    for (const t of TEMIZ_TABLOLAR) arsiv.tablolar[t] = (await db.query(`SELECT * FROM ${t}`)).rows;
+    arsiv.notlar_is_id = (await db.query('SELECT id, is_id FROM notlar WHERE is_id IS NOT NULL')).rows;
+    fs.writeFileSync(arsivYol, zlib.gzipSync(JSON.stringify(arsiv)));
+    const dosyalar = [
+      ...arsiv.tablolar.is_fotograflari.map((x) => x.dosya_yolu),
+      ...arsiv.tablolar.teslim_onaylari.flatMap((x) => [x.imza_dosya, x.pdf_dosya]),
+      ...arsiv.tablolar.urunler.map((x) => x.resim),
+    ].filter(Boolean);
+    // 2) Silme: tablo sahibi olarak, tek işlemde; silme engeli yalnız bu işlem için kapatılır (hata olursa hepsi geri alınır)
+    const sayilar = {};
+    const b = await db.ham();
+    try {
+      if (b.rol) { await b.query('RESET ROLE'); b.rol = null; }
+      await b.query('BEGIN');
+      await b.query("SELECT set_config('app.kullanici_id', $1, true)", [String(req.kullanici.id)]);
+      // Silinen tablolardaki kural tetikleyicileri (silme engeli, kilitli fiş vb.) yalnız bu işlem için kapatılır;
+      // masaüstü eşitleme tetikleyicisi (es_kaydet) açık kalır ki silmeler bilgisayardaki kopyaya da gitsin.
+      const engelli = (await b.query(`SELECT c.relname, t.tgname FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+        WHERE NOT t.tgisinternal AND t.tgenabled <> 'D' AND t.tgname <> 'es_kaydet' AND c.relname = ANY(string_to_array($1, ','))`, [TEMIZ_TABLOLAR.join(',')])).rows;
+      for (const x of engelli) await b.query(`ALTER TABLE ${x.relname} DISABLE TRIGGER "${x.tgname}"`);
+      await b.query('UPDATE notlar SET is_id = NULL WHERE is_id IS NOT NULL');
+      // Yabancı anahtar sırasına göre: silinemeyeni sona bırak, ilerleme kalmayana kadar dene
+      let kalan = [...TEMIZ_TABLOLAR];
+      for (let tur = 0; kalan.length && tur < 12; tur++) {
+        const sonraki = [];
+        for (const t of kalan) {
+          await b.query('SAVEPOINT sp');
+          try { sayilar[t] = (await b.query(`DELETE FROM ${t}`)).rowCount; await b.query('RELEASE SAVEPOINT sp'); }
+          catch (e) { await b.query('ROLLBACK TO SAVEPOINT sp'); if (e.code !== '23503') throw e; sonraki.push(t); }
+        }
+        if (sonraki.length === kalan.length) throw new Error(`Silinemedi (bağlı kayıt): ${sonraki.join(', ')}`);
+        kalan = sonraki;
+      }
+      for (const x of engelli) await b.query(`ALTER TABLE ${x.relname} ENABLE TRIGGER "${x.tgname}"`);
+      for (const sq of ['satis_fis_no_seq', 'teklif_no_seq', 'proforma_no_seq']) await b.query(`ALTER SEQUENCE IF EXISTS ${sq} RESTART`);
+      await b.query("INSERT INTO ayarlar (anahtar, deger) VALUES ('temiz_baslangic', $1) ON CONFLICT (anahtar) DO UPDATE SET deger = EXCLUDED.deger",
+        [JSON.stringify({ zaman: new Date().toISOString(), kullanici: req.kullanici.ad_soyad, arsiv: path.basename(arsivYol), sayilar })]);
+      await b.query('COMMIT');
+    } catch (e) {
+      try { await b.query('ROLLBACK'); } catch { b.kapat(); }
+      throw web.hata(500, `Temizlik yapılamadı, hiçbir şey silinmedi: ${e.message}`);
+    } finally { db.birak(b); }
+    // 3) Silinen kayıtların dosyaları (not fotoğrafları, kaşe / logo kalır)
+    let silinenDosya = 0;
+    for (const d of dosyalar) { const h = web.guvenliYol(AYAR.dosyaKlasor, d); if (h) try { fs.unlinkSync(h); silinenDosya++; } catch { /* */ } }
+    console.log(`[temiz-baslangic] ${req.kullanici.ad_soyad}: ${JSON.stringify(sayilar)} · arşiv ${arsivYol}`);
+    return { tamam: true, sayilar, arsiv: path.basename(arsivYol), silinen_dosya: silinenDosya, kalan: (await db.query(SAYI_SQL)).rows[0] };
+  });
 };
+

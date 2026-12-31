@@ -62,6 +62,14 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 31.12.2026 — 135: Yeni döneme temiz başlangıç (eski programdan geçiş)
+- Ayarlar → **Yeni dönem** (yalnız yönetici): şifre + "TEMİZLE" yazıp son onayla, tek seferlik.
+- Kalır: cari kartlar, Notlar (fotoğraflarıyla; iş bağlantıları kalkar), takvim notları, kullanıcılar, ekipler, firma ayarları / kaşe / logo, form tasarımları, kasa-banka hesap tanımları, ekip mesajları, Mysoft ve bayi ayarları, işlem kayıtları.
+- Silinir: stok kartları ve hareketleri, tüm cari hareketler (bakiyeler), işler / havuz / dış servis / malzeme / iş fotoğrafları / teslim imzaları, satış fişleri, alış faturaları, teklif / proforma, kasa-banka hareketleri, e-Fatura listesi (ödendi işaretleriyle), müşteri cihazları, teklif çalışma, uyumluluk listesi, silinenler kutusu. Fiş / teklif / proforma numaraları 1'den başlar.
+- Önce silinecek her şey sunucuda dosyalar/yedek/temiz-baslangic-*.json.gz olarak arşivlenir. Tek işlemde yapılır (hata olursa hiçbir şey silinmez); kural tetikleyicileri yalnız o işlem için kapatılır, masaüstü eşitlemesi silmeleri alır.
+- Güvenlik düzeltmesi: /dosya/ adresinden gizli dosyalar (.gizli-anahtar) ve yedek/ arşivleri artık indirilemiyor (önceden giriş yapmış herkes şifreleme anahtarını indirebiliyordu).
+- Test: temiz_baslangic_testi (25/25).
+
 ### 26.12.2026 — 134: Şifremi unuttum Telegram'sız (yönetici geçici şifre verir)
 - Telegram kullanılmayacak: 133'teki kodlu yöntem kaldırıldı (db/054 sifre_sifirlama tablosunu siler).
 - Giriş ekranında "Şifremi unuttum" → kullanıcı adı → yöneticilere telefon bildirimi; yönetici panelinde turuncu uyarı ve Ayarlar → Kullanıcılar'da "🔑 Şifresini unuttu" rozeti + "Geçici şifre ver" düğmesi (Düzenle penceresinde de var).

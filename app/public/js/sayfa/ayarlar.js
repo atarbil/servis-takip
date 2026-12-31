@@ -39,7 +39,7 @@ export async function geciciSifreVer(id) {
 export default async function (el, [secili], ctx) {
   ctx.baslik('Ayarlar');
   let sekme = secili || 'firma';
-  el.innerHTML = String(html`<div class="sekmeler">${[['firma', 'Firma bilgileri'], ['kullanicilar', 'Kullanıcılar'], ['ekipler', 'Ekipler'], ['hesaplar', 'Kasa / banka hesapları'], ['telegram', 'Telegram'], ['mysoft', 'Mysoft e-Fatura'], ['yapay-zeka', 'Yapay zekâ'], ['menu', 'Menü'], ['formlar', 'Form tasarımı'], ['denetim', 'İşlem kayıtları']]
+  el.innerHTML = String(html`<div class="sekmeler">${[['firma', 'Firma bilgileri'], ['kullanicilar', 'Kullanıcılar'], ['ekipler', 'Ekipler'], ['hesaplar', 'Kasa / banka hesapları'], ['telegram', 'Telegram'], ['mysoft', 'Mysoft e-Fatura'], ['yapay-zeka', 'Yapay zekâ'], ['menu', 'Menü'], ['formlar', 'Form tasarımı'], ['denetim', 'İşlem kayıtları'], ...(ctx.yonetici ? [['yeni-donem', 'Yeni dönem']] : [])]
     .map(([k, a]) => html`<button data-s="${k}">${a}</button>`)}</div><div id="s"></div>`);
 
   async function ciz() {
@@ -320,6 +320,45 @@ export default async function (el, [secili], ctx) {
         if (!(await onayla('Mysoft anahtarı programdan silinsin mi? (Mysoft Portal\'daki anahtar etkilenmez.)'))) return;
         await api.post('/mysoft/ayar', { sil: true }); bildir('Anahtar kaldırıldı.', 'basari'); ciz();
       };
+    } else if (sekme === 'yeni-donem') {
+      const d = await api.get('/bakim/temiz-baslangic');
+      const s_ = d.sayilar;
+      if (d.yapildi) {
+        k.innerHTML = String(html`<div class="kart"><div class="kart-ust"><h3>Yeni döneme temiz başlangıç</h3></div><div class="kart-govde">
+          <div class="sifre-bilgi">✓ ${new Date(d.yapildi.zaman).toLocaleString('tr-TR')} tarihinde <b>${d.yapildi.kullanici}</b> tarafından yapıldı.</div>
+          <p>Silinenlerin arşivi sunucuda: <code>dosyalar/yedek/${d.yapildi.arsiv}</code></p>
+          <p class="soluk">Şimdi: ${s_.cari} cari kart, ${s_.notlar} not, ${s_.urun} stok kartı, ${s_.cari_hareket} cari hareket.</p></div></div>`);
+      } else {
+        k.innerHTML = String(html`<div class="kart temiz-kart"><div class="kart-ust"><h3>⚠ Yeni döneme temiz başlangıç</h3></div><div class="kart-govde">
+          <p>Eski programdan geçişte <b>bir kez</b> kullanılır. Silinen veriler geri gelmez (sunucuda arşivi tutulur).</p>
+          <div class="izgara esit temiz-liste">
+            <div><h4>✓ Kalacak</h4><ul>
+              <li><b>${s_.cari}</b> cari kart (bakiyeleri sıfırlanır)</li><li><b>${s_.notlar}</b> not (fotoğraflarıyla)</li>
+              <li>Kullanıcılar, ekipler, firma bilgileri, kaşe / logo, form tasarımları</li><li>Kasa / banka hesap tanımları (hareketsiz)</li>
+              <li>Takvim notları, ekip mesajları, Mysoft ve bayi ayarları</li></ul></div>
+            <div><h4>✕ Silinecek</h4><ul>
+              <li><b>${s_.urun}</b> stok kartı ve tüm stok hareketleri</li><li><b>${s_.cari_hareket}</b> cari hareket (tüm bakiyeler)</li>
+              <li><b>${s_.is}</b> iş (havuz, dış servis, malzemeler, fotoğraflar, teslim imzaları)</li>
+              <li><b>${s_.fis}</b> satış fişi, <b>${s_.alis}</b> alış faturası, <b>${s_.teklif}</b> teklif / proforma</li>
+              <li><b>${s_.finans}</b> kasa / banka hareketi</li><li><b>${s_.efatura}</b> e-Fatura listesi kaydı (ödendi işaretleriyle)</li>
+              <li><b>${s_.cihaz}</b> müşteri cihazı, teklif çalışma listesi, silinenler kutusu</li></ul></div></div>
+          <p>Fiş, teklif ve proforma numaraları 1'den başlar. Sonra cari bakiyeleri <b>devir</b> olarak, stok kartlarını yeniden siz girersiniz.</p>
+          <form class="temiz-form" id="temiz-form">
+            <label class="alan"><span>Şifreniz</span><input name="sifre" type="password" autocomplete="current-password" required></label>
+            <label class="alan"><span>Onay için <b>TEMİZLE</b> yazın</span><input name="onay" autocomplete="off" required></label>
+            <button class="btn tehlike" type="submit">Verileri temizle ve yeni döneme başla</button></form></div></div>`);
+        $('#temiz-form', k).onsubmit = async (e) => {
+          e.preventDefault();
+          const v = Object.fromEntries(new FormData(e.target));
+          if (!(await onayla('Son kez soruyorum: listelenen veriler kalıcı olarak silinecek. Devam edilsin mi?', { baslik: 'Temiz başlangıç', evet: 'Evet, temizle', tehlike: true }))) return;
+          const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Temizleniyor…';
+          try {
+            const r = await api.post('/bakim/temiz-baslangic', v);
+            bildir(`Temizlendi: ${r.sayilar.urunler || 0} stok kartı, ${r.sayilar.cari_hareketler || 0} cari hareket, ${r.sayilar.isler || 0} iş silindi.`, 'basari', 8000);
+            ciz();
+          } catch (err) { bildir(err.message, 'hata', 8000); btn.disabled = false; btn.textContent = 'Verileri temizle ve yeni döneme başla'; }
+        };
+      }
     } else if (sekme === 'telegram') {
       const t = await api.get('/telegram');
       const bot = t.bot?.kullanici_adi;

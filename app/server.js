@@ -159,7 +159,10 @@ async function isle(req, res) {
   if (yol.startsWith('/dosya/')) {
     const k = await oturum.oturumBul(db, req.token);
     if (!k) { res.writeHead(401); return res.end('Yetkisiz'); }
-    const dosya = web.guvenliYol(AYAR.dosyaKlasor, decodeURIComponent(yol.slice(7)));
+    const istenen = decodeURIComponent(yol.slice(7));
+    // Gizli dosyalar (.gizli-anahtar vb.) ve arşivler (yedek/) web'den verilmez
+    if (/(^|\/)\./.test(istenen) || /^\/?yedek\//.test(istenen)) { res.writeHead(404); return res.end(); }
+    const dosya = web.guvenliYol(AYAR.dosyaKlasor, istenen);
     if (!dosya) { res.writeHead(404); return res.end(); }
     return web.dosyaGonder(res, dosya, 'private, max-age=86400', req);
   }

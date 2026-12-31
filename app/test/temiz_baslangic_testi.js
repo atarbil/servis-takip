@@ -1,0 +1,104 @@
+// Yeni döneme temiz başlangıç (135): cari kartlar + notlar kalır, gerisi silinir; arşiv, şifre + TEMİZLE onayı, tek seferlik
+const fs = require('fs'); const zlib = require('zlib');
+const { execSync } = require('child_process');
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const ADRES = process.env.ADRES || 'http://localhost:3100';
+const DOSYA = process.env.DOSYA_KLASOR || '/tmp/st_dosya';
+let hata = 0; const kontrol = (ad, k, ek) => { console.log(`${k ? '✓' : '✗'} ${ad}${!k && ek !== undefined ? ' → ' + JSON.stringify(ek) : ''}`); if (!k) hata++; };
+const psql = (sql) => execSync(`psql -h /tmp -p 5544 -U postgres -d servis -qAtc "${sql}"`).toString().trim();
+(async () => {
+  const b = await chromium.launch(); const hatalar = [];
+  const giris = async (c, ad, sifre) => {
+    const p = await c.newPage(); p.on('pageerror', (e) => hatalar.push(e.message));
+    await p.goto(ADRES + '/'); await p.fill('[name=kullanici_adi]', ad); await p.fill('[name=sifre]', sifre); await p.click('#giris-form button');
+    await p.waitForTimeout(1500); return p;
+  };
+  const p = await giris(await b.newContext({ viewport: { width: 1280, height: 900 } }), 'patron', '12345678');
+  const y = (m, yol, g) => p.evaluate(async ([m, yol, g]) => { const r = await fetch('/api' + yol, { method: m, headers: { 'content-type': 'application/json', 'x-istek': '1' }, body: g ? JSON.stringify(g) : undefined }); return { s: r.status, j: await r.json().catch(() => null) }; }, [m, yol, g]);
+  const tamam = (r, ad) => { if (r.s >= 300) console.log('  (tohum)', ad, r.s, JSON.stringify(r.j).slice(0, 160)); return r.j; };
+  // ---- Tohum veri ----
+  const c1 = tamam(await y('POST', '/cariler', { unvan: 'Deneme Kırtasiye', tip: 'musteri', devir_bakiye: 1500, devir_tarih: '2026-01-01' }), 'cari1');
+  const c2 = tamam(await y('POST', '/cariler', { unvan: 'Toptan Bilgisayar', tip: 'tedarikci' }), 'cari2');
+  const u = tamam(await y('POST', '/urunler', { ad: 'HP 106A Toner', kod: 'W1106A', birim: 'Adet', onerilen_satis: 900, alis_fiyat: 600, acilis_stok: 10 }), 'urun');
+  const f = tamam(await y('POST', '/fisler', { cari_id: c1.id }), 'fis');
+  tamam(await y('PUT', `/fisler/${f.id}`, { satirlar: [{ tip: 'urun', urun_id: u.id, aciklama: u.ad, miktar: 2, birim: 'Adet', birim_fiyat: 900, kdv_orani: 20 }] }), 'fis satır');
+  tamam(await y('POST', `/fisler/${f.id}/onayla`, {}), 'fis onay');
+  tamam(await y('POST', '/alislar', { cari_id: c2.id, belge_no: 'ALS-1', satirlar: [{ urun_id: u.id, aciklama: u.ad, miktar: 5, birim: 'Adet', birim_fiyat: 600, kdv_orani: 20 }] }), 'alış');
+  tamam(await y('POST', '/teklifler', { cari_id: c1.id, satirlar: [{ tip: 'urun', urun_id: u.id, aciklama: u.ad, miktar: 1, birim: 'Adet', birim_fiyat: 900, kdv_orani: 20 }] }), 'teklif');
+  const hesap = (await y('GET', '/hesaplar')).j[0] || tamam(await y('POST', '/hesaplar', { ad: 'Kasa', tur: 'kasa' }), 'hesap');
+  tamam(await y('POST', '/finans/tahsilat', { cari_id: c1.id, hesap_id: hesap.id, tutar: 500 }), 'tahsilat');
+  const is1 = tamam(await y('POST', '/isler', { baslik: 'Yazıcı bakımı', cari_id: c1.id }), 'iş');
+  tamam(await y('POST', `/isler/${is1.id}/malzeme`, { urun_id: u.id, miktar: 1 }), 'malzeme');
+  const veri = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 200; c.height = 150; const x = c.getContext('2d'); x.fillStyle = '#09f'; x.fillRect(0, 0, 200, 150); return c.toDataURL('image/jpeg', .8); });
+  tamam(await y('POST', `/isler/${is1.id}/foto`, { veri, foto: veri }), 'iş foto');
+  tamam(await y('POST', '/dis-servis', { cari_id: c1.id, cihaz: 'Epson L3150', servis_yeri: 'Epson yetkili' }), 'dış servis');
+  tamam(await y('POST', '/envanter', { cari_id: c1.id, tur: 'Yazıcı', marka: 'HP', model: 'M28' }), 'envanter');
+  const n1 = tamam(await y('POST', '/not-defteri', { metin: 'Bağlı not', fotolar: [] }), 'not');
+  tamam(await y('POST', `/not-defteri/${n1.id}/foto`, { veri }), 'not foto');
+  await y('POST', '/not-defteri', { metin: 'İkinci not', fotolar: [] });
+  psql(`UPDATE notlar SET is_id = ${is1.id} WHERE id = ${n1.id}`);
+  await y('POST', '/teklif-calisma', { ad: 'Kalem', a_fiyat: 10 });
+  await y('POST', '/uyumluluk', { cihaz: 'HP M28', urun_id: u.id });
+  psql("INSERT INTO resmi_faturalar (yon, belge_no, tarih, karsi_unvan, toplam) VALUES ('alis', 'ABC2026000000001', current_date, 'Tedarikçi AŞ', 1200)");
+  const isFoto = psql(`SELECT dosya_yolu FROM is_fotograflari LIMIT 1`);
+  const notFoto = psql(`SELECT dosya_yolu FROM not_fotograflari LIMIT 1`);
+  const once = (await y('GET', '/bakim/temiz-baslangic')).j;
+  kontrol('tohum veri hazır', once.sayilar.urun >= 1 && once.sayilar.cari_hareket >= 2 && once.sayilar.is >= 1 && once.sayilar.fis >= 1 && once.sayilar.finans >= 1 && once.sayilar.cihaz >= 1, once.sayilar);
+  const cariOnce = once.sayilar.cari; const notOnce = once.sayilar.notlar;
+  kontrol('iş fotoğrafı ve not fotoğrafı diskte', !!isFoto && fs.existsSync(`${DOSYA}/${isFoto}`) && fs.existsSync(`${DOSYA}/${notFoto}`), [isFoto, notFoto]);
+
+  // ---- Yetki ve güvenlik ----
+  const ekip = (await y('GET', '/ekipler')).j[0];
+  await y('POST', '/kullanicilar', { ad_soyad: 'Mehmet Usta', kullanici_adi: 'mehmet', sifre: 'usta1234', rol: 'teknisyen', ekip_id: ekip.id });
+  await y('POST', '/kullanicilar', { ad_soyad: 'Ayşe Muhasebe', kullanici_adi: 'ayse', sifre: 'ayse1234', rol: 'muhasebe' });
+  const t = await giris(await b.newContext(), 'mehmet', 'usta1234');
+  const ty = (m, yol, g) => t.evaluate(async ([m, yol, g]) => (await fetch('/api' + yol, { method: m, headers: { 'content-type': 'application/json', 'x-istek': '1' }, body: g ? JSON.stringify(g) : undefined })).status, [m, yol, g]);
+  kontrol('teknisyen temizleyemez', (await ty('POST', '/bakim/temiz-baslangic', { sifre: 'usta1234', onay: 'TEMİZLE' })) === 403);
+  const a = await giris(await b.newContext(), 'ayse', 'ayse1234');
+  kontrol('muhasebe temizleyemez', (await a.evaluate(async () => (await fetch('/api/bakim/temiz-baslangic', { method: 'POST', headers: { 'content-type': 'application/json', 'x-istek': '1' }, body: JSON.stringify({ sifre: 'ayse1234', onay: 'TEMİZLE' }) })).status)) === 403);
+  kontrol('gizli anahtar dosyası web\'den indirilemez', (await t.evaluate(async () => (await fetch('/dosya/.gizli-anahtar')).status)) === 404);
+
+  // ---- Ekran ----
+  await p.goto(ADRES + '/#/ayarlar/yeni-donem'); await p.waitForSelector('#temiz-form');
+  const metin = await p.textContent('.temiz-kart');
+  kontrol('ekranda kalacak / silinecek listesi ve sayılar', /Kalacak[\s\S]*cari kart[\s\S]*not[\s\S]*Silinecek[\s\S]*stok kartı/.test(metin));
+  await p.screenshot({ path: '/tmp/temiz_ekran.png', fullPage: true });
+  await p.fill('#temiz-form [name=sifre]', 'yanlis-sifre'); await p.fill('#temiz-form [name=onay]', 'TEMİZLE');
+  await p.click('#temiz-form button'); await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(800);
+  kontrol('yanlış şifre: hiçbir şey silinmedi', (await y('GET', '/bakim/temiz-baslangic')).j.sayilar.urun === once.sayilar.urun);
+  await p.fill('#temiz-form [name=sifre]', '12345678'); await p.fill('#temiz-form [name=onay]', 'sil');
+  await p.click('#temiz-form button'); await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(800);
+  kontrol('TEMİZLE yazılmadan silinmez', (await y('GET', '/bakim/temiz-baslangic')).j.sayilar.urun === once.sayilar.urun);
+  await p.fill('#temiz-form [name=onay]', 'temizle');
+  await p.click('#temiz-form button'); await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(2500);
+  const son = (await y('GET', '/bakim/temiz-baslangic')).j;
+  kontrol('temizlik yapıldı', !!son.yapildi, son);
+  const z = son.sayilar;
+  kontrol('stok, cari hareket, iş, fiş, alış, teklif, kasa, e-fatura, cihaz sıfır', [z.urun, z.cari_hareket, z.is, z.fis, z.alis, z.teklif, z.finans, z.efatura, z.cihaz].every((x) => x === 0), z);
+  kontrol('cari kartlar kaldı', z.cari === cariOnce, [z.cari, cariOnce]);
+  kontrol('notlar kaldı (iş bağlantısı kalktı)', z.notlar === notOnce && psql(`SELECT count(*) FROM notlar WHERE is_id IS NOT NULL`) === '0');
+  kontrol('not fotoğrafı duruyor, iş fotoğrafı silindi', fs.existsSync(`${DOSYA}/${notFoto}`) && !fs.existsSync(`${DOSYA}/${isFoto}`));
+  kontrol('dış servis, teklif çalışma, uyumluluk boş', psql('SELECT (SELECT count(*) FROM dis_servis) + (SELECT count(*) FROM teklif_calisma) + (SELECT count(*) FROM urun_uyumluluk)') === '0');
+  kontrol('kullanıcılar ve kasa tanımı duruyor', Number(psql('SELECT count(*) FROM kullanicilar')) === 3 && Number(psql('SELECT count(*) FROM hesaplar')) >= 1);
+  kontrol('silme engeli yeniden açık', psql("SELECT count(*) FROM pg_trigger WHERE tgenabled = 'D' AND NOT tgisinternal") === '0');
+  const arsiv = `${DOSYA}/yedek/${son.yapildi.arsiv}`;
+  const ar = fs.existsSync(arsiv) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(arsiv))) : null;
+  kontrol('arşiv dosyası silinenleri içeriyor', ar && ar.tablolar.urunler.length === once.sayilar.urun && ar.tablolar.cari_hareketler.length === once.sayilar.cari_hareket && ar.notlar_is_id.length === 1);
+  kontrol('arşiv web\'den indirilemez', (await p.evaluate(async (ad) => (await fetch(`/dosya/yedek/${ad}`)).status, son.yapildi.arsiv)) === 404);
+  kontrol('masaüstü eşitlemesine silmeler yazıldı', Number(psql("SELECT count(*) FROM es_gunluk WHERE tablo = 'urunler' AND zaman > now() - interval '1 minute'")) >= 1);
+  // Sonrası: devir ve yeni kayıtlar
+  const cari = (await y('GET', `/cariler/${c1.id}`)).j;
+  kontrol('cari bakiyesi sıfır', Number(cari.bakiye ?? cari.cari?.bakiye ?? 0) === 0, cari.bakiye ?? cari.cari?.bakiye);
+  kontrol('devir girilebiliyor', (await y('POST', `/cariler/${c1.id}/devir`, { tutar: 2750, tarih: '2026-12-31' })).s === 200);
+  const yeniU = (await y('POST', '/urunler', { ad: 'Yeni Toner', birim: 'Adet' })).j;
+  const yf = (await y('POST', '/fisler', { cari_id: c1.id })).j;
+  await y('PUT', `/fisler/${yf.id}`, { satirlar: [{ tip: 'urun', urun_id: yeniU.id, aciklama: 'Yeni Toner', miktar: 1, birim: 'Adet', birim_fiyat: 100, kdv_orani: 20 }] });
+  const onay = (await y('POST', `/fisler/${yf.id}/onayla`, {})).j;
+  const fno = (await y('GET', `/fisler/${yf.id}`)).j.fis_no;
+  kontrol('fiş numarası baştan başladı', /0*1$/.test(String(fno)), [fno, onay]);
+  kontrol('ikinci kez yapılamaz', (await y('POST', '/bakim/temiz-baslangic', { sifre: '12345678', onay: 'TEMİZLE' })).s === 400);
+  await p.reload(); await p.waitForTimeout(1200);
+  kontrol('ekranda "yapıldı" bilgisi', /yapıldı/.test(await p.textContent('#s')));
+  kontrol('sayfa hatası yok', !hatalar.length, hatalar);
+  await b.close(); process.exit(hata ? 1 : 0);
+})();
