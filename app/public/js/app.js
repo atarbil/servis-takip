@@ -701,7 +701,7 @@ function kabukCiz() {
   ustSigdir(); addEventListener('resize', debounce(ustSigdir, 120));
   $$('#btn-kar').forEach((b) => { b.onclick = () => karDegistir(); });
   // Masaüstü (Windows) uygulamasında: eşitleme / güncelleme penceresi
-  import('./masaustu.js').then(async (m) => { if (ctx.kullanici?.rol === 'yonetici' || await m.masaustuDurum()) $$('[data-masaustu]').forEach((b) => { b.hidden = false; b.onclick = () => { menuKapat(); m.masaustuPenceresi(); }; }); });
+  import('./masaustu.js').then(async (m) => { if (ctx.kullanici?.rol === 'yonetici' || await m.masaustuDurum()) $$('[data-masaustu]').forEach((b) => { b.hidden = false; b.onclick = () => { menuKapat(); m.masaustuPenceresi(); }; }); setTimeout(() => m.guncellemeUyarisi(), 5000); });
   document.addEventListener('click', (e) => {
     if (!e.target.closest('[data-rol-modu]')) return;
     try { localStorage.setItem(`rol-modu-${ctx.kullanici.id}`, ctx.teknisyenModu ? 'yonetici' : 'teknisyen'); } catch { /* */ }

@@ -212,7 +212,11 @@ function masaustuKur({ db, AYAR, web }) {
   async function dongu() {
     if (!durum.cevrimici) await yokla();
     if (durum.cevrimici) await esitle();
-    if (durum.cevrimici && !durum.uzakSurum) uzakJson('/api/masaustu/surum').then((x) => { durum.uzakSurum = x.surum; }).catch(() => {});
+    // Sunucudaki sürüm 10 dk'da bir yoklanır (uygulama açık kalsa da yeni derleme görülür)
+    if (durum.cevrimici && (!durum.uzakSurum || Date.now() - (durum.uzakSurumZaman || 0) > 10 * 60000)) {
+      durum.uzakSurumZaman = Date.now();
+      uzakJson('/api/masaustu/surum').then((x) => { durum.uzakSurum = x.surum; }).catch(() => {});
+    }
     setTimeout(dongu, durum.cevrimici ? 4000 : 10000).unref?.();
   }
 
@@ -268,11 +272,6 @@ function masaustuKur({ db, AYAR, web }) {
   return { durum, hazirla, isle, esitle, dongu, guncelle };
 }
 
-function okuSurum() {
-  for (const p of [path.join(__dirname, '..', '..', 'masaustu', 'SURUM'), path.join(__dirname, '..', 'masaustu', 'SURUM')]) {
-    try { return fs.readFileSync(p, 'utf8').trim(); } catch { /* */ }
-  }
-  return '0';
-}
+function okuSurum() { return require('./surum')(); }
 
 module.exports = { masaustuKur };

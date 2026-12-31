@@ -62,6 +62,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 31.12.2026 — 142: Masaüstü uygulaması yeni sürümü kendiliğinden görür
+- Sorun: iş detayında İş özeti / fişteki malzemeler görünmüyordu. Ekran eski sürümdü: masaüstü uygulamasının sürüm numarası (masaustu/SURUM = 1.0.2) 83. derlemeden beri değişmediği için uygulama "güncel" sanıyor, yeni derlemeleri hiç indirmiyordu.
+- Sürüm artık "1.0.2+st-vNNN" (lib/surum.js; derleme numarası sw.js'ten): her derlemede değişir. Masaüstü uygulaması sunucudaki sürümü 10 dk'da bir yoklar; yeni sürüm varsa ekranda "Masaüstü uygulamasının yeni sürümü hazır — Şimdi güncelle" bildirimi çıkar.
+- Bir kereye mahsus: eski uygulamada bu bildirim olmadığından Menü → Masaüstü uygulaması → Uygulamayı güncelle elle yapılmalı.
+
 ### 31.12.2026 — 141: İş detayında iş özeti ve fişteki malzemeler
 - İş detayının sağ üstünde "İş özeti": Oluşturan (kim, ne zaman), Atanan (ekip, plan), Sahaya giden (teknisyen, saat), İşi bitiren (kim, saat, süre), Kullanılan (kalem sayısı ve ilk kalemler), Teslim alan (ad, telefon, imzalı / imzasız, teknisyen), Satış fişi (no, durum, tutar, kesen). Olmamış adımlar soluk.
 - Malzemeler: işte malzeme eklenmediyse "Henüz malzeme eklenmedi" yerine satış fişindeki kalemler (ürün / işçilik, miktar, yönetici ve muhasebeye fiyat ve tutar) görünür; malzeme de varsa altında "Satış fişine yansıyan kalemler". Teknisyene fiyat gönderilmez. Telefon iş ekranında da var.

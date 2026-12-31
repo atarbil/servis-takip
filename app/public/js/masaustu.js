@@ -51,6 +51,20 @@ export async function masaustuPenceresi() {
   });
 }
 
+// Masaüstü uygulamasında sunucuda yeni sürüm varsa uyar (oturum başına bir kez; 15 dk'da bir bakılır)
+let uyarildi = false;
+export async function guncellemeUyarisi() {
+  const d = await masaustuDurum();
+  if (!d || uyarildi) return;
+  if (d.uzak_surum && d.uzak_surum !== d.surum && d.cevrimici) {
+    uyarildi = true;
+    bildir(`Masaüstü uygulamasının yeni sürümü hazır (${d.uzak_surum}). Yeni özellikler bu bilgisayarda güncelleyince görünür.`, 'bilgi', 60000,
+      { eylem: { metin: 'Şimdi güncelle', fn: () => masaustuPenceresi() } });
+    return;
+  }
+  setTimeout(guncellemeUyarisi, 15 * 60000);
+}
+
 // Tarayıcıdan: masaüstü uygulamasını indirme
 export const KURULUM_ADRESI = 'https://github.com/atarbil/servis-takip/releases/download/masaustu/ServisTakipKurulum.exe';
 function indirmePenceresi() {

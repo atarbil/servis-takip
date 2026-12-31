@@ -95,7 +95,7 @@ module.exports = (r, { db, web, AYAR, G }) => {
   });
 
   // Masaüstü uygulamasının sürümü ve paketi (uygulama kodu; sır içermez — ayarlar ortam değişkenlerinden)
-  const surum = () => { try { return fs.readFileSync(path.join(bul('masaustu'), 'SURUM'), 'utf8').trim(); } catch { return '0'; } };
+  const surum = require('../lib/surum');
   r.get('/masaustu/surum', async () => ({ surum: surum() }));
   r.get('/masaustu/paket', async (req, res) => {
     const parcalar = [];
