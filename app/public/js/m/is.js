@@ -1,6 +1,6 @@
 // Telefon: iş detayı. İşlemler bilgisayar sayfasıyla ortak (sayfa/is.js → isOlaylari)
 import { api } from '../api.js';
-import { html, para, saat, tarih, zaman, durumRozet, haritaLink, ONCELIK, DURUM } from '../ui.js';
+import { html, para, miktar, saat, tarih, zaman, durumRozet, haritaLink, ONCELIK, DURUM } from '../ui.js';
 import { isOlaylari } from '../sayfa/is.js';
 import { tanimsizAkisi } from '../sayfa/saha.js';
 import { malzemeBolumu, malzemeBagla } from '../malzeme.js';
@@ -80,7 +80,9 @@ export default async function (el, [id], ctx) {
 
     <section class="mk-blok">
       <h3>Malzemeler <small data-mz-sayi>${is.malzemeler.length || ''}</small></h3>
-      ${malzemeBolumu(is, { duzenlenebilir: malzemeAcik, maliyet: !ctx.muhasebe })}
+      ${is.malzemeler.length || !(is.fis_satirlari || []).length || malzemeAcik ? malzemeBolumu(is, { duzenlenebilir: malzemeAcik, maliyet: !ctx.muhasebe }) : ''}
+      ${(is.fis_satirlari || []).length ? html`<div class="fis-kalem-bas">${is.malzemeler.length ? 'Satış fişine yansıyan' : 'Satış fişinde kullanılanlar'} <span class="rozet mavi">${is.fis_satirlari[0].fis_no}</span></div>
+        <ul class="mk-fis-kalem">${is.fis_satirlari.map((x) => html`<li><span>${x.aciklama}</span><b>${miktar(x.miktar)} ${x.birim}</b>${x.tutar !== undefined ? html`<small>${para(x.tutar)}</small>` : ''}</li>`)}</ul>` : ''}
     </section>
 
     <section class="mk-blok">

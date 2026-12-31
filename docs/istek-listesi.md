@@ -62,6 +62,11 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 31.12.2026 — 141: İş detayında iş özeti ve fişteki malzemeler
+- İş detayının sağ üstünde "İş özeti": Oluşturan (kim, ne zaman), Atanan (ekip, plan), Sahaya giden (teknisyen, saat), İşi bitiren (kim, saat, süre), Kullanılan (kalem sayısı ve ilk kalemler), Teslim alan (ad, telefon, imzalı / imzasız, teknisyen), Satış fişi (no, durum, tutar, kesen). Olmamış adımlar soluk.
+- Malzemeler: işte malzeme eklenmediyse "Henüz malzeme eklenmedi" yerine satış fişindeki kalemler (ürün / işçilik, miktar, yönetici ve muhasebeye fiyat ve tutar) görünür; malzeme de varsa altında "Satış fişine yansıyan kalemler". Teknisyene fiyat gönderilmez. Telefon iş ekranında da var.
+- Test: is_ozeti_testi (15/15).
+
 ### 31.12.2026 — 140: İş durum renkleri
 - Başlanmayan kırmızı (Havuzda koyu kırmızı, Planlandı açık kırmızı), devam eden sarı (Sahada; dış servisteki cihaz da sarı), biten yeşil (Tamamlandı açık yeşil, Fişi kesildi dolu yeşil). İptal gri ve üstü çizili. Durum rozetinin geçtiği her yerde (iş listeleri, iş detayı, panel, cari geçmişi).
 

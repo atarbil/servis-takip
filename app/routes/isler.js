@@ -106,6 +106,12 @@ module.exports = (r, { db, web, AYAR, G, Y, telegram }) => {
                 WHERE t.is_id = $1`, [id]),
     ]);
     const sonuc = { ...is, gecmis: gecmis.rows, malzemeler: malzemeler.rows, fotograflar: fotolar.rows, teslim: teslim.rows[0] || null };
+    // İşin satış fişlerindeki kalemler (iptal hariç): iş özetinde "ne kullanıldı". Fiyat yalnız yönetici / muhasebeye.
+    const fiyatAlani = yon(req) ? `, s.birim_fiyat, round(s.miktar * s.birim_fiyat * (1 - coalesce(s.iskonto_orani, 0) / 100), 2) AS tutar` : '';
+    sonuc.fis_satirlari = (await db.query(`SELECT f.id AS fis_id, f.fis_no, f.durum AS fis_durum, s.tip, s.urun_id, s.aciklama, s.miktar, s.birim,
+        s.stoktan_dus ${fiyatAlani}
+      FROM satis_fisleri f JOIN satis_fisi_satirlari s ON s.fis_id = f.id
+      WHERE f.is_id = $1 AND f.durum <> 'iptal' ORDER BY f.id, s.sira, s.id`, [id])).rows;
     if (yon(req)) {
       sonuc.fisler = (await db.query(`SELECT id, fis_no, durum, genel_toplam, tarih FROM satis_fisleri WHERE is_id = $1 ORDER BY id`, [id])).rows;
       sonuc.karlilik = (await db.query('SELECT malzeme_maliyeti, satis_kdv_haric, kar, kar_orani, maliyetsiz_kalem FROM v_is_karlilik WHERE is_id = $1', [id])).rows[0];

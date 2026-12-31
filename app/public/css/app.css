@@ -3124,3 +3124,20 @@ tr.fiyatsiz td[data-et="Birim fiyat"] input::placeholder { color: #dc2626; }
 .rozet.yesil { background: #dcfce7; color: #15803d; }
 .rozet.yesil-koyu { background: #16a34a; color: #fff; }
 .rozet.iptal { background: #f1f5f9; color: #64748b; text-decoration: line-through; }
+/* ===== 141: İş özeti, fişteki kalemler ===== */
+.is-ozet .ozet-adim { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; position: relative; }
+.is-ozet .ozet-adim::before { content: ''; position: absolute; left: 15px; top: 12px; bottom: 12px; width: 2px; background: #e2e8f0; }
+.is-ozet .ozet-adim li { display: flex; gap: .65rem; align-items: flex-start; position: relative; }
+.is-ozet .oz-ik { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #dcfce7; color: #15803d; font-size: .95rem; z-index: 1; box-shadow: 0 0 0 3px #fff; }
+.is-ozet .oz-ik svg, .is-ozet .oz-ik img { width: 17px; height: 17px; }
+.is-ozet li.bekliyor .oz-ik { background: #f1f5f9; color: #94a3b8; filter: grayscale(1); }
+.is-ozet li small { display: block; color: var(--soluk); font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; line-height: 1.2; }
+.is-ozet li b { display: inline-block; font-size: .93rem; }
+.is-ozet li.bekliyor b { color: #94a3b8; font-weight: 600; }
+.is-ozet li .soluk { font-size: .8rem; overflow-wrap: anywhere; }
+.fis-kalem-bas { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; padding: .7rem 1rem .3rem; font-size: .76rem; font-weight: 700; color: var(--soluk); text-transform: uppercase; letter-spacing: .03em; }
+.fis-kalem-bas a { text-transform: none; letter-spacing: 0; }
+.fis-kalem-tablo td { padding: .45rem 1rem; }
+.mk-fis-kalem { list-style: none; margin: 0; padding: 0 .2rem; display: grid; gap: .35rem; }
+.mk-fis-kalem li { display: grid; grid-template-columns: 1fr auto; gap: 0 .6rem; padding: .45rem 0; border-bottom: 1px solid var(--cizgi); font-size: .9rem; }
+.mk-fis-kalem li small { grid-column: 2; text-align: right; color: var(--soluk); }

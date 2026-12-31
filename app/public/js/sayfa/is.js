@@ -1,6 +1,6 @@
 // Yönetici iş detayı
 import { api } from '../api.js';
-import { html, ham, $, bildir, pencere, sor, onayla, para, saat, tarih, zaman, durumRozet, telLink, haritaLink, ONCELIK, DURUM } from '../ui.js';
+import { html, ham, $, bildir, pencere, sor, onayla, para, miktar, saat, tarih, zaman, durumRozet, telLink, haritaLink, ONCELIK, DURUM } from '../ui.js';
 import { planlaPenceresi, cariSecici, cariYeniYakala, cariFormu, silOnay } from '../bilesen.js';
 import { malzemeListesi, listedenAkisi, barkodAkisi, tanimsizAkisi, fotoAkisi } from './saha.js';
 import { teslimFormuYazdir } from '../belgeler.js';
@@ -22,6 +22,24 @@ export default async function (el, [id], ctx) {
     fis_kesildi: html`${aktifFis ? html`<a class="btn birincil" href="#/fis/${aktifFis.id}">Fişe git (${aktifFis.fis_no})</a>` : ''}<button class="btn ikincil" data-a="form">🖨 Teslim formu</button>`,
     iptal: html`<button class="btn ikincil" data-a="havuz">↩ Havuza geri al</button>`,
   }[is.durum];
+
+  // ---- İş özeti: kim oluşturdu, kim gitti, ne kullanıldı, kim teslim aldı, fiş ----
+  const fisKalem = is.fis_satirlari || [];
+  const gecmisBul = (d) => [...is.gecmis].reverse().find((g) => g.yeni_durum === d);
+  const sahadaG = gecmisBul('sahada'); const bittiG = gecmisBul('tamamlandi'); const fisG = gecmisBul('fis_kesildi');
+  const sure = is.baslama_zamani && is.bitis_zamani ? Math.max(0, Math.round((new Date(is.bitis_zamani) - new Date(is.baslama_zamani)) / 60000)) : null;
+  const sureYaz = (dk) => (dk == null ? '' : dk < 60 ? `${dk} dk` : `${Math.floor(dk / 60)} sa ${dk % 60 ? `${dk % 60} dk` : ''}`.trim());
+  const kullanilan = is.malzemeler.length ? is.malzemeler.map((m) => `${miktar(m.miktar)} ${m.birim} ${m.ad}`) : fisKalem.map((x) => `${miktar(x.miktar)} ${x.birim} ${x.aciklama}`);
+  const sonFis = (is.fisler || []).filter((f) => f.durum !== 'iptal').pop() || (fisKalem.length ? { id: fisKalem[0].fis_id, fis_no: fisKalem[0].fis_no, durum: fisKalem[0].fis_durum } : null);
+  const ozetAdimlari = [
+    ['📝', 'Oluşturan', is.olusturan || 'sistem', `${zaman(is.olusturma)}${is.kaynak === 'telegram' ? ' · Telegram' : is.kaynak === 'not' ? ' · nottan' : ''}`, true],
+    ['👥', 'Atanan', is.ekip_ad, is.plan_baslangic ? `Plan: ${tarih(is.plan_baslangic)} ${saat(is.plan_baslangic)}` : (is.durum === 'havuz' ? 'Havuzda, henüz atanmadı' : ''), !!is.ekip_ad],
+    ['🚐', 'Sahaya giden', sahadaG?.ad_soyad || (is.baslama_zamani ? (is.teslim?.teknisyen || '') : ''), is.baslama_zamani ? zaman(is.baslama_zamani) : '', !!is.baslama_zamani],
+    ['✅', 'İşi bitiren', bittiG?.ad_soyad || (is.bitis_zamani ? '' : ''), is.bitis_zamani ? `${zaman(is.bitis_zamani)}${sure != null ? ` · süre ${sureYaz(sure)}` : ''}` : '', !!is.bitis_zamani],
+    ['🧰', 'Kullanılan', kullanilan.length ? `${kullanilan.length} kalem` : '', kullanilan.slice(0, 4).join(', ') + (kullanilan.length > 4 ? ` +${kullanilan.length - 4}` : ''), kullanilan.length > 0],
+    ['✍️', 'Teslim alan', is.teslim ? (is.teslim.teslim_alan_ad || '') : '', is.teslim ? `${zaman(is.teslim.zaman)}${is.teslim.teslim_alan_tel ? ` · ${is.teslim.teslim_alan_tel}` : ''} · ${is.teslim.imza_dosya ? 'imzalı' : 'imzasız'}${is.teslim.teknisyen ? ` · teknisyen ${is.teslim.teknisyen}` : ''}` : '', !!is.teslim],
+    ['🧾', 'Satış fişi', sonFis ? html`<a href="#/fis/${sonFis.id}">${sonFis.fis_no}</a> ${durumRozet(sonFis.durum)}` : '', sonFis ? [sonFis.genel_toplam != null ? para(sonFis.genel_toplam) : '', fisG ? `${fisG.ad_soyad || ''} · ${zaman(fisG.zaman)}` : ''].filter(Boolean).join(' · ') : '', !!sonFis && sonFis.durum === 'onaylandi'],
+  ];
 
   el.innerHTML = String(html`
     <div class="detay-ust">
@@ -57,7 +75,13 @@ export default async function (el, [id], ctx) {
 
         <div class="kart"><div class="kart-ust"><h3>Malzemeler</h3><span class="bosluk"></span>
           ${malzemeAcik ? html`<button class="btn ikincil kucuk" data-akis="liste">+ Ekle</button><button class="btn ikincil kucuk" data-akis="barkod">📷 Barkod</button><button class="btn ikincil kucuk" data-akis="tanimsiz">Tanımsız</button><button class="btn ikincil kucuk" data-parca-bul title="Teknik asistanla uyumlu parça bul">🔍 Parça bul</button>` : ''}</div>
-          <div>${malzemeListesi(is, { silinebilir: malzemeAcik, maliyet: !ctx.muhasebe })}</div></div>
+          <div>${is.malzemeler.length || !fisKalem.length ? malzemeListesi(is, { silinebilir: malzemeAcik, maliyet: !ctx.muhasebe }) : ''}
+            ${fisKalem.length ? html`<div class="fis-kalem-bas">${is.malzemeler.length ? 'Satış fişine yansıyan kalemler' : 'Satış fişinde kullanılanlar'}
+              ${[...new Set(fisKalem.map((x) => x.fis_no))].map((no) => html`<a href="#/fis/${fisKalem.find((x) => x.fis_no === no).fis_id}" class="rozet mavi">${no}</a>`)}</div>
+              <table class="tablo fis-kalem-tablo"><tbody>${fisKalem.map((x) => html`<tr>
+                <td>${x.tip !== 'urun' ? html`<span class="rozet satir-tur ${x.tip}">${{ iscilik: 'İşçilik', egitim: 'Eğitim', hizmet: 'Hizmet' }[x.tip] || x.tip}</span> ` : ''}${x.urun_id ? html`<a href="#/urun/${x.urun_id}">${x.aciklama}</a>` : x.aciklama}</td>
+                <td class="sayi nowrap">${miktar(x.miktar)} ${x.birim}</td>
+                ${x.tutar !== undefined ? html`<td class="sayi nowrap soluk">${para(x.birim_fiyat)}</td><td class="sayi nowrap"><b>${para(x.tutar)}</b></td>` : ''}</tr>`)}</tbody></table>` : ''}</div></div>
 
         <div class="kart"><div class="kart-ust"><h3>Fotoğraflar</h3><span class="bosluk"></span><button class="btn ikincil kucuk" data-akis="foto">+ Fotoğraf</button></div>
           <div class="kart-govde">${is.fotograflar.length ? html`<div class="foto-izgara">${is.fotograflar.map((f) => html`<a href="/dosya/${f.dosya_yolu}" target="_blank" title="${f.ad_soyad || ''} ${zaman(f.zaman)}"><img src="/dosya/${f.dosya_yolu}" loading="lazy" alt=""></a>`)}</div>` : html`<span class="soluk">Fotoğraf yok</span>`}</div></div>
@@ -71,6 +95,9 @@ export default async function (el, [id], ctx) {
       </div>
 
       <div>
+        <div class="kart is-ozet"><div class="kart-ust"><h3>İş özeti</h3></div><div class="kart-govde">
+          <ul class="ozet-adim">${ozetAdimlari.map(([ik, ad, deger, alt, tamam]) => html`<li class="${tamam ? 'tamam' : 'bekliyor'}"><span class="oz-ik" aria-hidden="true">${ik}</span>
+            <div><small>${ad}</small><b>${deger || '—'}</b>${alt ? html`<div class="soluk">${alt}</div>` : ''}</div></li>`)}</ul></div></div>
         <div class="kart kar-bilgi"><div class="kart-ust"><h3>Maliyet ve kâr</h3></div><div class="kart-govde">
           <div class="toplam-kutu" style="width:100%">
             <div><span>Malzeme maliyeti</span><b>${para(k.malzeme_maliyeti || 0)}</b></div>
