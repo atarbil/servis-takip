@@ -62,6 +62,12 @@ Kullanıcı "bir sonraki komutumla tekrar ekleriz" dedi (26.11.2026). Komut geli
 
 ## Tamamlananlar
 
+### 31.12.2026 — 136: Yeni dönem temizliği düğmesiz, güncellemede bir kez
+- Kullanıcı isteği: düğme / ekran olmasın, bu bir kereye mahsus, bir daha böyle bir şey olmasın. 135'teki Ayarlar → Yeni dönem sekmesi ve /bakim/temiz-baslangic adresi tamamen kaldırıldı.
+- Temizlik db/055_yeni_donem_temizligi.sql ile "Programı güncelle"de sunucuda bir kez çalışır (sema_gecmisi; bir daha asla çalışmaz). Kalanlar / silinenler 135'tekiyle aynı.
+- Silinen her satır önce aynı veritabanında arsiv_2026 şemasına kopyalanır (program bu şemayı görmez). Güncelleme 3 Ocak 2027 veya sonrasında uygulanırsa hiçbir şey silinmez. Masaüstü kopyası sunucudan baştan alınır.
+- /dosya gizli dosya düzeltmesi (135) yerinde. Test: yeni_donem_testi (18/18).
+
 ### 31.12.2026 — 135: Yeni döneme temiz başlangıç (eski programdan geçiş)
 - Ayarlar → **Yeni dönem** (yalnız yönetici): şifre + "TEMİZLE" yazıp son onayla, tek seferlik.
 - Kalır: cari kartlar, Notlar (fotoğraflarıyla; iş bağlantıları kalkar), takvim notları, kullanıcılar, ekipler, firma ayarları / kaşe / logo, form tasarımları, kasa-banka hesap tanımları, ekip mesajları, Mysoft ve bayi ayarları, işlem kayıtları.

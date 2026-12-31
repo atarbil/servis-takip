@@ -1,4 +1,4 @@
-// Yeni döneme temiz başlangıç (135): cari kartlar + notlar kalır, gerisi silinir; arşiv, şifre + TEMİZLE onayı, tek seferlik
+// Yeni dönem temizliği (136): düğme yok; db/055 güncellemede bir kez çalışır. Cari kartlar + notlar kalır, gerisi silinir, arşiv_2026 şemasına kopyalanır
 const fs = require('fs'); const zlib = require('zlib');
 const { execSync } = require('child_process');
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
@@ -42,50 +42,36 @@ const psql = (sql) => execSync(`psql -h /tmp -p 5544 -U postgres -d servis -qAtc
   psql("INSERT INTO resmi_faturalar (yon, belge_no, tarih, karsi_unvan, toplam) VALUES ('alis', 'ABC2026000000001', current_date, 'Tedarikçi AŞ', 1200)");
   const isFoto = psql(`SELECT dosya_yolu FROM is_fotograflari LIMIT 1`);
   const notFoto = psql(`SELECT dosya_yolu FROM not_fotograflari LIMIT 1`);
-  const once = (await y('GET', '/bakim/temiz-baslangic')).j;
-  kontrol('tohum veri hazır', once.sayilar.urun >= 1 && once.sayilar.cari_hareket >= 2 && once.sayilar.is >= 1 && once.sayilar.fis >= 1 && once.sayilar.finans >= 1 && once.sayilar.cihaz >= 1, once.sayilar);
-  const cariOnce = once.sayilar.cari; const notOnce = once.sayilar.notlar;
-  kontrol('iş fotoğrafı ve not fotoğrafı diskte', !!isFoto && fs.existsSync(`${DOSYA}/${isFoto}`) && fs.existsSync(`${DOSYA}/${notFoto}`), [isFoto, notFoto]);
-
-  // ---- Yetki ve güvenlik ----
+  const say = () => JSON.parse(psql(`SELECT row_to_json(x) FROM (SELECT (SELECT count(*) FROM urunler) AS urun, (SELECT count(*) FROM cari_hareketler) AS cari_hareket,
+      (SELECT count(*) FROM isler) AS is, (SELECT count(*) FROM satis_fisleri) AS fis, (SELECT count(*) FROM alis_faturalari) AS alis,
+      (SELECT count(*) FROM teklifler) AS teklif, (SELECT count(*) FROM finans_hareketleri) AS finans, (SELECT count(*) FROM resmi_faturalar) AS efatura,
+      (SELECT count(*) FROM envanter) AS cihaz, (SELECT count(*) FROM cariler) AS cari, (SELECT count(*) FROM notlar) AS notlar,
+      (SELECT count(*) FROM dis_servis) + (SELECT count(*) FROM teklif_calisma) + (SELECT count(*) FROM urun_uyumluluk) AS diger) x`));
+  const once = say();
+  kontrol('tohum veri hazır', once.urun >= 1 && once.cari_hareket >= 2 && once.is >= 1 && once.fis >= 1 && once.finans >= 1 && once.cihaz >= 1 && once.efatura >= 1, once);
+  kontrol('ayarlarda düğme / sekme yok', !(await p.evaluate(async () => { location.hash = '#/ayarlar'; await new Promise((r) => setTimeout(r, 900)); return !!document.querySelector('[data-s="yeni-donem"]'); })));
+  kontrol('temizlik adresi yok', (await y('POST', '/bakim/temiz-baslangic', { sifre: '12345678', onay: 'TEMİZLE' })).s === 404);
   const ekip = (await y('GET', '/ekipler')).j[0];
   await y('POST', '/kullanicilar', { ad_soyad: 'Mehmet Usta', kullanici_adi: 'mehmet', sifre: 'usta1234', rol: 'teknisyen', ekip_id: ekip.id });
   await y('POST', '/kullanicilar', { ad_soyad: 'Ayşe Muhasebe', kullanici_adi: 'ayse', sifre: 'ayse1234', rol: 'muhasebe' });
-  const t = await giris(await b.newContext(), 'mehmet', 'usta1234');
-  const ty = (m, yol, g) => t.evaluate(async ([m, yol, g]) => (await fetch('/api' + yol, { method: m, headers: { 'content-type': 'application/json', 'x-istek': '1' }, body: g ? JSON.stringify(g) : undefined })).status, [m, yol, g]);
-  kontrol('teknisyen temizleyemez', (await ty('POST', '/bakim/temiz-baslangic', { sifre: 'usta1234', onay: 'TEMİZLE' })) === 403);
-  const a = await giris(await b.newContext(), 'ayse', 'ayse1234');
-  kontrol('muhasebe temizleyemez', (await a.evaluate(async () => (await fetch('/api/bakim/temiz-baslangic', { method: 'POST', headers: { 'content-type': 'application/json', 'x-istek': '1' }, body: JSON.stringify({ sifre: 'ayse1234', onay: 'TEMİZLE' }) })).status)) === 403);
-  kontrol('gizli anahtar dosyası web\'den indirilemez', (await t.evaluate(async () => (await fetch('/dosya/.gizli-anahtar')).status)) === 404);
-
-  // ---- Ekran ----
-  await p.goto(ADRES + '/#/ayarlar/yeni-donem'); await p.waitForSelector('#temiz-form');
-  const metin = await p.textContent('.temiz-kart');
-  kontrol('ekranda kalacak / silinecek listesi ve sayılar', /Kalacak[\s\S]*cari kart[\s\S]*not[\s\S]*Silinecek[\s\S]*stok kartı/.test(metin));
-  await p.screenshot({ path: '/tmp/temiz_ekran.png', fullPage: true });
-  await p.fill('#temiz-form [name=sifre]', 'yanlis-sifre'); await p.fill('#temiz-form [name=onay]', 'TEMİZLE');
-  await p.click('#temiz-form button'); await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(800);
-  kontrol('yanlış şifre: hiçbir şey silinmedi', (await y('GET', '/bakim/temiz-baslangic')).j.sayilar.urun === once.sayilar.urun);
-  await p.fill('#temiz-form [name=sifre]', '12345678'); await p.fill('#temiz-form [name=onay]', 'sil');
-  await p.click('#temiz-form button'); await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(800);
-  kontrol('TEMİZLE yazılmadan silinmez', (await y('GET', '/bakim/temiz-baslangic')).j.sayilar.urun === once.sayilar.urun);
-  await p.fill('#temiz-form [name=onay]', 'temizle');
-  await p.click('#temiz-form button'); await p.click('dialog[open] button[type=submit]'); await p.waitForTimeout(2500);
-  const son = (await y('GET', '/bakim/temiz-baslangic')).j;
-  kontrol('temizlik yapıldı', !!son.yapildi, son);
-  const z = son.sayilar;
-  kontrol('stok, cari hareket, iş, fiş, alış, teklif, kasa, e-fatura, cihaz sıfır', [z.urun, z.cari_hareket, z.is, z.fis, z.alis, z.teklif, z.finans, z.efatura, z.cihaz].every((x) => x === 0), z);
-  kontrol('cari kartlar kaldı', z.cari === cariOnce, [z.cari, cariOnce]);
-  kontrol('notlar kaldı (iş bağlantısı kalktı)', z.notlar === notOnce && psql(`SELECT count(*) FROM notlar WHERE is_id IS NOT NULL`) === '0');
-  kontrol('not fotoğrafı duruyor, iş fotoğrafı silindi', fs.existsSync(`${DOSYA}/${notFoto}`) && !fs.existsSync(`${DOSYA}/${isFoto}`));
-  kontrol('dış servis, teklif çalışma, uyumluluk boş', psql('SELECT (SELECT count(*) FROM dis_servis) + (SELECT count(*) FROM teklif_calisma) + (SELECT count(*) FROM urun_uyumluluk)') === '0');
+  kontrol('gizli anahtar dosyası web\'den indirilemez', (await p.evaluate(async () => (await fetch('/dosya/.gizli-anahtar')).status)) === 404);
+  // ---- Güncelleme: 055 bir kez çalışır (ilk kurulumda boş veritabanında çalışmıştı; yeniden uygulatıyoruz) ----
+  psql("DELETE FROM sema_gecmisi WHERE dosya = '055_yeni_donem_temizligi.sql'");
+  execSync('bash /tmp/koru.sh');
+  const z = say();
+  kontrol('stok, cari hareket, iş, fiş, alış, teklif, kasa, e-fatura, cihaz, diğerleri sıfır', [z.urun, z.cari_hareket, z.is, z.fis, z.alis, z.teklif, z.finans, z.efatura, z.cihaz, z.diger].every((x) => x === 0), z);
+  kontrol('cari kartlar kaldı', z.cari === once.cari, [z.cari, once.cari]);
+  kontrol('notlar kaldı (iş bağlantısı kalktı)', z.notlar === once.notlar && psql('SELECT count(*) FROM notlar WHERE is_id IS NOT NULL') === '0');
+  kontrol('not fotoğrafı kaydı ve dosyası duruyor', psql('SELECT count(*) FROM not_fotograflari') === '1' && fs.existsSync(`${DOSYA}/${notFoto}`));
   kontrol('kullanıcılar ve kasa tanımı duruyor', Number(psql('SELECT count(*) FROM kullanicilar')) === 3 && Number(psql('SELECT count(*) FROM hesaplar')) >= 1);
-  kontrol('silme engeli yeniden açık', psql("SELECT count(*) FROM pg_trigger WHERE tgenabled = 'D' AND NOT tgisinternal") === '0');
-  const arsiv = `${DOSYA}/yedek/${son.yapildi.arsiv}`;
-  const ar = fs.existsSync(arsiv) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(arsiv))) : null;
-  kontrol('arşiv dosyası silinenleri içeriyor', ar && ar.tablolar.urunler.length === once.sayilar.urun && ar.tablolar.cari_hareketler.length === once.sayilar.cari_hareket && ar.notlar_is_id.length === 1);
-  kontrol('arşiv web\'den indirilemez', (await p.evaluate(async (ad) => (await fetch(`/dosya/yedek/${ad}`)).status, son.yapildi.arsiv)) === 404);
-  kontrol('masaüstü eşitlemesine silmeler yazıldı', Number(psql("SELECT count(*) FROM es_gunluk WHERE tablo = 'urunler' AND zaman > now() - interval '1 minute'")) >= 1);
+  kontrol('tetikleyiciler yeniden açık', psql("SELECT count(*) FROM pg_trigger WHERE tgenabled = 'D' AND NOT tgisinternal") === '0');
+  kontrol('arşiv şemasında silinenler duruyor', Number(psql('SELECT count(*) FROM arsiv_2026.urunler')) === once.urun && Number(psql('SELECT count(*) FROM arsiv_2026.cari_hareketler')) === once.cari_hareket && psql('SELECT count(*) FROM arsiv_2026.notlar_is_baglari') === '1');
+  kontrol('masaüstü baştan kopyalayacak (eşitleme günlüğü sıfırlandı)', Number(psql('SELECT count(*) FROM es_gunluk')) <= 3);
+  kontrol('bir daha çalışmaz (sema_gecmisi kaydı)', psql("SELECT count(*) FROM sema_gecmisi WHERE dosya = '055_yeni_donem_temizligi.sql'") === '1');
+  await y('POST', '/urunler', { ad: 'Yeni kart', birim: 'Adet' });
+  execSync('bash /tmp/koru.sh');
+  kontrol('yeniden başlatınca yeni veri silinmez', psql("SELECT count(*) FROM urunler WHERE ad = 'Yeni Kart' OR ad = 'Yeni kart'") === '1');
+  await p.reload(); await p.waitForTimeout(1500);
   // Sonrası: devir ve yeni kayıtlar
   const cari = (await y('GET', `/cariler/${c1.id}`)).j;
   kontrol('cari bakiyesi sıfır', Number(cari.bakiye ?? cari.cari?.bakiye ?? 0) === 0, cari.bakiye ?? cari.cari?.bakiye);
@@ -96,9 +82,6 @@ const psql = (sql) => execSync(`psql -h /tmp -p 5544 -U postgres -d servis -qAtc
   const onay = (await y('POST', `/fisler/${yf.id}/onayla`, {})).j;
   const fno = (await y('GET', `/fisler/${yf.id}`)).j.fis_no;
   kontrol('fiş numarası baştan başladı', /0*1$/.test(String(fno)), [fno, onay]);
-  kontrol('ikinci kez yapılamaz', (await y('POST', '/bakim/temiz-baslangic', { sifre: '12345678', onay: 'TEMİZLE' })).s === 400);
-  await p.reload(); await p.waitForTimeout(1200);
-  kontrol('ekranda "yapıldı" bilgisi', /yapıldı/.test(await p.textContent('#s')));
   kontrol('sayfa hatası yok', !hatalar.length, hatalar);
   await b.close(); process.exit(hata ? 1 : 0);
 })();

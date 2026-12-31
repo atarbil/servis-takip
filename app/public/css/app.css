@@ -3070,11 +3070,3 @@ td.brm .birim-sec select:hover, td.brm .birim-sec select:focus { border-color: v
 .gs-eylem { display: flex; gap: .5rem; flex-wrap: wrap; }
 .sifre-uyari { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; border-color: #fdba74; background: #fff7ed; }
 .sifre-istedi { white-space: nowrap; }
-/* ===== 135: Yeni dönem temiz başlangıç ===== */
-.temiz-kart { border: 2px solid #fecaca; }
-.temiz-kart .kart-ust h3 { color: #b91c1c; }
-.temiz-form .btn.tehlike { color: #fff !important; background: #dc2626 !important; border-color: #dc2626 !important; min-height: 42px; }
-.temiz-liste h4 { margin: .2rem 0 .3rem; }
-.temiz-liste ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .2rem; font-size: .9rem; }
-.temiz-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: .6rem; align-items: end; margin-top: .6rem; }
-@media (max-width: 760px) { .temiz-form { grid-template-columns: 1fr; } }
